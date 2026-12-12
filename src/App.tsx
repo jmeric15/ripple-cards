@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { Pip, type PipPose } from './design/Pip';
+import { Pip, PIP_POSES } from './design/Pip';
 import { ProgressRing } from './design/ProgressRing';
 import { ScreenTransition } from './design/ScreenTransition';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
@@ -54,22 +54,16 @@ function ProgressScreen() {
   );
 }
 
-const PIP_POSES: { pose: PipPose; caption: string }[] = [
-  { pose: 'happy', caption: 'Happy' },
-  { pose: 'cheering', caption: 'Cheering' },
-  { pose: 'sleepy', caption: 'Sleepy' },
-];
-
 function PipScreen() {
   return (
     <>
       <h2>Pip</h2>
       <div class="showcase-row">
-        {PIP_POSES.map(({ pose, caption }) => (
+        {PIP_POSES.map((pose) => (
           <figure key={pose} class="pip-figure">
             <Pip pose={pose} />
             {/* Pip's own label already names the pose, so VoiceOver skips the caption. */}
-            <figcaption aria-hidden="true">{caption}</figcaption>
+            <figcaption aria-hidden="true">{pose[0].toUpperCase() + pose.slice(1)}</figcaption>
           </figure>
         ))}
       </div>

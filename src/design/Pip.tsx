@@ -42,7 +42,7 @@ interface PoseParts {
   front?: JSX.Element;
 }
 
-const POSES: Record<PipPose, PoseParts> = {
+const POSE_PARTS: Record<PipPose, PoseParts> = {
   happy: {
     eyes: (
       <g fill={INK}>
@@ -79,15 +79,18 @@ const POSES: Record<PipPose, PoseParts> = {
     front: (
       <>
         <rect {...furShape} x={40} y={80} width={40} height={11} rx={5.5} />
-        <path data-part="z" {...line(Z, 2.4)} d="M92 8h9l-9 10h9M105 0.5h5l-5 6h5" />
+        <path data-part="z" {...line(Z, 2.4)} d="M92 9h9l-9 10h9M105 2h5l-5 6h5" />
       </>
     ),
   },
 };
 
+/** Every pose, in showcase order. */
+export const PIP_POSES = Object.keys(POSE_PARTS) as PipPose[];
+
 /** Pip, Ripple's otter mascot, in one of his poses. Colours come from the design tokens. */
 export function Pip({ pose, size = 120 }: PipProps) {
-  const { behind, eyes, front } = POSES[pose];
+  const { behind, eyes, front } = POSE_PARTS[pose];
   return (
     <svg
       width={size}
@@ -110,9 +113,9 @@ export function Pip({ pose, size = 120 }: PipProps) {
       <circle fill={BELLY} cx={66} cy={55} r={7.5} />
       <ellipse fill={INK} cx={60} cy={50} rx={5} ry={3.5} />
       <path {...line(INK, 1.6)} d="M57 58Q60 61 63 58" />
-      <path {...line(INK, 1.2)} d="M47 53L38 50M47 57L38 58M73 53L82 50M73 57L82 58" />
       <circle fill="var(--color-primary)" cx={42} cy={60} r={3} />
       <circle fill="var(--color-primary)" cx={78} cy={60} r={3} />
+      <path {...line(INK, 1.2)} d="M47 53L38 50M47 57L38 58M73 53L82 50M73 57L82 58" />
       {eyes}
       {front}
     </svg>
