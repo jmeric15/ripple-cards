@@ -42,7 +42,7 @@ describe('importCards', () => {
     expect(counts(await importCards(db, FILE, NOW))).toEqual([2, 0, 0, 0]);
     const before = await all();
     expect(before.map((c) => [c.key, c.createdAt, c.archived])).toEqual([
-      ['front:adiós', NOW, false],
+      ['front:adiós', NOW + 1, false],
       ['front:hola', NOW, false],
     ]);
     expect(counts(await importCards(db, FILE, LATER))).toEqual([0, 0, 2, 0]);
@@ -56,7 +56,7 @@ describe('importCards', () => {
     expect(counts(await importCards(db, [row('hola', 'hi')], LATER))).toEqual([0, 1, 0, 1]);
     const cards = await all();
     expect(cards.map((c) => [c.key, c.back, c.archived, c.createdAt])).toEqual([
-      ['front:adiós', 'goodbye', false, NOW],
+      ['front:adiós', 'goodbye', false, NOW + 1],
       ['front:hola', 'hi', false, NOW],
     ]);
   });
