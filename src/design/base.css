@@ -106,7 +106,7 @@ h3 {
 .progress-ring__arc {
   stroke: var(--color-progress);
   stroke-linecap: round;
-  transition: stroke-dashoffset var(--motion-slow) var(--motion-spring);
+  transition: stroke-dashoffset var(--motion-slow) var(--motion-ease-out);
 }
 
 .progress-ring__label {
