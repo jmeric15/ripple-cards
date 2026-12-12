@@ -11,8 +11,18 @@
 }
 
 main {
-  padding: 2rem 1.5rem;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: var(--space-5) 0;
   text-align: center;
+}
+
+.showcase-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
 }
 
 /* Sits above the home indicator. */

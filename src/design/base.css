@@ -113,6 +113,17 @@ h3 {
   font-weight: 800;
 }
 
+.screen-enter {
+  animation: screen-enter var(--motion-base) var(--motion-spring) both;
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn,
   .btn:active {
@@ -122,5 +133,9 @@ h3 {
 
   .progress-ring__arc {
     transition: none;
+  }
+
+  .screen-enter {
+    animation: none;
   }
 }
