@@ -53,15 +53,18 @@ h3 {
   transform: scale(0.96);
 }
 
-.btn:focus-visible {
+.btn:focus-visible,
+/* The file picker is a label wrapping a hidden input, which takes the focus. */
+.btn:has(:focus-visible) {
   /* The text colour: 14:1 on the page; teal would be 2.4:1 on cream. */
   outline: 3px solid var(--color-text);
   outline-offset: 3px;
 }
 
-.btn:disabled {
+.btn:disabled,
+.btn--disabled {
   opacity: 0.45;
-  cursor: not-allowed;
+  pointer-events: none;
   transform: none;
 }
 

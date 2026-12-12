@@ -37,8 +37,8 @@ describe('base.css buttons', () => {
   });
 
   // request.md:66 "button ... styles"; WCAG 2.2 SC 2.4.7 Focus Visible.
-  it('styles a visible keyboard focus for .btn', () => {
-    const focus = rules.filter((r) => r.selectors.includes('.btn:focus-visible'));
+  it.each(['.btn:focus-visible', '.btn:has(:focus-visible)'])('styles a visible focus: %s', (s) => {
+    const focus = rules.filter((r) => r.selectors.includes(s));
     expect(focus.map((r) => r.body).join(';')).toMatch(/(outline|box-shadow)\s*:\s*(?!none)/);
   });
 });
