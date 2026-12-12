@@ -7,6 +7,9 @@ const CORAL = '#ff6f59';
 const TEAL = '#2bb3a3';
 const SUNNY = '#ffc94d';
 
+// Pip looks the same in both themes; his eyes, nose and whiskers sit on fur or belly, never the page.
+const PIP = { pipFur: '#b06e40', pipBelly: '#f3dcb6', pipInk: NAVY } as const;
+
 // Coral and teal are too light for white text (2.7:1, 2.6:1), so text on them is navy.
 export const palette = {
   light: {
@@ -26,6 +29,9 @@ export const palette = {
     track: '#f3e6d3',
     success: '#1f7a54',
     danger: '#c23a26',
+    // Sunny is 1.43:1 on cream; Pip's sparkles sit on the page, so they need a deeper gold.
+    sparkle: '#b07d00',
+    ...PIP,
   },
   dark: {
     background: NAVY,
@@ -42,6 +48,8 @@ export const palette = {
     track: '#3a4670',
     success: '#4cc38a',
     danger: '#ff7a66',
+    sparkle: SUNNY,
+    ...PIP,
   },
 } as const;
 
