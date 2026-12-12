@@ -63,10 +63,7 @@ describe('importFile', () => {
 
   // review r1: a refused persistence request must not turn a stored import into an error
   it('still reports the import when the persistence request fails', async () => {
-    const storage = {
-      persisted: async () => false,
-      persist: () => Promise.reject(new Error('no')),
-    };
+    const storage = { persisted: () => Promise.reject(new Error('no')), persist: vi.fn() };
     const { state } = await importFile(THREE, NOW, false, storage as unknown as StorageManager);
     expect(state.status).toBe('done');
   });
