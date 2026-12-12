@@ -61,6 +61,16 @@ describe('importFile', () => {
     expect(fake.asked() > 0).toBe(calls > 0);
   });
 
+  // review r1: a refused persistence request must not turn a stored import into an error
+  it('still reports the import when the persistence request fails', async () => {
+    const storage = {
+      persisted: async () => false,
+      persist: () => Promise.reject(new Error('no')),
+    };
+    const { state } = await importFile(THREE, NOW, false, storage as unknown as StorageManager);
+    expect(state.status).toBe('done');
+  });
+
   // plan Step 3: "an error returns { state: { status: 'error', message } }"
   it('returns the error state when the database cannot be opened', async () => {
     failOpen();

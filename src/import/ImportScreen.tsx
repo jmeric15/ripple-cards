@@ -24,7 +24,7 @@ interface ImportViewProps {
 export function ImportView(props: ImportViewProps) {
   const { installed, state, onDone } = props;
   return (
-    <section class="import" aria-labelledby="import-title">
+    <section class="import" aria-labelledby="import-title" aria-live="polite">
       <h2 id="import-title">Import cards</h2>
       {!installed && <NotInstalled />}
       {installed && state.status === 'idle' && <Picker {...props} />}
@@ -37,7 +37,7 @@ export function ImportView(props: ImportViewProps) {
           </button>
         </div>
       )}
-      <button type="button" class="btn btn--ghost" onClick={onDone}>
+      <button type="button" class="btn btn--ghost" disabled={props.busy} onClick={onDone}>
         Done
       </button>
     </section>

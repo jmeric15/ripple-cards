@@ -27,7 +27,9 @@ export async function importFile(
     const result = await runImport(await getDb(), file, now);
     const state: ImportState = { status: 'done', result };
     if (persistenceAsked || !result.summary) return { state };
-    return { state, persistence: await requestPersistence(storage) };
+    // The cards are stored by now; a failed request mustn't report the import as failed.
+    const persistence = await requestPersistence(storage).catch(() => 'unsupported' as const);
+    return { state, persistence };
   } catch (error) {
     return { state: { status: 'error', message: describeError('import the file', error) } };
   }
