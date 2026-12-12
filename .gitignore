@@ -1,0 +1,11 @@
+# Card data must never be committed: the app imports it on the phone.
+*.csv
+*.tsv
+*.txt
+!docs/**/*.txt
+*.ripple.json
+
+node_modules/
+dist/
+coverage/
+.DS_Store
