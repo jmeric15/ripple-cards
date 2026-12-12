@@ -5,7 +5,11 @@ import { UpdatePrompt } from './pwa/UpdatePrompt';
 
 const SCREENS = ['Style', 'Progress'] as const;
 type Screen = (typeof SCREENS)[number];
-const PROGRESS_STEP = 0.2;
+// The ring moves in fifths; counting whole steps avoids float drift (0.2 * 5 steps down left 5.55e-17).
+const PROGRESS_STEPS = 5;
+
+export const stepProgress = (steps: number, delta: number) =>
+  Math.min(PROGRESS_STEPS, Math.max(0, steps + delta));
 
 // A showcase of the design system until the real screens arrive.
 function StyleScreen() {
@@ -33,17 +37,17 @@ function StyleScreen() {
 }
 
 function ProgressScreen() {
-  const [progress, setProgress] = useState(0.4);
-  const step = (delta: number) => setProgress((p) => Math.min(1, Math.max(0, p + delta)));
+  const [steps, setSteps] = useState(2);
+  const step = (delta: number) => setSteps((s) => stepProgress(s, delta));
   return (
     <>
       <h2>Progress</h2>
-      <ProgressRing value={progress} size={140} stroke={14} />
+      <ProgressRing value={steps / PROGRESS_STEPS} size={140} stroke={14} />
       <div class="showcase-row">
-        <button type="button" class="btn btn--ghost" onClick={() => step(-PROGRESS_STEP)}>
+        <button type="button" class="btn btn--ghost" onClick={() => step(-1)}>
           −
         </button>
-        <button type="button" class="btn" onClick={() => step(PROGRESS_STEP)}>
+        <button type="button" class="btn" onClick={() => step(1)}>
           +
         </button>
       </div>
@@ -57,13 +61,12 @@ export function App() {
     <>
       <main>
         <h1>Ripple</h1>
-        <div class="showcase-row" role="tablist">
+        <div class="showcase-row" role="group" aria-label="Showcase screen">
           {SCREENS.map((name) => (
             <button
               key={name}
               type="button"
-              role="tab"
-              aria-selected={name === screen}
+              aria-pressed={name === screen}
               class={name === screen ? 'btn btn--secondary' : 'btn btn--ghost'}
               onClick={() => setScreen(name)}
             >
