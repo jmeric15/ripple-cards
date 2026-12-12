@@ -1,5 +1,5 @@
 import { cardKey } from './cardKey';
-import { isIgnored, readRecords, sniffDelimiter } from './csv';
+import { isComment, isIgnored, readRecords, sniffDelimiter } from './csv';
 
 export interface ParsedCard {
   front: string;
@@ -82,13 +82,12 @@ function readRows(text: string, extension: string | undefined, skipped: SkippedR
   const anki = readAnkiHeader(text);
   if (anki) {
     const delimiter = anki.separator ?? sniffDelimiter(text).delimiter;
-    const ankiColumns = () => ({ columns: anki.columns, isHeader: false });
-    return tableRows(text, delimiter, skipped, ankiColumns, anki);
+    return tableRows(text, delimiter, skipped, anki);
   }
-  if (extension === 'tsv') return tableRows(text, '\t', skipped, headerColumns);
+  if (extension === 'tsv') return tableRows(text, '\t', skipped);
   const sniffed = sniffDelimiter(text);
   if (extension === 'txt' && !looksLikeTable(text, sniffed)) return plainRows(text, skipped);
-  return tableRows(text, sniffed.delimiter, skipped, headerColumns);
+  return tableRows(text, sniffed.delimiter, skipped);
 }
 
 function looksLikeTable(
@@ -97,12 +96,12 @@ function looksLikeTable(
 ) {
   const lines = text
     .split('\n')
-    .filter((line) => line.trim() !== '' && !line.trimStart().startsWith('#'))
+    .filter((line) => line.trim() !== '' && !isComment(line))
     .slice(0, SAMPLE_LINES);
   const plainFirst = lines.filter((line) => {
     const plain = firstPlainSeparator(line);
     const delimiterAt = line.indexOf(delimiter);
-    return plain && (delimiterAt === -1 || plain.index <= delimiterAt);
+    return plain && (delimiterAt === -1 || plain.index < delimiterAt);
   }).length;
   if (plainFirst >= TABLE_SHARE * lines.length) return false;
   return rows > 0 && score >= TABLE_SHARE * rows;
@@ -112,7 +111,6 @@ function tableRows(
   text: string,
   delimiter: string,
   skipped: SkippedRow[],
-  columnsFor: (firstRow: string[]) => { columns: Columns; isHeader: boolean },
   anki?: AnkiHeader,
 ): Row[] {
   const rows: Row[] = [];
@@ -124,7 +122,9 @@ function tableRows(
     }
     if (isIgnored(record.cells)) continue;
     if (!columns) {
-      const chosen = columnsFor(record.cells);
+      const chosen = anki
+        ? { columns: anki.columns, isHeader: false }
+        : headerColumns(record.cells);
       columns = chosen.columns;
       if (chosen.isHeader) continue;
     }
@@ -177,10 +177,11 @@ function readAnkiHeader(text: string): AnkiHeader | undefined {
   special.set(columnOf('deck'), 'ignored');
 
   const columns: Columns = {};
+  for (const [index, field] of special)
+    if (index >= 0 && field !== 'ignored') columns[field] = index;
   const remaining: Field[] = ['front', 'back', 'notes'];
   for (let index = 0; remaining.length > 0; index++) {
-    const field = special.has(index) ? special.get(index) : remaining.shift();
-    if (field && field !== 'ignored') columns[field] = index;
+    if (!special.has(index)) columns[remaining.shift()!] = index;
   }
   return {
     separator:
@@ -216,7 +217,7 @@ function firstPlainSeparator(line: string) {
 function plainRows(text: string, skipped: SkippedRow[]): Row[] {
   return text.split('\n').flatMap((content, index) => {
     const line = index + 1;
-    if (content.trim() === '' || content.trimStart().startsWith('#')) return [];
+    if (content.trim() === '' || isComment(content)) return [];
     const found = firstPlainSeparator(content);
     if (!found) {
       skipped.push({ line, reason: 'no separator' });

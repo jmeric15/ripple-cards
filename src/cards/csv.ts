@@ -1,7 +1,7 @@
 // A tolerant RFC 4180 reader that remembers the line each row starts on, so the import summary can
 // point at bad rows. Written here rather than using papaparse, whose API doesn't give row lines.
 
-export type CsvRecord = { line: number; cells: string[] } | { line: number; unclosedQuote: true };
+type CsvRecord = { line: number; cells: string[] } | { line: number; unclosedQuote: true };
 
 const QUOTE = '"';
 
@@ -67,18 +67,21 @@ function findClosingQuote(text: string, from: number): number {
 }
 
 /** Candidates in tie-break order. */
-export const DELIMITERS = ['\t', ';', ','] as const;
+const DELIMITERS = ['\t', ';', ','] as const;
 const SNIFF_ROWS = 10;
 
+/** The one comment rule for every format: text starting with `#`. */
+export const isComment = (text: string) => text.trimStart().startsWith('#');
+
 export const isIgnored = (cells: string[]) =>
-  cells.every((cell) => cell.trim() === '') || cells[0].trimStart().startsWith('#');
+  cells.every((cell) => cell.trim() === '') || isComment(cells[0]);
 
 /**
  * How well a delimiter splits the first rows: the number of rows that have the most common cell
  * count of 2 or more. Counting whole records (not physical lines) keeps a multi-line field or one
  * short row from deciding the separator.
  */
-export function delimiterScore(text: string, delimiter: string): { score: number; rows: number } {
+function delimiterScore(text: string, delimiter: string): { score: number; rows: number } {
   const sample = readRecords(text, delimiter)
     .flatMap((record) => ('cells' in record && !isIgnored(record.cells) ? [record.cells] : []))
     .slice(0, SNIFF_ROWS);
@@ -94,7 +97,6 @@ export function sniffDelimiter(text: string): { delimiter: string; score: number
   for (const delimiter of DELIMITERS) {
     const result = delimiterScore(text, delimiter);
     if (result.score > best.score) best = { delimiter, ...result };
-    else if (best.rows === 0) best.rows = result.rows;
   }
   return best;
 }
