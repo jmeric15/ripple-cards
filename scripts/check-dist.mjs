@@ -2,14 +2,14 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import process from 'node:process';
-import pkg from '../package.json' with { type: 'json' };
 
 const DIST = 'dist';
-const BASE = `/${pkg.name}/`; // the same rule as vite.config.ts
 const APPLE_ICON = 'apple-touch-icon-180x180.png';
 // Workbox's own runtime files load the precache list; they aren't in it themselves.
 const NOT_PRECACHED = [/^sw\.js$/, /^workbox-.*\.js$/];
 
+// The base path is set once, in vite.config.ts (vite.config.test.ts pins it); this script checks
+// that the manifest and index.html agree with the base the manifest declares as its id.
 const read = (file) => readFileSync(join(DIST, file), 'utf8');
 const listFiles = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -17,9 +17,9 @@ const listFiles = (dir) =>
     return entry.isDirectory() ? listFiles(path) : [relative(DIST, path)];
   });
 
-function checkManifest(errors) {
+function checkManifest(errors, base) {
   const manifest = JSON.parse(read('manifest.webmanifest'));
-  const expected = { name: 'Ripple', display: 'standalone', scope: BASE, start_url: BASE };
+  const expected = { name: 'Ripple', display: 'standalone', scope: base, start_url: base };
   for (const [key, value] of Object.entries(expected)) {
     if (manifest[key] !== value) {
       errors.push(`manifest.webmanifest: ${key} is ${manifest[key]}, expected ${value}`);
@@ -51,9 +51,9 @@ function checkPrecache(errors) {
   }
 }
 
-function checkHtmlLinks(errors) {
+function checkHtmlLinks(errors, base) {
   const html = read('index.html');
-  for (const href of [`${BASE}manifest.webmanifest`, `${BASE}${APPLE_ICON}`]) {
+  for (const href of [`${base}manifest.webmanifest`, `${base}${APPLE_ICON}`]) {
     if (!html.includes(`href="${href}"`)) {
       errors.push(`index.html: no link to ${href}`);
     }
@@ -61,9 +61,15 @@ function checkHtmlLinks(errors) {
 }
 
 const errors = [];
+let base;
+try {
+  base = JSON.parse(read('manifest.webmanifest')).id;
+} catch (error) {
+  errors.push(`manifest.webmanifest: ${error.message}`);
+}
 for (const check of [checkManifest, checkPrecache, checkHtmlLinks]) {
   try {
-    check(errors);
+    check(errors, base);
   } catch (error) {
     errors.push(`${check.name}: ${error.message}`);
   }

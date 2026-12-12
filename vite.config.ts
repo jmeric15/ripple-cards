@@ -1,10 +1,10 @@
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
-import pkg from './package.json' with { type: 'json' };
 
-// GitHub Pages serves this project site from /<repo-name>/, and the package is named after the repo.
-const PAGES_BASE = `/${pkg.name}/`;
+// GitHub Pages serves this project site from /<repo-name>/, not from the domain root. It is also
+// the manifest id: changing it makes iOS treat the Home Screen app as a new app with empty storage.
+const PAGES_BASE = '/ripple-cards/';
 const CREAM = '#fff6e9';
 const CORAL = '#ff6f59';
 

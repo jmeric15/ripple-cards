@@ -43,3 +43,20 @@ describe('UpdatePrompt', () => {
     );
   });
 });
+
+describe('UpdatePrompt offline-ready notice', () => {
+  beforeEach(() => {
+    sw.needRefresh = false;
+    sw.offlineReady = false;
+  });
+
+  it('renders nothing when there is no update and the cache is not ready', () => {
+    expect(renderToString(<UpdatePrompt />)).toBe('');
+  });
+
+  // README install step 3 and the iPhone check wait for this before going into airplane mode.
+  it('says "Ready to work offline" once every file is cached', () => {
+    sw.offlineReady = true;
+    expect(textOf(renderToString(<UpdatePrompt />))).toMatch(/ready to work offline/i);
+  });
+});

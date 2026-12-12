@@ -11,7 +11,8 @@ function checkForUpdatesOnResume(
 ) {
   if (!registration) return;
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void registration.update();
+    // Offline, the check fails; that's expected, and the next foreground check retries.
+    if (document.visibilityState === 'visible') registration.update().catch(() => {});
   });
 }
 
