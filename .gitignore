@@ -2,7 +2,6 @@
 *.csv
 *.tsv
 *.txt
-!docs/**/*.txt
 *.ripple.json
 
 node_modules/
