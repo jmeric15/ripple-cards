@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed square: iOS rounds the corners itself and shows transparency as black. -->
+  <rect width="512" height="512" fill="#fff6e9"/>
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#2bb3a3" stroke-width="28"/>
+  <circle cx="256" cy="256" r="112" fill="none" stroke="#ff6f59" stroke-width="28"/>
+  <circle cx="256" cy="256" r="48" fill="#ff6f59"/>
+</svg>
