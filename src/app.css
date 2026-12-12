@@ -2,6 +2,19 @@
 :root {
   color-scheme: light dark;
   font-family: system-ui, sans-serif;
+  background: #fff6e9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    background: #1b2440;
+  }
+}
+
+/* Keeps content clear of the notch, the Dynamic Island and the home indicator. */
+#app {
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
 main {
