@@ -1,0 +1,72 @@
+import {
+  createEmptyCard,
+  fsrs,
+  generatorParameters,
+  Rating,
+  State,
+  type Card,
+  type Grade,
+} from 'ts-fsrs';
+
+/**
+ * A card's spaced-repetition state as stored on it (absent on a new card). Our own type, not
+ * ts-fsrs's `Card`, so a later ts-fsrs API change touches only the conversion below.
+ */
+export interface Schedule {
+  /** Epoch ms. */
+  due: number;
+  stability: number;
+  difficulty: number;
+  reps: number;
+  lapses: number;
+  /** Epoch ms. Required: without it ts-fsrs treats the next review as the first. */
+  lastReview: number;
+}
+
+/** How a game round went for one card. */
+export type Outcome = 'wrong' | 'slow' | 'typo' | 'right';
+
+// Project plan: wrong → Again; right but slow, or a typed answer with a typo → Hard; right → Good.
+const RATINGS: Record<Outcome, Grade> = {
+  wrong: Rating.Again,
+  slow: Rating.Hard,
+  typo: Rating.Hard,
+  right: Rating.Good,
+};
+
+// 90% retention; short-term steps off so every rating schedules whole days; fuzz off so the same
+// answers always give the same dates. ts-fsrs's newer `defineScheduler` API defaults to FSRS-7.
+const scheduler = fsrs(
+  generatorParameters({ request_retention: 0.9, enable_short_term: false, enable_fuzz: false }),
+);
+
+/** The schedule after answering a card at `now`; `schedule` is undefined for a new card. */
+export function nextSchedule(
+  schedule: Schedule | undefined,
+  outcome: Outcome,
+  now: number,
+): Schedule {
+  const { card } = scheduler.next(toFsrsCard(schedule, now), now, RATINGS[outcome]);
+  return {
+    due: card.due.getTime(),
+    stability: card.stability,
+    difficulty: card.difficulty,
+    reps: card.reps,
+    lapses: card.lapses,
+    lastReview: now,
+  };
+}
+
+// With short-term steps off every reviewed card is in Review state; ts-fsrs derives elapsed days
+// from last_review and ignores scheduled_days, so neither needs storing.
+function toFsrsCard(schedule: Schedule | undefined, now: number): Card {
+  if (!schedule) return createEmptyCard(now);
+  return {
+    ...schedule,
+    due: new Date(schedule.due),
+    last_review: new Date(schedule.lastReview),
+    state: State.Review,
+    learning_steps: 0,
+    scheduled_days: 0,
+  };
+}

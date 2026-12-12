@@ -24,8 +24,9 @@ const EMPTY: ImportPlan = { put: [], delete: [], added: 0, updated: 0, unchanged
 const plan = (p: Partial<ImportPlan>): ImportPlan => ({ ...EMPTY, ...p });
 
 // An extra stored field stands in for PR 6's schedule (plan Step 2 test list).
-const scheduled = { ...stored('front:hola', 'hola', 'hello'), schedule: { due: 5 } };
-const scheduledWithId = { ...stored('id:7', 'hola', 'hello', { id: '7' }), schedule: { due: 5 } };
+const SCHEDULE = { due: 5, stability: 1, difficulty: 5, reps: 1, lapses: 0, lastReview: 1 };
+const scheduled = { ...stored('front:hola', 'hola', 'hello'), schedule: SCHEDULE };
+const scheduledWithId = { ...stored('id:7', 'hola', 'hello', { id: '7' }), schedule: SCHEDULE };
 const active = stored('front:uno', 'uno', 'one');
 const archived = stored('front:dos', 'dos', 'two', { archived: true });
 

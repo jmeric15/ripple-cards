@@ -1,4 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import type { Schedule } from '../schedule/scheduler';
 
 /** A card as kept on the phone. Its `key` is `cardKey` of the card (see src/cards/cardKey.ts). */
 export interface StoredCard {
@@ -12,6 +13,8 @@ export interface StoredCard {
   archived: boolean;
   /** Epoch milliseconds. */
   createdAt: number;
+  /** Absent until the card's first review. */
+  schedule?: Schedule;
 }
 
 interface RippleSchema extends DBSchema {
