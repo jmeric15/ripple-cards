@@ -24,7 +24,7 @@ interface ImportViewProps {
 export function ImportView(props: ImportViewProps) {
   const { installed, state, onDone } = props;
   return (
-    <section class="import" aria-labelledby="import-title" aria-live="polite">
+    <section class="import" aria-labelledby="import-title">
       <h2 id="import-title">Import cards</h2>
       {!installed && <NotInstalled />}
       {installed && state.status === 'idle' && <Picker {...props} />}
@@ -93,13 +93,13 @@ function Report({
   return (
     <>
       {summary ? (
-        <ul class="import-counts">
+        <ul class="import-counts" role="status">
           <li>Added: {summary.added}</li>
           <li>Updated: {summary.updated}</li>
           <li>Unchanged: {summary.unchanged}</li>
         </ul>
       ) : (
-        <p>No cards found in this file.</p>
+        <p role="status">No cards found in this file.</p>
       )}
       {fallback && <p class="muted">Read as Windows text.</p>}
       {persistence === 'denied' && (
