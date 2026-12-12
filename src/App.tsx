@@ -1,10 +1,9 @@
 import { useState } from 'preact/hooks';
+import { Pip, PIP_POSES } from './design/Pip';
 import { ProgressRing } from './design/ProgressRing';
 import { ScreenTransition } from './design/ScreenTransition';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 
-const SCREENS = ['Style', 'Progress'] as const;
-type Screen = (typeof SCREENS)[number];
 // The ring moves in fifths; counting whole steps avoids float drift (0.2 * 5 steps down left 5.55e-17).
 const PROGRESS_STEPS = 5;
 
@@ -55,14 +54,40 @@ function ProgressScreen() {
   );
 }
 
+function PipScreen() {
+  return (
+    <>
+      <h2>Pip</h2>
+      <div class="showcase-row">
+        {PIP_POSES.map((pose) => (
+          <figure key={pose} class="pip-figure">
+            <Pip pose={pose} />
+            {/* Pip's own label already names the pose, so VoiceOver skips the caption. */}
+            <figcaption aria-hidden="true">{pose[0].toUpperCase() + pose.slice(1)}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// The toggle and the page both read this, so a screen is added in one place.
+export const SHOWCASE_SCREENS = {
+  Style: StyleScreen,
+  Progress: ProgressScreen,
+  Pip: PipScreen,
+};
+type Screen = keyof typeof SHOWCASE_SCREENS;
+
 export function App() {
   const [screen, setScreen] = useState<Screen>('Style');
+  const Current = SHOWCASE_SCREENS[screen];
   return (
     <>
       <main>
         <h1>Ripple</h1>
         <div class="showcase-row" role="group" aria-label="Showcase screen">
-          {SCREENS.map((name) => (
+          {(Object.keys(SHOWCASE_SCREENS) as Screen[]).map((name) => (
             <button
               key={name}
               type="button"
@@ -75,7 +100,7 @@ export function App() {
           ))}
         </div>
         <ScreenTransition screenKey={screen}>
-          {screen === 'Style' ? <StyleScreen /> : <ProgressScreen />}
+          <Current />
         </ScreenTransition>
       </main>
       <UpdatePrompt />

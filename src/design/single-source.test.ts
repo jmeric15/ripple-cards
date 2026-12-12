@@ -23,4 +23,10 @@ describe('colours come only from the design tokens', () => {
   it('app.css has no literal colour (it uses the CSS variables)', () => {
     expect(read('../app.css').match(HEX_COLOUR)).toBeNull();
   });
+
+  // request.md:63 one set of colour settings everything reads; request.md:67 Pip "drawn in SVG"
+  // (plan step 2: every fill and stroke is a CSS variable).
+  it('Pip.tsx has no literal colour (it uses the CSS variables)', () => {
+    expect(read('./Pip.tsx').match(HEX_COLOUR)).toBeNull();
+  });
 });
