@@ -26,6 +26,30 @@ npm run preview   # serve dist/ at http://localhost:4173/ripple-cards/
 
 TypeScript is pinned to 6.0 because typescript-eslint 8 doesn't support TypeScript 7 yet.
 
+## Offline and updates
+
+Ripple is an installable web app. On the first visit a service worker caches every file of the
+app, so it opens with no connection; `npm run build` fails if any built file is missing from that
+cache (`scripts/check-dist.mjs`). The icons are generated at build time from `public/icon.svg`.
+
+When a new version is deployed, the app shows "Update available" with a Reload button. It checks
+for a new version each time it comes back to the foreground.
+
+The Home Screen app keeps its own storage, separate from Safari's: anything done in a Safari tab
+is not visible in the installed app.
+
+### Install on iPhone and test offline
+
+1. In Safari, open https://jmeric15.github.io/ripple-cards/ (this exact address).
+2. Tap Share → Add to Home Screen → Add.
+3. Open Ripple from the Home Screen while online and wait for "Ready to work offline".
+4. Force-quit it, turn on airplane mode, and open it again: it should load.
+
+### Check offline locally
+
+`npm run build && npm run preview`, open http://localhost:4173/ripple-cards/ in Chrome, then stop
+the preview server and reload: the page still loads from the service worker.
+
 ## Deployment
 
 Every push to `main` runs `.github/workflows/deploy.yml`: lint, test, build, then publish `dist/`
