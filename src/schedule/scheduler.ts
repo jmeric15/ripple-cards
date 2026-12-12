@@ -7,6 +7,7 @@ import {
   type Card,
   type Grade,
 } from 'ts-fsrs';
+import { assertTime } from './day';
 
 /**
  * A card's spaced-repetition state as stored on it (absent on a new card). Our own type, not
@@ -40,20 +41,26 @@ const scheduler = fsrs(
   generatorParameters({ request_retention: 0.9, enable_short_term: false, enable_fuzz: false }),
 );
 
-/** The schedule after answering a card at `now`; `schedule` is undefined for a new card. */
+/**
+ * The schedule after answering a card at `now`; `schedule` is undefined for a new card. Throws a
+ * RangeError if `now` isn't a finite time.
+ */
 export function nextSchedule(
   schedule: Schedule | undefined,
   outcome: Outcome,
   now: number,
 ): Schedule {
-  const { card } = scheduler.next(toFsrsCard(schedule, now), now, RATINGS[outcome]);
+  assertTime(now);
+  // A clock set back before the last review would make ts-fsrs throw; answer as of that review.
+  const at = Math.max(now, schedule?.lastReview ?? now);
+  const { card } = scheduler.next(toFsrsCard(schedule, at), at, RATINGS[outcome]);
   return {
     due: card.due.getTime(),
     stability: card.stability,
     difficulty: card.difficulty,
     reps: card.reps,
     lapses: card.lapses,
-    lastReview: now,
+    lastReview: at,
   };
 }
 

@@ -1,5 +1,5 @@
 import type { StoredCard } from '../storage/db';
-import { nextLocalMidnight } from './day';
+import { assertTime, nextLocalMidnight } from './day';
 
 export const NEW_PER_DAY_DEFAULT = 10;
 export const NEW_PER_DAY_MAX = 50;
@@ -17,11 +17,15 @@ const byKey = (a: StoredCard, b: StoredCard) => (a.key < b.key ? -1 : a.key > b.
 
 /**
  * Today's cards: due reviews first, then up to `newPerDay` new cards, or none when the review
- * backlog is high. Throws a RangeError if `newPerDay` isn't a whole number from 0 to 50.
+ * backlog is high. Throws a RangeError if `now` isn't a finite time or `newPerDay` isn't a whole
+ * number from 0 to NEW_PER_DAY_MAX.
  */
 export function buildDailyQueue(cards: StoredCard[], now: number, newPerDay: number): DailyQueue {
+  assertTime(now);
   if (!Number.isInteger(newPerDay) || newPerDay < 0 || newPerDay > NEW_PER_DAY_MAX) {
-    throw new RangeError(`newPerDay must be a whole number from 0 to 50, got ${newPerDay}`);
+    throw new RangeError(
+      `newPerDay must be a whole number from 0 to ${NEW_PER_DAY_MAX}, got ${newPerDay}`,
+    );
   }
   const active = cards.filter((card) => !card.archived);
   const endOfToday = nextLocalMidnight(now);

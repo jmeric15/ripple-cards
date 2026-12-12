@@ -32,7 +32,8 @@ export function mergeImport(existing: StoredCard[], parsed: ParsedCard[], now: n
     const fileValues = { key, front, back, example, notes, tags, id, archived: false };
     const stored = matches.get(row);
     if (!stored) {
-      // Counting up keeps file order: new cards are introduced oldest createdAt first.
+      // Counting up keeps file order: new cards are introduced oldest createdAt first. (A second
+      // import within n ms of an n-row one may interleave; accepted.)
       plan.put.push(withoutUndefined({ ...fileValues, createdAt: now + plan.added }));
       plan.added++;
       continue;
