@@ -118,10 +118,25 @@ describe('tokensToCss', () => {
   });
 });
 
-describe('progress ring track', () => {
-  // WCAG 2.2 SC 1.4.11: the arc must also stand out 3:1 against the track it is drawn over
-  // (base.css strokes the track with --color-border).
-  it.each(THEMES)('%s: the progress arc on the border-coloured track is at least 3:1', (theme) => {
-    expect(contrast(palette[theme].progress, palette[theme].border)).toBeGreaterThanOrEqual(3);
+describe('progress ring track, borders and feedback colours', () => {
+  // WCAG 2.2 SC 1.4.11: the arc must also stand out 3:1 against the track it is drawn over.
+  it.each(THEMES)('%s: the progress arc on the track is at least 3:1', (theme) => {
+    expect(contrast(palette[theme].progress, palette[theme].track)).toBeGreaterThanOrEqual(3);
   });
+
+  const onPageAndCard = (minimum: number, colors: ColorKey[]) =>
+    THEMES.flatMap((t) =>
+      colors.flatMap((c) =>
+        (['background', 'surface'] as const).map((bg) => [t, c, bg, minimum] as const),
+      ),
+    );
+
+  // WCAG 2.2 SC 1.4.11: a ghost button's edge is what shows it is a button (3:1).
+  // SC 1.4.3: success and danger will label right and wrong answers as text (4.5:1).
+  it.each([...onPageAndCard(3, ['border']), ...onPageAndCard(4.5, ['success', 'danger'])])(
+    '%s: %s on %s is at least %s:1',
+    (theme, color, bg, minimum) => {
+      expect(contrast(palette[theme][color], palette[theme][bg])).toBeGreaterThanOrEqual(minimum);
+    },
+  );
 });

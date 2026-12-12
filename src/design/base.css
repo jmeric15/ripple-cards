@@ -54,7 +54,8 @@ h3 {
 }
 
 .btn:focus-visible {
-  outline: 3px solid var(--color-secondary);
+  /* The text colour: 14:1 on the page; teal would be 2.4:1 on cream. */
+  outline: 3px solid var(--color-text);
   outline-offset: 3px;
 }
 
@@ -99,7 +100,7 @@ h3 {
 }
 
 .progress-ring__track {
-  stroke: var(--color-border);
+  stroke: var(--color-track);
 }
 
 .progress-ring__arc {

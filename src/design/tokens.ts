@@ -1,5 +1,5 @@
-// The single source of Ripple's look. tokensToCss turns these into CSS variables, and
-// vite.config.ts reads the palette for the theme-color tags and the manifest.
+// The single source of Ripple's look. tokensToCss turns these into CSS variables, themePlugin
+// writes the theme-color tags from the palette, and vite.config.ts reads it for the manifest.
 
 const NAVY = '#1b2440';
 const CREAM = '#fff6e9';
@@ -21,9 +21,11 @@ export const palette = {
     // Plain coral is 2.6:1 on cream; graphics need 3:1.
     progress: '#e0533c',
     accent: SUNNY,
-    border: '#f3e6d3', // 3.1:1 under the progress arc
-    success: '#2f9e6f',
-    danger: '#d9452f',
+    // Ghost-button edges need 3:1 on the page; the ring track only needs the arc to stand out on it.
+    border: '#9c8a78',
+    track: '#f3e6d3',
+    success: '#1f7a54',
+    danger: '#c23a26',
   },
   dark: {
     background: NAVY,
@@ -36,13 +38,12 @@ export const palette = {
     onSecondary: NAVY,
     progress: CORAL,
     accent: SUNNY,
-    border: '#3a4670',
+    border: '#7885b5',
+    track: '#3a4670',
     success: '#4cc38a',
     danger: '#ff7a66',
   },
 } as const;
-
-export type ColorName = keyof typeof palette.light;
 
 export const typeScale = {
   xs: '0.75rem',
