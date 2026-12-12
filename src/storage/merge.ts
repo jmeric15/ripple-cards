@@ -14,7 +14,7 @@ export interface ImportPlan {
   missing: StoredCard[];
 }
 
-const TEXT_FIELDS = ['front', 'back', 'example', 'notes', 'id'] as const;
+const COMPARED_FIELDS = ['front', 'back', 'example', 'notes', 'id'] as const;
 const frontKey = (card: { front: string }) => cardKey({ front: card.front });
 
 /**
@@ -75,14 +75,16 @@ function matchRows(existing: StoredCard[], parsed: ParsedCard[]): Map<ParsedCard
   for (const row of parsed) {
     if (matches.has(row)) continue;
     const candidates = byFront.get(frontKey(row)) ?? [];
-    const card = candidates.find((c) => !claimed.has(c) && !c.id !== !row.id);
+    const available = candidates.filter((c) => !claimed.has(c) && !c.id !== !row.id);
+    // The card being studied wins over an archived one with the same front.
+    const card = available.find((c) => !c.archived) ?? available[0];
     if (card) claim(row, card);
   }
   return matches;
 }
 
 function sameContent(stored: StoredCard, row: ParsedCard): boolean {
-  const sameText = TEXT_FIELDS.every((field) => stored[field] === row[field]);
+  const sameText = COMPARED_FIELDS.every((field) => stored[field] === row[field]);
   const sameTags =
     stored.tags.length === row.tags.length && stored.tags.every((tag, i) => tag === row.tags[i]);
   return sameText && sameTags;

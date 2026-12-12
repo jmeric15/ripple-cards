@@ -1,13 +1,8 @@
 import type { ParsedCard } from '../cards/parseCards';
-import type { RippleDb, StoredCard } from './db';
-import { mergeImport } from './merge';
+import type { RippleDb } from './db';
+import { mergeImport, type ImportPlan } from './merge';
 
-export interface ImportSummary {
-  added: number;
-  updated: number;
-  unchanged: number;
-  missing: StoredCard[];
-}
+export type ImportSummary = Omit<ImportPlan, 'put' | 'delete'>;
 
 const ignore = () => {};
 
@@ -23,6 +18,7 @@ export async function importCards(
   now: number,
 ): Promise<ImportSummary> {
   const tx = db.transaction('cards', 'readwrite');
+  tx.done.catch(ignore); // the awaits below still see its rejection; this only stops an unhandled one
   const plan = mergeImport(await tx.store.getAll(), parsed, now);
   const writes: Promise<unknown>[] = [];
   try {
@@ -31,7 +27,7 @@ export async function importCards(
   } catch (error) {
     // A put can throw synchronously (e.g. DataCloneError) without aborting what came before it.
     tx.abort();
-    for (const pending of [...writes, tx.done]) pending.catch(ignore);
+    for (const pending of writes) pending.catch(ignore);
     throw error;
   }
   await Promise.all([...writes, tx.done]);
