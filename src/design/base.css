@@ -106,11 +106,22 @@ h3 {
 .progress-ring__arc {
   stroke: var(--color-progress);
   stroke-linecap: round;
-  transition: stroke-dashoffset var(--motion-slow) var(--motion-spring);
+  transition: stroke-dashoffset var(--motion-slow) var(--motion-ease-out);
 }
 
 .progress-ring__label {
   font-weight: 800;
+}
+
+.screen-enter {
+  animation: screen-enter var(--motion-base) var(--motion-spring) both;
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -122,5 +133,9 @@ h3 {
 
   .progress-ring__arc {
     transition: none;
+  }
+
+  .screen-enter {
+    animation: none;
   }
 }

@@ -74,6 +74,8 @@ export const motion = {
   slow: '600ms',
   // A slight overshoot: the "playful" in warm & playful.
   spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+  // For values that must not pass their target, like a progress arc (it would wrap past full).
+  easeOut: 'cubic-bezier(0.22, 1, 0.36, 1)',
 } as const;
 
 // ui-rounded is SF Pro Rounded in Safari; a system face means no web font to download or cache.
