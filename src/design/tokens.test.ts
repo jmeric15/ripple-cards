@@ -117,3 +117,11 @@ describe('tokensToCss', () => {
     expect(css).toContain('ui-rounded');
   });
 });
+
+describe('progress ring track', () => {
+  // WCAG 2.2 SC 1.4.11: the arc must also stand out 3:1 against the track it is drawn over
+  // (base.css strokes the track with --color-border).
+  it.each(THEMES)('%s: the progress arc on the border-coloured track is at least 3:1', (theme) => {
+    expect(contrast(palette[theme].progress, palette[theme].border)).toBeGreaterThanOrEqual(3);
+  });
+});

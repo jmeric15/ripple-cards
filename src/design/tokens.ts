@@ -21,7 +21,7 @@ export const palette = {
     // Plain coral is 2.6:1 on cream; graphics need 3:1.
     progress: '#e0533c',
     accent: SUNNY,
-    border: '#ecdcc5',
+    border: '#f3e6d3', // 3.1:1 under the progress arc
     success: '#2f9e6f',
     danger: '#d9452f',
   },
