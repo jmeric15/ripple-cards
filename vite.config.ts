@@ -1,17 +1,18 @@
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
+import { themePlugin } from './src/design/themePlugin';
+import { palette } from './src/design/tokens';
 
 // GitHub Pages serves this project site from /<repo-name>/, not from the domain root. It is also
 // the manifest id: changing it makes iOS treat the Home Screen app as a new app with empty storage.
 const PAGES_BASE = '/ripple-cards/';
-const CREAM = '#fff6e9';
-const CORAL = '#ff6f59';
 
 export default defineConfig({
   base: PAGES_BASE,
   plugins: [
     preact(),
+    themePlugin(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
@@ -23,8 +24,8 @@ export default defineConfig({
         display: 'standalone',
         scope: PAGES_BASE,
         start_url: PAGES_BASE,
-        background_color: CREAM,
-        theme_color: CORAL,
+        background_color: palette.light.background,
+        theme_color: palette.light.primary,
       },
       // The PNG icons, apple-touch icon and favicon are generated from the one SVG at build time.
       pwaAssets: {

@@ -51,6 +51,26 @@ function checkPrecache(errors) {
   }
 }
 
+// The theme plugin (src/design/themePlugin.ts) injects these from the design tokens.
+function checkTheme(errors) {
+  const html = read('index.html');
+  const manifest = JSON.parse(read('manifest.webmanifest'));
+  const themeColor = (scheme) =>
+    new RegExp(
+      `<meta name="theme-color" content="([^"]+)" media="\\(prefers-color-scheme: ${scheme}\\)"`,
+    ).exec(html)?.[1];
+  const light = themeColor('light');
+  if (light !== manifest.background_color) {
+    errors.push(
+      `index.html: light theme-color is ${light}, expected the manifest's ${manifest.background_color}`,
+    );
+  }
+  if (!themeColor('dark')) errors.push('index.html: no dark theme-color');
+  if (!/<style>[^<]*--color-background:/.test(html)) {
+    errors.push('index.html: no design-token <style> block');
+  }
+}
+
 function checkHtmlLinks(errors, base) {
   const html = read('index.html');
   for (const href of [`${base}manifest.webmanifest`, `${base}${APPLE_ICON}`]) {
@@ -67,7 +87,7 @@ try {
 } catch (error) {
   errors.push(`manifest.webmanifest: ${error.message}`);
 }
-for (const check of [checkManifest, checkPrecache, checkHtmlLinks]) {
+for (const check of [checkManifest, checkPrecache, checkHtmlLinks, checkTheme]) {
   try {
     check(errors, base);
   } catch (error) {

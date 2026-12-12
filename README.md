@@ -26,6 +26,18 @@ npm run preview   # serve dist/ at http://localhost:4173/ripple-cards/
 
 TypeScript is pinned to 6.0 because typescript-eslint 8 doesn't support TypeScript 7 yet.
 
+## Design system
+
+Every colour, type size, spacing, radius and motion timing lives in `src/design/tokens.ts`, for
+light and dark mode. A Vite plugin (`src/design/themePlugin.ts`) writes them into `index.html` as
+CSS variables and as the theme-color tags, and the web manifest reads the same palette, so a
+colour change is a one-file edit (`public/icon.svg` is the one exception: an SVG file can't read
+the tokens). `src/design/tokens.test.ts` checks every text and graphic colour pair against the
+WCAG contrast minimums in both modes.
+
+Type uses `ui-rounded`, which is SF Pro Rounded on iPhone, so there is no web font to download.
+Animations stop when the phone's Reduce Motion setting is on.
+
 ## Offline and updates
 
 Ripple is an installable web app. On the first visit a service worker caches every file of the
