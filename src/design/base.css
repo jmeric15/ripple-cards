@@ -82,10 +82,44 @@ h3 {
   box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 10%, transparent);
 }
 
+.progress-ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.progress-ring svg {
+  position: absolute;
+  inset: 0;
+}
+
+.progress-ring__track,
+.progress-ring__arc {
+  fill: none;
+}
+
+.progress-ring__track {
+  stroke: var(--color-border);
+}
+
+.progress-ring__arc {
+  stroke: var(--color-progress);
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--motion-slow) var(--motion-spring);
+}
+
+.progress-ring__label {
+  font-weight: 800;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn,
   .btn:active {
     transition: none;
     transform: none;
+  }
+
+  .progress-ring__arc {
+    transition: none;
   }
 }
