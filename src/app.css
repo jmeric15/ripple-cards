@@ -74,11 +74,6 @@ main {
   text-align: left;
 }
 
-.import ul {
-  margin: 0;
-  padding-left: var(--space-5);
-}
-
 .import-counts {
   list-style: none;
   font-size: var(--text-lg);
