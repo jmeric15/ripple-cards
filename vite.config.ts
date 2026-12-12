@@ -44,5 +44,7 @@ export default defineConfig({
   ],
   test: {
     environment: 'node',
+    // The day-boundary tests set process.env.TZ mid-run, which worker threads ignore.
+    pool: 'forks',
   },
 });

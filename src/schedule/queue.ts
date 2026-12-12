@@ -1,0 +1,43 @@
+import type { StoredCard } from '../storage/db';
+import { assertTime, nextLocalMidnight } from './day';
+
+export const NEW_PER_DAY_DEFAULT = 10;
+export const NEW_PER_DAY_MAX = 50;
+// Project plan: no new cards on a day when due reviews exceed this many times the cap.
+const BACKLOG_FACTOR = 10;
+
+export interface DailyQueue {
+  /** Keys of cards due before the next local midnight, oldest due first. Uncapped. */
+  reviews: string[];
+  /** Keys of new cards to introduce today, in the order they were imported. */
+  newCards: string[];
+}
+
+const byKey = (a: StoredCard, b: StoredCard) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+
+/**
+ * Today's cards: due reviews first, then up to `newPerDay` new cards, or none when the review
+ * backlog is high. Throws a RangeError if `now` isn't a finite time or `newPerDay` isn't a whole
+ * number from 0 to NEW_PER_DAY_MAX.
+ */
+export function buildDailyQueue(cards: StoredCard[], now: number, newPerDay: number): DailyQueue {
+  assertTime(now);
+  if (!Number.isInteger(newPerDay) || newPerDay < 0 || newPerDay > NEW_PER_DAY_MAX) {
+    throw new RangeError(
+      `newPerDay must be a whole number from 0 to ${NEW_PER_DAY_MAX}, got ${newPerDay}`,
+    );
+  }
+  const active = cards.filter((card) => !card.archived);
+  const endOfToday = nextLocalMidnight(now);
+  const reviews = active
+    .filter((card) => card.schedule && card.schedule.due < endOfToday)
+    .sort((a, b) => a.schedule!.due - b.schedule!.due || byKey(a, b));
+  const throttled = reviews.length > BACKLOG_FACTOR * newPerDay;
+  const newCards = throttled
+    ? []
+    : active
+        .filter((card) => !card.schedule)
+        .sort((a, b) => a.createdAt - b.createdAt || byKey(a, b))
+        .slice(0, newPerDay);
+  return { reviews: reviews.map((card) => card.key), newCards: newCards.map((card) => card.key) };
+}
