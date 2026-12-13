@@ -29,8 +29,8 @@ export function cardStates(cards: StoredCard[]): Record<CardState, number> {
  * counted today. New cards aren't forecast: the daily cap decides when they come.
  */
 export function forecast(cards: StoredCard[], now: number): number[] {
-  const ends: number[] = [];
-  for (let end = now; ends.length < FORECAST_DAYS;) ends.push((end = nextLocalMidnight(end)));
+  const ends = [nextLocalMidnight(now)];
+  while (ends.length < FORECAST_DAYS) ends.push(nextLocalMidnight(ends[ends.length - 1]));
   const counts = ends.map(() => 0);
   for (const { archived, schedule } of cards) {
     if (archived || !schedule) continue;
