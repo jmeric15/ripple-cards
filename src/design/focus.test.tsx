@@ -5,6 +5,7 @@ import { BackupView } from '../backup/BackupScreen';
 import { ImportView } from '../import/ImportScreen';
 import { SettingsView } from '../settings/SettingsScreen';
 import { StatsView } from '../stats/StatsScreen';
+import type { StatsState } from '../stats/statsActions';
 import { RoundView } from '../today/Round';
 import { TodayView } from '../today/TodayScreen';
 import type { TodayState } from '../today/todayActions';
@@ -30,14 +31,13 @@ it.each([
 
 describe('screen focus targets', () => {
   const idle = { status: 'idle' };
-  const stats = { status: 'ready', todayKey: '2026-12-13', days: [] };
+  const stats: StatsState = { status: 'ready', todayKey: '2026-12-13', days: [] };
   const settings = { newPerDay: 10, accentsMustMatch: false };
   const round = { pending: [{ card: CARD, reask: false }] };
-  // plan.md:19-20, 76-77 the existing h2 on Import, Backup, Stats and Settings; a round's "N left"
+  // plan.md:19-20, 76-77 the existing h2 on Import, Backup and Settings; a round's "N left"
   it.each([
     ['Import', ImportView, { installed: true, state: idle }, 'Import cards'],
     ['Backup', BackupView, { installed: true, restore: idle, saving: false }, 'Backup'],
-    ['Stats', StatsView, { state: stats, cards: [CARD], streak: 0, now: 0 }, 'Stats'],
     ['Settings', SettingsView, { settings }, 'Settings'],
     ['a round', RoundView, { session: round, pool: [], game: 'flip', step: {} }, '1 left'],
   ] as const)('%s: "%s" is the target', (_, view, props, text) => {
@@ -57,5 +57,19 @@ describe('screen focus targets', () => {
     const h2 = /^<h2\b[^>]*>Today<\/h2>/.exec(renderToString(h(TodayView, props)))?.[0] ?? '';
     expect(isTarget(h2)).toBe(true);
     expect(h2).toMatch(/class="[^"]*\bvisually-hidden\b/);
+  });
+
+  // Gate 1 answer 1 (req: "focus the Stats heading"): every StatsView branch returns a Fragment
+  // whose first child is the "Stats" h2 target, so focus lands even while it loads
+  it.each([
+    ['loading', undefined],
+    ['error', { status: 'error', message: 'boom' }],
+    ['ready', stats],
+  ] as [string, StatsState | undefined][])('Stats %s starts with the h2', (_, state) => {
+    const props = { state, cards: [CARD], streak: 0, now: 0 } as never;
+    expect((StatsView(props) as VNode).type).toBe(Fragment);
+    expect(
+      isTarget(/^<h2\b[^>]*>Stats<\/h2>/.exec(renderToString(h(StatsView, props)))?.[0] ?? ''),
+    ).toBe(true);
   });
 });

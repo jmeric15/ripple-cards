@@ -26,7 +26,10 @@ const props = (overrides: Partial<Props>): Props => ({
   ...{ step: { revealed: false, shownAt: 0 }, onReveal: () => {}, onPick: () => {} },
   ...{ onSubmit: () => {}, onAnswer: () => {}, onExit: () => {}, ...overrides },
 });
-const board = (step: MatchStep, onTap = () => {}) => ({ step, cards: CARDS, onTap, onNext() {} });
+const board = (step: MatchStep, onTap = () => {}) => ({
+  ...{ step, cards: CARDS, onTap, onNext() {} },
+  nextLabel: 'Next board',
+});
 const ON_BOARD = { matching: board(BOARD) };
 const html = (o: Partial<Props>) => renderToString(<RoundView {...props(o)} />);
 const shown = (o: Partial<Props>) =>

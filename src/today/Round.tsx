@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
+import { useFocusOnChange } from '../design/focus';
 import { Pip } from '../design/Pip';
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
@@ -8,6 +9,8 @@ import { FlipCardView } from './FlipCardView';
 import {
   applyTapResult,
   backOrder,
+  boardDone,
+  hasNextBoard,
   nextBoard,
   tapTile,
   type MatchStep,
@@ -66,6 +69,31 @@ export interface Step {
 
 const freshStep = (): Step => ({ revealed: false, shownAt: Date.now() });
 
+const target = (name: string) => `[data-focus="${name}"]`;
+
+/**
+ * Where focus goes in a round, and the key that moves it there when it changes: each new
+ * question's front, its answer once shown, Next once answered, a new board, a finished board's
+ * button, and Round done. A pair matched mid-board keeps the key, so focus stays on the tiles.
+ */
+export function roundFocus(
+  session: Session,
+  step: Step,
+  match: { step: MatchStep } | undefined,
+): { key: string; selector: string } {
+  const head = session.pending[0];
+  if (!head) return { key: 'done', selector: target('done') };
+  if (match && match.step.board.length > 0) {
+    const key = `board|${match.step.board.join(' ')}`;
+    if (boardDone(match.step)) return { key: `${key}|done`, selector: target('next') };
+    return { key, selector: target('board') };
+  }
+  const key = `q|${head.card.key}|${head.reask}`;
+  if (step.typed || step.pick) return { key: `${key}|answered`, selector: target('next') };
+  if (step.revealed) return { key: `${key}|revealed`, selector: target('answer') };
+  return { key, selector: target('question') };
+}
+
 /** The step once `text` is typed for `card`; only the first answer to a question counts. */
 export function withTyped(
   step: Step,
@@ -97,6 +125,7 @@ interface RoundViewProps {
     cards: StoredCard[];
     onTap: (tile: Tile) => void;
     onNext: () => void;
+    nextLabel: string;
   };
 }
 
@@ -120,7 +149,9 @@ export function RoundView({
     return (
       <section class="round">
         <Pip pose="cheering" size={96} />
-        <h2>Round done</h2>
+        <h2 data-focus="done" tabIndex={-1}>
+          Round done
+        </h2>
         <button type="button" class="btn" onClick={onExit}>
           Back to today
         </button>
@@ -156,6 +187,7 @@ export function RoundView({
           last={matching.step.last}
           onTap={matching.onTap}
           onNext={matching.onNext}
+          nextLabel={matching.nextLabel}
         />
       )}
       {question.kind === 'typing' && (
@@ -262,36 +294,42 @@ export function Round({
       }),
     [day.day],
   );
+  const root = useRef<HTMLDivElement>(null);
+  const focus = roundFocus(session, step, match);
+  useFocusOnChange(root, focus.key, focus.selector);
   return (
-    <RoundView
-      session={session}
-      dayKey={day.day}
-      pool={pool}
-      game={game}
-      step={step}
-      error={error}
-      onReveal={() => setStep({ ...step, revealed: true })}
-      onPick={(index) => setStep({ ...step, pick: step.pick ?? { index, at: Date.now() } })}
-      onSubmit={(text) => {
-        const head = session.pending[0];
-        if (head) setStep(withTyped(step, text, head.card, accentsMustMatch));
-      }}
-      onAnswer={(outcome) => void answerOnce(session, outcome)}
-      onExit={onExit}
-      matching={
-        match && match.step.board.length > 0
-          ? {
-              step: match.step,
-              cards: live,
-              onTap: (tile) => void tapOnce({ session, ...match }, tile, live),
-              onNext: () =>
-                setMatch({
-                  ...match,
-                  step: { board: nextBoard(session, live, match.deferred), matched: [] },
-                }),
-            }
-          : undefined
-      }
-    />
+    <div ref={root}>
+      <RoundView
+        session={session}
+        dayKey={day.day}
+        pool={pool}
+        game={game}
+        step={step}
+        error={error}
+        onReveal={() => setStep({ ...step, revealed: true })}
+        onPick={(index) => setStep({ ...step, pick: step.pick ?? { index, at: Date.now() } })}
+        onSubmit={(text) => {
+          const head = session.pending[0];
+          if (head) setStep(withTyped(step, text, head.card, accentsMustMatch));
+        }}
+        onAnswer={(outcome) => void answerOnce(session, outcome)}
+        onExit={onExit}
+        matching={
+          match && match.step.board.length > 0
+            ? {
+                step: match.step,
+                cards: live,
+                onTap: (tile) => void tapOnce({ session, ...match }, tile, live),
+                nextLabel: hasNextBoard(session, live, match.deferred) ? 'Next board' : 'Continue',
+                onNext: () =>
+                  setMatch({
+                    ...match,
+                    step: { board: nextBoard(session, live, match.deferred), matched: [] },
+                  }),
+              }
+            : undefined
+        }
+      />
+    </div>
   );
 }

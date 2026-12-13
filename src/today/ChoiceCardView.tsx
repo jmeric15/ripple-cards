@@ -23,7 +23,9 @@ export function ChoiceCardView({
   const done = picked !== undefined;
   return (
     <div class="card flip-card">
-      <p class="flip-card__front">{card.front}</p>
+      <p class="flip-card__front" data-focus="question" tabIndex={-1}>
+        {card.front}
+      </p>
       <div class="choice" role="group" aria-label={card.front}>
         {options.map((option, i) => (
           <button
@@ -40,7 +42,7 @@ export function ChoiceCardView({
         ))}
       </div>
       {/* Always present, so iOS announces the line when it fills in. */}
-      <p role="status">
+      <p id="answer-status" role="status">
         {done && (picked === answer ? 'Correct!' : `Not quite — the answer is ${card.back}`)}
       </p>
       {done && (
@@ -48,7 +50,13 @@ export function ChoiceCardView({
         <div class="flip-card__back screen-enter">
           {card.example && <p>{card.example}</p>}
           {card.notes && <p class="muted">{card.notes}</p>}
-          <button type="button" class="btn" onClick={onNext}>
+          <button
+            type="button"
+            class="btn"
+            data-focus="next"
+            aria-describedby="answer-status"
+            onClick={onNext}
+          >
             Next
           </button>
         </div>

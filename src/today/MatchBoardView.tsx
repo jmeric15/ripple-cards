@@ -10,11 +10,13 @@ interface MatchBoardViewProps {
   last?: MatchStep['last'];
   onTap: (tile: Tile) => void;
   onNext: () => void;
+  /** "Next board", or "Continue" when no board follows. */
+  nextLabel: string;
 }
 
 const STATUS = { match: 'Matched!', miss: 'Not a pair — try again' };
 
-/** A matching board: fronts beside their shuffled backs, then Next board once every pair is found. */
+/** A matching board: fronts beside their shuffled backs, then `nextLabel` once every pair is found. */
 export function MatchBoardView({
   fronts,
   backs,
@@ -23,6 +25,7 @@ export function MatchBoardView({
   last,
   onTap,
   onNext,
+  nextLabel,
 }: MatchBoardViewProps) {
   const column = (side: Tile['side'], cards: StoredCard[]) => (
     <div class="match__column">
@@ -48,7 +51,9 @@ export function MatchBoardView({
   );
   return (
     <div class="card match">
-      <p class="muted">Tap a word, then its match.</p>
+      <p class="muted" data-focus="board" tabIndex={-1}>
+        Tap a word, then its match.
+      </p>
       <div class="match__board">
         {column('front', fronts)}
         {column('back', backs)}
@@ -56,8 +61,8 @@ export function MatchBoardView({
       {/* Always present, so iOS announces the line when it changes. */}
       <p role="status">{last ? STATUS[last] : ''}</p>
       {boardDone({ board: fronts.map((card) => card.key), matched }) && (
-        <button type="button" class="btn" onClick={onNext}>
-          Next board
+        <button type="button" class="btn" data-focus="next" onClick={onNext}>
+          {nextLabel}
         </button>
       )}
     </div>
