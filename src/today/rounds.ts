@@ -1,4 +1,5 @@
 import { queueKeys, type DayRecord, type StoredCard } from '../storage/db';
+import { backPool } from './choice';
 import { liveCards, todayProgress } from './session';
 import type { TodayState } from './todayActions';
 
@@ -40,11 +41,12 @@ export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
 }
 
 /**
- * The round to run and its day, or undefined when the state isn't ready, has no day, or `index`
+ * The round to run, its day and the deck's distinct backs (the whole active deck, not the round,
+ * so a short round still has distractors), or undefined when the state isn't ready, has no day, or `index`
  * is out of range (a reload landing just after Start can leave fewer rounds).
  */
 export function roundAt(state: TodayState | undefined, index: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
   const round = todayRounds(state.day, state.cards)[index];
-  return round && { day: state.day, round };
+  return round && { day: state.day, round, pool: backPool(state.cards) };
 }

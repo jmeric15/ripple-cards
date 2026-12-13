@@ -1,11 +1,11 @@
-import type { ComponentChildren, VNode } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { FlipRound, FlipRoundView, oneAtATime, submitAnswer } from './FlipRound';
+import { oneAtATime, Round, RoundView, submitAnswer } from './Round';
 import type { Session } from './session';
+import { buttons, text } from './testVnodes';
 
-// Sources: plan.md Step 1 (submitAnswer, oneAtATime, FlipRoundView, FlipRound and the test list);
+// Sources: plan.md Step 1 (submitAnswer, oneAtATime, RoundView, FlipRound and the test list);
 // request.md "A card missed in a session is re-asked once at the end of that session, but this
 // doesn't change its schedule".
 const NOW = Date.UTC(2026, 2, 10, 9);
@@ -82,42 +82,30 @@ describe('oneAtATime', () => {
   });
 });
 
-type Props = Parameters<typeof FlipRoundView>[0];
+// Two backs: too few for multiple choice, so these rounds are flip cards.
+const TWO_BACKS = ['back-a', 'back-b'];
+type Props = Parameters<typeof RoundView>[0];
 const props = (overrides: Partial<Props>): Props => ({
   session: session([A, false], [B, false]),
-  revealed: false,
+  dayKey: DAY.day,
+  pool: TWO_BACKS,
+  step: { revealed: false, shownAt: 0 },
   onReveal: () => {},
+  onPick: () => {},
   onAnswer: () => {},
   onExit: () => {},
   ...overrides,
 });
-const html = (overrides: Partial<Props>) => renderToString(<FlipRoundView {...props(overrides)} />);
+const html = (overrides: Partial<Props>) => renderToString(<RoundView {...props(overrides)} />);
 const shown = (markup: string) => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 
-// Walks the vnode tree, calling function components, to find a button by its text and click it.
-type Node = VNode<{ onClick?: () => void; children?: ComponentChildren }>;
-const expand = (node: Node) => (node.type as (p: object) => ComponentChildren)(node.props);
-const text = (node: ComponentChildren): string => {
-  if (node == null || typeof node === 'boolean') return '';
-  if (typeof node !== 'object') return String(node);
-  if (Array.isArray(node)) return node.map(text).join('');
-  const vnode = node as Node;
-  return text(typeof vnode.type === 'function' ? expand(vnode) : vnode.props.children);
-};
-const buttons = (node: ComponentChildren): Node[] => {
-  if (node == null || typeof node !== 'object') return [];
-  if (Array.isArray(node)) return node.flatMap(buttons);
-  const vnode = node as Node;
-  if (typeof vnode.type === 'function') return buttons(expand(vnode));
-  return [...(vnode.type === 'button' ? [vnode] : []), ...buttons(vnode.props.children)];
-};
 const click = (overrides: Partial<Props>, label: RegExp) => {
-  const button = buttons(FlipRoundView(props(overrides))).find((b) => label.test(text(b)));
+  const button = buttons(RoundView(props(overrides))).find((b) => label.test(text(b)));
   if (!button) throw new Error(`no button labelled ${label}`);
   button.props.onClick?.();
 };
 
-describe('FlipRoundView', () => {
+describe('RoundView', () => {
   // plan Step 1: a "n left" line (pending count, re-asks included) and FlipCardView for the head
   it.each([
     ['two first-pass cards', session([A, false], [B, false]), '2 left'],
@@ -159,11 +147,13 @@ describe('FlipRoundView', () => {
   });
 });
 
-describe('FlipRound', () => {
+describe('Round', () => {
   // plan Step 1: the session is startSession(live, day.answered), so a half-done day resumes
   it('starts at the first card not yet answered today', () => {
     const day = { ...DAY, answered: { a: 'right' as const } };
-    const page = shown(renderToString(<FlipRound day={day} live={[A, B]} onExit={() => {}} />));
+    const page = shown(
+      renderToString(<Round day={day} live={[A, B]} pool={TWO_BACKS} onExit={() => {}} />),
+    );
     expect(page).toContain('front-b');
     expect(page).not.toContain('front-a');
     expect(page).toContain('1 left');

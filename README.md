@@ -46,8 +46,11 @@ backlog). Cards imported later that day wait until tomorrow, so a finished check
 finished; the one exception is a first import into an empty app, which gets today's new cards.
 
 The checklist splits the queue into rounds of up to 8 cards (sizes within one of each other: 9
-cards make 5 + 4), started in any order. Each round is flip cards: "Knew it" and "Didn't know" set
-each card's next review date; only the first answer of the day counts. A missed card is asked once
+cards make 5 + 4), started in any order. When the deck has at least 4 different backs, each card is
+multiple choice: pick its back from 4 options, the other 3 taken from other cards. A wrong pick
+counts as "didn't know", and a right pick after more than 10 seconds (time with the app in the
+background counts) as known but hard. With fewer backs, rounds are flip cards: "Knew it" and
+"Didn't know". Answers set each card's next review date; only the first answer of the day counts. A missed card is asked once
 more at the end of its round, without changing its schedule. A round whose cards are all archived
 drops off the list, and the rounds after it are renumbered. Left open, the app moves to the new day at midnight, or when
 it comes back to the foreground.
