@@ -63,6 +63,7 @@ describe('StatsView', () => {
   // plan.md:50 "loading → 'Loading…'; error → message + Try again"; plan.md:63 a btn--ghost Back
   it('shows Loading…, the error with Try again, and Back on the stats', () => {
     expect(shown(html(undefined))).toContain('Loading…');
+    expect(html(undefined)).toMatch(/<button\b[^>]*>\s*Back\s*</); // code round 1: no dead end
     const error = html({ status: 'error', message: "Couldn't load stats: disk gone" });
     expect(shown(error)).toContain("Couldn't load stats: disk gone");
     expect(error).toMatch(/<button\b[^>]*>\s*Try again\s*<\/button>/);
@@ -159,7 +160,7 @@ describe('Today wiring', () => {
     ['nothing due today', ready([card('a')]), 1],
     ['no cards', ready([]), 0],
     ['only archived cards', ready([card('x', { archived: true })]), 0],
-  ])('with %s shows %i Stats button', (_, state, count) => {
+  ])('with %s shows the expected number of Stats buttons', (_, state, count) => {
     expect(today(state).match(statsButton)?.length ?? 0).toBe(count);
   });
 
