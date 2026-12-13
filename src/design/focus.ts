@@ -10,7 +10,11 @@ export function focusDue(previous: string | undefined, key: string): boolean {
  * Focuses the first element under `root` matching `selector` each time `key` changes, so a
  * screen reader or keyboard user lands on the new content instead of the page body.
  */
-export function useFocusOnChange(root: RefObject<HTMLElement | null>, key: string, selector: string) {
+export function useFocusOnChange(
+  root: RefObject<HTMLElement | null>,
+  key: string,
+  selector: string,
+) {
   const previous = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (focusDue(previous.current, key)) {

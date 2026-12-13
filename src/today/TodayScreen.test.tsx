@@ -68,6 +68,7 @@ const click = (state: TodayState, label: RegExp, overrides: Partial<Props>) => {
 
 const NO_CARDS = 'Import a card file to start';
 const NOTHING_DUE = 'Nothing due today';
+const ARCHIVED = 'All your cards are archived. Import a file to add more.';
 const DONE = 'Day complete!';
 const pip = (pose: string) => `aria-label="Pip the otter, ${pose}"`;
 
@@ -96,8 +97,9 @@ describe('TodayView', () => {
   // or a record with 0 live cards) → Pip sleepy + NOTHING_DUE; the ring never gets 0/0
   it.each([
     ['no cards at all', ready(''), NO_CARDS, 'happy'],
-    ['only archived cards', ready('a! b!'), NO_CARDS, 'happy'],
-    ['only archived cards, with a record', ready('a! b!', day('a b')), NO_CARDS, 'happy'],
+    // PR 13b plan step 3: archived cards get their own line
+    ['only archived cards', ready('a! b!'), ARCHIVED, 'happy'],
+    ['only archived cards, with a record', ready('a! b!', day('a b')), ARCHIVED, 'happy'],
     ['active cards, no record', ready('a b'), NOTHING_DUE, 'sleepy'],
     ['a record of archived and missing keys', ready('a x!', day('x gone')), NOTHING_DUE, 'sleepy'],
     ['an empty record', ready('a', day('')), NOTHING_DUE, 'sleepy'],
