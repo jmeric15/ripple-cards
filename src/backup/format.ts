@@ -1,4 +1,6 @@
+import { cardKey } from '../cards/cardKey';
 import { localDayKey } from '../schedule/day';
+import { isOutcome } from '../schedule/scheduler';
 import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
 
 // The backup file's shape is frozen once a real backup exists: change it only by a new version
@@ -22,3 +24,127 @@ export const backupFileName = (now: number) => `ripple-backup-${localDayKey(now)
 /** The backup as a compact JSON file named for the day. */
 export const backupFile = (backup: Backup, now: number) =>
   new File([JSON.stringify(backup)], backupFileName(now), { type: 'application/json' });
+
+/** The largest file read as a backup; a year of daily use is well under 5 MB. */
+export const MAX_BACKUP_BYTES = 50_000_000;
+const NOT_A_BACKUP = "This isn't a Ripple backup.";
+export const TOO_BIG = 'This file is too big to be a Ripple backup.';
+
+export type ParsedBackup = { ok: true; backup: Backup } | { ok: false; message: string };
+
+/**
+ * Checks a backup file's text field by field. Never throws: a bad file gives a message naming the
+ * first bad field, e.g. `cards[3].front: expected text`. Fields this version doesn't know are kept:
+ * only Ripple writes the file, and a later version that adds fields also raises `version`.
+ */
+export function parseBackup(text: string): ParsedBackup {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { ok: false, message: "This isn't a Ripple backup (not JSON)." };
+  }
+  if (!isRecord(data) || data.format !== BACKUP_FORMAT) return { ok: false, message: NOT_A_BACKUP };
+  const { version } = data;
+  if (!Number.isInteger(version) || (version as number) < 1) {
+    return { ok: false, message: NOT_A_BACKUP };
+  }
+  if ((version as number) > BACKUP_VERSION) {
+    return {
+      ok: false,
+      message: 'This backup was made by a newer version of Ripple. Update the app and try again.',
+    };
+  }
+  try {
+    check(isTime(data.exportedAt), 'exportedAt', 'a time');
+    checkList(data.cards, 'cards', checkCard, 'key');
+    checkList(data.days, 'days', checkDay, 'day');
+    checkList(data.reviewLog, 'reviewLog', checkLogEntry);
+  } catch (error) {
+    if (error instanceof InvalidField) return { ok: false, message: error.message };
+    throw error;
+  }
+  return { ok: true, backup: data as unknown as Backup };
+}
+
+class InvalidField extends Error {}
+type Fields = Record<string, unknown>;
+
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+const OUTCOME_LIST = 'an outcome (wrong, slow, typo or right)';
+const SCHEDULE_FIELDS = ['due', 'stability', 'difficulty', 'reps', 'lapses', 'lastReview'];
+
+const isRecord = (value: unknown): value is Fields =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isText = (value: unknown) => typeof value === 'string';
+const isNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
+const isTime = (value: unknown) => isNumber(value) && (value as number) >= 0;
+const isDayKey = (value: unknown) => isText(value) && DAY_KEY.test(value as string);
+
+function check(ok: boolean, path: string, expected: string): void {
+  if (!ok) throw new InvalidField(`${path}: expected ${expected}`);
+}
+
+function checkTextList(value: unknown, path: string): void {
+  check(Array.isArray(value), path, 'a list of text');
+  (value as unknown[]).forEach((item, i) => check(isText(item), `${path}[${i}]`, 'text'));
+}
+
+/** Checks each record of a list, and that no two share `keyField` when one is given. */
+function checkList(
+  value: unknown,
+  path: string,
+  checkRecord: (record: Fields, path: string) => void,
+  keyField?: 'key' | 'day',
+): void {
+  check(Array.isArray(value), path, 'a list');
+  const seen = new Set<unknown>();
+  (value as unknown[]).forEach((record, i) => {
+    const at = `${path}[${i}]`;
+    check(isRecord(record), at, 'a record');
+    checkRecord(record as Fields, at);
+    if (!keyField) return;
+    const key = (record as Fields)[keyField];
+    if (seen.has(key)) throw new InvalidField(`${at}.${keyField}: repeated ${JSON.stringify(key)}`);
+    seen.add(key);
+  });
+}
+
+function checkCard(card: Fields, path: string): void {
+  for (const field of ['key', 'front', 'back'])
+    check(isText(card[field]), `${path}.${field}`, 'text');
+  for (const field of ['example', 'notes', 'id']) {
+    check(card[field] === undefined || isText(card[field]), `${path}.${field}`, 'text');
+  }
+  checkTextList(card.tags, `${path}.tags`);
+  check(typeof card.archived === 'boolean', `${path}.archived`, 'true or false');
+  check(isTime(card.createdAt), `${path}.createdAt`, 'a time');
+  const { schedule } = card;
+  if (schedule !== undefined) {
+    check(isRecord(schedule), `${path}.schedule`, 'a record');
+    for (const field of SCHEDULE_FIELDS) {
+      check(isNumber((schedule as Fields)[field]), `${path}.schedule.${field}`, 'a number');
+    }
+  }
+  // Import merges by this key, so a card stored under another key would be duplicated later.
+  const key = cardKey(card as { id?: string; front: string });
+  check(card.key === key, `${path}.key`, JSON.stringify(key));
+}
+
+function checkDay(day: Fields, path: string): void {
+  check(isDayKey(day.day), `${path}.day`, 'a date (YYYY-MM-DD)');
+  checkTextList(day.reviews, `${path}.reviews`);
+  checkTextList(day.newCards, `${path}.newCards`);
+  check(isRecord(day.answered), `${path}.answered`, 'a record');
+  for (const [key, outcome] of Object.entries(day.answered as Fields)) {
+    check(isOutcome(outcome), `${path}.answered[${JSON.stringify(key)}]`, OUTCOME_LIST);
+  }
+  check(day.complete === undefined || day.complete === true, `${path}.complete`, 'true or nothing');
+}
+
+function checkLogEntry(entry: Fields, path: string): void {
+  check(isText(entry.cardKey), `${path}.cardKey`, 'text');
+  check(isDayKey(entry.day), `${path}.day`, 'a date (YYYY-MM-DD)');
+  check(isTime(entry.at), `${path}.at`, 'a time');
+  check(isOutcome(entry.outcome), `${path}.outcome`, OUTCOME_LIST);
+}
