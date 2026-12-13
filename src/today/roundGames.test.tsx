@@ -92,7 +92,13 @@ describe('checklist row labels', () => {
       cards,
       streak: 0,
     };
-    const props = { state, onStart: () => {}, onImport: () => {}, onRetry: () => {} };
+    const props = {
+      state,
+      onStart: () => {},
+      onImport: () => {},
+      onStats: () => {},
+      onRetry: () => {},
+    };
     const page = renderToString(<TodayView {...props} />).replace(/<button[\s\S]*?<\/button>/g, '');
     expect(page.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')).toContain(want);
   });

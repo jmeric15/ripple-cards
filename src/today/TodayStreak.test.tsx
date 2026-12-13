@@ -23,7 +23,13 @@ const ready = (keys: string[], record: DayRecord | undefined, streak: number): T
 });
 const html = (state: TodayState) =>
   renderToString(
-    <TodayView state={state} onStart={() => {}} onImport={() => {}} onRetry={() => {}} />,
+    <TodayView
+      state={state}
+      onStart={() => {}}
+      onImport={() => {}}
+      onStats={() => {}}
+      onRetry={() => {}}
+    />,
   );
 const shown = (markup: string) => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 // The plan's markup, allowing whitespace between the tags.

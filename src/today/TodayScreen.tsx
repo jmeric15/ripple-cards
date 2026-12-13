@@ -4,6 +4,7 @@ import { ProgressRing } from '../design/ProgressRing';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { ImportScreen, plural } from '../import/ImportScreen';
 import { nextLocalMidnight } from '../schedule/day';
+import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
 import { roundAt, todayRounds, type Game } from './rounds';
@@ -15,11 +16,12 @@ interface TodayViewProps {
   /** Called with the index of the round to start. */
   onStart: (index: number) => void;
   onImport: () => void;
+  onStats: () => void;
   onRetry: () => void;
 }
 
 /** The Today screen for a given state; `TodayScreen` supplies the state and actions. */
-export function TodayView({ state, onStart, onImport, onRetry }: TodayViewProps) {
+export function TodayView({ state, onStart, onImport, onStats, onRetry }: TodayViewProps) {
   if (!state) {
     return (
       <p class="muted" role="status">
@@ -48,6 +50,11 @@ export function TodayView({ state, onStart, onImport, onRetry }: TodayViewProps)
         onStart={onStart}
       />
       <p class="today-count">{plural(active, 'card')}</p>
+      {active > 0 && (
+        <button type="button" class="btn btn--secondary" onClick={onStats}>
+          Stats
+        </button>
+      )}
       <button type="button" class="btn btn--secondary" onClick={onImport}>
         Import cards
       </button>
@@ -189,14 +196,21 @@ export function trackToday(
   };
 }
 
-type Mode = { screen: 'today' } | { screen: 'import' } | { screen: 'round'; index: number };
+type Mode =
+  | { screen: 'today' }
+  | { screen: 'import' }
+  | { screen: 'stats' }
+  | { screen: 'round'; index: number };
 
 /**
  * What to show for `mode`. A round that no longer exists (a reload landed in the same render as
- * Start and left fewer rounds) shows the checklist.
+ * Start and left fewer rounds), or Stats without a loaded day, shows the checklist.
  */
 export function screenFor(mode: Mode, state: TodayState | undefined) {
   if (mode.screen === 'import') return { name: 'import' } as const;
+  if (mode.screen === 'stats' && state?.status === 'ready') {
+    return { name: 'stats', cards: state.cards, streak: state.streak } as const;
+  }
   const running = mode.screen === 'round' ? roundAt(state, mode.index) : undefined;
   if (mode.screen === 'round' && running) return { name: `round-${mode.index}`, running } as const;
   return { name: 'today' } as const;
@@ -209,10 +223,10 @@ export function TodayScreen() {
   const [attempt, setAttempt] = useState(0);
   const shown = screenFor(mode, state);
   const running = 'running' in shown ? shown.running : undefined;
-  // Drop a round request that fell back to the checklist, so a later reload with more rounds
-  // can't open that round unasked.
+  // Drop a round or Stats request that fell back to the checklist, so a later reload can't open
+  // it unasked.
   useEffect(() => {
-    if (mode.screen === 'round' && !running) setMode({ screen: 'today' });
+    if (mode.screen !== 'today' && shown.name === 'today') setMode({ screen: 'today' });
   }, [mode, shown.name]);
   // Only on the checklist: a round in progress keeps the day it started with.
   useEffect(
@@ -238,12 +252,21 @@ export function TodayScreen() {
     );
   } else if (shown.name === 'import') {
     screen = <ImportScreen onDone={backToToday} />;
+  } else if (shown.name === 'stats') {
+    screen = (
+      <StatsScreen
+        cards={shown.cards}
+        streak={shown.streak}
+        onBack={() => setMode({ screen: 'today' })}
+      />
+    );
   } else {
     screen = (
       <TodayView
         state={state}
         onStart={(index) => setMode({ screen: 'round', index })}
         onImport={() => setMode({ screen: 'import' })}
+        onStats={() => setMode({ screen: 'stats' })}
         onRetry={() => {
           setState(undefined);
           setAttempt((n) => n + 1);
