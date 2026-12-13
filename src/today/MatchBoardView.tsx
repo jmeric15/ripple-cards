@@ -39,13 +39,8 @@ export function MatchBoardView({
             onClick={() => onTap({ side, key: card.key })}
           >
             {side === 'front' ? card.front : card.back}
-            {done && (
-              <>
-                {' '}
-                <span aria-hidden="true">✓</span>
-                <span class="visually-hidden"> (matched)</span>
-              </>
-            )}
+            {done && <span aria-hidden="true"> ✓</span>}
+            {done && <span class="visually-hidden"> (matched)</span>}
           </button>
         );
       })}
