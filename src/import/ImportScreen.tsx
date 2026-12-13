@@ -2,7 +2,6 @@ import { useState } from 'preact/hooks';
 import type { Persistence } from '../storage/cards';
 import { isInstalledApp } from '../pwa/isInstalledApp';
 import { FilePicker } from '../design/FilePicker';
-import { BrowserTabNote } from '../pwa/BrowserTabNote';
 import { archiveMissing, describeError, importFile, type ImportState } from './importActions';
 import type { ImportResult } from './runImport';
 
@@ -24,13 +23,12 @@ interface ImportViewProps {
 
 /** The import screen for a given state; `ImportScreen` supplies the state and actions. */
 export function ImportView(props: ImportViewProps) {
-  const { installed, state, onDone } = props;
+  const { state, onDone } = props;
   return (
     <section class="import" aria-labelledby="import-title">
       <h2 id="import-title" data-focus="screen" tabIndex={-1}>
         Import cards
       </h2>
-      {!installed && state.status === 'idle' && <BrowserTabNote />}
       {state.status === 'idle' && <Picker {...props} />}
       {state.status === 'done' && <Report {...props} result={state.result} />}
       {state.status === 'error' && (
@@ -48,7 +46,7 @@ export function ImportView(props: ImportViewProps) {
   );
 }
 
-function Picker({ busy, onPick }: Pick<ImportViewProps, 'busy' | 'onPick'>) {
+function Picker({ installed, busy, onPick }: ImportViewProps) {
   return (
     <>
       <p class="muted">
@@ -60,6 +58,7 @@ function Picker({ busy, onPick }: Pick<ImportViewProps, 'busy' | 'onPick'>) {
         accept={ACCEPT}
         disabled={busy}
         onPick={onPick}
+        inBrowserTab={!installed}
       />
     </>
   );

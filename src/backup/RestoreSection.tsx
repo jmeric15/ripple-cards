@@ -1,6 +1,5 @@
 import { plural } from '../import/ImportScreen';
 import { FilePicker } from '../design/FilePicker';
-import { BrowserTabNote } from '../pwa/BrowserTabNote';
 import type { Backup } from './format';
 
 export type RestoreState =
@@ -33,15 +32,13 @@ const contents = ({ cards, days }: Backup) =>
 export function RestoreSection(props: RestoreSectionProps) {
   const { installed, restore, onCancelRestore } = props;
   const picker = (label: string) => (
-    <>
-      {!installed && <BrowserTabNote />}
-      <FilePicker
-        label={label}
-        accept=".json,application/json"
-        onPick={props.onPickBackup}
-        secondary
-      />
-    </>
+    <FilePicker
+      label={label}
+      accept=".json,application/json"
+      onPick={props.onPickBackup}
+      secondary
+      inBrowserTab={!installed}
+    />
   );
   switch (restore.status) {
     case 'idle':
