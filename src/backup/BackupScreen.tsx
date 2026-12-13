@@ -73,8 +73,6 @@ export function BackupView(props: BackupViewProps) {
   );
 }
 
-const IDLE: RestoreState = { status: 'idle' };
-
 // Builds the Save file on open, so a tap can share it before anything is awaited, and again after
 // a restore (`restores`), so Save never shares the data the restore replaced.
 export function BackupScreen({ onBack }: { onBack: () => void }) {
@@ -82,7 +80,7 @@ export function BackupScreen({ onBack }: { onBack: () => void }) {
   const [file, setFile] = useState<File>();
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<SaveResult>();
-  const [restore, setRestore] = useState<RestoreState>(IDLE);
+  const [restore, setRestore] = useState<RestoreState>({ status: 'idle' });
   const [restores, setRestores] = useState(0);
   useEffect(() => {
     let current = true;
@@ -150,7 +148,7 @@ export function BackupScreen({ onBack }: { onBack: () => void }) {
       restore={restore}
       onPickBackup={pickBackup}
       onReplace={replace}
-      onCancelRestore={() => setRestore(IDLE)}
+      onCancelRestore={() => setRestore({ status: 'idle' })}
     />
   );
 }

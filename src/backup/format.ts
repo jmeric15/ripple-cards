@@ -77,17 +77,16 @@ const OUTCOME_LIST = 'an outcome (wrong, slow, typo or right)';
 
 const isRecord = (value: unknown): value is Fields =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
-const isText = (value: unknown) => typeof value === 'string';
+const isText = (value: unknown): value is string => typeof value === 'string';
 const isNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
 const isTime = (value: unknown) =>
   isNumber(value) && (value as number) >= 0 && (value as number) <= MAX_TIME;
 // A real calendar day only: Safari can't parse 2025-02-30, and addDays would then throw.
-const isDayKey = (value: unknown) =>
-  isText(value) && DAY_KEY.test(value as string) && isRealDay(value as string);
-const isRealDay = (key: string) => {
-  const at = Date.parse(`${key}T00:00:00Z`);
-  return isTime(at) && new Date(at).toISOString().startsWith(key);
-};
+function isDayKey(value: unknown): boolean {
+  if (!isText(value) || !DAY_KEY.test(value)) return false;
+  const at = Date.parse(`${value}T00:00:00Z`);
+  return isTime(at) && new Date(at).toISOString().startsWith(value);
+}
 
 // What the scheduler (ts-fsrs) accepts: anything else throws or schedules the card out of reach.
 const SCHEDULE_FIELDS: [string, (value: number) => boolean, string][] = [
