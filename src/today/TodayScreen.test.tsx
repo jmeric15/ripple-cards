@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import type { TodayState } from './todayActions';
-import { TodayScreen, TodayView, watchToday } from './TodayScreen';
+import { screenFor, TodayScreen, TodayView, watchToday } from './TodayScreen';
 
 // Sources: plan.md Step 2 (TodayView states in check order, watchToday, TodayScreen, test list);
 // request.md "A day with nothing due or new counts as complete" and "The checklist resets at local
@@ -118,6 +118,13 @@ describe('TodayView', () => {
     expect(page.match(/\b\d+ cards?\b/g)).toEqual([count]);
   });
 
+  // review finding 4: a card answered and archived since leaves the ring's total and its done count
+  it('leaves an archived answered card out of the ring', () => {
+    const page = html(ready('a! b c', day('a b c', { a: 'right' })));
+    expect(page).toContain('aria-label="0 of 2"');
+    expect(shown(page)).toContain('Round 1 — 2 left');
+  });
+
   // plan Step 2: the one "Import cards" button in every ready state, calling onImport
   it.each([
     ['no cards', ready('')],
@@ -193,6 +200,22 @@ describe('watchToday', () => {
     vi.advanceTimersByTime(2 * DAY_MS);
     expect(onReload).not.toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('screenFor', () => {
+  // 9 cards → rounds a–e and f–i (plan Step 1)
+  const NINE = ready('a b c d e f g h i', day('a b c d e f g h i'));
+
+  // plan Step 1: "TodayScreen falls back to the checklist when [roundAt is] undefined"
+  it.each([
+    ['the checklist', { screen: 'today' } as const, NINE, 'today'],
+    ['import', { screen: 'import' } as const, NINE, 'import'],
+    ['round 2 of 2', { screen: 'round', index: 1 } as const, NINE, 'round-1'],
+    ['a round past the last', { screen: 'round', index: 2 } as const, NINE, 'today'],
+    ['a round while loading', { screen: 'round', index: 0 } as const, undefined, 'today'],
+  ])('%s → %s', (_, mode, state, name) => {
+    expect(screenFor(mode, state).name).toBe(name);
   });
 });
 

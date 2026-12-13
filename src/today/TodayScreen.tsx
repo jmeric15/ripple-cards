@@ -159,23 +159,33 @@ export function trackToday(
 
 type Mode = { screen: 'today' } | { screen: 'import' } | { screen: 'round'; index: number };
 
+/**
+ * What to show for `mode`. A round that no longer exists (a reload landed in the same render as
+ * Start and left fewer rounds) shows the checklist.
+ */
+export function screenFor(mode: Mode, state: TodayState | undefined) {
+  if (mode.screen === 'import') return { name: 'import' } as const;
+  const running = mode.screen === 'round' ? roundAt(state, mode.index) : undefined;
+  if (mode.screen === 'round' && running) return { name: `round-${mode.index}`, running } as const;
+  return { name: 'today' } as const;
+}
+
 /** Today's checklist, its flip-card round and the import screen, wired to the database. */
 export function TodayScreen() {
   const [mode, setMode] = useState<Mode>({ screen: 'today' });
   const [state, setState] = useState<TodayState>();
   const [attempt, setAttempt] = useState(0);
-  const running = mode.screen === 'round' ? roundAt(state, mode.index) : undefined;
-  // A round that no longer exists (a reload landed just after Start) shows the checklist instead.
-  const screenName =
-    mode.screen === 'round' && running
-      ? `round-${mode.index}`
-      : mode.screen === 'import'
-        ? 'import'
-        : 'today';
+  const shown = screenFor(mode, state);
+  const running = 'running' in shown ? shown.running : undefined;
+  // Drop a round request that fell back to the checklist, so a later reload with more rounds
+  // can't open that round unasked.
+  useEffect(() => {
+    if (mode.screen === 'round' && !running) setMode({ screen: 'today' });
+  }, [mode, shown.name]);
   // Only on the checklist: a round in progress keeps the day it started with.
   useEffect(
-    () => (screenName === 'today' ? trackToday(setState) : undefined),
-    [screenName, attempt],
+    () => (shown.name === 'today' ? trackToday(setState) : undefined),
+    [shown.name, attempt],
   );
   // Cleared so a Start tapped before the reload lands can't reuse answers from before the round.
   const backToToday = () => {
@@ -186,7 +196,7 @@ export function TodayScreen() {
   let screen;
   if (running) {
     screen = <FlipRound day={running.day} live={running.round.cards} onExit={backToToday} />;
-  } else if (screenName === 'import') {
+  } else if (shown.name === 'import') {
     screen = <ImportScreen onDone={backToToday} />;
   } else {
     screen = (
@@ -201,5 +211,5 @@ export function TodayScreen() {
       />
     );
   }
-  return <ScreenTransition screenKey={screenName}>{screen}</ScreenTransition>;
+  return <ScreenTransition screenKey={shown.name}>{screen}</ScreenTransition>;
 }
