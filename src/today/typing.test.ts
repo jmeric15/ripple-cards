@@ -13,7 +13,7 @@ describe('normaliseTyped', () => {
     ['punctuation', "Don't!", 'dont'],
     ['inner and outer spacing', '  big \t  dog ', 'big dog'],
     ['a symbol is kept, not dropped as punctuation', '€', '€'],
-    ['Cyrillic й folds to и (plan: pinned for PR 13)', 'мой', 'мои'],
+    ['Cyrillic й stays a letter (PR 13 plan: separate letter in Russian)', 'мой', 'мой'],
     ['Japanese voicing survives (U+3099 is outside U+0300–U+036F)', 'が', 'が'],
     ['Korean recomposes to 3 syllables (NFC)', '한국어', '한국어'],
   ])('%s: %j → %j', (_, input, want) => {
@@ -74,7 +74,7 @@ describe('checkTyped', () => {
     // non-Latin and symbols (plan Step 1's stated outcomes)
     ['か', 'が', 'wrong'],
     ['कताब', 'किताब', 'typo'], // 5 code points, distance 1
-    ['мои', 'мой', 'right'], // pinned fold
+    ['мои', 'мой', 'wrong'], // й is its own letter (PR 13), 3 letters: no typo allowance
     ['λεξη', 'λέξη', 'right'],
     ['한국오', '한국어', 'wrong'], // 3 characters after NFC
     ['€', '€', 'right'],
