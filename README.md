@@ -81,6 +81,10 @@ iOS can clear a web app's data, so save a backup now and then: **Backup** on Tod
 can't share the file download it instead. The file (`ripple-backup-<date>.ripple.json`) holds
 every card, day and answer. After 14 days without a backup, Today shows a reminder.
 
+To restore, open **Backup** (or **Restore a backup** on an empty Today) in the Home Screen app and
+choose **Restore from a backup**. Ripple checks the file, shows what it holds next to what the
+phone holds now, and replaces everything only after you tap **Replace everything**.
+
 ## Offline and updates
 
 Ripple is an installable web app. On the first visit a service worker caches every file of the

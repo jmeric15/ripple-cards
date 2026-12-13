@@ -35,6 +35,10 @@ const RATINGS: Record<Outcome, Grade> = {
   right: Rating.Good,
 };
 
+/** Whether `value` is one of the outcomes, e.g. when reading a backup file. */
+export const isOutcome = (value: unknown): value is Outcome =>
+  typeof value === 'string' && Object.hasOwn(RATINGS, value);
+
 // 90% retention; short-term steps off so every rating schedules whole days; fuzz off so the same
 // answers always give the same dates. ts-fsrs's newer `defineScheduler` API defaults to FSRS-7.
 const scheduler = fsrs(

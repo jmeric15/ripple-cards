@@ -78,6 +78,11 @@ export function TodayView(props: TodayViewProps) {
           </button>
         </>
       )}
+      {active === 0 && (
+        <button type="button" class="btn btn--secondary" onClick={onBackup}>
+          Restore a backup
+        </button>
+      )}
       <button type="button" class="btn btn--secondary" onClick={onImport}>
         Import cards
       </button>
@@ -278,7 +283,7 @@ export function TodayScreen() {
   } else if (shown.name === 'import') {
     screen = <ImportScreen onDone={backToToday} />;
   } else if (shown.name === 'backup') {
-    screen = <BackupScreen onBack={() => setMode({ screen: 'today' })} />;
+    screen = <BackupScreen onBack={backToToday} />;
   } else if (shown.name === 'stats') {
     screen = (
       <StatsScreen

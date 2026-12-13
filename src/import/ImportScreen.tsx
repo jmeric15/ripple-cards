@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { TargetedEvent } from 'preact';
 import type { Persistence } from '../storage/cards';
 import { isInstalledApp } from '../pwa/isInstalledApp';
+import { NotInstalled } from '../pwa/NotInstalled';
 import { archiveMissing, describeError, importFile, type ImportState } from './importActions';
 import type { ImportResult } from './runImport';
 
@@ -26,7 +27,7 @@ export function ImportView(props: ImportViewProps) {
   return (
     <section class="import" aria-labelledby="import-title">
       <h2 id="import-title">Import cards</h2>
-      {!installed && <NotInstalled />}
+      {!installed && <NotInstalled what="cards imported here" verb="import" />}
       {installed && state.status === 'idle' && <Picker {...props} />}
       {installed && state.status === 'done' && <Report {...props} result={state.result} />}
       {installed && state.status === 'error' && (
@@ -41,17 +42,6 @@ export function ImportView(props: ImportViewProps) {
         Done
       </button>
     </section>
-  );
-}
-
-function NotInstalled() {
-  return (
-    <div class="card">
-      <p>
-        Safari and the Home Screen app keep separate storage, so cards imported here wouldn't appear
-        in the app. Add Ripple to your Home Screen and import there.
-      </p>
-    </div>
   );
 }
 
