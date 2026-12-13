@@ -1,0 +1,126 @@
+import type { Outcome } from '../schedule/scheduler';
+import type { StoredCard } from '../storage/db';
+import { sameKey, seededRandom, shuffle } from './choice';
+import { answer, type Session } from './session';
+
+/** The most pairs on one board; the project plan asks for 4–5. */
+export const BOARD_MAX = 5;
+/** The fewest pairs on a board, and so the fewest cards a matching round needs. */
+export const MATCH_MIN = 4;
+
+export interface Tile {
+  side: 'front' | 'back';
+  key: string;
+}
+
+/** One board in play: its card keys, the cards matched so far, and the tile waiting for a partner. */
+export interface MatchStep {
+  board: string[];
+  matched: string[];
+  selected?: Tile;
+  last?: 'match' | 'miss';
+}
+
+/** A tap's effect: the new step, plus a first try to save, or a card to ask at the end instead. */
+export type TapResult =
+  | { step: MatchStep }
+  | { step: MatchStep; answer: { key: string; outcome: Outcome } }
+  | { step: MatchStep; defer: string };
+
+/** The runner's state while a matching round plays; `deferred` cards wait for the flip-card end. */
+export interface RunnerState {
+  session: Session;
+  step: MatchStep;
+  deferred: string[];
+}
+
+const firstPass = (session: Session, key: string) =>
+  session.pending.some((item) => item.card.key === key && !item.reask);
+
+/**
+ * The next board: up to BOARD_MAX first-pass cards not deferred, topped up to MATCH_MIN with the
+ * round's other cards (done ones, then ones awaiting a re-ask), which match but never score.
+ * Empty when no such first-pass card is left.
+ */
+export function nextBoard(
+  session: Session,
+  roundCards: StoredCard[],
+  deferred: string[],
+): string[] {
+  const scoring = session.pending
+    .filter((item) => !item.reask && !deferred.includes(item.card.key))
+    .map((item) => item.card.key)
+    .slice(0, BOARD_MAX);
+  if (scoring.length === 0 || scoring.length >= MATCH_MIN) return scoring;
+  const pending = new Set(session.pending.map((item) => item.card.key));
+  const reasked = new Set(
+    session.pending.filter((item) => item.reask).map((item) => item.card.key),
+  );
+  const keys = roundCards.map((card) => card.key);
+  const done = keys.filter((key) => !pending.has(key));
+  const awaiting = keys.filter((key) => reasked.has(key));
+  return [...scoring, ...done, ...awaiting].slice(0, MATCH_MIN);
+}
+
+/** The back column's order: shuffled, but the same on every render of this board today. */
+export function backOrder(board: string[], dayKey: string): string[] {
+  return shuffle(board, seededRandom(`${dayKey}|${board.join(' ')}`));
+}
+
+/** Every pair on the board is matched. */
+export const boardDone = (step: MatchStep) => step.board.every((key) => step.matched.includes(key));
+
+/**
+ * Taps a tile. A tap on the other side from the selected tile is an attempt for the front's card:
+ * its first try is saved at once (right or wrong), later tries don't count, and a forced pair
+ * (every open back would match) is asked at the end as a flip card rather than scored free.
+ */
+export function tapTile(
+  step: MatchStep,
+  session: Session,
+  cards: StoredCard[],
+  tile: Tile,
+): TapResult {
+  if (step.matched.includes(tile.key)) return { step };
+  const { selected } = step;
+  if (!selected || selected.side === tile.side) {
+    const again = selected?.key === tile.key;
+    return { step: { ...step, selected: again ? undefined : tile } };
+  }
+  const [front, back] = tile.side === 'front' ? [tile.key, selected.key] : [selected.key, tile.key];
+  const backOf = (key: string) => sameKey(cards.find((card) => card.key === key)?.back ?? '');
+  const scores = firstPass(session, front);
+  if (backOf(back) !== backOf(front)) {
+    const missed: MatchStep = { ...step, selected: undefined, last: 'miss' };
+    return scores ? { step: missed, answer: { key: front, outcome: 'wrong' } } : { step: missed };
+  }
+  const open = step.board.filter((key) => !step.matched.includes(key));
+  const forced = open.every((key) => backOf(key) === backOf(front));
+  const matched: MatchStep = {
+    ...step,
+    selected: undefined,
+    last: 'match',
+    matched: [...step.matched, front],
+  };
+  if (!scores) return { step: matched };
+  return forced
+    ? { step: matched, defer: front }
+    : { step: matched, answer: { key: front, outcome: 'right' } };
+}
+
+/** The runner's state after a tap; an answer applies only once it has saved. */
+export function applyTapResult(
+  state: RunnerState,
+  result: TapResult,
+  saved?: boolean,
+): RunnerState {
+  if ('answer' in result) {
+    if (!saved) return state;
+    const { key, outcome } = result.answer;
+    return { ...state, step: result.step, session: answer(state.session, outcome, key).session };
+  }
+  if ('defer' in result) {
+    return { ...state, step: result.step, deferred: [...state.deferred, result.defer] };
+  }
+  return { ...state, step: result.step };
+}
