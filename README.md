@@ -38,6 +38,18 @@ WCAG contrast minimums in both modes.
 Type uses `ui-rounded`, which is SF Pro Rounded on iPhone, so there is no web font to download.
 Animations stop when the phone's Reduce Motion setting is on.
 
+## Today
+
+The first time Ripple opens each day (local midnight to midnight), it fixes that day's queue:
+every card due today, then up to 10 new cards in import order (none on a day with a big review
+backlog). Cards imported later that day wait until tomorrow, so a finished checklist stays
+finished; the one exception is a first import into an empty app, which gets today's new cards.
+
+The checklist has one round of flip cards. "Knew it" and "Didn't know" set each card's next review
+date; only the first answer of the day counts. A missed card is asked once more at the end of the
+round, without changing its schedule. Left open, the app moves to the new day at midnight, or when
+it comes back to the foreground.
+
 ## Offline and updates
 
 Ripple is an installable web app. On the first visit a service worker caches every file of the

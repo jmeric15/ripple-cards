@@ -4,7 +4,7 @@ import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDb } from '../storage/connection';
 import { getAllCards } from '../storage/db';
-import { archiveMissing, countCards, importFile } from './importActions';
+import { archiveMissing, importFile } from './importActions';
 
 // Sources: plan.md Step 3 (importActions rules and test list); project-plan PR 5
 // (`navigator.storage.persist()` on first import; missing cards offered for archiving).
@@ -76,13 +76,11 @@ describe('importFile', () => {
   });
 });
 
-describe('archiveMissing and countCards', () => {
-  // plan Step 3: archive archives exactly the missing keys and returns N; countCards counts
-  // active cards (excludes archived)
-  it('archives exactly the missing cards, and the count drops to the active ones', async () => {
+describe('archiveMissing', () => {
+  // plan Step 3: archive archives exactly the missing keys and returns N
+  it('archives exactly the missing cards', async () => {
     const storage = fakeStorage(true).storage;
     await importFile(THREE, NOW, true, storage);
-    expect(await countCards()).toBe(3);
     const { state } = await importFile(csv('hola,hello\n'), NOW + 1, true, storage);
     const missing = state.status === 'done' ? (state.result.summary?.missing ?? []) : [];
     expect(missing.map((c) => c.front).sort()).toEqual(['adiós', 'gato']);
@@ -94,12 +92,5 @@ describe('archiveMissing and countCards', () => {
         .map((c) => c.front)
         .sort(),
     ).toEqual(['adiós', 'gato']);
-    expect(await countCards()).toBe(1);
-  });
-
-  // plan Step 3: countCards is null if the database can't be opened
-  it('counts null when the database cannot be opened', async () => {
-    failOpen();
-    expect(await countCards()).toBeNull();
   });
 });
