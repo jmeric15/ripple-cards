@@ -41,9 +41,10 @@ Animations stop when the phone's Reduce Motion setting is on.
 ## Today
 
 The first time Ripple opens each day (local midnight to midnight), it fixes that day's queue:
-every card due today, then up to 10 new cards (see Settings) in import order (none on a day with a big review
-backlog). Cards imported later that day wait until tomorrow, so a finished checklist stays
-finished; the one exception is a first import into an empty app, which gets today's new cards.
+every card due today, then up to the day's number of new cards (10 unless changed in Settings)
+in import order (none on a day with a big review backlog). Cards imported later that day wait
+until tomorrow, so a finished checklist stays finished; the one exception is a first import into
+an empty app, which gets today's new cards.
 
 The checklist splits the queue into rounds of up to 8 cards (sizes within one of each other: 9
 cards make 5 + 4), started in any order. Rounds take turns between three games, and the first round's

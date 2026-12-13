@@ -44,6 +44,6 @@ export function saveSettings(settings: Settings, store?: KeyValueStore): void {
   try {
     (store ?? localStorage).setItem(KEY, JSON.stringify(settings));
   } catch {
-    // The screen still shows the choice; it just won't survive a reload.
+    // Not saved: the rest of the app reads storage, so the choice is lost once Settings closes.
   }
 }

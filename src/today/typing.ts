@@ -11,7 +11,6 @@ export const TYPO_MIN_LENGTH = 5;
 export function normaliseTyped(text: string, accentsMustMatch = false): string {
   const nfc = text.normalize('NFC');
   return (accentsMustMatch ? nfc : stripAccents(nfc))
-    .normalize('NFC')
     .toLowerCase()
     .replace(/\p{P}/gu, '')
     .replace(/\s+/g, ' ')
@@ -21,7 +20,9 @@ export function normaliseTyped(text: string, accentsMustMatch = false): string {
 // Per character, after NFC, so precomposed й/Й are skipped while a stress mark on и (no
 // precomposed form, so a separate character) is still removed. No regex lookbehind: iOS < 16.4.
 const stripAccents = (nfc: string) =>
-  nfc.replace(/[^йЙ]/gu, (char) => char.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+  nfc
+    .replace(/[^йЙ]/gu, (char) => char.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
+    .normalize('NFC'); // recompose what the strip left decomposed (e.g. Hangul)
 
 /** Optimal-string-alignment distance by code point: inserts, deletes, substitutions, adjacent swaps. */
 export function editDistance(a: string, b: string): number {
