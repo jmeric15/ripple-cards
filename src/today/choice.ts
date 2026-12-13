@@ -28,10 +28,8 @@ export function backPool(cards: StoredCard[]): string[] {
   return [...byKey.values()];
 }
 
-export type Game = 'choice' | 'flip';
-
 /** Multiple choice needs a deck with CHOICE_COUNT distinct backs; with fewer, every card flips. */
-export function gameFor(pool: string[]): Game {
+export function gameFor(pool: string[]): 'choice' | 'flip' {
   return pool.length >= CHOICE_COUNT ? 'choice' : 'flip';
 }
 

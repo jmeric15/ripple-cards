@@ -1,5 +1,5 @@
 import { queueKeys, type DayRecord, type StoredCard } from '../storage/db';
-import { backPool } from './choice';
+import { backPool, gameFor } from './choice';
 import { liveCards, todayProgress } from './session';
 import type { TodayState } from './todayActions';
 
@@ -21,8 +21,18 @@ export function cutRounds<T>(items: T[]): T[][] {
   return rounds;
 }
 
+export type Game = 'choice' | 'flip' | 'typing';
+
+/** The games a deck plays, alternating round by round; multiple choice needs 4 distinct backs. */
+export function deckGames(pool: string[]): Game[] {
+  return [gameFor(pool), 'typing'];
+}
+
+const DAY_MS = 86_400_000;
+
 export interface TodayRound {
   cards: StoredCard[];
+  game: Game;
   done: number;
   total: number;
   complete: boolean;
@@ -31,13 +41,20 @@ export interface TodayRound {
 /**
  * Today's rounds. Cut from the stored queue, not from the live cards, so each round keeps its
  * cards all day: a card archived or re-keyed since leaves only its own round, and a round left
- * with no cards is dropped.
+ * with no cards is dropped. Each round's game comes from its place in the cut, so dropping a
+ * round doesn't change the others'.
  */
 export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
+  const games = deckGames(backPool(cards));
+  // Shifted by the day, so a one-round day doesn't always play the same game.
+  const dayNumber = Math.round(Date.parse(`${day.day}T00:00:00Z`) / DAY_MS);
   return cutRounds(queueKeys(day))
-    .map((keys) => liveCards(keys, cards))
-    .filter((live) => live.length > 0)
-    .map((live) => ({ cards: live, ...todayProgress(day, live) }));
+    .map((keys, i) => ({
+      live: liveCards(keys, cards),
+      game: games[(i + dayNumber) % games.length],
+    }))
+    .filter(({ live }) => live.length > 0)
+    .map(({ live, game }) => ({ cards: live, game, ...todayProgress(day, live) }));
 }
 
 /**
