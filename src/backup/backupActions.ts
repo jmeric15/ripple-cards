@@ -1,4 +1,6 @@
+import { requestPersistence } from '../storage/cards';
 import { getDb } from '../storage/connection';
+import { commitWrites, writeTransaction } from '../storage/db';
 import { describeError } from '../import/importActions';
 import {
   BACKUP_FORMAT,
@@ -9,6 +11,7 @@ import {
   type Backup,
   type ParsedBackup,
 } from './format';
+import { readLastBackupAt, recordBackup, type KeyValueStore } from './lastBackup';
 
 /**
  * A snapshot of every card, day and review-log entry, read in one transaction so it's
@@ -39,4 +42,41 @@ export async function readBackupFile(file: File): Promise<ParsedBackup> {
   } catch (error) {
     return { ok: false, message: describeError('read the file', error) };
   }
+}
+
+/** Replaces every card, day and log entry with the backup's, all or nothing. */
+export async function restoreBackup({ cards, days, reviewLog }: Backup): Promise<void> {
+  const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
+  const [cardStore, dayStore, logStore] = [
+    tx.objectStore('cards'),
+    tx.objectStore('days'),
+    tx.objectStore('reviewLog'),
+  ];
+  await commitWrites(tx, [
+    () => cardStore.clear(),
+    () => dayStore.clear(),
+    () => logStore.clear(),
+    ...cards.map((card) => () => cardStore.put(card)),
+    ...days.map((day) => () => dayStore.put(day)),
+    ...reviewLog.map((entry) => () => logStore.add(entry)), // in file order
+  ]);
+}
+
+interface RestoreDeps {
+  now: number;
+  store?: KeyValueStore;
+  storage?: StorageManager;
+}
+
+/**
+ * Restores `backup`, then counts it as the last backup (a copy of exactly this data exists as of
+ * its time, clamped to `now` against a clock that ran ahead) unless a later one is recorded, and
+ * asks the browser to keep the data. Rejects, with nothing changed or recorded, if the restore fails.
+ */
+export async function applyRestore(backup: Backup, { now, store, storage }: RestoreDeps) {
+  await restoreBackup(backup);
+  const copiedAt = Math.min(backup.exportedAt, now);
+  if (copiedAt > (readLastBackupAt(store) ?? -1)) recordBackup(copiedAt, store);
+  // The data is restored by now; a failed request mustn't report the restore as failed.
+  await requestPersistence(storage).catch(() => undefined);
 }
