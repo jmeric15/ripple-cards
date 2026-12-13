@@ -19,8 +19,7 @@ export interface StoredCard {
 
 /** One local day's practice: its queue, fixed when first built, and each card's first result. */
 export interface DayRecord {
-  /** `localDayKey` of the day (YYYY-MM-DD). */
-  day: string;
+  day: string; // localDayKey: YYYY-MM-DD
   reviews: string[];
   newCards: string[];
   /** Card key → the first outcome that day; later answers don't change it. */
@@ -31,8 +30,7 @@ export interface DayRecord {
 export interface ReviewEntry {
   cardKey: string;
   day: string;
-  /** Epoch milliseconds. */
-  at: number;
+  at: number; // epoch ms
   outcome: Outcome;
 }
 
@@ -48,8 +46,7 @@ interface RippleSchema extends DBSchema {
 export type RippleDb = IDBPDatabase<RippleSchema>;
 
 const DB_NAME = 'ripple';
-// Only ever goes up: a phone already on version N can't open the database as N - 1, so roll back
-// with a forward fix, never by reverting a bump.
+// Only goes up: a phone on version N can't open N - 1, so roll back by a fix, never a revert.
 const DB_VERSION = 2;
 
 /** Opens (creating or upgrading) the app's database. Later versions add stores in `upgrade`. */
@@ -79,11 +76,8 @@ export function writeTransaction<const Names extends ArrayLike<StoreNames<Ripple
   return tx;
 }
 
-/**
- * Starts `writes` in `tx` and waits for it to commit, all or nothing. A write that throws
- * synchronously (e.g. DataCloneError) doesn't abort the writes before it, so this aborts the
- * transaction and rethrows.
- */
+/** Runs `writes` in `tx` and awaits the commit, all or nothing: a write that throws synchronously
+ * (e.g. DataCloneError) doesn't abort the ones before it, so this aborts `tx` and rethrows. */
 export async function commitWrites(
   tx: { abort(): void; done: Promise<void> },
   writes: (() => Promise<unknown>)[],

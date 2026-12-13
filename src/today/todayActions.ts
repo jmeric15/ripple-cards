@@ -18,10 +18,9 @@ export type TodayState =
 export type AnswerResult = { ok: true; day: DayRecord } | { ok: false; message: string };
 
 /**
- * Today's record and every stored card. The first open of a day with an active card builds the
- * day's queue and stores it; later opens that day reuse it, so imports don't change a started
- * day. With no active card there is no record yet (an import later that day still gets today's new
- * cards). Never throws: failures become the error state.
+ * Today's record and every stored card. The first open of a day with an active card stores its
+ * queue, and later imports don't change it; with none there's no record yet, so a first import
+ * still gets today's new cards. Never throws: failures become the error state.
  */
 export async function loadToday(now: number): Promise<TodayState> {
   try {
@@ -45,10 +44,8 @@ export async function loadToday(now: number): Promise<TodayState> {
 }
 
 /**
- * Saves the first answer of the day for a card in that day's queue: its new schedule, a review-log
- * entry and the day's `answered`, all or nothing. A later answer that day, or a card re-keyed since
- * the queue was built, writes nothing. Never throws: failures, and a key not in the day's queue,
- * become `{ ok: false }`.
+ * Saves a card's first answer of the day (schedule, log entry, `answered`), all or nothing; a later
+ * answer, or a card re-keyed since, writes nothing. Never throws: failures become `{ ok: false }`.
  */
 export async function recordAnswer(
   dayKey: string,
