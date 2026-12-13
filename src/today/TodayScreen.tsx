@@ -3,6 +3,12 @@ import { Pip } from '../design/Pip';
 import { ProgressRing } from '../design/ProgressRing';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { ImportScreen, plural } from '../import/ImportScreen';
+import { BackupScreen } from '../backup/BackupScreen';
+import {
+  BACKUP_REMINDER_DAYS,
+  backupDue as isBackupDue,
+  readLastBackupAt,
+} from '../backup/lastBackup';
 import { nextLocalMidnight } from '../schedule/day';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
@@ -18,10 +24,14 @@ interface TodayViewProps {
   onImport: () => void;
   onStats: () => void;
   onRetry: () => void;
+  /** No backup for BACKUP_REMINDER_DAYS: show the reminder. */
+  backupDue: boolean;
+  onBackup: () => void;
 }
 
 /** The Today screen for a given state; `TodayScreen` supplies the state and actions. */
-export function TodayView({ state, onStart, onImport, onStats, onRetry }: TodayViewProps) {
+export function TodayView(props: TodayViewProps) {
+  const { state, onStart, onImport, onStats, onRetry, backupDue, onBackup } = props;
   if (!state) {
     return (
       <p class="muted" role="status">
@@ -49,11 +59,24 @@ export function TodayView({ state, onStart, onImport, onStats, onRetry }: TodayV
         streak={state.streak}
         onStart={onStart}
       />
+      {backupDue && (
+        <div class="card" role="note">
+          <p>{`No backup in ${BACKUP_REMINDER_DAYS} days. iOS can clear app data, so save a copy.`}</p>
+          <button type="button" class="btn" onClick={onBackup}>
+            Back up now
+          </button>
+        </div>
+      )}
       <p class="today-count">{plural(active, 'card')}</p>
       {active > 0 && (
-        <button type="button" class="btn btn--secondary" onClick={onStats}>
-          Stats
-        </button>
+        <>
+          <button type="button" class="btn btn--secondary" onClick={onStats}>
+            Stats
+          </button>
+          <button type="button" class="btn btn--secondary" onClick={onBackup}>
+            Backup
+          </button>
+        </>
       )}
       <button type="button" class="btn btn--secondary" onClick={onImport}>
         Import cards
@@ -200,17 +223,19 @@ type Mode =
   | { screen: 'today' }
   | { screen: 'import' }
   | { screen: 'stats' }
+  | { screen: 'backup' }
   | { screen: 'round'; index: number };
 
 /**
  * What to show for `mode`. A round that no longer exists (a reload landed in the same render as
- * Start and left fewer rounds), or Stats without a loaded day, shows the checklist.
+ * Start and left fewer rounds), or Stats or Backup without a loaded day, shows the checklist.
  */
 export function screenFor(mode: Mode, state: TodayState | undefined) {
   if (mode.screen === 'import') return { name: 'import' } as const;
   if (mode.screen === 'stats' && state?.status === 'ready') {
     return { name: 'stats', cards: state.cards, streak: state.streak } as const;
   }
+  if (mode.screen === 'backup' && state?.status === 'ready') return { name: 'backup' } as const;
   const running = mode.screen === 'round' ? roundAt(state, mode.index) : undefined;
   if (mode.screen === 'round' && running) return { name: `round-${mode.index}`, running } as const;
   return { name: 'today' } as const;
@@ -223,7 +248,7 @@ export function TodayScreen() {
   const [attempt, setAttempt] = useState(0);
   const shown = screenFor(mode, state);
   const running = 'running' in shown ? shown.running : undefined;
-  // Drop a round or Stats request that fell back to the checklist, so a later reload can't open
+  // Drop a round, Stats or Backup request that fell back to the checklist, so a later reload can't open
   // it unasked.
   useEffect(() => {
     if (mode.screen !== 'today' && shown.name === 'today') setMode({ screen: 'today' });
@@ -252,6 +277,8 @@ export function TodayScreen() {
     );
   } else if (shown.name === 'import') {
     screen = <ImportScreen onDone={backToToday} />;
+  } else if (shown.name === 'backup') {
+    screen = <BackupScreen onBack={() => setMode({ screen: 'today' })} />;
   } else if (shown.name === 'stats') {
     screen = (
       <StatsScreen
@@ -267,6 +294,11 @@ export function TodayScreen() {
         onStart={(index) => setMode({ screen: 'round', index })}
         onImport={() => setMode({ screen: 'import' })}
         onStats={() => setMode({ screen: 'stats' })}
+        onBackup={() => setMode({ screen: 'backup' })}
+        // Read on every render, so coming back from a saved backup clears the reminder.
+        backupDue={
+          state?.status === 'ready' && isBackupDue(readLastBackupAt(), state.cards, Date.now())
+        }
         onRetry={() => {
           setState(undefined);
           setAttempt((n) => n + 1);

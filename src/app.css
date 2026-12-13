@@ -36,9 +36,10 @@ main {
   flex: 1;
 }
 
-/* The Today screen (Pip, progress, the checklist, the card count and import) and Stats. */
+/* The Today screen (Pip, progress, the checklist, the card count and import), Stats and Backup. */
 .today,
-.stats {
+.stats,
+.backup {
   display: flex;
   flex-direction: column;
   align-items: center;

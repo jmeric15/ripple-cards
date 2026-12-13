@@ -145,6 +145,8 @@ describe('Today wiring', () => {
         onImport={() => {}}
         onRetry={() => {}}
         onStats={() => {}}
+        backupDue={false}
+        onBackup={() => {}}
       />,
     );
   const statsButton =

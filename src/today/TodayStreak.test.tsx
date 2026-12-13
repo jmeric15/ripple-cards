@@ -28,6 +28,8 @@ const html = (state: TodayState) =>
       onStart={() => {}}
       onImport={() => {}}
       onStats={() => {}}
+      backupDue={false}
+      onBackup={() => {}}
       onRetry={() => {}}
     />,
   );

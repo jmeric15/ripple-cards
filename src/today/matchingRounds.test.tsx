@@ -55,6 +55,8 @@ describe('TodayRound.game with matching', () => {
       onStart: () => {},
       onImport: () => {},
       onStats: () => {},
+      backupDue: false,
+      onBackup: () => {},
       onRetry: () => {},
     };
     const page = renderToString(<TodayView {...props} />).replace(/<button[\s\S]*?<\/button>/g, '');

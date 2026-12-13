@@ -97,6 +97,8 @@ describe('checklist row labels', () => {
       onStart: () => {},
       onImport: () => {},
       onStats: () => {},
+      backupDue: false,
+      onBackup: () => {},
       onRetry: () => {},
     };
     const page = renderToString(<TodayView {...props} />).replace(/<button[\s\S]*?<\/button>/g, '');

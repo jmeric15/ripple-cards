@@ -74,6 +74,13 @@ Slow and one-slip answers count as right. It also counts cards by state: new, le
 interval under 21 days) or mature (21 days or more). Below that are the reviews due on each of
 the next 7 days, and a heatmap of answers per day over the last 12 weeks.
 
+## Backup
+
+iOS can clear a web app's data, so save a backup now and then: **Backup** on Today, then
+**Save a backup**. On iPhone this opens the share sheet (choose Save to Files); browsers that
+can't share the file download it instead. The file (`ripple-backup-<date>.ripple.json`) holds
+every card, day and answer. After 14 days without a backup, Today shows a reminder.
+
 ## Offline and updates
 
 Ripple is an installable web app. On the first visit a service worker caches every file of the
