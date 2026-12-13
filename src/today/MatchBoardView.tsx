@@ -1,5 +1,5 @@
 import type { StoredCard } from '../storage/db';
-import type { MatchStep, Tile } from './matching';
+import { boardDone, type MatchStep, type Tile } from './matching';
 
 interface MatchBoardViewProps {
   fronts: StoredCard[];
@@ -8,6 +8,8 @@ interface MatchBoardViewProps {
   matched: string[];
   selected?: Tile;
   last?: MatchStep['last'];
+  /** Another board follows (else the button continues to the flip-card end). */
+  more?: boolean;
   onTap: (tile: Tile) => void;
   onNext: () => void;
 }
@@ -21,6 +23,7 @@ export function MatchBoardView({
   matched,
   selected,
   last,
+  more = true,
   onTap,
   onNext,
 }: MatchBoardViewProps) {
@@ -34,7 +37,8 @@ export function MatchBoardView({
             type="button"
             class={`match__tile${done ? ' match__tile--done' : ''}`}
             aria-pressed={selected?.side === side && selected.key === card.key}
-            disabled={done}
+            // aria-disabled, not disabled: a disabled button drops keyboard and VoiceOver focus.
+            aria-disabled={done}
             onClick={() => onTap({ side, key: card.key })}
           >
             {side === 'front' ? card.front : card.back}
@@ -59,9 +63,9 @@ export function MatchBoardView({
       </div>
       {/* Always present, so iOS announces the line when it changes. */}
       <p role="status">{last ? STATUS[last] : ''}</p>
-      {fronts.every((card) => matched.includes(card.key)) && (
+      {boardDone({ board: fronts.map((card) => card.key), matched }) && (
         <button type="button" class="btn" onClick={onNext}>
-          Next board
+          {more ? 'Next board' : 'Continue'}
         </button>
       )}
     </div>

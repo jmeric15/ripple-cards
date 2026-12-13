@@ -68,12 +68,13 @@ export function backOrder(board: string[], dayKey: string): string[] {
 }
 
 /** Every pair on the board is matched. */
-export const boardDone = (step: MatchStep) => step.board.every((key) => step.matched.includes(key));
+export const boardDone = ({ board, matched }: Pick<MatchStep, 'board' | 'matched'>) =>
+  board.every((key) => matched.includes(key));
 
 /**
  * Taps a tile. A tap on the other side from the selected tile is an attempt for the front's card:
- * its first try is saved at once (right or wrong), later tries don't count, and a forced pair
- * (every open back would match) is asked at the end as a flip card rather than scored free.
+ * its first try is saved at once (right or wrong), later tries don't count, and a match that
+ * couldn't have failed is asked at the end as a flip card rather than scored free.
  */
 export function tapTile(
   step: MatchStep,
@@ -95,7 +96,11 @@ export function tapTile(
     return scores ? { step: missed, answer: { key: front, outcome: 'wrong' } } : { step: missed };
   }
   const open = step.board.filter((key) => !step.matched.includes(key));
-  const forced = open.every((key) => backOf(key) === backOf(front));
+  // Free: every open back would match, or F is the only open card that still scores (the others'
+  // fronts can test backs at no cost, so F's back can be found by elimination).
+  const forced =
+    open.every((key) => backOf(key) === backOf(front)) ||
+    !open.some((key) => key !== front && firstPass(session, key));
   const matched: MatchStep = {
     ...step,
     selected: undefined,

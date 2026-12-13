@@ -185,6 +185,7 @@ main {
 .match__tile--done {
   border-color: var(--color-success);
   color: var(--color-success);
+  cursor: default;
 }
 
 /* A round: what's left, the card, and the way out. */

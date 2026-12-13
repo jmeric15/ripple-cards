@@ -58,8 +58,8 @@ game changes from one day to the next; each row names its game.
   counts as known but hard; anything else that doesn't match counts as "didn't know".
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once; a missed card
-  comes back at the end as a flip card. The last pair of a board can't be missed, so that card is
-  asked as a flip card instead. A round of fewer than 4 cards plays the first game instead.
+  comes back at the end as a flip card. The last card on a board that still counts could be found
+  by elimination, so it is asked as a flip card instead. A round of fewer than 4 cards plays the first game instead.
 
 Answers set each card's next review date; only the first answer of the day counts. A missed card is asked once
 more at the end of its round, without changing its schedule. A round whose cards are all archived

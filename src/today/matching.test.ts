@@ -120,6 +120,9 @@ describe('tapTile: a forced pair', () => {
     ['1 + 3, fillers matched first', 'f a b c', 'a b c', deck('a b c f'), 'f', 'Ff Bf', 'defer f'],
     ['the last two share a back', 'a b c d', 'a b', SAME_CD, 'c d', 'Fc Bd', 'defer c'],
     ['the last two differ', 'a b c d', 'a b', deck('a b c d'), 'c d', 'Fc Bc', 'c right'],
+    // code review round 1: the only open card still scoring is found by elimination (the
+    // others' fronts test backs at no cost), so it is deferred even with other pairs open
+    ['the only scoring card, others open', 'd a b c', '', deck('a b c d'), 'd', 'Fd Bd', 'defer d'],
   ])('%s → %s', (_, board, matched, cards, list, taps, want) => {
     const result = play(step(board, matched), session(list), cards, taps);
     expect(sum(result).slice(0, 3)).toEqual([want, 'match', undefined]);

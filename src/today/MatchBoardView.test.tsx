@@ -27,6 +27,9 @@ const labels = (o: Partial<Props>) =>
   tiles(o)
     .map((b) => text(b).trim())
     .join(' ');
+// Matched tiles are aria-disabled, not disabled, so focus stays put (code review round 1).
+const locked = (b: { props: object }) =>
+  (b.props as Record<string, unknown>)['aria-disabled'] === true;
 const next = (o: Partial<Props>) =>
   buttons(MatchBoardView(props(o))).find((b) => /Next board|Continue/.test(text(b)));
 const status = (o: Partial<Props>) => /role="status"[^>]*>([^<]*)</.exec(html(o))?.[1].trim();
@@ -36,7 +39,7 @@ describe('MatchBoardView', () => {
   // the instructions; no Next before the board is done
   it('shows the fronts, then the backs, as enabled buttons', () => {
     expect(labels({})).toBe('gato perro búho zorro owl cat fox dog');
-    expect(tiles({}).some((b) => b.props.disabled)).toBe(false);
+    expect(tiles({}).some(locked)).toBe(false);
     expect(html({})).toContain('Tap a word, then its match.');
     expect([status({}), next({})]).toEqual(['', undefined]);
   });
@@ -60,9 +63,7 @@ describe('MatchBoardView', () => {
 
   // plan Step 4: matched tiles are "disabled and marked ✓ (hidden text "matched")"
   it('disables and marks both tiles of a matched card', () => {
-    const marks = tiles({ matched: ['a'] }).map(
-      (b) => `${+text(b).includes('✓')}${+!!b.props.disabled}`,
-    );
+    const marks = tiles({ matched: ['a'] }).map((b) => `${+text(b).includes('✓')}${+locked(b)}`);
     // gato perro búho zorro | owl cat fox dog: ✓ and disabled on gato and cat only
     expect(marks.join(' ')).toBe('11 00 00 00 00 11 00 00');
     expect(html({ matched: ['a'] })).toMatch(/class="visually-hidden"[^>]*>[^<]*matched/);

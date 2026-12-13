@@ -89,6 +89,8 @@ interface RoundViewProps {
   matching?: {
     step: MatchStep;
     cards: StoredCard[];
+    /** Another board follows this one. */
+    more?: boolean;
     onTap: (tile: Tile) => void;
     onNext: () => void;
   };
@@ -146,6 +148,7 @@ export function RoundView({
           matched={matching.step.matched}
           selected={matching.step.selected}
           last={matching.step.last}
+          more={matching.more}
           onTap={matching.onTap}
           onNext={matching.onNext}
         />
@@ -219,6 +222,7 @@ export function Round({
     () =>
       oneAtATime(async (state: RunnerState, tile: Tile, cards: StoredCard[]) => {
         const result = tapTile(state.step, state.session, cards, tile);
+        setError(undefined);
         let saved: boolean | undefined;
         if ('answer' in result) {
           const { key, outcome } = result.answer;
@@ -271,6 +275,9 @@ export function Round({
           ? {
               step: match.step,
               cards: live,
+              more: nextBoard(session, live, match.deferred).some(
+                (key) => !match.step.board.includes(key),
+              ),
               onTap: (tile) => void tapOnce({ session, ...match }, tile, live),
               onNext: () =>
                 setMatch({
