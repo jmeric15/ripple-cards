@@ -76,6 +76,7 @@ describe('parseBackup', () => {
     [['cards', 0, 'createdAt'], 1e300, /^cards\[0\]\.createdAt: expected /],
     [['days', 0, 'day'], '2025-13-01', /^days\[0\]\.day: expected /],
     [['reviewLog', 0, 'day'], '2026-12-00', /^reviewLog\[0\]\.day: expected /],
+    [['days', 1, 'day'], '2025-02-30', /^days\[1\]\.day: expected /],
     [['cards', 1, 'key'], 'front:Hola', 'cards[1].key: expected "front:hola"'],
     [['cards', 3], fixture.cards[1], 'cards[3].key: repeated "front:hola"'],
     [['days', 0, 'day'], '2026-12-1', /^days\[0\]\.day: expected /],

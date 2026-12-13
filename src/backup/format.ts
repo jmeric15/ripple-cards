@@ -69,8 +69,7 @@ function checkBackup(text: string): Backup {
 class InvalidField extends Error {}
 type Fields = Record<string, unknown>;
 
-// Real months and days only: an impossible date throws later in calendar arithmetic (addDays).
-const DAY_KEY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_TIME = 8.64e15; // the largest time a Date can hold
 const A_TIME = 'a time';
 const A_RECORD = 'a record';
@@ -82,7 +81,13 @@ const isText = (value: unknown) => typeof value === 'string';
 const isNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
 const isTime = (value: unknown) =>
   isNumber(value) && (value as number) >= 0 && (value as number) <= MAX_TIME;
-const isDayKey = (value: unknown) => isText(value) && DAY_KEY.test(value as string);
+// A real calendar day only: Safari can't parse 2025-02-30, and addDays would then throw.
+const isDayKey = (value: unknown) =>
+  isText(value) && DAY_KEY.test(value as string) && isRealDay(value as string);
+const isRealDay = (key: string) => {
+  const at = Date.parse(`${key}T00:00:00Z`);
+  return isTime(at) && new Date(at).toISOString().startsWith(key);
+};
 
 // What the scheduler (ts-fsrs) accepts: anything else throws or schedules the card out of reach.
 const SCHEDULE_FIELDS: [string, (value: number) => boolean, string][] = [
