@@ -1,7 +1,8 @@
 import { describeError } from '../import/importActions';
 import { localDayKey } from '../schedule/day';
-import { buildDailyQueue, NEW_PER_DAY_DEFAULT } from '../schedule/queue';
+import { buildDailyQueue } from '../schedule/queue';
 import { nextSchedule, type Outcome } from '../schedule/scheduler';
+import { readSettings } from '../settings/settings';
 import { getDb } from '../storage/connection';
 import {
   commitWrites,
@@ -22,10 +23,15 @@ export type AnswerResult = { ok: true; day: DayRecord } | { ok: false; message: 
  * Today's record, every stored card and the streak. The first open of a day with an active card
  * stores its queue, and later imports don't change it; with none there's no record yet, so a first
  * import still gets today's new cards. Building the record also back-fills idle days since the
- * last one, and a day seen complete is stored as such. Never throws: failures become the error
- * state.
+ * last one, and a day seen complete is stored as such. `newPerDay` caps a new queue's new cards and
+ * also decides which idle days count as complete; a changed setting applies from the next queue
+ * built, and the back-fill uses the current value, not the one in force during the gap. Never
+ * throws: failures become the error state.
  */
-export async function loadToday(now: number): Promise<TodayState> {
+export async function loadToday(
+  now: number,
+  newPerDay = readSettings().newPerDay,
+): Promise<TodayState> {
   try {
     // One transaction, awaiting only IndexedDB, so two quick opens can't both build the queue.
     const tx = writeTransaction(await getDb(), ['cards', 'days']);
@@ -35,8 +41,8 @@ export async function loadToday(now: number): Promise<TodayState> {
     const writes: DayRecord[] = [];
     let day = stored;
     if (!stored && cards.some((card) => !card.archived)) {
-      writes.push(...(await idleGapDays(days, dayKey, cards, now, NEW_PER_DAY_DEFAULT)));
-      day = { day: dayKey, ...buildDailyQueue(cards, now, NEW_PER_DAY_DEFAULT), answered: {} };
+      writes.push(...(await idleGapDays(days, dayKey, cards, now, newPerDay)));
+      day = { day: dayKey, ...buildDailyQueue(cards, now, newPerDay), answered: {} };
     }
     if (day && !day.complete && dayComplete(day, cards)) day = { ...day, complete: true };
     if (day && day !== stored) writes.push(day);
