@@ -161,7 +161,7 @@ function TodayBody(props: TodayBodyProps) {
   }
   const done = rounds.reduce((sum, round) => sum + round.done, 0);
   const total = rounds.reduce((sum, round) => sum + round.total, 0);
-  const complete = roundsComplete(day as DayRecord, cards);
+  const complete = day !== undefined && roundsComplete(day, cards);
   return (
     <>
       <Pip pose={complete ? 'cheering' : 'happy'} size={96} animate={complete && celebrate} />
@@ -345,6 +345,13 @@ export function TodayScreen() {
     setMode({ screen: 'today', celebrate: true });
   };
   const celebrate = 'celebrate' in shown && shown.celebrate;
+  // A round left the day incomplete: drop the flag, so a day finished elsewhere (another tab)
+  // doesn't celebrate here on a later reload.
+  const staleFlag =
+    mode.screen === 'today' && mode.celebrate && state?.status === 'ready' && !celebrate;
+  useEffect(() => {
+    if (staleFlag) setMode({ screen: 'today' });
+  }, [staleFlag]);
   useEffect(() => {
     if (celebrate) {
       celebrateHaptic(navigator, matchMedia('(prefers-reduced-motion: reduce)').matches);
