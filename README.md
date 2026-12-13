@@ -66,6 +66,14 @@ more at the end of its round, without changing its schedule. A round whose cards
 drops off the list, and the rounds after it are renumbered. Left open, the app moves to the new day at midnight, or when
 it comes back to the foreground.
 
+A streak under the progress ring counts the days in a row with the checklist finished. Today
+counts once it's finished. A day you didn't open counts only if nothing was due or new that day.
+
+**Stats** (from Today) shows the streak and how many answers were right over the last 30 days.
+Slow and one-slip answers count as right. It also counts cards by state: new, learning (an
+interval under 21 days) or mature (21 days or more). Below that are the reviews due on each of
+the next 7 days, and a heatmap of answers per day over the last 12 weeks.
+
 ## Offline and updates
 
 Ripple is an installable web app. On the first visit a service worker caches every file of the

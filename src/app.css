@@ -36,8 +36,9 @@ main {
   flex: 1;
 }
 
-/* The Today screen: Pip, progress, the checklist, the card count and import. */
-.today {
+/* The Today screen (Pip, progress, the checklist, the card count and import) and Stats. */
+.today,
+.stats {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -215,19 +216,7 @@ main {
   font-size: var(--text-lg);
 }
 
-/* The Stats screen: tiles, the 7-day forecast and the 12-week heatmap, on the page background. */
-.stats {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  margin: var(--space-5) 0;
-}
-
-.stats h3 {
-  margin: var(--space-3) 0 0;
-}
-
+/* Stats: tiles, the 7-day forecast and the 12-week heatmap, all on the page background. */
 .stat-tiles {
   display: flex;
   flex-wrap: wrap;
