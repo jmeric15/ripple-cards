@@ -297,39 +297,38 @@ export function Round({
   const root = useRef<HTMLDivElement>(null);
   const focus = roundFocus(session, step, match);
   useFocusOnChange(root, focus.key, focus.selector);
-  return (
-    <div ref={root}>
-      <RoundView
-        session={session}
-        dayKey={day.day}
-        pool={pool}
-        game={game}
-        step={step}
-        error={error}
-        onReveal={() => setStep({ ...step, revealed: true })}
-        onPick={(index) => setStep({ ...step, pick: step.pick ?? { index, at: Date.now() } })}
-        onSubmit={(text) => {
-          const head = session.pending[0];
-          if (head) setStep(withTyped(step, text, head.card, accentsMustMatch));
-        }}
-        onAnswer={(outcome) => void answerOnce(session, outcome)}
-        onExit={onExit}
-        matching={
-          match && match.step.board.length > 0
-            ? {
-                step: match.step,
-                cards: live,
-                onTap: (tile) => void tapOnce({ session, ...match }, tile, live),
-                nextLabel: hasNextBoard(session, live, match.deferred) ? 'Next board' : 'Continue',
-                onNext: () =>
-                  setMatch({
-                    ...match,
-                    step: { board: nextBoard(session, live, match.deferred), matched: [] },
-                  }),
-              }
-            : undefined
-        }
-      />
-    </div>
+  const view = (
+    <RoundView
+      session={session}
+      dayKey={day.day}
+      pool={pool}
+      game={game}
+      step={step}
+      error={error}
+      onReveal={() => setStep({ ...step, revealed: true })}
+      onPick={(index) => setStep({ ...step, pick: step.pick ?? { index, at: Date.now() } })}
+      onSubmit={(text) => {
+        const head = session.pending[0];
+        if (head) setStep(withTyped(step, text, head.card, accentsMustMatch));
+      }}
+      onAnswer={(outcome) => void answerOnce(session, outcome)}
+      onExit={onExit}
+      matching={
+        match && match.step.board.length > 0
+          ? {
+              step: match.step,
+              cards: live,
+              onTap: (tile) => void tapOnce({ session, ...match }, tile, live),
+              nextLabel: hasNextBoard(session, live, match.deferred) ? 'Next board' : 'Continue',
+              onNext: () =>
+                setMatch({
+                  ...match,
+                  step: { board: nextBoard(session, live, match.deferred), matched: [] },
+                }),
+            }
+          : undefined
+      }
+    />
   );
+  return <div ref={root}>{view}</div>;
 }

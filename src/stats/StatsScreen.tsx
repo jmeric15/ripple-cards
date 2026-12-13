@@ -25,22 +25,27 @@ interface StatsViewProps {
 }
 
 /** The Stats screen for a given state; `StatsScreen` loads it. */
-export function StatsView({ state, cards, streak, now, onBack, onRetry }: StatsViewProps) {
+export function StatsView(props: StatsViewProps) {
+  // The same first child in every branch, so focus lands on it while Stats is still loading.
+  return (
+    <>
+      <h2 data-focus="screen" tabIndex={-1}>
+        Stats
+      </h2>
+      <StatsContent {...props} />
+    </>
+  );
+}
+
+function StatsContent({ state, cards, streak, now, onBack, onRetry }: StatsViewProps) {
   const back = (
     <button type="button" class="btn btn--ghost" onClick={onBack}>
       Back
     </button>
   );
-  // In every branch, so focus lands on it while Stats is still loading (useFocusOnChange).
-  const heading = (
-    <h2 data-focus="screen" tabIndex={-1}>
-      Stats
-    </h2>
-  );
   if (!state) {
     return (
       <>
-        {heading}
         <p class="muted" role="status">
           Loading…
         </p>
@@ -50,40 +55,34 @@ export function StatsView({ state, cards, streak, now, onBack, onRetry }: StatsV
   }
   if (state.status === 'error') {
     return (
-      <>
-        {heading}
-        <div class="card" role="alert">
-          <p>{state.message}</p>
-          <button type="button" class="btn" onClick={onRetry}>
-            Try again
-          </button>
-          {back}
-        </div>
-      </>
+      <div class="card" role="alert">
+        <p>{state.message}</p>
+        <button type="button" class="btn" onClick={onRetry}>
+          Try again
+        </button>
+        {back}
+      </div>
     );
   }
   const states = cardStates(cards);
   return (
-    <>
-      {heading}
-      <section class="stats">
-        <div class="stat-tiles">
-          <Tile label="Streak" value={plural(streak, 'day')} />
-          <AccuracyTile {...accuracy(state.days, state.todayKey)} />
-        </div>
-        <h3>Cards</h3>
-        <div class="stat-tiles">
-          <Tile label="New" value={String(states.new)} />
-          <Tile label="Learning" value={String(states.learning)} />
-          <Tile label="Mature" value={String(states.mature)} note={`${MATURE_DAYS}+ days`} />
-        </div>
-        <h3>{`Next ${FORECAST_DAYS} days`}</h3>
-        <Forecast counts={forecast(cards, now)} now={now} />
-        <h3>{`Last ${HEATMAP_WEEKS} weeks`}</h3>
-        <Heatmap cells={heatmap(state.days, state.todayKey)} />
-        {back}
-      </section>
-    </>
+    <section class="stats">
+      <div class="stat-tiles">
+        <Tile label="Streak" value={plural(streak, 'day')} />
+        <AccuracyTile {...accuracy(state.days, state.todayKey)} />
+      </div>
+      <h3>Cards</h3>
+      <div class="stat-tiles">
+        <Tile label="New" value={String(states.new)} />
+        <Tile label="Learning" value={String(states.learning)} />
+        <Tile label="Mature" value={String(states.mature)} note={`${MATURE_DAYS}+ days`} />
+      </div>
+      <h3>{`Next ${FORECAST_DAYS} days`}</h3>
+      <Forecast counts={forecast(cards, now)} now={now} />
+      <h3>{`Last ${HEATMAP_WEEKS} weeks`}</h3>
+      <Heatmap cells={heatmap(state.days, state.todayKey)} />
+      {back}
+    </section>
   );
 }
 
