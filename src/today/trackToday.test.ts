@@ -3,7 +3,7 @@ import type { TodayState } from './todayActions';
 import { trackToday } from './TodayScreen';
 
 // Review fix: a load that resolves after stop() (the user already started a round) is ignored.
-const READY: TodayState = { status: 'ready', day: undefined, cards: [] };
+const READY: TodayState = { status: 'ready', day: undefined, cards: [], streak: 0 };
 const deferredLoad = () => {
   let resolve!: (state: TodayState) => void;
   const load = vi.fn(() => new Promise<TodayState>((r) => (resolve = r)));

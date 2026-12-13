@@ -94,7 +94,7 @@ describe('todayRounds', () => {
 
 describe('roundAt', () => {
   const NINE = day(letters(9));
-  const READY: TodayState = { status: 'ready', day: NINE, cards: cards(letters(9)) };
+  const READY: TodayState = { status: 'ready', day: NINE, cards: cards(letters(9)), streak: 0 };
 
   // plan Step 1: "the round to run" with its day
   it('returns the day and the round at the index', () => {

@@ -12,6 +12,12 @@ export function nextLocalMidnight(now: number): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
 }
 
+/** Epoch ms of the local midnight that starts `now`'s day (from calendar fields, not now − 24h). */
+export function localDayStart(now: number): number {
+  const date = new Date(now);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
 /** The local calendar day of `now`, as YYYY-MM-DD. */
 export function localDayKey(now: number): string {
   const date = new Date(now);
