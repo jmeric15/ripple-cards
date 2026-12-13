@@ -3,9 +3,9 @@ export const TYPO_MIN_LENGTH = 5;
 
 /**
  * The text with case, punctuation, extra spacing and accents removed (checkTyped also drops the
- * remaining spaces before comparing). Only the combining
- * diacritics block (U+0300–U+036F) is stripped, so marks that are part of a letter in other
- * scripts (Japanese voicing, Devanagari vowel signs) survive; it does fold Cyrillic й/ё to и/е.
+ * remaining spaces before comparing). Only the combining diacritics block (U+0300–U+036F) is
+ * stripped, so marks that are part of a letter in other scripts (Japanese voicing, Devanagari
+ * vowel signs) survive; it does fold Cyrillic й/ё to и/е.
  */
 export function normaliseTyped(text: string): string {
   return text
