@@ -31,6 +31,12 @@ export const palette = {
     danger: '#c23a26',
     // Sunny is 1.43:1 on cream; Pip's sparkles sit on the page, so they need a deeper gold.
     sparkle: '#b07d00',
+    // Stats heatmap: heat0 marks an empty day; heat1–3 are one teal hue, light to dark, checked
+    // with an ordinal palette validator against the page. heat3 is also the forecast bar colour.
+    heat0: '#dcc4a4',
+    heat1: '#4fb5a8',
+    heat2: '#22887b',
+    heat3: '#125a52',
     ...PIP,
   },
   dark: {
@@ -49,6 +55,10 @@ export const palette = {
     success: '#4cc38a',
     danger: '#ff7a66',
     sparkle: SUNNY,
+    heat0: '#3d4a78',
+    heat1: '#2f7f78',
+    heat2: '#3fb3a4',
+    heat3: '#86e3d6',
     ...PIP,
   },
 } as const;

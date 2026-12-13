@@ -50,7 +50,13 @@ describe('TodayRound.game with matching', () => {
       streak: 0,
     };
     expect([0, 1].map((i) => roundAt(state, i)?.round.game)).toEqual(['matching', 'choice']);
-    const props = { state, onStart: () => {}, onImport: () => {}, onRetry: () => {} };
+    const props = {
+      state,
+      onStart: () => {},
+      onImport: () => {},
+      onStats: () => {},
+      onRetry: () => {},
+    };
     const page = renderToString(<TodayView {...props} />).replace(/<button[\s\S]*?<\/button>/g, '');
     expect(page.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')).toContain(
       'Round 1 — 5 left · Matching pairs Round 2 — 4 left · Multiple choice',
