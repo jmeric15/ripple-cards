@@ -21,6 +21,6 @@ describe('style showcase', () => {
 
   // request.md:68 "smooth screen transitions": the showcase screen sits in the transition.
   it('wraps the current demo screen in the screen transition', () => {
-    expect(withClass('screen-enter').length).toBe(1);
+    expect(withClass('screen-enter').length).toBe(2); // the Today screen's and the demo's
   });
 });

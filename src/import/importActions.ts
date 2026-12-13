@@ -1,6 +1,6 @@
 import { archiveCards, requestPersistence, type Persistence } from '../storage/cards';
 import { getDb } from '../storage/connection';
-import { getAllCards, type StoredCard } from '../storage/db';
+import type { StoredCard } from '../storage/db';
 import { runImport, type ImportResult } from './runImport';
 
 export type ImportState =
@@ -42,13 +42,4 @@ export async function archiveMissing(missing: StoredCard[]): Promise<number> {
     missing.map((card) => card.key),
   );
   return missing.length;
-}
-
-/** How many cards are in practice, or null if the database can't be opened. */
-export async function countCards(): Promise<number | null> {
-  try {
-    return (await getAllCards(await getDb())).filter((card) => !card.archived).length;
-  } catch {
-    return null;
-  }
 }

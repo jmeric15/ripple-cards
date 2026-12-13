@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { Pip, PIP_POSES } from './design/Pip';
 import { ProgressRing } from './design/ProgressRing';
 import { ScreenTransition } from './design/ScreenTransition';
-import { countCards } from './import/importActions';
-import { ImportScreen } from './import/ImportScreen';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
+import { TodayScreen } from './today/TodayScreen';
 
 // The ring moves in fifths; counting whole steps avoids float drift (0.2 * 5 steps down left 5.55e-17).
 const PROGRESS_STEPS = 5;
@@ -81,25 +80,6 @@ export const SHOWCASE_SCREENS = {
 };
 type Screen = keyof typeof SHOWCASE_SCREENS;
 
-// The card count and the way in to import; the import screen replaces it until Done.
-function Home() {
-  const [importing, setImporting] = useState(false);
-  const [count, setCount] = useState<number | null>(null);
-  useEffect(() => {
-    if (!importing) void countCards().then(setCount);
-  }, [importing]);
-  if (importing) return <ImportScreen onDone={() => setImporting(false)} />;
-  return (
-    <section class="home">
-      <Pip pose="happy" size={96} />
-      {count !== null && <p class="home-count">{count === 1 ? '1 card' : `${count} cards`}</p>}
-      <button type="button" class="btn" onClick={() => setImporting(true)}>
-        Import cards
-      </button>
-    </section>
-  );
-}
-
 export function App() {
   const [screen, setScreen] = useState<Screen>('Style');
   const Current = SHOWCASE_SCREENS[screen];
@@ -107,7 +87,7 @@ export function App() {
     <>
       <main>
         <h1>Ripple</h1>
-        <Home />
+        <TodayScreen />
         <div class="showcase-row" role="group" aria-label="Showcase screen">
           {(Object.keys(SHOWCASE_SCREENS) as Screen[]).map((name) => (
             <button

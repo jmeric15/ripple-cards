@@ -6,7 +6,7 @@ import { archiveMissing, describeError, importFile, type ImportState } from './i
 import type { ImportResult } from './runImport';
 
 const ACCEPT = '.csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values';
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 interface ImportViewProps {
   installed: boolean;
