@@ -62,6 +62,11 @@ export function nextBoard(
   return [...scoring, ...done, ...awaiting].slice(0, MATCH_MIN);
 }
 
+/** Another board follows this one (else the round's re-asks finish as flip cards). */
+export function hasNextBoard(session: Session, roundCards: StoredCard[], deferred: string[]) {
+  return nextBoard(session, roundCards, deferred).length > 0;
+}
+
 /** The back column's order: shuffled, but the same on every render of this board today. */
 export function backOrder(board: string[], dayKey: string): string[] {
   return shuffle(board, seededRandom(`${dayKey}|${board.join(' ')}`));

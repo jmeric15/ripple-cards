@@ -12,11 +12,15 @@ interface FlipCardViewProps {
 export function FlipCardView({ card, revealed, onReveal, onAnswer }: FlipCardViewProps) {
   return (
     <div class="card flip-card">
-      <p class="flip-card__front">{card.front}</p>
+      <p class="flip-card__front" data-focus="question" tabIndex={-1}>
+        {card.front}
+      </p>
       {revealed ? (
         // The shared enter animation, so Reduce Motion turns the reveal off too.
         <div class="flip-card__back screen-enter">
-          <p class="flip-card__answer">{card.back}</p>
+          <p class="flip-card__answer" data-focus="answer" tabIndex={-1}>
+            {card.back}
+          </p>
           {card.example && <p>{card.example}</p>}
           {card.notes && <p class="muted">{card.notes}</p>}
           <div class="flip-card__actions">

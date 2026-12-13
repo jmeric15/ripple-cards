@@ -33,7 +33,9 @@ const STATUS = {
 export function TypeCardView({ card, typed, onSubmit, onNext }: TypeCardViewProps) {
   return (
     <div class="card flip-card">
-      <p class="flip-card__front">{card.front}</p>
+      <p class="flip-card__front" data-focus="question" tabIndex={-1}>
+        {card.front}
+      </p>
       <form class="typing" onSubmit={(event) => onSubmit(submittedText(event))}>
         <input
           name={ANSWER_FIELD}
@@ -53,14 +55,22 @@ export function TypeCardView({ card, typed, onSubmit, onNext }: TypeCardViewProp
         )}
       </form>
       {/* Always present, so iOS announces the line when it fills in. */}
-      <p role="status">{typed && STATUS[typed.result](card.back)}</p>
+      <p id="answer-status" role="status">
+        {typed && STATUS[typed.result](card.back)}
+      </p>
       {typed && (
         // The shared enter animation, so Reduce Motion turns it off too.
         <div class="flip-card__back screen-enter">
           {typed.result !== 'right' && <p class="muted">You typed: {typed.text}</p>}
           {card.example && <p>{card.example}</p>}
           {card.notes && <p class="muted">{card.notes}</p>}
-          <button type="button" class="btn" onClick={onNext}>
+          <button
+            type="button"
+            class="btn"
+            data-focus="next"
+            aria-describedby="answer-status"
+            onClick={onNext}
+          >
             Next
           </button>
         </div>

@@ -33,7 +33,9 @@ export function BackupView(props: BackupViewProps) {
   const offerDownload = file && (failed || result?.status === 'cancelled');
   return (
     <section class="backup" aria-labelledby="backup-title">
-      <h2 id="backup-title">Backup</h2>
+      <h2 id="backup-title" data-focus="screen" tabIndex={-1}>
+        Backup
+      </h2>
       <p class="muted">
         {lastBackupAt === undefined ? 'No backup yet' : `Last backup: ${formatDay(lastBackupAt)}`}
       </p>

@@ -90,7 +90,7 @@ iOS can clear a web app's data, so save a backup now and then: **Backup** on Tod
 can't share the file download it instead. The file (`ripple-backup-<date>.ripple.json`) holds
 every card, day and answer. After 14 days without a backup, Today shows a reminder.
 
-To restore, open **Backup** (or **Restore a backup** on an empty Today) in the Home Screen app and
+To restore, open **Backup** (or **Restore a backup** on an empty Today) in the installed app and
 choose **Restore from a backup**. Ripple checks the file, shows what it holds next to what the
 phone holds now, and replaces everything only after you tap **Replace everything**.
 
@@ -103,8 +103,9 @@ cache (`scripts/check-dist.mjs`). The icons are generated at build time from `pu
 When a new version is deployed, the app shows "Update available" with a Reload button. It checks
 for a new version each time it comes back to the foreground.
 
-The Home Screen app keeps its own storage, separate from Safari's: anything done in a Safari tab
-is not visible in the installed app.
+The installed app keeps its own storage, separate from the browser's: cards imported or restored
+in a browser tab stay in that tab's browser, which says so above the file picker, and are not
+visible in the installed app.
 
 ### Install on iPhone and test offline
 

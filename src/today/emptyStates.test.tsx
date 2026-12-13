@@ -1,0 +1,59 @@
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { StoredCard } from '../storage/db';
+import { TodayView } from './TodayScreen';
+
+// Sources: plan.md:45-58 (empty-state texts; newPerDay prop, default NEW_PER_DAY_DEFAULT; next
+// review date never earlier than tomorrow's midnight), :84-87 (step 3: TZ pinned, time faked).
+const NOW = Date.parse('2026-12-13T10:00:00Z'); // Sunday 13 Dec 2026, 10:00 in London
+// 'a' unscheduled; 'a@15' due 15 Dec 09:00 UTC; 'a!' archived.
+const words = (list: string) => list.split(' ').filter(Boolean);
+const BASE = { tags: [], createdAt: 1 };
+const SCHEDULE = { stability: 1, difficulty: 5, reps: 1, lapses: 0, lastReview: 1 };
+const cards = (list: string): StoredCard[] =>
+  words(list).map((w) => {
+    const [key, day] = w.replace('!', '').split('@');
+    const schedule = day ? { ...SCHEDULE, due: Date.parse(`2026-12-${day}T09:00:00Z`) } : undefined;
+    return { ...BASE, key, front: key, back: key, archived: w.includes('!'), schedule };
+  });
+const page = (list: string, newPerDay?: number) => {
+  const day = { day: '2026-12-13', reviews: [], newCards: [], answered: {} };
+  const state = { status: 'ready', day, cards: cards(list), streak: 0 } as const;
+  const html = renderToString(h(TodayView, { state, backupDue: false, newPerDay } as never));
+  return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+};
+const [NO_CARDS, NOTHING] = ['Import a card file to start', 'Nothing due today'];
+const FORMATS = 'A .csv, .tsv or .txt file with front and back columns.';
+const ARCHIVED = 'All your cards are archived. Import a file to add more.';
+const CAP_0 = 'New cards per day is 0. Change it in Settings.';
+const JOIN = "New cards join tomorrow's queue.";
+
+beforeEach(() => {
+  vi.stubEnv('TZ', 'Europe/London');
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(NOW);
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
+
+it.each([
+  // plan.md:46-48, 84 no cards → two lines; all archived → its own line
+  ['no cards', '', undefined, [NO_CARDS, FORMATS]],
+  ['only archived cards', 'a! b!', undefined, [ARCHIVED]],
+  // plan.md:49-52, 57, 84-85 unscheduled active cards: cap 0, cap 10, the default (10)
+  ['cap 0 and an unscheduled card', 'a b@15', 0, [NOTHING, CAP_0]],
+  ['cap 10 and an unscheduled card', 'a b@15', 10, [NOTHING, JOIN]],
+  ['the default cap', 'a', undefined, [NOTHING, JOIN]],
+  // plan.md:53-56, 85-86 only scheduled: the earliest active card's date (archived ignored)
+  ['only scheduled cards', 'a@20 b@15 c!@14', 10, [NOTHING, 'Next review: Tuesday 15 Dec']],
+  // plan.md:53-55, 87 a card due earlier today (09:00) gives tomorrow's date
+  ['a card due earlier today', 'a@13 b@20', 10, [NOTHING, 'Next review: Monday 14 Dec']],
+] as const)('%s', (_, list, newPerDay, lines) => {
+  expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe('Europe/London');
+  const text = page(list, newPerDay);
+  for (const line of lines) expect(text).toContain(line);
+  if (list !== '') expect(text).not.toContain(NO_CARDS);
+});

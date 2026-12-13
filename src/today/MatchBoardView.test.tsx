@@ -19,7 +19,7 @@ const [A, B, C, D] = [
 type Props = Parameters<typeof MatchBoardView>[0];
 const props = (overrides: Partial<Props>): Props => ({
   ...{ fronts: [A, B, C, D], backs: [C, A, D, B], matched: [] },
-  ...{ onTap: () => {}, onNext: () => {}, ...overrides },
+  ...{ onTap: () => {}, onNext: () => {}, nextLabel: 'Next board', ...overrides },
 });
 const html = (o: Partial<Props>) => renderToString(<MatchBoardView {...props(o)} />);
 const tiles = (o: Partial<Props>) => buttons(MatchBoardView(props(o))).slice(0, 8);

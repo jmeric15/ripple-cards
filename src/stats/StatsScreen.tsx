@@ -25,7 +25,19 @@ interface StatsViewProps {
 }
 
 /** The Stats screen for a given state; `StatsScreen` loads it. */
-export function StatsView({ state, cards, streak, now, onBack, onRetry }: StatsViewProps) {
+export function StatsView(props: StatsViewProps) {
+  // The same first child in every branch, so focus lands on it while Stats is still loading.
+  return (
+    <section class="stats">
+      <h2 data-focus="screen" tabIndex={-1}>
+        Stats
+      </h2>
+      <StatsContent {...props} />
+    </section>
+  );
+}
+
+function StatsContent({ state, cards, streak, now, onBack, onRetry }: StatsViewProps) {
   const back = (
     <button type="button" class="btn btn--ghost" onClick={onBack}>
       Back
@@ -54,8 +66,7 @@ export function StatsView({ state, cards, streak, now, onBack, onRetry }: StatsV
   }
   const states = cardStates(cards);
   return (
-    <section class="stats">
-      <h2>Stats</h2>
+    <>
       <div class="stat-tiles">
         <Tile label="Streak" value={plural(streak, 'day')} />
         <AccuracyTile {...accuracy(state.days, state.todayKey)} />
@@ -71,7 +82,7 @@ export function StatsView({ state, cards, streak, now, onBack, onRetry }: StatsV
       <h3>{`Last ${HEATMAP_WEEKS} weeks`}</h3>
       <Heatmap cells={heatmap(state.days, state.todayKey)} />
       {back}
-    </section>
+    </>
   );
 }
 

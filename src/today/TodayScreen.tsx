@@ -10,6 +10,7 @@ import {
   readLastBackupAt,
 } from '../backup/lastBackup';
 import { nextLocalMidnight } from '../schedule/day';
+import { NEW_PER_DAY_DEFAULT } from '../schedule/queue';
 import { readSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
 import { StatsScreen } from '../stats/StatsScreen';
@@ -30,11 +31,26 @@ interface TodayViewProps {
   backupDue: boolean;
   onBackup: () => void;
   onSettings: () => void;
+  /** The new-cards-per-day setting, for the empty-day note. */
+  newPerDay?: number;
 }
 
 /** The Today screen for a given state; `TodayScreen` supplies the state and actions. */
 export function TodayView(props: TodayViewProps) {
+  // The same first child in every branch, so Preact keeps the focused heading from loading to ready.
+  return (
+    <>
+      <h2 class="visually-hidden" data-focus="screen" tabIndex={-1}>
+        Today
+      </h2>
+      <TodayContent {...props} />
+    </>
+  );
+}
+
+function TodayContent(props: TodayViewProps) {
   const { state, onStart, onImport, onStats, onRetry, backupDue, onBackup, onSettings } = props;
+  const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
   if (!state) {
     return (
       <p class="muted" role="status">
@@ -60,6 +76,7 @@ export function TodayView(props: TodayViewProps) {
         cards={state.cards}
         active={active}
         streak={state.streak}
+        newPerDay={newPerDay}
         onStart={onStart}
       />
       {backupDue && (
@@ -108,17 +125,29 @@ interface TodayBodyProps {
   cards: StoredCard[];
   active: number;
   streak: number;
+  newPerDay: number;
   onStart: (index: number) => void;
 }
 
 // Checked in order, so the ring only ever sees a day with at least one live card.
-function TodayBody({ day, cards, active, streak, onStart }: TodayBodyProps) {
-  if (active === 0) return <Message pose="happy" text="Import a card file to start" />;
+function TodayBody({ day, cards, active, streak, newPerDay, onStart }: TodayBodyProps) {
+  if (cards.length === 0) {
+    return (
+      <>
+        <Message pose="happy" text="Import a card file to start" />
+        <p class="muted">A .csv, .tsv or .txt file with front and back columns.</p>
+      </>
+    );
+  }
+  if (active === 0) {
+    return <Message pose="happy" text="All your cards are archived. Import a file to add more." />;
+  }
   const rounds = day ? todayRounds(day, cards) : [];
   if (rounds.length === 0) {
     return (
       <>
         <Message pose="sleepy" text="Nothing due today" />
+        <p class="muted">{nothingDueNote(cards, newPerDay, Date.now())}</p>
         <Streak days={streak} />
       </>
     );
@@ -170,6 +199,26 @@ function Streak({ days }: { days: number }) {
       <span aria-hidden="true">🔥</span> {days}-day streak
     </p>
   );
+}
+
+/** When cards come next on a day with none: new cards waiting, or the next review's date. */
+function nothingDueNote(cards: StoredCard[], newPerDay: number, now: number): string {
+  const active = cards.filter((card) => !card.archived);
+  if (active.some((card) => !card.schedule)) {
+    return newPerDay === 0
+      ? 'New cards per day is 0. Change it in Settings. A change applies from tomorrow.'
+      : "New cards join tomorrow's queue.";
+  }
+  const due = Math.min(...active.map((card) => card.schedule?.due ?? Infinity));
+  // A card due today but missing from today's queue (re-keyed, say) only joins tomorrow's.
+  const next = new Date(Math.max(due, nextLocalMidnight(now)));
+  const date = next.toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+  });
+  // Some engines put a comma after the weekday.
+  return `Next review: ${date.replace(',', '')}`;
 }
 
 function Message({ pose, text }: { pose: 'happy' | 'sleepy'; text: string }) {
@@ -307,6 +356,7 @@ export function TodayScreen() {
     screen = (
       <TodayView
         state={state}
+        newPerDay={readSettings().newPerDay}
         onStart={(index) => setMode({ screen: 'round', index })}
         onImport={() => setMode({ screen: 'import' })}
         onStats={() => setMode({ screen: 'stats' })}
