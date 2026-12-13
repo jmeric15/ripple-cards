@@ -67,9 +67,9 @@ describe('screen focus targets', () => {
     ['ready', stats],
   ] as [string, StatsState | undefined][])('Stats %s starts with the h2', (_, state) => {
     const props = { state, cards: [CARD], streak: 0, now: 0 } as never;
-    expect((StatsView(props) as VNode).type).toBe(Fragment);
-    expect(
-      isTarget(/^<h2\b[^>]*>Stats<\/h2>/.exec(renderToString(h(StatsView, props)))?.[0] ?? ''),
-    ).toBe(true);
+    // Code review r1: a section, not a Fragment, so the heading keeps .stats spacing
+    expect((StatsView(props) as VNode).type).toBe('section');
+    const html = renderToString(h(StatsView, props));
+    expect(isTarget(/^<section[^>]*><h2\b[^>]*>Stats<\/h2>/.exec(html)?.[0] ?? '')).toBe(true);
   });
 });

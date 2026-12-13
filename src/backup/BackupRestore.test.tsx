@@ -12,7 +12,8 @@ const V1 = fixture as unknown as Backup; // 3 cards (one archived), 2 days, save
 const PHONE: Backup = { ...V1, cards: V1.cards.slice(0, 2), days: [] };
 const FILE = new File(['{}'], 'ripple-backup-2026-12-13.ripple.json', { type: 'application/json' });
 const FILE_LINE = 'Backup from 13 Dec 2026: 3 cards, 2 days of history.'; // plan.md:59, 61–62
-const PHONE_LINE = 'This phone has 2 cards, 0 days of history.'; // plan.md:60–62
+// PR 13b: "device", as restore now also runs in desktop browser tabs (plan.md:60–62 said phone)
+const PHONE_LINE = 'This device has 2 cards, 0 days of history.';
 const WARNING = 'Restoring replaces them; save a backup first if you might want them.'; // :60–61
 const FAILED = "Couldn't restore the backup: storage gone"; // plan.md:69
 const shown = (markup: string) => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
@@ -81,7 +82,7 @@ describe('BackupView restore', () => {
     expect(page).not.toMatch(disabled('Replace everything'));
     const noSnapshot = shown(view('confirm', { snapshot: undefined }));
     expect(noSnapshot).toContain(FILE_LINE);
-    expect(noSnapshot).not.toContain('This phone has');
+    expect(noSnapshot).not.toContain('This device has');
   });
 
   // plan.md:66–67, 96 Restoring… disables Replace, Cancel and Back

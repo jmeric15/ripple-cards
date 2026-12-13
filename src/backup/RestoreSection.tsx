@@ -83,7 +83,7 @@ function Confirm({
   return (
     <div class="card">
       <p>{`Backup from ${formatDay(backup.exportedAt)}: ${contents(backup)}.`}</p>
-      {snapshot && <p>{`This phone has ${contents(snapshot)}.`}</p>}
+      {snapshot && <p>{`This device has ${contents(snapshot)}.`}</p>}
       <p>Restoring replaces them; save a backup first if you might want them.</p>
       <button type="button" class="btn" disabled={busy} onClick={onReplace}>
         Replace everything

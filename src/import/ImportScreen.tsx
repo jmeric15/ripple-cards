@@ -85,8 +85,8 @@ function Report({
       {fallback && <p class="muted">Read as Windows text.</p>}
       {persistence === 'denied' && (
         <p class="muted">
-          iOS may clear your cards if storage runs low — keep your file, or save a backup from
-          Today.
+          Your browser may clear your cards if storage runs low — keep your file, or save a backup
+          from Today.
         </p>
       )}
       {skipped.length > 0 && (

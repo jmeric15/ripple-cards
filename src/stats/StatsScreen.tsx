@@ -28,12 +28,12 @@ interface StatsViewProps {
 export function StatsView(props: StatsViewProps) {
   // The same first child in every branch, so focus lands on it while Stats is still loading.
   return (
-    <>
+    <section class="stats">
       <h2 data-focus="screen" tabIndex={-1}>
         Stats
       </h2>
       <StatsContent {...props} />
-    </>
+    </section>
   );
 }
 
@@ -66,7 +66,7 @@ function StatsContent({ state, cards, streak, now, onBack, onRetry }: StatsViewP
   }
   const states = cardStates(cards);
   return (
-    <section class="stats">
+    <>
       <div class="stat-tiles">
         <Tile label="Streak" value={plural(streak, 'day')} />
         <AccuracyTile {...accuracy(state.days, state.todayKey)} />
@@ -82,7 +82,7 @@ function StatsContent({ state, cards, streak, now, onBack, onRetry }: StatsViewP
       <h3>{`Last ${HEATMAP_WEEKS} weeks`}</h3>
       <Heatmap cells={heatmap(state.days, state.todayKey)} />
       {back}
-    </section>
+    </>
   );
 }
 

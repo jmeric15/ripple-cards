@@ -206,7 +206,7 @@ function nothingDueNote(cards: StoredCard[], newPerDay: number, now: number): st
   const active = cards.filter((card) => !card.archived);
   if (active.some((card) => !card.schedule)) {
     return newPerDay === 0
-      ? 'New cards per day is 0. Change it in Settings.'
+      ? 'New cards per day is 0. Change it in Settings. A change applies from tomorrow.'
       : "New cards join tomorrow's queue.";
   }
   const due = Math.min(...active.map((card) => card.schedule?.due ?? Infinity));
