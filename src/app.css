@@ -50,6 +50,12 @@ main {
   margin: 0;
 }
 
+.today-streak {
+  color: var(--color-text);
+  font-weight: 600;
+  margin: 0;
+}
+
 .import {
   display: flex;
   flex-direction: column;

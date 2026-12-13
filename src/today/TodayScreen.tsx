@@ -40,7 +40,13 @@ export function TodayView({ state, onStart, onImport, onRetry }: TodayViewProps)
   const active = state.cards.filter((card) => !card.archived).length;
   return (
     <section class="today">
-      <TodayBody day={state.day} cards={state.cards} active={active} onStart={onStart} />
+      <TodayBody
+        day={state.day}
+        cards={state.cards}
+        active={active}
+        streak={state.streak}
+        onStart={onStart}
+      />
       <p class="today-count">{plural(active, 'card')}</p>
       <button type="button" class="btn btn--secondary" onClick={onImport}>
         Import cards
@@ -60,14 +66,22 @@ interface TodayBodyProps {
   day: DayRecord | undefined;
   cards: StoredCard[];
   active: number;
+  streak: number;
   onStart: (index: number) => void;
 }
 
 // Checked in order, so the ring only ever sees a day with at least one live card.
-function TodayBody({ day, cards, active, onStart }: TodayBodyProps) {
+function TodayBody({ day, cards, active, streak, onStart }: TodayBodyProps) {
   if (active === 0) return <Message pose="happy" text="Import a card file to start" />;
   const rounds = day ? todayRounds(day, cards) : [];
-  if (rounds.length === 0) return <Message pose="sleepy" text="Nothing due today" />;
+  if (rounds.length === 0) {
+    return (
+      <>
+        <Message pose="sleepy" text="Nothing due today" />
+        <Streak days={streak} />
+      </>
+    );
+  }
   const done = rounds.reduce((sum, round) => sum + round.done, 0);
   const total = rounds.reduce((sum, round) => sum + round.total, 0);
   const complete = rounds.every((round) => round.complete);
@@ -76,6 +90,7 @@ function TodayBody({ day, cards, active, onStart }: TodayBodyProps) {
       <Pip pose={complete ? 'cheering' : 'happy'} size={96} />
       {complete && <h2>Day complete!</h2>}
       <ProgressRing value={done / total} size={120} stroke={12} label={`${done} of ${total}`} />
+      <Streak days={streak} />
       <ul class="checklist">
         {rounds.map((round, index) => {
           const name = `Round ${index + 1}`;
@@ -103,6 +118,16 @@ function TodayBody({ day, cards, active, onStart }: TodayBodyProps) {
         })}
       </ul>
     </>
+  );
+}
+
+/** The streak line; nothing before the first complete day. */
+function Streak({ days }: { days: number }) {
+  if (days === 0) return null;
+  return (
+    <p class="today-streak">
+      <span aria-hidden="true">🔥</span> {days}-day streak
+    </p>
   );
 }
 
