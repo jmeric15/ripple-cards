@@ -21,5 +21,11 @@ async function openShared(): Promise<RippleDb> {
   db.addEventListener('close', () => {
     shared = undefined;
   });
+  // A newer version (another tab after an update) waits on this connection; a manual close fires
+  // no `close` event, so the cache is dropped here too.
+  db.addEventListener('versionchange', () => {
+    db.close();
+    shared = undefined;
+  });
   return db;
 }

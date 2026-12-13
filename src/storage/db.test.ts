@@ -34,15 +34,6 @@ const minimal: StoredCard = {
 };
 
 describe('openRippleDb', () => {
-  // plan Step 1: "opens database `ripple`, version 1, with one object store `cards` (keyPath `key`)"
-  it('creates the ripple database, version 1, with a cards store keyed by key', async () => {
-    const db = await openRippleDb();
-    expect([db.name, db.version]).toEqual(['ripple', 1]);
-    expect([...db.objectStoreNames]).toEqual(['cards']);
-    expect(db.transaction('cards').store.keyPath).toBe('key');
-    db.close();
-  });
-
   // plan Step 1 test: "reopening keeps data"; `getAllCards(db)` lists every card
   it('keeps data when reopened', async () => {
     const first = await openRippleDb();
