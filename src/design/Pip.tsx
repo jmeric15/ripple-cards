@@ -85,9 +85,6 @@ const POSE_PARTS: Record<PipPose, PoseParts> = {
   },
 };
 
-/** Every pose, in showcase order. */
-export const PIP_POSES = Object.keys(POSE_PARTS) as PipPose[];
-
 /** Pip, Ripple's otter mascot, in one of his poses. Colours come from the design tokens. */
 export function Pip({ pose, size = 120 }: PipProps) {
   const { behind, eyes, front } = POSE_PARTS[pose];
