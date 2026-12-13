@@ -1,0 +1,77 @@
+import { describeError } from '../import/importActions';
+import { localDayKey } from '../schedule/day';
+import { buildDailyQueue, NEW_PER_DAY_DEFAULT } from '../schedule/queue';
+import { nextSchedule, type Outcome } from '../schedule/scheduler';
+import { getDb } from '../storage/connection';
+import {
+  commitWrites,
+  queueKeys,
+  writeTransaction,
+  type DayRecord,
+  type StoredCard,
+} from '../storage/db';
+
+export type TodayState =
+  | { status: 'ready'; day: DayRecord | undefined; cards: StoredCard[] }
+  | { status: 'error'; message: string };
+
+export type AnswerResult = { ok: true; day: DayRecord } | { ok: false; message: string };
+
+/**
+ * Today's record and every stored card. The first open of a day with an active card stores its
+ * queue, and later imports don't change it; with none there's no record yet, so a first import
+ * still gets today's new cards. Never throws: failures become the error state.
+ */
+export async function loadToday(now: number): Promise<TodayState> {
+  try {
+    // One transaction, awaiting only IndexedDB, so two quick opens can't both build the queue.
+    const tx = writeTransaction(await getDb(), ['cards', 'days']);
+    const dayKey = localDayKey(now);
+    const [cards, stored] = await Promise.all([
+      tx.objectStore('cards').getAll(),
+      tx.objectStore('days').get(dayKey),
+    ]);
+    if (stored || !cards.some((card) => !card.archived)) {
+      await tx.done;
+      return { status: 'ready', day: stored, cards };
+    }
+    const day = { day: dayKey, ...buildDailyQueue(cards, now, NEW_PER_DAY_DEFAULT), answered: {} };
+    await commitWrites(tx, [() => tx.objectStore('days').put(day)]);
+    return { status: 'ready', day, cards };
+  } catch (error) {
+    return { status: 'error', message: describeError("load today's cards", error) };
+  }
+}
+
+/**
+ * Saves a card's first answer of the day (schedule, log entry, `answered`), all or nothing; a later
+ * answer, or a card re-keyed since, writes nothing. Never throws: failures become `{ ok: false }`.
+ */
+export async function recordAnswer(
+  dayKey: string,
+  key: string,
+  outcome: Outcome,
+  now: number,
+): Promise<AnswerResult> {
+  try {
+    const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
+    const [day, card] = await Promise.all([
+      tx.objectStore('days').get(dayKey),
+      tx.objectStore('cards').get(key),
+    ]);
+    if (!day || !queueKeys(day).includes(key)) {
+      throw new Error(`card "${key}" isn't in the queue for ${dayKey}`);
+    }
+    if (!card || key in day.answered) return { ok: true, day };
+    const next = { ...day, answered: { ...day.answered, [key]: outcome } };
+    const schedule = nextSchedule(card.schedule, outcome, now);
+    await commitWrites(tx, [
+      () => tx.objectStore('cards').put({ ...card, schedule }),
+      () => tx.objectStore('reviewLog').add({ cardKey: key, day: dayKey, at: now, outcome }),
+      () => tx.objectStore('days').put(next),
+    ]);
+    return { ok: true, day: next };
+  } catch (error) {
+    return { ok: false, message: describeError('save the answer', error) };
+  }
+}

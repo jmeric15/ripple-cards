@@ -88,3 +88,27 @@ main {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* One card at a time: the front large, the back below it once revealed. */
+.flip-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.flip-card__front {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  margin: 0;
+}
+
+.flip-card__answer {
+  font-size: var(--text-lg);
+}
+
+.flip-card__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+}
