@@ -59,7 +59,12 @@ describe('TodayRound.game', () => {
 
   // plan Step 2: "roundAt returns game with the round as part of it"
   it('roundAt carries the round game', () => {
-    const state: TodayState = { status: 'ready', day: day('2026-03-10', 9), cards: deck(9) };
+    const state: TodayState = {
+      status: 'ready',
+      day: day('2026-03-10', 9),
+      cards: deck(9),
+      streak: 0,
+    };
     expect([0, 1].map((i) => roundAt(state, i)?.round.game)).toEqual(['matching', 'choice']);
   });
 });
@@ -81,7 +86,12 @@ describe('checklist row labels', () => {
       'Round 1 — 5 left · Matching pairs Round 2 — 4 left · Flip cards',
     ],
   ])('%s', (_, cards, answered, want) => {
-    const state: TodayState = { status: 'ready', day: day('2026-03-10', 9, answered), cards };
+    const state: TodayState = {
+      status: 'ready',
+      day: day('2026-03-10', 9, answered),
+      cards,
+      streak: 0,
+    };
     const props = { state, onStart: () => {}, onImport: () => {}, onRetry: () => {} };
     const page = renderToString(<TodayView {...props} />).replace(/<button[\s\S]*?<\/button>/g, '');
     expect(page.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')).toContain(want);

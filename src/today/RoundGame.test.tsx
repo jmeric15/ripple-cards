@@ -117,7 +117,7 @@ describe('RoundView', () => {
 describe('roundAt pool and Round', () => {
   const ready = (queue: string, cards: StoredCard[]) => {
     const day: DayRecord = { day: DAY_KEY, reviews: queue.split(''), newCards: [], answered: {} };
-    return { status: 'ready' as const, day, cards };
+    return { status: 'ready' as const, day, cards, streak: 0 };
   };
 
   // plan Step 3: "a 12-card deck cut 5+5 (queue of 10) gives round 2 a pool of 12 backs"; the

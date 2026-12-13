@@ -12,9 +12,23 @@ export function nextLocalMidnight(now: number): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
 }
 
+/** Epoch ms of the local midnight that starts `now`'s day (from calendar fields, not now − 24h). */
+export function localDayStart(now: number): number {
+  const date = new Date(now);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
 /** The local calendar day of `now`, as YYYY-MM-DD. */
 export function localDayKey(now: number): string {
   const date = new Date(now);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** The YYYY-MM-DD key `n` days after `key` (n < 0 goes back): calendar arithmetic on the key
+ * alone, in UTC, so neither the time zone nor a DST change can shift it. */
+export function addDays(key: string, n: number): string {
+  const date = new Date(`${key}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + n);
+  return date.toISOString().slice(0, 10);
 }

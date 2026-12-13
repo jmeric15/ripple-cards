@@ -1,4 +1,10 @@
-import { openDB, type DBSchema, type IDBPDatabase, type StoreNames } from 'idb';
+import {
+  openDB,
+  type DBSchema,
+  type IDBPDatabase,
+  type IDBPObjectStore,
+  type StoreNames,
+} from 'idb';
 import type { Outcome, Schedule } from '../schedule/scheduler';
 
 /** A card as kept on the phone. Its `key` is `cardKey` of the card (see src/cards/cardKey.ts). */
@@ -24,6 +30,8 @@ export interface DayRecord {
   newCards: string[];
   /** Card key → the first outcome that day; later answers don't change it. */
   answered: Record<string, Outcome>;
+  /** Set once the day is seen complete, so later archiving or re-keying can't reopen it. */
+  complete?: true;
 }
 
 /** One answer that fed the scheduler. A re-ask at the end of a session isn't logged. */
@@ -44,6 +52,12 @@ interface RippleSchema extends DBSchema {
 }
 
 export type RippleDb = IDBPDatabase<RippleSchema>;
+
+/** What reading the `days` store in date order needs, from a transaction of any shape. */
+export type DaysCursor = Pick<
+  IDBPObjectStore<RippleSchema, ArrayLike<StoreNames<RippleSchema>>, 'days', IDBTransactionMode>,
+  'openCursor'
+>;
 
 const DB_NAME = 'ripple';
 // Only goes up: a phone on version N can't open N - 1, so roll back by a fix, never a revert.

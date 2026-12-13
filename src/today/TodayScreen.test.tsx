@@ -23,6 +23,7 @@ const ready = (stored: string, record?: DayRecord): TodayState => ({
   status: 'ready',
   day: record,
   cards: cards(stored),
+  streak: 0,
 });
 
 type Props = Parameters<typeof TodayView>[0];

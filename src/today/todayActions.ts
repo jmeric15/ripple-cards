@@ -10,34 +10,46 @@ import {
   type DayRecord,
   type StoredCard,
 } from '../storage/db';
+import { dayComplete, idleGapDays, readStreak } from './streak';
 
 export type TodayState =
-  | { status: 'ready'; day: DayRecord | undefined; cards: StoredCard[] }
+  | { status: 'ready'; day: DayRecord | undefined; cards: StoredCard[]; streak: number }
   | { status: 'error'; message: string };
 
 export type AnswerResult = { ok: true; day: DayRecord } | { ok: false; message: string };
 
 /**
- * Today's record and every stored card. The first open of a day with an active card stores its
- * queue, and later imports don't change it; with none there's no record yet, so a first import
- * still gets today's new cards. Never throws: failures become the error state.
+ * Today's record, every stored card and the streak. The first open of a day with an active card
+ * stores its queue, and later imports don't change it; with none there's no record yet, so a first
+ * import still gets today's new cards. Building the record also back-fills idle days since the
+ * last one, and a day seen complete is stored as such. Never throws: failures become the error
+ * state.
  */
 export async function loadToday(now: number): Promise<TodayState> {
   try {
     // One transaction, awaiting only IndexedDB, so two quick opens can't both build the queue.
     const tx = writeTransaction(await getDb(), ['cards', 'days']);
+    const days = tx.objectStore('days');
     const dayKey = localDayKey(now);
-    const [cards, stored] = await Promise.all([
-      tx.objectStore('cards').getAll(),
-      tx.objectStore('days').get(dayKey),
-    ]);
-    if (stored || !cards.some((card) => !card.archived)) {
-      await tx.done;
-      return { status: 'ready', day: stored, cards };
+    const [cards, stored] = await Promise.all([tx.objectStore('cards').getAll(), days.get(dayKey)]);
+    const writes: DayRecord[] = [];
+    let day = stored;
+    if (!stored && cards.some((card) => !card.archived)) {
+      writes.push(...(await idleGapDays(days, dayKey, cards, now, NEW_PER_DAY_DEFAULT)));
+      day = { day: dayKey, ...buildDailyQueue(cards, now, NEW_PER_DAY_DEFAULT), answered: {} };
     }
-    const day = { day: dayKey, ...buildDailyQueue(cards, now, NEW_PER_DAY_DEFAULT), answered: {} };
-    await commitWrites(tx, [() => tx.objectStore('days').put(day)]);
-    return { status: 'ready', day, cards };
+    if (day && !day.complete && dayComplete(day, cards)) day = { ...day, complete: true };
+    if (day && day !== stored) writes.push(day);
+    // The puts are issued first and the streak read before the commit is awaited: the
+    // transaction closes once nothing is pending, and the read must see the new records.
+    const [, streak] = await Promise.all([
+      commitWrites(
+        tx,
+        writes.map((record) => () => days.put(record)),
+      ),
+      readStreak(days, dayKey, cards),
+    ]);
+    return { status: 'ready', day, cards, streak };
   } catch (error) {
     return { status: 'error', message: describeError("load today's cards", error) };
   }

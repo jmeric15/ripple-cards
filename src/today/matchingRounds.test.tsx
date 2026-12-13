@@ -43,7 +43,12 @@ describe('TodayRound.game with matching', () => {
 
   // plan Step 3: "Decided in todayRounds, so the checklist label and the runner agree"
   it('roundAt and the checklist row agree', () => {
-    const state: TodayState = { status: 'ready', day: day('2026-03-10', 9), cards: deck(9) };
+    const state: TodayState = {
+      status: 'ready',
+      day: day('2026-03-10', 9),
+      cards: deck(9),
+      streak: 0,
+    };
     expect([0, 1].map((i) => roundAt(state, i)?.round.game)).toEqual(['matching', 'choice']);
     const props = { state, onStart: () => {}, onImport: () => {}, onRetry: () => {} };
     const page = renderToString(<TodayView {...props} />).replace(/<button[\s\S]*?<\/button>/g, '');
