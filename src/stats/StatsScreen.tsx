@@ -2,7 +2,16 @@ import { useEffect, useState } from 'preact/hooks';
 import { plural } from '../import/ImportScreen';
 import { nextLocalMidnight } from '../schedule/day';
 import type { StoredCard } from '../storage/db';
-import { ACCURACY_DAYS, accuracy, cardStates, forecast, heatmap, MATURE_DAYS } from './stats';
+import {
+  ACCURACY_DAYS,
+  accuracy,
+  cardStates,
+  forecast,
+  FORECAST_DAYS,
+  heatmap,
+  HEATMAP_WEEKS,
+  MATURE_DAYS,
+} from './stats';
 import { loadStats, type StatsState } from './statsActions';
 
 interface StatsViewProps {
@@ -24,9 +33,12 @@ export function StatsView({ state, cards, streak, now, onBack, onRetry }: StatsV
   );
   if (!state) {
     return (
-      <p class="muted" role="status">
-        Loading…
-      </p>
+      <>
+        <p class="muted" role="status">
+          Loading…
+        </p>
+        {back}
+      </>
     );
   }
   if (state.status === 'error') {
@@ -54,9 +66,9 @@ export function StatsView({ state, cards, streak, now, onBack, onRetry }: StatsV
         <Tile label="Learning" value={String(states.learning)} />
         <Tile label="Mature" value={String(states.mature)} note={`${MATURE_DAYS}+ days`} />
       </div>
-      <h3>Next 7 days</h3>
+      <h3>{`Next ${FORECAST_DAYS} days`}</h3>
       <Forecast counts={forecast(cards, now)} now={now} />
-      <h3>Last 12 weeks</h3>
+      <h3>{`Last ${HEATMAP_WEEKS} weeks`}</h3>
       <Heatmap cells={heatmap(state.days, state.todayKey)} />
       {back}
     </section>
@@ -76,7 +88,9 @@ function Tile({ label, value, note }: { label: string; value: string; note?: str
 function AccuracyTile({ answered, right }: { answered: number; right: number }) {
   if (answered === 0) return <Tile label="Accuracy" value="—" note="No answers yet" />;
   const note = `of ${plural(answered, 'answer')}, last ${ACCURACY_DAYS} days`;
-  return <Tile label="Accuracy" value={`${Math.round((100 * right) / answered)}%`} note={note} />;
+  // Rounded, but never 100% while a wrong answer is in the window (199 of 200 is 99%).
+  const percent = Math.min(Math.round((100 * right) / answered), right < answered ? 99 : 100);
+  return <Tile label="Accuracy" value={`${percent}%`} note={note} />;
 }
 
 /** One column per day, today first: the count above a bar scaled to the busiest day. */

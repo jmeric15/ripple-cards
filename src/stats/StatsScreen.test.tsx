@@ -88,6 +88,15 @@ describe('StatsView', () => {
     expect(page).not.toMatch(/NaN|Infinity/);
   });
 
+  // Gate 1 (accepted recommendation on "Percent rounding"): round, but never show 100% while a
+  // wrong answer exists — 199 right of 200 is 99.5%, shown as 99%.
+  it('never shows 100% with a wrong answer in the window', () => {
+    const outcomes: Outcome[] = [...Array<Outcome>(199).fill('right'), 'wrong'];
+    expect(tile(html({ ...READY, days: [rec('2026-03-10', outcomes)] }), 'Accuracy')).toContain(
+      '99%',
+    );
+  });
+
   // plan.md:55–58: 7 columns, "Today" then short weekdays, each role="img" with aria-label
   // "Mon: 4 reviews due" (the Today column's label wording isn't settled, so only its count)
   it('labels the seven forecast columns for screen readers, Today first', () => {

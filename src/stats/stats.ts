@@ -4,10 +4,11 @@ import type { DayRecord, StoredCard } from '../storage/db';
 const DAY_MS = 86_400_000;
 /** An interval of this many days or more makes a card mature, the usual spaced-repetition mark. */
 export const MATURE_DAYS = 21;
+// The forecast and heatmap grids in app.css are laid out for these two counts.
 export const FORECAST_DAYS = 7;
 export const ACCURACY_DAYS = 30;
-// The heatmap shows this week plus the 11 before it.
-const HEATMAP_WEEKS = 12;
+/** The heatmap shows this week plus the ones before it, to this many in all. */
+export const HEATMAP_WEEKS = 12;
 const HEAT_LEVELS = 3;
 
 export type CardState = 'new' | 'learning' | 'mature';
