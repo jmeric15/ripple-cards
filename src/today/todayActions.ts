@@ -35,7 +35,7 @@ export async function loadToday(now: number): Promise<TodayState> {
     const writes: DayRecord[] = [];
     let day = stored;
     if (!stored && cards.some((card) => !card.archived)) {
-      writes.push(...(await idleGapDays(days, dayKey, cards, now)));
+      writes.push(...(await idleGapDays(days, dayKey, cards, now, NEW_PER_DAY_DEFAULT)));
       day = { day: dayKey, ...buildDailyQueue(cards, now, NEW_PER_DAY_DEFAULT), answered: {} };
     }
     if (day && !day.complete && dayComplete(day, cards)) day = { ...day, complete: true };

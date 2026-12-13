@@ -53,12 +53,10 @@ interface RippleSchema extends DBSchema {
 
 export type RippleDb = IDBPDatabase<RippleSchema>;
 
-/** The `days` store inside the read-write transaction `loadToday` opens over cards and days. */
-export type DaysStore = IDBPObjectStore<
-  RippleSchema,
-  readonly ['cards', 'days'],
-  'days',
-  'readwrite'
+/** What reading the `days` store in date order needs, from a transaction of any shape. */
+export type DaysCursor = Pick<
+  IDBPObjectStore<RippleSchema, ArrayLike<StoreNames<RippleSchema>>, 'days', IDBTransactionMode>,
+  'openCursor'
 >;
 
 const DB_NAME = 'ripple';

@@ -1,5 +1,6 @@
 import { addDays, localDayStart } from '../schedule/day';
-import { queueKeys, type DayRecord, type DaysStore, type StoredCard } from '../storage/db';
+import { buildDailyQueue } from '../schedule/queue';
+import { queueKeys, type DayRecord, type DaysCursor, type StoredCard } from '../storage/db';
 import { liveCards, todayProgress } from './session';
 
 /**
@@ -15,22 +16,21 @@ export function dayComplete(day: DayRecord, cards: StoredCard[]): boolean {
  * Empty, complete records for the days between the latest record before `todayKey` and today,
  * when every one of them had nothing due or new; otherwise none (the gap breaks the streak).
  * Call it only when building today's record: nothing has been answered since the last record, so
- * the cards' schedules are still what they were on those days. Cards imported before today's
- * first load count as new there, and a long idle gap writes one small record per day.
+ * the cards' schedules are still what they were on those days, and the last gap day's queue (the
+ * fullest, as cards only fall due) is empty exactly when every gap day's was. Cards imported
+ * before today's first load count as new there, and a long idle gap writes one small record per
+ * day.
  */
 export async function idleGapDays(
-  days: DaysStore,
+  days: DaysCursor,
   todayKey: string,
   cards: StoredCard[],
   now: number,
+  newPerDay: number,
 ): Promise<DayRecord[]> {
   const last = await days.openCursor(IDBKeyRange.upperBound(todayKey, true), 'prev');
-  const start = localDayStart(now);
-  // A "0 new cards per day" setting (PR 13) must stop new cards counting against an idle gap.
-  const idle = cards.every(
-    (card) => card.archived || (card.schedule && card.schedule.due >= start),
-  );
-  if (!last || !idle) return [];
+  const { reviews, newCards } = buildDailyQueue(cards, localDayStart(now) - 1, newPerDay);
+  if (!last || reviews.length > 0 || newCards.length > 0) return [];
   const gap: DayRecord[] = [];
   for (let key = addDays(last.key, 1); key < todayKey; key = addDays(key, 1)) {
     gap.push({ day: key, reviews: [], newCards: [], answered: {}, complete: true });
@@ -44,7 +44,7 @@ export async function idleGapDays(
  * dated after today (clock set back) is ignored.
  */
 export async function readStreak(
-  days: DaysStore,
+  days: DaysCursor,
   todayKey: string,
   cards: StoredCard[],
 ): Promise<number> {
