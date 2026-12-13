@@ -104,7 +104,7 @@ describe('Pip', () => {
     }
   });
 
-  // plan step 2 PIP_POSES extras: none / sparkles / a "z" — each extra belongs to one pose.
+  // plan step 2 pose extras: none / sparkles / a "z" — each extra belongs to one pose.
   it.each([
     ['happy', 0, 0],
     ['cheering', 1, 0],

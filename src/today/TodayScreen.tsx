@@ -38,9 +38,9 @@ export function TodayView({ state, onStart, onImport, onRetry }: TodayViewProps)
   }
   const active = state.cards.filter((card) => !card.archived).length;
   return (
-    <section class="home">
+    <section class="today">
       <TodayBody day={state.day} cards={state.cards} active={active} onStart={onStart} />
-      <p class="home-count">{plural(active, 'card')}</p>
+      <p class="today-count">{plural(active, 'card')}</p>
       <button type="button" class="btn btn--secondary" onClick={onImport}>
         Import cards
       </button>
