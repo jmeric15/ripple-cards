@@ -96,11 +96,11 @@ export function tapTile(
     return scores ? { step: missed, answer: { key: front, outcome: 'wrong' } } : { step: missed };
   }
   const open = step.board.filter((key) => !step.matched.includes(key));
-  // Free: every open back would match, or F is the only open card that still scores (the others'
-  // fronts can test backs at no cost, so F's back can be found by elimination).
-  const forced =
-    open.every((key) => backOf(key) === backOf(front)) ||
-    !open.some((key) => key !== front && firstPass(session, key));
+  // Free: misses on fillers and missed cards cost nothing, so if every open scoring card's back
+  // matches F's, F can be found by elimination.
+  const forced = open
+    .filter((key) => key === front || firstPass(session, key))
+    .every((key) => backOf(key) === backOf(front));
   const matched: MatchStep = {
     ...step,
     selected: undefined,
