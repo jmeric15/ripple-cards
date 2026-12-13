@@ -120,3 +120,17 @@ main {
   align-items: center;
   gap: var(--space-4);
 }
+
+/* Today's checklist: one row per round. */
+.checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.checklist__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-lg);
+}
