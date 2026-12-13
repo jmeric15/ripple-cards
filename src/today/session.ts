@@ -1,5 +1,5 @@
 import type { Outcome } from '../schedule/scheduler';
-import type { DayRecord, StoredCard } from '../storage/db';
+import { queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 
 /**
  * Today's cards in queue order (reviews, then new cards). Skips a key with no card (re-keyed by an
@@ -7,7 +7,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
  */
 export function liveQueue(day: DayRecord, cards: StoredCard[]): StoredCard[] {
   const byKey = new Map(cards.map((card) => [card.key, card]));
-  return [...day.reviews, ...day.newCards]
+  return queueKeys(day)
     .map((key) => byKey.get(key))
     .filter((card): card is StoredCard => card !== undefined && !card.archived);
 }

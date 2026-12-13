@@ -111,6 +111,32 @@ describe('loadToday', () => {
     expect(tomorrow).toMatchObject({ day: want });
   });
 
+  // Review fix: a failed save of the new day reports the error state and leaves no unhandled
+  // rejection behind (vitest fails the run on one).
+  it('returns the error state when saving the new day fails', async () => {
+    await seed(DECK);
+    const db = await getDb();
+    const open = db.transaction.bind(db);
+    vi.spyOn(db, 'transaction').mockImplementation(((...args: Parameters<typeof open>) => {
+      const tx = unwrap(open(...args));
+      const objectStore = tx.objectStore.bind(tx);
+      tx.objectStore = (name: string) => {
+        const store = objectStore(name);
+        // As a quota failure does: the write rejects and the transaction aborts.
+        store.put = () => {
+          tx.abort();
+          return Promise.reject(new DOMException('forced', 'QuotaExceededError')) as never;
+        };
+        return store;
+      };
+      return tx;
+    }) as unknown as typeof db.transaction);
+    const state = await loadToday(NOW);
+    await new Promise((resolve) => setTimeout(resolve, 0)); // let stray rejections surface here
+    expect(state).toMatchObject({ status: 'error' });
+    expect((await stored()).days).toEqual([]);
+  });
+
   // plan Step 3: "never throw, errors → state"
   it('returns the error state when the database cannot be opened', async () => {
     vi.spyOn(indexedDB, 'open').mockImplementation(() => {

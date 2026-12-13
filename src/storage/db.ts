@@ -1,4 +1,4 @@
-import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { openDB, type DBSchema, type IDBPDatabase, type StoreNames } from 'idb';
 import type { Outcome, Schedule } from '../schedule/scheduler';
 
 /** A card as kept on the phone. Its `key` is `cardKey` of the card (see src/cards/cardKey.ts). */
@@ -36,6 +36,9 @@ export interface ReviewEntry {
   outcome: Outcome;
 }
 
+/** Every key in the day's queue, reviews first: the one definition of what the queue holds. */
+export const queueKeys = (day: DayRecord) => [...day.reviews, ...day.newCards];
+
 interface RippleSchema extends DBSchema {
   cards: { key: string; value: StoredCard };
   days: { key: string; value: DayRecord };
@@ -63,3 +66,35 @@ export function openRippleDb(): Promise<RippleDb> {
 }
 
 export const getAllCards = (db: RippleDb) => db.getAll('cards');
+
+const ignore = () => {};
+
+/** A read-write transaction whose failure surfaces only through what the caller awaits. */
+export function writeTransaction<const Names extends ArrayLike<StoreNames<RippleSchema>>>(
+  db: RippleDb,
+  stores: Names,
+) {
+  const tx = db.transaction(stores, 'readwrite');
+  tx.done.catch(ignore); // an abort before the caller awaits `done` mustn't go unhandled
+  return tx;
+}
+
+/**
+ * Starts `writes` in `tx` and waits for it to commit, all or nothing. A write that throws
+ * synchronously (e.g. DataCloneError) doesn't abort the writes before it, so this aborts the
+ * transaction and rethrows.
+ */
+export async function commitWrites(
+  tx: { abort(): void; done: Promise<void> },
+  writes: (() => Promise<unknown>)[],
+): Promise<void> {
+  const started: Promise<unknown>[] = [];
+  try {
+    for (const write of writes) started.push(write());
+  } catch (error) {
+    tx.abort();
+    for (const pending of started) pending.catch(ignore);
+    throw error;
+  }
+  await Promise.all([...started, tx.done]);
+}
