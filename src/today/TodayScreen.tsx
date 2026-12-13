@@ -317,6 +317,15 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   return { name: 'today', celebrate } as const;
 }
 
+/**
+ * The round left the day incomplete: the flag should go, so a day finished elsewhere (another
+ * tab) doesn't celebrate here on a later reload.
+ */
+export function celebrateFlagStale(mode: Mode, state: TodayState | undefined): boolean {
+  if (mode.screen !== 'today' || !mode.celebrate || state?.status !== 'ready') return false;
+  return !screenFor(mode, state).celebrate;
+}
+
 /** Today's checklist, its rounds and the other screens, wired to the database. */
 export function TodayScreen() {
   const [mode, setMode] = useState<Mode>({ screen: 'today' });
@@ -345,10 +354,7 @@ export function TodayScreen() {
     setMode({ screen: 'today', celebrate: true });
   };
   const celebrate = 'celebrate' in shown && shown.celebrate;
-  // A round left the day incomplete: drop the flag, so a day finished elsewhere (another tab)
-  // doesn't celebrate here on a later reload.
-  const staleFlag =
-    mode.screen === 'today' && mode.celebrate && state?.status === 'ready' && !celebrate;
+  const staleFlag = celebrateFlagStale(mode, state);
   useEffect(() => {
     if (staleFlag) setMode({ screen: 'today' });
   }, [staleFlag]);

@@ -2,7 +2,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { roundsComplete } from './rounds';
-import { screenFor, TodayView } from './TodayScreen';
+import { celebrateFlagStale, screenFor, TodayView } from './TodayScreen';
 import type { TodayState } from './todayActions';
 
 // plan.md:11-26, step 3 (plan.md:61-64).
@@ -64,4 +64,15 @@ describe('TodayView celebrate', () => {
     expect(page).toContain('aria-label="Pip the otter, cheering"');
     expect(/class="[^"]*\bpip--bounce\b/.test(page)).toBe(bounces);
   });
+});
+
+// Code review r2 (a1 fix): a round that left the day incomplete drops the flag at the first
+// loaded state, so a day finished in another tab doesn't celebrate here on a later reload.
+it.each([
+  ['an incomplete day loaded', { screen: 'today', celebrate: true }, OPEN, true],
+  ['the complete day it celebrates', { screen: 'today', celebrate: true }, COMPLETE, false],
+  ['still loading', { screen: 'today', celebrate: true }, undefined, false],
+  ['no flag', { screen: 'today' }, OPEN, false],
+] as const)('celebrateFlagStale: %s → %s', (_, mode, state, stale) => {
+  expect(celebrateFlagStale(mode, state)).toBe(stale);
 });
