@@ -1,6 +1,5 @@
 import { renderToString } from 'preact-render-to-string';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ImportView } from '../import/ImportScreen';
 import type { StoredCard } from '../storage/db';
 import { TodayView } from '../today/TodayScreen';
 import { BackupView } from './BackupScreen';
@@ -101,30 +100,15 @@ describe('BackupView restore', () => {
     expect(page).not.toMatch(button('Save a backup'));
   });
 
-  // plan.md:16–21, 98 not installed → the note ("a backup restored here"), no picker
-  it('explains a Safari tab keeps separate storage instead of offering the picker', () => {
+  // PR 13b plan step 4 (was: no picker in a Safari tab): a browser tab gets the note and the picker
+  it('notes a browser tab keeps its own storage, and still offers the picker', () => {
     const page = view('idle', { installed: false });
-    expect(shown(page)).toContain('Safari and the Home Screen app keep separate storage');
-    expect(shown(page)).toContain("a backup restored here wouldn't appear in the app");
-    expect(page).not.toMatch(PICKER);
+    expect(shown(page)).toContain('Ripple is open in a browser tab');
+    expect(page).toMatch(PICKER);
   });
 });
 
-describe('the moved Safari note and Today', () => {
-  // plan.md:19–21, 99 ImportView's note text unchanged by the move to src/pwa/NotInstalled.tsx
-  it("keeps ImportView's note word for word", () => {
-    const page = renderToString(
-      <ImportView
-        {...{ installed: false, state: { status: 'idle' } }}
-        {...{ onPick: () => {}, onArchive: () => {}, onRetry: () => {}, onDone: () => {} }}
-      />,
-    );
-    expect(shown(page)).toContain(
-      "Safari and the Home Screen app keep separate storage, so cards imported here wouldn't " +
-        'appear in the app. Add Ripple to your Home Screen and import there.',
-    );
-  });
-
+describe('Today', () => {
   // plan.md:13–14, 98–99 Today's empty state (no active cards) has a "Restore a backup"
   // btn--secondary; with an active card it doesn't
   const card = { key: 'front:a', front: 'a', back: 'b', tags: [], archived: false, createdAt: 1 };

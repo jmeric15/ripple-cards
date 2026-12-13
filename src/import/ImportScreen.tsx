@@ -1,8 +1,8 @@
 import { useState } from 'preact/hooks';
-import type { TargetedEvent } from 'preact';
 import type { Persistence } from '../storage/cards';
 import { isInstalledApp } from '../pwa/isInstalledApp';
-import { NotInstalled } from '../pwa/NotInstalled';
+import { FilePicker } from '../design/FilePicker';
+import { BrowserTabNote } from '../pwa/BrowserTabNote';
 import { archiveMissing, describeError, importFile, type ImportState } from './importActions';
 import type { ImportResult } from './runImport';
 
@@ -10,6 +10,7 @@ const ACCEPT = '.csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values';
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 interface ImportViewProps {
+  /** False in a browser tab, whose storage is separate from the installed app's: shows a note. */
   installed: boolean;
   state: ImportState;
   busy?: boolean;
@@ -29,10 +30,10 @@ export function ImportView(props: ImportViewProps) {
       <h2 id="import-title" data-focus="screen" tabIndex={-1}>
         Import cards
       </h2>
-      {!installed && <NotInstalled what="cards imported here" verb="import" />}
-      {installed && state.status === 'idle' && <Picker {...props} />}
-      {installed && state.status === 'done' && <Report {...props} result={state.result} />}
-      {installed && state.status === 'error' && (
+      {!installed && state.status === 'idle' && <BrowserTabNote />}
+      {state.status === 'idle' && <Picker {...props} />}
+      {state.status === 'done' && <Report {...props} result={state.result} />}
+      {state.status === 'error' && (
         <div class="card" role="alert">
           <p>{state.message}</p>
           <button type="button" class="btn" onClick={props.onRetry}>
@@ -48,29 +49,18 @@ export function ImportView(props: ImportViewProps) {
 }
 
 function Picker({ busy, onPick }: Pick<ImportViewProps, 'busy' | 'onPick'>) {
-  const pick = (event: TargetedEvent<HTMLInputElement>) => {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
-    // Cleared so picking the same (edited) file again fires `change` again.
-    input.value = '';
-    if (file) onPick(file);
-  };
   return (
     <>
       <p class="muted">
         A .csv, .tsv or .txt file with front and back columns; example, notes, tags and id are
         optional.
       </p>
-      <label class={busy ? 'btn btn--disabled' : 'btn'}>
-        {busy ? 'Importing…' : 'Choose a file'}
-        <input
-          type="file"
-          accept={ACCEPT}
-          class="visually-hidden"
-          disabled={busy}
-          onChange={pick}
-        />
-      </label>
+      <FilePicker
+        label={busy ? 'Importing…' : 'Choose a file'}
+        accept={ACCEPT}
+        disabled={busy}
+        onPick={onPick}
+      />
     </>
   );
 }

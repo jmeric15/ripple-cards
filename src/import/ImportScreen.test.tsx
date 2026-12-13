@@ -40,13 +40,12 @@ const count = (n: number, label: string) =>
   new RegExp(`\\b${n}\\s+${label}|${label}\\W*${n}\\b`, 'i');
 
 describe('ImportView', () => {
-  // plan Step 3: not installed → explanation that Safari and the Home Screen app keep separate
-  // storage, no file picker (project-plan PR 5)
-  it('explains Safari and the Home Screen app keep separate storage, with no picker', () => {
+  // PR 13b plan step 4 (was: no picker in a Safari tab): a browser tab gets the note and the picker
+  it('notes a browser tab keeps its own storage, and still offers the picker', () => {
     const html = render({ installed: false });
-    expect(textOf(html)).toMatch(/Safari/);
+    expect(textOf(html)).toMatch(/browser tab/);
     expect(textOf(html)).toMatch(/Home Screen/i);
-    expect(html).not.toMatch(FILE_INPUT);
+    expect(html).toMatch(FILE_INPUT);
   });
 
   // plan Step 3: idle → a file input with the accept list, and a line on the columns

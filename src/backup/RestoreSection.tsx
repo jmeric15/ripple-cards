@@ -1,6 +1,6 @@
-import type { TargetedEvent } from 'preact';
 import { plural } from '../import/ImportScreen';
-import { NotInstalled } from '../pwa/NotInstalled';
+import { FilePicker } from '../design/FilePicker';
+import { BrowserTabNote } from '../pwa/BrowserTabNote';
 import type { Backup } from './format';
 
 export type RestoreState =
@@ -13,7 +13,7 @@ export type RestoreState =
   | { status: 'failed'; message: string };
 
 export interface RestoreSectionProps {
-  /** Restoring in a Safari tab would change Safari's storage, not the Home Screen app's. */
+  /** False in a browser tab, whose storage is separate from the installed app's: shows a note. */
   installed: boolean;
   /** What this phone holds now, for the confirm card; undefined until read. */
   snapshot: Backup | undefined;
@@ -32,10 +32,20 @@ const contents = ({ cards, days }: Backup) =>
 /** Restore from a backup file: pick, check, confirm, replace. */
 export function RestoreSection(props: RestoreSectionProps) {
   const { installed, restore, onCancelRestore } = props;
-  if (!installed) return <NotInstalled what="a backup restored here" verb="restore" />;
+  const picker = (label: string) => (
+    <>
+      {!installed && <BrowserTabNote />}
+      <FilePicker
+        label={label}
+        accept=".json,application/json"
+        onPick={props.onPickBackup}
+        secondary
+      />
+    </>
+  );
   switch (restore.status) {
     case 'idle':
-      return <Picker onPick={props.onPickBackup} label="Restore from a backup" />;
+      return picker('Restore from a backup');
     case 'invalid':
     case 'failed':
       return (
@@ -44,7 +54,7 @@ export function RestoreSection(props: RestoreSectionProps) {
             {restore.message}
           </p>
           {restore.status === 'invalid' ? (
-            <Picker onPick={props.onPickBackup} label="Choose another file" />
+            picker('Choose another file')
           ) : (
             <button type="button" class="btn btn--secondary" onClick={onCancelRestore}>
               Choose another file
@@ -64,20 +74,6 @@ export function RestoreSection(props: RestoreSectionProps) {
     case 'restored':
       return <p role="status">Restored {plural(restore.count, 'card')}</p>;
   }
-}
-
-function Picker({ onPick, label }: { onPick: (file: File) => void; label: string }) {
-  const pick = (event: TargetedEvent<HTMLInputElement>) => {
-    const file = event.currentTarget.files?.[0];
-    event.currentTarget.value = ''; // so picking the same file again fires `change` again
-    if (file) onPick(file);
-  };
-  return (
-    <label class="btn btn--secondary">
-      {label}
-      <input type="file" accept=".json,application/json" class="visually-hidden" onChange={pick} />
-    </label>
-  );
 }
 
 function Confirm({
