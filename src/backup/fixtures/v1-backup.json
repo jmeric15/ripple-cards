@@ -1,0 +1,57 @@
+{
+  "format": "ripple-backup",
+  "version": 1,
+  "exportedAt": 1797130800000,
+  "cards": [
+    {
+      "key": "front:gato",
+      "front": "gato",
+      "back": "cat",
+      "notes": "masculine",
+      "tags": ["animals", "nouns"],
+      "archived": true,
+      "createdAt": 1793502000000
+    },
+    {
+      "key": "front:hola",
+      "front": "hola",
+      "back": "hello",
+      "example": "¡Hola, Ana!",
+      "tags": ["greetings"],
+      "archived": false,
+      "createdAt": 1793502000000,
+      "schedule": {
+        "due": 1797303600000,
+        "stability": 3.5,
+        "difficulty": 5.25,
+        "reps": 2,
+        "lapses": 1,
+        "lastReview": 1796958000000
+      }
+    },
+    {
+      "key": "id:c2",
+      "front": "adiós",
+      "back": "goodbye",
+      "tags": [],
+      "id": "c2",
+      "archived": false,
+      "createdAt": 1796094000000
+    }
+  ],
+  "days": [
+    {
+      "day": "2026-12-11",
+      "reviews": ["front:hola"],
+      "newCards": ["id:c2"],
+      "answered": { "front:hola": "right", "id:c2": "wrong" },
+      "complete": true
+    },
+    { "day": "2026-12-12", "reviews": [], "newCards": ["id:c2"], "answered": {} }
+  ],
+  "reviewLog": [
+    { "cardKey": "front:hola", "day": "2026-12-11", "at": 1796958300000, "outcome": "right" },
+    { "cardKey": "id:c2", "day": "2026-12-11", "at": 1796958360000, "outcome": "wrong" },
+    { "cardKey": "id:c2", "day": "2026-12-11", "at": 1796954760000, "outcome": "slow" }
+  ]
+}
