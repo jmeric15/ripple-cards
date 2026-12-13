@@ -90,6 +90,8 @@ export const motion = {
   fast: '120ms',
   base: '240ms',
   slow: '600ms',
+  // The day-complete confetti's fall.
+  celebrate: '1600ms',
   // A slight overshoot: the "playful" in warm & playful.
   spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
   // For values that must not pass their target, like a progress arc (it would wrap past full).

@@ -6,6 +6,8 @@ interface PipProps {
   pose: PipPose;
   /** Width and height in pixels; the drawing scales from a 120-unit square. */
   size?: number;
+  /** Hops for the day-complete celebration (none with Reduce Motion). */
+  animate?: boolean;
 }
 
 const FUR = 'var(--color-pip-fur)';
@@ -86,13 +88,14 @@ const POSE_PARTS: Record<PipPose, PoseParts> = {
 };
 
 /** Pip, Ripple's otter mascot, in one of his poses. Colours come from the design tokens. */
-export function Pip({ pose, size = 120 }: PipProps) {
+export function Pip({ pose, size = 120, animate }: PipProps) {
   const { behind, eyes, front } = POSE_PARTS[pose];
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 120 120"
+      class={animate ? 'pip--bounce' : undefined}
       role="img"
       aria-label={`Pip the otter, ${pose}`}
     >

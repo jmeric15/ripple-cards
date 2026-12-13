@@ -132,6 +132,42 @@ h3 {
   }
 }
 
+/* The day-complete burst: over everything, clipped to the screen, never in the way of a tap. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: -1rem;
+  left: var(--x);
+  width: 0.5rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  background: var(--colour);
+  animation: confetti-fall var(--motion-celebrate) ease-in var(--delay) forwards;
+}
+
+@keyframes confetti-fall {
+  to {
+    opacity: 0;
+    transform: translateY(100vh) rotate(540deg);
+  }
+}
+
+.pip--bounce {
+  animation: pip-bounce var(--motion-slow) var(--motion-spring) 2;
+}
+
+@keyframes pip-bounce {
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn,
   .btn:active {
@@ -143,7 +179,12 @@ h3 {
     transition: none;
   }
 
-  .screen-enter {
+  .screen-enter,
+  .pip--bounce {
     animation: none;
+  }
+
+  .confetti {
+    display: none;
   }
 }
