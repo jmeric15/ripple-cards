@@ -1,15 +1,13 @@
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { Pip } from '../design/Pip';
 import { ProgressRing } from '../design/ProgressRing';
 import { ScreenTransition } from '../design/ScreenTransition';
-import { ImportScreen } from '../import/ImportScreen';
+import { ImportScreen, plural } from '../import/ImportScreen';
 import { nextLocalMidnight } from '../schedule/day';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { FlipRound } from './FlipRound';
 import { liveQueue, todayProgress } from './session';
 import { loadToday, type TodayState } from './todayActions';
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 interface TodayViewProps {
   /** Undefined while loading. */
@@ -122,20 +120,42 @@ export function watchToday(onReload: () => void, { doc = document }: { doc?: Doc
   };
 }
 
+/**
+ * Loads today's state now and whenever `watchToday` fires, passing each result to `onState`.
+ * Returns a stop function; a load that finishes after it is ignored, so a late result can't
+ * change the day under a round already started.
+ */
+export function trackToday(
+  onState: (state: TodayState) => void,
+  { load = loadToday, doc }: { load?: typeof loadToday; doc?: Document } = {},
+) {
+  let current = true;
+  const reload = () =>
+    void load(Date.now()).then((state) => {
+      if (current) onState(state);
+    });
+  reload();
+  const stopWatching = watchToday(reload, { doc });
+  return () => {
+    current = false;
+    stopWatching();
+  };
+}
+
 type Mode = 'today' | 'round' | 'import';
 
 /** Today's checklist, its flip-card round and the import screen, wired to the database. */
 export function TodayScreen() {
   const [mode, setMode] = useState<Mode>('today');
   const [state, setState] = useState<TodayState>();
-  const reload = useCallback(() => void loadToday(Date.now()).then(setState), []);
+  const [attempt, setAttempt] = useState(0);
   // Only on the checklist: a round in progress keeps the day it started with.
-  useEffect(() => {
-    if (mode !== 'today') return;
-    reload();
-    return watchToday(reload);
-  }, [mode, reload]);
-  const backToToday = () => setMode('today');
+  useEffect(() => (mode === 'today' ? trackToday(setState) : undefined), [mode, attempt]);
+  // Cleared so a Start tapped before the reload lands can't reuse answers from before the round.
+  const backToToday = () => {
+    setState(undefined);
+    setMode('today');
+  };
 
   let screen;
   if (mode === 'import') screen = <ImportScreen onDone={backToToday} />;
@@ -149,7 +169,10 @@ export function TodayScreen() {
         state={state}
         onStart={() => setMode('round')}
         onImport={() => setMode('import')}
-        onRetry={reload}
+        onRetry={() => {
+          setState(undefined);
+          setAttempt((n) => n + 1);
+        }}
       />
     );
   }
