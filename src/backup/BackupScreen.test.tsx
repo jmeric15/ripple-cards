@@ -55,8 +55,8 @@ describe('BackupView', () => {
   });
 
   // plan.md:99–100 result line "Backup saved" / "Backup file created" for a download / the error;
-  // plan.md:64–65, 105–106 "Download instead" only after a share error; plan.md:61 a closed sheet
-  // is "cancelled", not saved, so it shows neither success line
+  // "Download instead" after a share error (plan.md:64–65) or a closed sheet (code review: a desktop
+  // share menu may have nowhere to save); plan.md:61 a closed sheet shows neither success line
   it.each([
     ['shared', { status: 'saved', how: 'shared' }, 'Backup saved', false],
     ['downloaded', { status: 'saved', how: 'downloaded' }, 'Backup file created', false],
