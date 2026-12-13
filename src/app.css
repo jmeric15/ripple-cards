@@ -305,4 +305,16 @@ main {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: 44px; /* Apple's minimum tap target */
+}
+
+.settings-field select {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  font: inherit;
+}
+
+.settings-field input {
+  width: 24px;
+  height: 24px;
 }
