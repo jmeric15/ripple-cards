@@ -111,6 +111,7 @@ describe('ImportView', () => {
   ] as const)('persistence %s → warning shown: %s', (persistence, shown) => {
     const text = textOf(render({ state: { status: 'done', result: done() }, persistence }));
     expect(text.includes('iOS may clear your cards if storage runs low')).toBe(shown);
-    if (shown) expect(text).toMatch(/keep your file \(backups arrive later\)/);
+    // PR 13b: backups exist now (PR 12), so the warning points to them
+    if (shown) expect(text).toMatch(/keep your file, or save a backup from Today/);
   });
 });
