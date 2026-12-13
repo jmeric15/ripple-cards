@@ -8,7 +8,9 @@ import { TodayView } from './TodayScreen';
 // Sources: plan.md Step 2 (deckGames → ['choice', 'typing'] with ≥ 4 distinct backs, else
 // ['flip', 'typing']; round i of the cut plays games[(i + dayNumber) % 2], dayNumber = days since
 // 1970-01-01 of the day key; roundAt's round carries game; rows "Round 1 — 5 left · Typing").
-// Day numbers worked by hand: 2025-12-31 = 20453 (odd), 2026-01-01 = 20454, 2026-03-10 = 20522.
+// Day numbers worked by hand (PR 10: three games, so mod 3): 2025-12-31 = 20453 ≡ 2,
+// 2026-01-02 = 20455 ≡ 1, 2026-03-10 = 20522 ≡ 2, 2026-03-11 ≡ 0; a round under 4 cards that
+// would match plays games[0].
 const letters = (n: number) => Array.from({ length: n }, (_, i) => String.fromCharCode(97 + i));
 // n cards a, b, …; with `backs`, the backs repeat after that many; 'archived' lists keys.
 const deck = (n: number, backs = n, archived = ''): StoredCard[] =>
@@ -25,9 +27,9 @@ const games = (record: DayRecord, cards: StoredCard[]) =>
 
 describe('deckGames', () => {
   it.each([
-    ['4 distinct backs', ['cat', 'dog', 'fox', 'owl'], ['choice', 'typing']],
-    ['3 distinct backs', ['cat', 'dog', 'fox'], ['flip', 'typing']],
-    ['no backs', [], ['flip', 'typing']],
+    ['4 distinct backs', ['cat', 'dog', 'fox', 'owl'], ['choice', 'typing', 'matching']],
+    ['3 distinct backs', ['cat', 'dog', 'fox'], ['flip', 'typing', 'matching']],
+    ['no backs', [], ['flip', 'typing', 'matching']],
   ])('%s → %j', (_, pool, want) => {
     expect(deckGames(pool)).toEqual(want);
   });
@@ -38,19 +40,19 @@ describe('TodayRound.game', () => {
   // "a 3-back deck → flip/typing"). Round i is its position in the cut before empty rounds drop,
   // so archiving the whole middle round (g–l) leaves rounds 0 and 2 both 'choice'.
   it.each([
-    ['rounds alternate on an even day', '2026-03-10', 17, deck(17), ['choice', 'typing', 'choice']],
+    ['rounds take turns', '2026-03-10', 17, deck(17), ['matching', 'choice', 'typing']],
     [
       'the next day starts the other game',
       '2026-03-11',
       17,
       deck(17),
-      ['typing', 'choice', 'typing'],
+      ['choice', 'typing', 'matching'],
     ],
     ['day 0 starts with games[0]', '1970-01-01', 9, deck(9), ['choice', 'typing']],
-    ['a 1-round day: 31 Dec (odd day number)', '2025-12-31', 3, deck(5), ['typing']],
-    ['a 1-round day: 1 Jan, the next day', '2026-01-01', 3, deck(5), ['choice']],
-    ['a 3-back deck', '2026-03-10', 9, deck(9, 3), ['flip', 'typing']],
-    ['an archived middle round', '2026-03-10', 17, deck(17, 17, 'ghijkl'), ['choice', 'choice']],
+    ['a 1-round day: 31 Dec (3 cards: no matching)', '2025-12-31', 3, deck(5), ['choice']],
+    ['a 1-round day: 2 Jan', '2026-01-02', 3, deck(5), ['typing']],
+    ['a 3-back deck', '2026-03-10', 9, deck(9, 3), ['matching', 'flip']],
+    ['an archived middle round', '2026-03-10', 17, deck(17, 17, 'ghijkl'), ['matching', 'typing']],
   ])('%s', (_, dayKey, n, cards, want) => {
     expect(games(day(dayKey, n), cards)).toEqual(want);
   });
@@ -58,7 +60,7 @@ describe('TodayRound.game', () => {
   // plan Step 2: "roundAt returns game with the round as part of it"
   it('roundAt carries the round game', () => {
     const state: TodayState = { status: 'ready', day: day('2026-03-10', 9), cards: deck(9) };
-    expect([0, 1].map((i) => roundAt(state, i)?.round.game)).toEqual(['choice', 'typing']);
+    expect([0, 1].map((i) => roundAt(state, i)?.round.game)).toEqual(['matching', 'choice']);
   });
 });
 
@@ -70,9 +72,14 @@ describe('checklist row labels', () => {
       'a done round keeps it',
       deck(9),
       'fghi',
-      '5 left · Multiple choice ✓ Round 2 — done · Typing',
+      '5 left · Matching pairs ✓ Round 2 — done · Multiple choice',
     ],
-    ['a 3-back deck', deck(9, 3), '', 'Round 1 — 5 left · Flip cards Round 2 — 4 left · Typing'],
+    [
+      'a 3-back deck',
+      deck(9, 3),
+      '',
+      'Round 1 — 5 left · Matching pairs Round 2 — 4 left · Flip cards',
+    ],
   ])('%s', (_, cards, answered, want) => {
     const state: TodayState = { status: 'ready', day: day('2026-03-10', 9, answered), cards };
     const props = { state, onStart: () => {}, onImport: () => {}, onRetry: () => {} };

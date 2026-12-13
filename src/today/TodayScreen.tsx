@@ -53,6 +53,7 @@ const GAME_NAMES: Record<Game, string> = {
   choice: 'Multiple choice',
   flip: 'Flip cards',
   typing: 'Typing',
+  matching: 'Matching pairs',
 };
 
 interface TodayBodyProps {
