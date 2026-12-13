@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { describeError } from '../import/importActions';
 import { isInstalledApp } from '../pwa/isInstalledApp';
 import { applyRestore, readBackup, readBackupFile } from './backupActions';
@@ -75,10 +75,8 @@ export function BackupView(props: BackupViewProps) {
 
 const IDLE: RestoreState = { status: 'idle' };
 
-/**
- * The Backup screen. Builds the Save file on open, so a tap can share it before anything is
- * awaited, and again after a restore, so Save never shares the data the restore replaced.
- */
+// Builds the Save file on open, so a tap can share it before anything is awaited, and again after
+// a restore (`restores`), so Save never shares the data the restore replaced.
 export function BackupScreen({ onBack }: { onBack: () => void }) {
   const [snapshot, setSnapshot] = useState<Backup>();
   const [file, setFile] = useState<File>();
@@ -86,7 +84,6 @@ export function BackupScreen({ onBack }: { onBack: () => void }) {
   const [result, setResult] = useState<SaveResult>();
   const [restore, setRestore] = useState<RestoreState>(IDLE);
   const [restores, setRestores] = useState(0);
-  const restoring = useRef(false); // a second tap lands before the disabled button renders
   useEffect(() => {
     let current = true;
     const now = Date.now();
@@ -125,23 +122,19 @@ export function BackupScreen({ onBack }: { onBack: () => void }) {
     );
   };
   const replace = () => {
-    if (restore.status !== 'confirm' || restoring.current) return;
-    restoring.current = true;
+    // Preact re-renders between taps, so a second tap meets 'restoring' and a disabled button.
+    if (restore.status !== 'confirm') return;
     const { backup } = restore;
     setRestore({ status: 'restoring', backup });
-    applyRestore(backup, { now: Date.now() })
-      .then(
-        () => {
-          setRestore({ status: 'restored', count: backup.cards.length });
-          setResult(undefined);
-          setRestores((n) => n + 1);
-        },
-        (error: unknown) =>
-          setRestore({ status: 'failed', message: describeError('restore the backup', error) }),
-      )
-      .finally(() => {
-        restoring.current = false;
-      });
+    applyRestore(backup, { now: Date.now() }).then(
+      () => {
+        setRestore({ status: 'restored', count: backup.cards.length });
+        setResult(undefined);
+        setRestores((n) => n + 1);
+      },
+      (error: unknown) =>
+        setRestore({ status: 'failed', message: describeError('restore the backup', error) }),
+    );
   };
   return (
     <BackupView

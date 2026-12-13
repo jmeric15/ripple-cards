@@ -28,6 +28,8 @@ export const backupFile = (backup: Backup, now: number) =>
 /** The largest file read as a backup; a year of daily use is well under 5 MB. */
 export const MAX_BACKUP_BYTES = 50_000_000;
 const NOT_A_BACKUP = "This isn't a Ripple backup.";
+const NEWER_VERSION =
+  'This backup was made by a newer version of Ripple. Update the app and try again.';
 export const TOO_BIG = 'This file is too big to be a Ripple backup.';
 
 export type ParsedBackup = { ok: true; backup: Backup } | { ok: false; message: string };
@@ -38,33 +40,30 @@ export type ParsedBackup = { ok: true; backup: Backup } | { ok: false; message: 
  * only Ripple writes the file, and a later version that adds fields also raises `version`.
  */
 export function parseBackup(text: string): ParsedBackup {
-  let data: unknown;
   try {
-    data = JSON.parse(text);
-  } catch {
-    return { ok: false, message: "This isn't a Ripple backup (not JSON)." };
-  }
-  if (!isRecord(data) || data.format !== BACKUP_FORMAT) return { ok: false, message: NOT_A_BACKUP };
-  const { version } = data;
-  if (!Number.isInteger(version) || (version as number) < 1) {
-    return { ok: false, message: NOT_A_BACKUP };
-  }
-  if ((version as number) > BACKUP_VERSION) {
-    return {
-      ok: false,
-      message: 'This backup was made by a newer version of Ripple. Update the app and try again.',
-    };
-  }
-  try {
-    check(isTime(data.exportedAt), 'exportedAt', 'a time');
-    checkList(data.cards, 'cards', checkCard, 'key');
-    checkList(data.days, 'days', checkDay, 'day');
-    checkList(data.reviewLog, 'reviewLog', checkLogEntry);
+    return { ok: true, backup: checkBackup(text) };
   } catch (error) {
     if (error instanceof InvalidField) return { ok: false, message: error.message };
     throw error;
   }
-  return { ok: true, backup: data as unknown as Backup };
+}
+
+function checkBackup(text: string): Backup {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new InvalidField("This isn't a Ripple backup (not JSON).");
+  }
+  const version = isRecord(data) && data.format === BACKUP_FORMAT ? data.version : undefined;
+  if (!Number.isInteger(version) || (version as number) < 1) throw new InvalidField(NOT_A_BACKUP);
+  if ((version as number) > BACKUP_VERSION) throw new InvalidField(NEWER_VERSION);
+  const fields = data as Fields;
+  check(isTime(fields.exportedAt), 'exportedAt', 'a time');
+  checkList(fields.cards, 'cards', checkCard, 'key');
+  checkList(fields.days, 'days', checkDay, 'day');
+  checkList(fields.reviewLog, 'reviewLog', checkLogEntry);
+  return data as unknown as Backup;
 }
 
 class InvalidField extends Error {}

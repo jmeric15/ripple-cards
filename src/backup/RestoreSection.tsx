@@ -20,11 +20,9 @@ export interface RestoreSectionProps {
   restore: RestoreState;
   onPickBackup: (file: File) => void;
   onReplace: () => void;
-  /** Back to the picker, from the confirm card or after a failure. */
   onCancelRestore: () => void;
 }
 
-/** A date as the Backup screen shows it, e.g. "12 Dec 2026". */
 export const formatDay = (at: number) =>
   new Date(at).toLocaleDateString('en-GB', { dateStyle: 'medium' });
 
@@ -37,14 +35,21 @@ export function RestoreSection(props: RestoreSectionProps) {
   if (!installed) return <NotInstalled what="a backup restored here" verb="restore" />;
   switch (restore.status) {
     case 'idle':
-      return <Picker onPick={props.onPickBackup} />;
+      return <Picker onPick={props.onPickBackup} label="Restore from a backup" />;
     case 'invalid':
+    case 'failed':
       return (
         <>
           <p class="card" role="alert">
             {restore.message}
           </p>
-          <Picker onPick={props.onPickBackup} label="Choose another file" />
+          {restore.status === 'invalid' ? (
+            <Picker onPick={props.onPickBackup} label="Choose another file" />
+          ) : (
+            <button type="button" class="btn btn--secondary" onClick={onCancelRestore}>
+              Choose another file
+            </button>
+          )}
         </>
       );
     case 'checking':
@@ -58,31 +63,13 @@ export function RestoreSection(props: RestoreSectionProps) {
       return <Confirm {...props} backup={restore.backup} busy={restore.status === 'restoring'} />;
     case 'restored':
       return <p role="status">Restored {plural(restore.count, 'card')}</p>;
-    case 'failed':
-      return (
-        <>
-          <p class="card" role="alert">
-            {restore.message}
-          </p>
-          <button type="button" class="btn btn--secondary" onClick={onCancelRestore}>
-            Choose another file
-          </button>
-        </>
-      );
   }
 }
 
-function Picker({
-  onPick,
-  label = 'Restore from a backup',
-}: {
-  onPick: (file: File) => void;
-  label?: string;
-}) {
+function Picker({ onPick, label }: { onPick: (file: File) => void; label: string }) {
   const pick = (event: TargetedEvent<HTMLInputElement>) => {
-    const input = event.currentTarget;
-    const file = input.files?.[0];
-    input.value = ''; // so picking the same file again fires `change` again
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = ''; // so picking the same file again fires `change` again
     if (file) onPick(file);
   };
   return (

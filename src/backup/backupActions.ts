@@ -47,11 +47,9 @@ export async function readBackupFile(file: File): Promise<ParsedBackup> {
 /** Replaces every card, day and log entry with the backup's, all or nothing. */
 export async function restoreBackup({ cards, days, reviewLog }: Backup): Promise<void> {
   const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
-  const [cardStore, dayStore, logStore] = [
-    tx.objectStore('cards'),
-    tx.objectStore('days'),
-    tx.objectStore('reviewLog'),
-  ];
+  const cardStore = tx.objectStore('cards');
+  const dayStore = tx.objectStore('days');
+  const logStore = tx.objectStore('reviewLog');
   await commitWrites(tx, [
     () => cardStore.clear(),
     () => dayStore.clear(),
