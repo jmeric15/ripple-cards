@@ -7,7 +7,7 @@ import { ChoiceCardView } from './ChoiceCardView';
 import { FlipCardView } from './FlipCardView';
 import type { Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
-import { checkTyped } from './typing';
+import { checkTyped, type TypedAnswer } from './typing';
 import { answer, startSession, type Session } from './session';
 import { recordAnswer } from './todayActions';
 
@@ -51,10 +51,15 @@ export interface Step {
   /** When the question appeared, for the slow-answer rule. */
   shownAt: number;
   pick?: { index: number; at: number };
-  typed?: { text: string; result: ReturnType<typeof checkTyped> };
+  typed?: TypedAnswer;
 }
 
 const freshStep = (): Step => ({ revealed: false, shownAt: Date.now() });
+
+/** The step once `text` is typed for `card`; only the first answer to a question counts. */
+export function withTyped(step: Step, text: string, card: StoredCard): Step {
+  return step.typed ? step : { ...step, typed: { text, result: checkTyped(text, card.back) } };
+}
 
 interface RoundViewProps {
   session: Session;
@@ -188,8 +193,7 @@ export function Round({
       onPick={(index) => setStep({ ...step, pick: step.pick ?? { index, at: Date.now() } })}
       onSubmit={(text) => {
         const head = session.pending[0];
-        if (head && !step.typed)
-          setStep({ ...step, typed: { text, result: checkTyped(text, head.card.back) } });
+        if (head) setStep(withTyped(step, text, head.card));
       }}
       onAnswer={(outcome) => void answerOnce(session, outcome)}
       onExit={onExit}

@@ -53,7 +53,7 @@ game changes from one day to the next; each row names its game.
   the other 3 taken from other cards. A wrong pick counts as "didn't know", and a right pick after
   more than 10 seconds (time with the app in the background counts) as known but hard. With fewer
   backs, these rounds are flip cards: "Knew it" and "Didn't know".
-- **Typing**: type the back. Case, accents, punctuation and extra spaces are ignored. In an answer
+- **Typing**: type the back. Case, accents, punctuation and spaces are ignored ("x ray" matches "x-ray"). In an answer
   of 5 or more letters, one slip (a missing, extra, wrong or swapped letter) counts as known but
   hard; anything else that doesn't match counts as "didn't know".
 

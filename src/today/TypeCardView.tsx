@@ -1,12 +1,12 @@
 import type { StoredCard } from '../storage/db';
-import type { checkTyped } from './typing';
+import type { TypedAnswer } from './typing';
 
 const ANSWER_FIELD = 'answer';
 
 interface TypeCardViewProps {
   card: StoredCard;
   /** What was typed and how it compared, once the answer is checked. */
-  typed?: { text: string; result: ReturnType<typeof checkTyped> };
+  typed?: TypedAnswer;
   onSubmit: (text: string) => void;
   onNext: () => void;
 }

@@ -57,6 +57,13 @@ describe('checkTyped', () => {
     ['huose', 'house', 'typo'],
     ['hous', 'house', 'typo'],
     ['hose', 'house', 'typo'],
+    ['houses', 'house', 'typo'], // insert
+    ['hoise', 'house', 'typo'], // substitute
+    // spaces are ignored too, so a dropped hyphen doesn't split a word (code review round 1)
+    ['x ray', 'x-ray', 'right'],
+    ['e mail', 'e-mail', 'right'],
+    ['icecream', 'ice cream', 'right'],
+    ['an ax', 'an ox', 'wrong'], // 4 letters: no typo allowance
     // under 5, or 2 edits → wrong
     ['cot', 'cat', 'wrong'],
     ['bard', 'bird', 'wrong'], // 4 characters: one under the boundary

@@ -9,7 +9,7 @@ export const TYPO_MIN_LENGTH = 5;
 export function normaliseTyped(text: string): string {
   return text
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .normalize('NFC')
     .toLowerCase()
     .replace(/\p{P}/gu, '')
@@ -35,9 +35,21 @@ export function editDistance(a: string, b: string): number {
   return d[x.length][y.length];
 }
 
-/** How a typed answer compares with the card's back; an empty answer is wrong. */
-export function checkTyped(typed: string, back: string): 'right' | 'typo' | 'wrong' {
-  const [mine, theirs] = [normaliseTyped(typed), normaliseTyped(back)];
+export type TypedResult = 'right' | 'typo' | 'wrong';
+
+/** A typed answer and how it compared with the card's back. */
+export interface TypedAnswer {
+  text: string;
+  result: TypedResult;
+}
+
+/**
+ * How a typed answer compares with the card's back; an empty answer is wrong. Spaces are ignored
+ * too, since dropping a hyphen joins words ("x-ray" → "xray") that a typist may split ("x ray").
+ */
+export function checkTyped(typed: string, back: string): TypedResult {
+  const letters = (text: string) => normaliseTyped(text).replace(/ /g, '');
+  const [mine, theirs] = [letters(typed), letters(back)];
   if (mine === '') return 'wrong';
   if (mine === theirs) return 'right';
   const longEnough = [...theirs].length >= TYPO_MIN_LENGTH;

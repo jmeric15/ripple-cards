@@ -2,7 +2,7 @@ import type { ComponentChildren, VNode } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { Round, RoundView } from './Round';
+import { Round, RoundView, withTyped } from './Round';
 import type { Session } from './session';
 import { buttons, text } from './testVnodes';
 import { TypeCardView } from './TypeCardView';
@@ -91,4 +91,21 @@ it('Round plays the game it is given', () => {
     renderToString(<Round day={day} live={[A, B]} pool={POOL4} game={game} onExit={() => {}} />);
   expect(page('typing')).toContain('<input');
   expect(page('choice')).not.toContain('<input');
+});
+
+// code review round 1: Round records the first typed answer, checked against the card's back
+describe('withTyped', () => {
+  const step = { revealed: false, shownAt: NOW };
+  it.each([
+    ['the back', 'back-a', 'right'],
+    ['a slip in it', 'bakc-a', 'typo'],
+    ['the front', 'front-a', 'wrong'],
+  ] as const)('typing %s → %s', (_, typed, result) => {
+    expect(withTyped(step, typed, A).typed).toEqual({ text: typed, result });
+  });
+
+  it('keeps the first answer', () => {
+    const once = withTyped(step, 'back-a', A);
+    expect(withTyped(once, 'nonsense', A)).toBe(once);
+  });
 });
