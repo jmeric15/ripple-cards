@@ -65,6 +65,17 @@ describe('parseBackup', () => {
     [['cards', 0, 'createdAt'], null, /^cards\[0\]\.createdAt: expected /],
     [['cards', 1, 'schedule', 'due'], 'soon', /^cards\[1\]\.schedule\.due: expected /],
     [['cards', 1, 'schedule', 'lapses'], null, /^cards\[1\]\.schedule\.lapses: expected /],
+    // Code review: values ts-fsrs rejects or schedules out of reach, and impossible dates
+    [
+      ['cards', 1, 'schedule', 'stability'],
+      0,
+      'cards[1].schedule.stability: expected a number above 0',
+    ],
+    [['cards', 1, 'schedule', 'difficulty'], 0, /^cards\[1\]\.schedule\.difficulty: expected /],
+    [['cards', 1, 'schedule', 'lastReview'], 1e300, /^cards\[1\]\.schedule\.lastReview: expected /],
+    [['cards', 0, 'createdAt'], 1e300, /^cards\[0\]\.createdAt: expected /],
+    [['days', 0, 'day'], '2025-13-01', /^days\[0\]\.day: expected /],
+    [['reviewLog', 0, 'day'], '2026-12-00', /^reviewLog\[0\]\.day: expected /],
     [['cards', 1, 'key'], 'front:Hola', 'cards[1].key: expected "front:hola"'],
     [['cards', 3], fixture.cards[1], 'cards[3].key: repeated "front:hola"'],
     [['days', 0, 'day'], '2026-12-1', /^days\[0\]\.day: expected /],

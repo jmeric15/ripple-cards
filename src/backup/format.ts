@@ -59,7 +59,7 @@ function checkBackup(text: string): Backup {
   if (!Number.isInteger(version) || (version as number) < 1) throw new InvalidField(NOT_A_BACKUP);
   if ((version as number) > BACKUP_VERSION) throw new InvalidField(NEWER_VERSION);
   const fields = data as Fields;
-  check(isTime(fields.exportedAt), 'exportedAt', 'a time');
+  check(isTime(fields.exportedAt), 'exportedAt', A_TIME);
   checkList(fields.cards, 'cards', checkCard, 'key');
   checkList(fields.days, 'days', checkDay, 'day');
   checkList(fields.reviewLog, 'reviewLog', checkLogEntry);
@@ -69,16 +69,30 @@ function checkBackup(text: string): Backup {
 class InvalidField extends Error {}
 type Fields = Record<string, unknown>;
 
-const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+// Real months and days only: an impossible date throws later in calendar arithmetic (addDays).
+const DAY_KEY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const MAX_TIME = 8.64e15; // the largest time a Date can hold
+const A_TIME = 'a time';
+const A_RECORD = 'a record';
 const OUTCOME_LIST = 'an outcome (wrong, slow, typo or right)';
-const SCHEDULE_FIELDS = ['due', 'stability', 'difficulty', 'reps', 'lapses', 'lastReview'];
 
 const isRecord = (value: unknown): value is Fields =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const isText = (value: unknown) => typeof value === 'string';
 const isNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
-const isTime = (value: unknown) => isNumber(value) && (value as number) >= 0;
+const isTime = (value: unknown) =>
+  isNumber(value) && (value as number) >= 0 && (value as number) <= MAX_TIME;
 const isDayKey = (value: unknown) => isText(value) && DAY_KEY.test(value as string);
+
+// What the scheduler (ts-fsrs) accepts: anything else throws or schedules the card out of reach.
+const SCHEDULE_FIELDS: [string, (value: number) => boolean, string][] = [
+  ['due', isTime, A_TIME],
+  ['lastReview', isTime, A_TIME],
+  ['stability', (value) => value > 0, 'a number above 0'],
+  ['difficulty', (value) => value >= 1 && value <= 10, 'a number from 1 to 10'],
+  ['reps', (value) => value >= 0, 'a count'],
+  ['lapses', (value) => value >= 0, 'a count'],
+];
 
 function check(ok: boolean, path: string, expected: string): void {
   if (!ok) throw new InvalidField(`${path}: expected ${expected}`);
@@ -100,7 +114,7 @@ function checkList(
   const seen = new Set<unknown>();
   (value as unknown[]).forEach((record, i) => {
     const at = `${path}[${i}]`;
-    check(isRecord(record), at, 'a record');
+    check(isRecord(record), at, A_RECORD);
     checkRecord(record as Fields, at);
     if (!keyField) return;
     const key = (record as Fields)[keyField];
@@ -112,17 +126,17 @@ function checkList(
 function checkCard(card: Fields, path: string): void {
   for (const field of ['key', 'front', 'back'])
     check(isText(card[field]), `${path}.${field}`, 'text');
-  for (const field of ['example', 'notes', 'id']) {
+  for (const field of ['example', 'notes', 'id'])
     check(card[field] === undefined || isText(card[field]), `${path}.${field}`, 'text');
-  }
   checkTextList(card.tags, `${path}.tags`);
   check(typeof card.archived === 'boolean', `${path}.archived`, 'true or false');
-  check(isTime(card.createdAt), `${path}.createdAt`, 'a time');
+  check(isTime(card.createdAt), `${path}.createdAt`, A_TIME);
   const { schedule } = card;
   if (schedule !== undefined) {
-    check(isRecord(schedule), `${path}.schedule`, 'a record');
-    for (const field of SCHEDULE_FIELDS) {
-      check(isNumber((schedule as Fields)[field]), `${path}.schedule.${field}`, 'a number');
+    check(isRecord(schedule), `${path}.schedule`, A_RECORD);
+    for (const [field, ok, expected] of SCHEDULE_FIELDS) {
+      const value = (schedule as Fields)[field];
+      check(isNumber(value) && ok(value as number), `${path}.schedule.${field}`, expected);
     }
   }
   // Import merges by this key, so a card stored under another key would be duplicated later.
@@ -134,7 +148,7 @@ function checkDay(day: Fields, path: string): void {
   check(isDayKey(day.day), `${path}.day`, 'a date (YYYY-MM-DD)');
   checkTextList(day.reviews, `${path}.reviews`);
   checkTextList(day.newCards, `${path}.newCards`);
-  check(isRecord(day.answered), `${path}.answered`, 'a record');
+  check(isRecord(day.answered), `${path}.answered`, A_RECORD);
   for (const [key, outcome] of Object.entries(day.answered as Fields)) {
     check(isOutcome(outcome), `${path}.answered[${JSON.stringify(key)}]`, OUTCOME_LIST);
   }
@@ -144,6 +158,6 @@ function checkDay(day: Fields, path: string): void {
 function checkLogEntry(entry: Fields, path: string): void {
   check(isText(entry.cardKey), `${path}.cardKey`, 'text');
   check(isDayKey(entry.day), `${path}.day`, 'a date (YYYY-MM-DD)');
-  check(isTime(entry.at), `${path}.at`, 'a time');
+  check(isTime(entry.at), `${path}.at`, A_TIME);
   check(isOutcome(entry.outcome), `${path}.outcome`, OUTCOME_LIST);
 }
