@@ -5,6 +5,16 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { choiceOutcome, questionFor } from './choice';
 import { ChoiceCardView } from './ChoiceCardView';
 import { FlipCardView } from './FlipCardView';
+import {
+  applyTapResult,
+  backOrder,
+  nextBoard,
+  tapTile,
+  type MatchStep,
+  type RunnerState,
+  type Tile,
+} from './matching';
+import { MatchBoardView } from './MatchBoardView';
 import type { Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
 import { checkTyped, type TypedAnswer } from './typing';
@@ -12,7 +22,7 @@ import { answer, startSession, type Session } from './session';
 import { recordAnswer } from './todayActions';
 
 /**
- * Answers the current card, saving it when it counts (not a re-ask). If the save fails, the
+ * Answers the current card (or the one `key` names), saving it when it counts (not a re-ask). If the save fails, the
  * session is returned unchanged with the message, so the same card can be answered again.
  */
 export async function submitAnswer(
@@ -21,11 +31,11 @@ export async function submitAnswer(
   dayKey: string,
   now: number,
   save = recordAnswer,
+  key = session.pending[0]?.card.key,
 ): Promise<{ session: Session; error?: string }> {
-  const head = session.pending[0];
-  const next = answer(session, outcome);
-  if (head && next.record) {
-    const saved = await save(dayKey, head.card.key, outcome, now);
+  const next = answer(session, outcome, key);
+  if (key && next.record) {
+    const saved = await save(dayKey, key, outcome, now);
     if (!saved.ok) return { session, error: saved.message };
   }
   return { session: next.session };
@@ -75,6 +85,13 @@ interface RoundViewProps {
   onSubmit: (text: string) => void;
   onAnswer: (outcome: Outcome) => void;
   onExit: () => void;
+  /** The board in play in a matching round; without one, what's left plays as flip cards. */
+  matching?: {
+    step: MatchStep;
+    cards: StoredCard[];
+    onTap: (tile: Tile) => void;
+    onNext: () => void;
+  };
 }
 
 /** A round for a given session and step; `Round` supplies the state and actions. */
@@ -90,6 +107,7 @@ export function RoundView({
   onSubmit,
   onAnswer,
   onExit,
+  matching,
 }: RoundViewProps) {
   const head = session.pending[0];
   if (!head) {
@@ -103,10 +121,13 @@ export function RoundView({
       </section>
     );
   }
-  const question =
-    game === 'typing'
-      ? ({ kind: 'typing' } as const)
-      : questionFor(head.card, pool, `${dayKey}|${head.card.key}`, head.reask);
+  const question = (() => {
+    if (matching) return { kind: 'matching' } as const;
+    if (game === 'typing') return { kind: 'typing' } as const;
+    if (game === 'matching') return { kind: 'flip' } as const;
+    return questionFor(head.card, pool, `${dayKey}|${head.card.key}`, head.reask);
+  })();
+  const cardOf = (key: string) => matching?.cards.find((card) => card.key === key);
   const { pick, typed } = step;
   return (
     <section class="round">
@@ -115,6 +136,19 @@ export function RoundView({
         <div class="card" role="alert">
           <p>{error}</p>
         </div>
+      )}
+      {matching && (
+        <MatchBoardView
+          fronts={matching.step.board.map(cardOf).filter((card) => card !== undefined)}
+          backs={backOrder(matching.step.board, dayKey)
+            .map(cardOf)
+            .filter((card) => card !== undefined)}
+          matched={matching.step.matched}
+          selected={matching.step.selected}
+          last={matching.step.last}
+          onTap={matching.onTap}
+          onNext={matching.onNext}
+        />
       )}
       {question.kind === 'typing' && (
         // Keyed per question so each one, a re-ask too, starts with an empty box.
@@ -170,6 +204,42 @@ export function Round({
   const [session, setSession] = useState(() => startSession(live, day.answered));
   const [step, setStep] = useState(freshStep);
   const [error, setError] = useState<string>();
+  // A matching round's board and the cards it put off to the flip-card end.
+  const [match, setMatch] = useState(() =>
+    game === 'matching'
+      ? {
+          step: { board: nextBoard(session, live, []), matched: [] } as MatchStep,
+          deferred: [] as string[],
+        }
+      : undefined,
+  );
+  // One handler for every tap, so a tap made while a save is in flight is dropped, not applied
+  // on top of the step that save will set.
+  const tapOnce = useMemo(
+    () =>
+      oneAtATime(async (state: RunnerState, tile: Tile, cards: StoredCard[]) => {
+        const result = tapTile(state.step, state.session, cards, tile);
+        setError(undefined);
+        let saved: boolean | undefined;
+        if ('answer' in result) {
+          const { key, outcome } = result.answer;
+          const submitted = await submitAnswer(
+            state.session,
+            outcome,
+            day.day,
+            Date.now(),
+            recordAnswer,
+            key,
+          );
+          saved = !submitted.error;
+          setError(submitted.error);
+        }
+        const next = applyTapResult(state, result, saved);
+        setSession(next.session);
+        setMatch({ step: next.step, deferred: next.deferred });
+      }),
+    [day.day],
+  );
   // Made once per day, so its in-flight flag outlives re-renders.
   const answerOnce = useMemo(
     () =>
@@ -197,6 +267,20 @@ export function Round({
       }}
       onAnswer={(outcome) => void answerOnce(session, outcome)}
       onExit={onExit}
+      matching={
+        match && match.step.board.length > 0
+          ? {
+              step: match.step,
+              cards: live,
+              onTap: (tile) => void tapOnce({ session, ...match }, tile, live),
+              onNext: () =>
+                setMatch({
+                  ...match,
+                  step: { board: nextBoard(session, live, match.deferred), matched: [] },
+                }),
+            }
+          : undefined
+      }
     />
   );
 }

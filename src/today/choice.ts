@@ -17,7 +17,7 @@ export function choiceOutcome(correct: boolean, elapsedMs: number): Outcome {
 }
 
 /** Two backs are the same answer when they match after trimming, NFC and case-folding. */
-const sameKey = (back: string) => back.trim().normalize('NFC').toLowerCase();
+export const sameKey = (back: string) => back.trim().normalize('NFC').toLowerCase();
 
 /** The distinct backs of the active cards, each in the spelling first seen. */
 export function backPool(cards: StoredCard[]): string[] {
@@ -66,7 +66,7 @@ export function seededRandom(seed: string): () => number {
 }
 
 /** A shuffled copy of `items` (Fisher–Yates). */
-function shuffle<T>(items: T[], random: () => number): T[] {
+export function shuffle<T>(items: T[], random: () => number): T[] {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));

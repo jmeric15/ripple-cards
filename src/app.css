@@ -147,6 +147,46 @@ main {
   font-size: var(--text-lg);
 }
 
+/* Matching: fronts and their shuffled backs side by side; a found pair dims and locks. */
+.match {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.match__board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.match__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.match__tile {
+  min-height: 44px;
+  padding: var(--space-2);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.match__tile[aria-pressed='true'] {
+  border-color: var(--color-text);
+  font-weight: 800;
+}
+
+.match__tile--done {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
 /* A round: what's left, the card, and the way out. */
 .round {
   display: flex;

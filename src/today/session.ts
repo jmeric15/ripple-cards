@@ -32,12 +32,19 @@ export function startSession(live: StoredCard[], answered: DayRecord['answered']
 }
 
 /**
- * Answers the current card. `record` says whether the answer feeds the scheduler: a re-ask
+ * Answers a pending card: the current one unless `key` names another (matching answers cards in
+ * the order they're tapped). `record` says whether the answer feeds the scheduler: a re-ask
  * doesn't, so a card is rated once a day. A first-pass miss is asked once more at the end.
  */
-export function answer(session: Session, outcome: Outcome): { session: Session; record: boolean } {
-  const [head, ...rest] = session.pending;
-  if (!head) return { session, record: false };
-  const again = !head.reask && outcome === 'wrong' ? [{ card: head.card, reask: true }] : [];
-  return { session: { pending: [...rest, ...again] }, record: !head.reask };
+export function answer(
+  session: Session,
+  outcome: Outcome,
+  key = session.pending[0]?.card.key,
+): { session: Session; record: boolean } {
+  const at = session.pending.findIndex((item) => item.card.key === key);
+  if (at < 0) return { session, record: false };
+  const item = session.pending[at];
+  const rest = session.pending.filter((_, i) => i !== at);
+  const again = !item.reask && outcome === 'wrong' ? [{ card: item.card, reask: true }] : [];
+  return { session: { pending: [...rest, ...again] }, record: !item.reask };
 }
