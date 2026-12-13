@@ -46,11 +46,18 @@ backlog). Cards imported later that day wait until tomorrow, so a finished check
 finished; the one exception is a first import into an empty app, which gets today's new cards.
 
 The checklist splits the queue into rounds of up to 8 cards (sizes within one of each other: 9
-cards make 5 + 4), started in any order. When the deck has at least 4 different backs, each card is
-multiple choice: pick its back from 4 options, the other 3 taken from other cards. A wrong pick
-counts as "didn't know", and a right pick after more than 10 seconds (time with the app in the
-background counts) as known but hard. With fewer backs, rounds are flip cards: "Knew it" and
-"Didn't know". Answers set each card's next review date; only the first answer of the day counts. A missed card is asked once
+cards make 5 + 4), started in any order. Rounds take turns between two games, and the first round's
+game changes from one day to the next; each row names its game.
+
+- **Multiple choice** (when the deck has at least 4 different backs): pick the back from 4 options,
+  the other 3 taken from other cards. A wrong pick counts as "didn't know", and a right pick after
+  more than 10 seconds (time with the app in the background counts) as known but hard. With fewer
+  backs, these rounds are flip cards: "Knew it" and "Didn't know".
+- **Typing**: type the back. Case, accents, punctuation and spaces are ignored ("x ray" matches
+  "x-ray"). In an answer of 5 or more letters, one slip (a missing, extra, wrong or swapped letter)
+  counts as known but hard; anything else that doesn't match counts as "didn't know".
+
+Answers set each card's next review date; only the first answer of the day counts. A missed card is asked once
 more at the end of its round, without changing its schedule. A round whose cards are all archived
 drops off the list, and the rounds after it are renumbered. Left open, the app moves to the new day at midnight, or when
 it comes back to the foreground.

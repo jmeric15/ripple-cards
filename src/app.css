@@ -128,6 +128,25 @@ main {
   color: var(--color-danger);
 }
 
+/* Typing: the answer box full width, large enough to read and tap. */
+.typing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.typing input {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-lg);
+}
+
 /* A round: what's left, the card, and the way out. */
 .round {
   display: flex;

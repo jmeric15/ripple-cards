@@ -5,6 +5,9 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { choiceOutcome, questionFor } from './choice';
 import { ChoiceCardView } from './ChoiceCardView';
 import { FlipCardView } from './FlipCardView';
+import type { Game } from './rounds';
+import { TypeCardView } from './TypeCardView';
+import { checkTyped, type TypedAnswer } from './typing';
 import { answer, startSession, type Session } from './session';
 import { recordAnswer } from './todayActions';
 
@@ -48,19 +51,28 @@ export interface Step {
   /** When the question appeared, for the slow-answer rule. */
   shownAt: number;
   pick?: { index: number; at: number };
+  typed?: TypedAnswer;
 }
 
 const freshStep = (): Step => ({ revealed: false, shownAt: Date.now() });
+
+/** The step once `text` is typed for `card`; only the first answer to a question counts. */
+export function withTyped(step: Step, text: string, card: StoredCard): Step {
+  return step.typed ? step : { ...step, typed: { text, result: checkTyped(text, card.back) } };
+}
 
 interface RoundViewProps {
   session: Session;
   dayKey: string;
   /** The deck's distinct backs (backPool): decides the game and supplies the options. */
   pool: string[];
+  /** The round's game; multiple choice still falls back to a flip card for a small deck. */
+  game: Game;
   step: Step;
   error?: string;
   onReveal: () => void;
   onPick: (index: number) => void;
+  onSubmit: (text: string) => void;
   onAnswer: (outcome: Outcome) => void;
   onExit: () => void;
 }
@@ -70,10 +82,12 @@ export function RoundView({
   session,
   dayKey,
   pool,
+  game,
   step,
   error,
   onReveal,
   onPick,
+  onSubmit,
   onAnswer,
   onExit,
 }: RoundViewProps) {
@@ -89,8 +103,11 @@ export function RoundView({
       </section>
     );
   }
-  const question = questionFor(head.card, pool, `${dayKey}|${head.card.key}`, head.reask);
-  const { pick } = step;
+  const question =
+    game === 'typing'
+      ? ({ kind: 'typing' } as const)
+      : questionFor(head.card, pool, `${dayKey}|${head.card.key}`, head.reask);
+  const { pick, typed } = step;
   return (
     <section class="round">
       <p class="muted">{session.pending.length} left</p>
@@ -99,7 +116,17 @@ export function RoundView({
           <p>{error}</p>
         </div>
       )}
-      {question.kind === 'choice' ? (
+      {question.kind === 'typing' && (
+        // Keyed per question so each one, a re-ask too, starts with an empty box.
+        <TypeCardView
+          key={`${head.card.key}|${head.reask}`}
+          card={head.card}
+          typed={typed}
+          onSubmit={onSubmit}
+          onNext={() => typed && onAnswer(typed.result)}
+        />
+      )}
+      {question.kind === 'choice' && (
         <ChoiceCardView
           card={head.card}
           options={question.options}
@@ -110,7 +137,8 @@ export function RoundView({
             pick && onAnswer(choiceOutcome(pick.index === question.answer, pick.at - step.shownAt))
           }
         />
-      ) : (
+      )}
+      {question.kind === 'flip' && (
         <FlipCardView
           card={head.card}
           revealed={step.revealed}
@@ -130,11 +158,13 @@ export function Round({
   day,
   live,
   pool,
+  game,
   onExit,
 }: {
   day: DayRecord;
   live: StoredCard[];
   pool: string[];
+  game: Game;
   onExit: () => void;
 }) {
   const [session, setSession] = useState(() => startSession(live, day.answered));
@@ -156,10 +186,15 @@ export function Round({
       session={session}
       dayKey={day.day}
       pool={pool}
+      game={game}
       step={step}
       error={error}
       onReveal={() => setStep({ ...step, revealed: true })}
       onPick={(index) => setStep({ ...step, pick: step.pick ?? { index, at: Date.now() } })}
+      onSubmit={(text) => {
+        const head = session.pending[0];
+        if (head) setStep(withTyped(step, text, head.card));
+      }}
       onAnswer={(outcome) => void answerOnce(session, outcome)}
       onExit={onExit}
     />

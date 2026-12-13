@@ -6,7 +6,7 @@ import { ImportScreen, plural } from '../import/ImportScreen';
 import { nextLocalMidnight } from '../schedule/day';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
-import { roundAt, todayRounds } from './rounds';
+import { roundAt, todayRounds, type Game } from './rounds';
 import { loadToday, type TodayState } from './todayActions';
 
 interface TodayViewProps {
@@ -49,6 +49,12 @@ export function TodayView({ state, onStart, onImport, onRetry }: TodayViewProps)
   );
 }
 
+const GAME_NAMES: Record<Game, string> = {
+  choice: 'Multiple choice',
+  flip: 'Flip cards',
+  typing: 'Typing',
+};
+
 interface TodayBodyProps {
   day: DayRecord | undefined;
   cards: StoredCard[];
@@ -76,11 +82,11 @@ function TodayBody({ day, cards, active, onStart }: TodayBodyProps) {
             <li key={name} class="checklist__item">
               {round.complete ? (
                 <>
-                  <span aria-hidden="true">✓</span> {`${name} — done`}
+                  <span aria-hidden="true">✓</span> {`${name} — done · ${GAME_NAMES[round.game]}`}
                 </>
               ) : (
                 <>
-                  {`${name} — ${round.total - round.done} left`}
+                  {`${name} — ${round.total - round.done} left · ${GAME_NAMES[round.game]}`}
                   <button
                     type="button"
                     class="btn"
@@ -200,6 +206,7 @@ export function TodayScreen() {
         day={running.day}
         live={running.round.cards}
         pool={running.pool}
+        game={running.round.game}
         onExit={backToToday}
       />
     );
