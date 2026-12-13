@@ -5,7 +5,7 @@ import { ScreenTransition } from '../design/ScreenTransition';
 import { ImportScreen, plural } from '../import/ImportScreen';
 import { nextLocalMidnight } from '../schedule/day';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { FlipRound } from './FlipRound';
+import { Round } from './Round';
 import { roundAt, todayRounds } from './rounds';
 import { loadToday, type TodayState } from './todayActions';
 
@@ -170,7 +170,7 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   return { name: 'today' } as const;
 }
 
-/** Today's checklist, its flip-card round and the import screen, wired to the database. */
+/** Today's checklist, its rounds and the import screen, wired to the database. */
 export function TodayScreen() {
   const [mode, setMode] = useState<Mode>({ screen: 'today' });
   const [state, setState] = useState<TodayState>();
@@ -195,7 +195,14 @@ export function TodayScreen() {
 
   let screen;
   if (running) {
-    screen = <FlipRound day={running.day} live={running.round.cards} onExit={backToToday} />;
+    screen = (
+      <Round
+        day={running.day}
+        live={running.round.cards}
+        pool={running.pool}
+        onExit={backToToday}
+      />
+    );
   } else if (shown.name === 'import') {
     screen = <ImportScreen onDone={backToToday} />;
   } else {

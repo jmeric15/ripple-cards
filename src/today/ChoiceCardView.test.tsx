@@ -1,8 +1,8 @@
-import type { ComponentChildren, VNode } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
 import type { StoredCard } from '../storage/db';
 import { ChoiceCardView } from './ChoiceCardView';
+import { buttons, text } from './testVnodes';
 
 // Sources: plan.md Step 2 (props, markup, feedback text, Next only after a pick); request.md
 // "pick the back from 4 options".
@@ -25,23 +25,6 @@ const status = (o: Partial<Props>) =>
     .replace(/<[^>]*>/g, '')
     .trim();
 
-// Walks the vnode tree, calling function components, to find the buttons.
-type Node = VNode<{ onClick?: () => void; disabled?: boolean; children?: ComponentChildren }>;
-const expand = (node: Node) => (node.type as (p: object) => ComponentChildren)(node.props);
-const text = (node: ComponentChildren): string => {
-  if (node == null || typeof node === 'boolean') return '';
-  if (typeof node !== 'object') return String(node);
-  if (Array.isArray(node)) return node.map(text).join('');
-  const vnode = node as Node;
-  return text(typeof vnode.type === 'function' ? expand(vnode) : vnode.props.children);
-};
-const buttons = (node: ComponentChildren): Node[] => {
-  if (node == null || typeof node !== 'object') return [];
-  if (Array.isArray(node)) return node.flatMap(buttons);
-  const vnode = node as Node;
-  if (typeof vnode.type === 'function') return buttons(expand(vnode));
-  return [...(vnode.type === 'button' ? [vnode] : []), ...buttons(vnode.props.children)];
-};
 // The options come first in DOM order (plan Unsettled: "Next follows the options").
 const optionButtons = (o: Partial<Props>) => buttons(ChoiceCardView(props(o))).slice(0, 4);
 const next = (o: Partial<Props>) =>
