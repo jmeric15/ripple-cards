@@ -17,6 +17,8 @@ const view = (overrides: Partial<Props> = {}) =>
     <BackupView
       {...{ file: FILE, lastBackupAt: undefined, saving: false, result: undefined }}
       {...{ onSave: () => {}, onDownload: () => {}, onBack: () => {} }}
+      {...{ installed: true, snapshot: undefined, restore: { status: 'idle' } }}
+      {...{ onPickBackup: () => {}, onReplace: () => {}, onCancelRestore: () => {} }}
       {...overrides}
     />,
   );
