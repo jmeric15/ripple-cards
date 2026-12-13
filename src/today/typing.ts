@@ -1,0 +1,45 @@
+/** A one-edit slip counts as a typo (Hard) only in answers at least this long, once normalised. */
+export const TYPO_MIN_LENGTH = 5;
+
+/**
+ * The text as compared: case, punctuation, spacing and accents ignored. Only the combining
+ * diacritics block (U+0300–U+036F) is stripped, so marks that are part of a letter in other
+ * scripts (Japanese voicing, Devanagari vowel signs) survive; it does fold Cyrillic й/ё to и/е.
+ */
+export function normaliseTyped(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/\p{P}/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Optimal-string-alignment distance by code point: inserts, deletes, substitutions, adjacent swaps. */
+export function editDistance(a: string, b: string): number {
+  const [x, y] = [[...a], [...b]];
+  // d[i][j] = distance between the first i characters of x and the first j of y.
+  const d = Array.from({ length: x.length + 1 }, (_, i) => [i, ...Array<number>(y.length).fill(0)]);
+  d[0] = Array.from({ length: y.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= x.length; i++) {
+    for (let j = 1; j <= y.length; j++) {
+      const cost = x[i - 1] === y[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && x[i - 1] === y[j - 2] && x[i - 2] === y[j - 1]) {
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return d[x.length][y.length];
+}
+
+/** How a typed answer compares with the card's back; an empty answer is wrong. */
+export function checkTyped(typed: string, back: string): 'right' | 'typo' | 'wrong' {
+  const [mine, theirs] = [normaliseTyped(typed), normaliseTyped(back)];
+  if (mine === '') return 'wrong';
+  if (mine === theirs) return 'right';
+  const longEnough = [...theirs].length >= TYPO_MIN_LENGTH;
+  return longEnough && editDistance(mine, theirs) <= 1 ? 'typo' : 'wrong';
+}
