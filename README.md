@@ -41,7 +41,7 @@ Animations stop when the phone's Reduce Motion setting is on.
 ## Today
 
 The first time Ripple opens each day (local midnight to midnight), it fixes that day's queue:
-every card due today, then up to 10 new cards in import order (none on a day with a big review
+every card due today, then up to 10 new cards (see Settings) in import order (none on a day with a big review
 backlog). Cards imported later that day wait until tomorrow, so a finished checklist stays
 finished; the one exception is a first import into an empty app, which gets today's new cards.
 
@@ -54,7 +54,8 @@ game changes from one day to the next; each row names its game.
   more than 10 seconds (time with the app in the background counts) as known but hard. With fewer
   backs, these rounds are flip cards: "Knew it" and "Didn't know".
 - **Typing**: type the back. Case, accents, punctuation and spaces are ignored ("x ray" matches
-  "x-ray"). In an answer of 5 or more letters, one slip (a missing, extra, wrong or swapped letter)
+  "x-ray"), unless Settings says accents must match. й always counts as its own letter (as in
+  Russian); ё matches е unless accents must match. In an answer of 5 or more letters, one slip (a missing, extra, wrong or swapped letter)
   counts as known but hard; anything else that doesn't match counts as "didn't know".
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once; a missed card
@@ -73,6 +74,13 @@ counts once it's finished. A day you didn't open counts only if nothing was due 
 Slow and one-slip answers count as right. It also counts cards by state: new, learning (an
 interval under 21 days) or mature (21 days or more). Below that are the reviews due on each of
 the next 7 days, and a heatmap of answers per day over the last 12 weeks.
+
+## Settings
+
+**Settings** on Today sets how many new cards join each day's queue (0–50, default 10) and
+whether accents must match in typed answers (default off). A new count applies when the next
+day's queue is set; today's stays as it is. Settings are kept on this phone only: a backup doesn't
+include them, and a restore keeps the phone's own.
 
 ## Backup
 

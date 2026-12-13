@@ -139,7 +139,7 @@ describe('the moved Safari note and Today', () => {
         <TodayView
           {...{ state: { status: 'ready', day: undefined, cards, streak: 0 }, backupDue: false }}
           {...{ onStart: () => {}, onImport: () => {}, onRetry: () => {} }}
-          {...{ onStats: () => {}, onBackup: () => {} }}
+          {...{ onStats: () => {}, onBackup: () => {}, onSettings: () => {} }}
         />,
       );
       const restore =

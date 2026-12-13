@@ -147,6 +147,7 @@ describe('Today wiring', () => {
         onStats={() => {}}
         backupDue={false}
         onBackup={() => {}}
+        onSettings={() => {}}
       />,
     );
   const statsButton =
