@@ -59,7 +59,7 @@ describe('screen focus targets', () => {
     expect(h2).toMatch(/class="[^"]*\bvisually-hidden\b/);
   });
 
-  // Gate 1 answer 1 (req: "focus the Stats heading"): every StatsView branch returns a Fragment
+  // Gate 1 answer 1 (req: "focus the Stats heading"): every StatsView branch returns section.stats
   // whose first child is the "Stats" h2 target, so focus lands even while it loads
   it.each([
     ['loading', undefined],
