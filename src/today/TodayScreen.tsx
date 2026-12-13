@@ -4,7 +4,11 @@ import { ProgressRing } from '../design/ProgressRing';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { ImportScreen, plural } from '../import/ImportScreen';
 import { BackupScreen } from '../backup/BackupScreen';
-import { backupDue, readLastBackupAt } from '../backup/lastBackup';
+import {
+  BACKUP_REMINDER_DAYS,
+  backupDue as isBackupDue,
+  readLastBackupAt,
+} from '../backup/lastBackup';
 import { nextLocalMidnight } from '../schedule/day';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
@@ -57,7 +61,7 @@ export function TodayView(props: TodayViewProps) {
       />
       {backupDue && (
         <div class="card" role="note">
-          <p>No backup in 14 days. iOS can clear app data, so save a copy.</p>
+          <p>{`No backup in ${BACKUP_REMINDER_DAYS} days. iOS can clear app data, so save a copy.`}</p>
           <button type="button" class="btn" onClick={onBackup}>
             Back up now
           </button>
@@ -244,7 +248,7 @@ export function TodayScreen() {
   const [attempt, setAttempt] = useState(0);
   const shown = screenFor(mode, state);
   const running = 'running' in shown ? shown.running : undefined;
-  // Drop a round or Stats request that fell back to the checklist, so a later reload can't open
+  // Drop a round, Stats or Backup request that fell back to the checklist, so a later reload can't open
   // it unasked.
   useEffect(() => {
     if (mode.screen !== 'today' && shown.name === 'today') setMode({ screen: 'today' });
@@ -293,7 +297,7 @@ export function TodayScreen() {
         onBackup={() => setMode({ screen: 'backup' })}
         // Read on every render, so coming back from a saved backup clears the reminder.
         backupDue={
-          state?.status === 'ready' && backupDue(readLastBackupAt(), state.cards, Date.now())
+          state?.status === 'ready' && isBackupDue(readLastBackupAt(), state.cards, Date.now())
         }
         onRetry={() => {
           setState(undefined);

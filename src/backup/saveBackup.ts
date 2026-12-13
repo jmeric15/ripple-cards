@@ -1,5 +1,5 @@
 import { describeError } from '../import/importActions';
-import { recordBackup } from './lastBackup';
+import { recordBackup, type KeyValueStore } from './lastBackup';
 
 export type SaveResult =
   | { status: 'saved'; how: 'shared' | 'downloaded' }
@@ -9,7 +9,7 @@ export type SaveResult =
 interface SaveDeps {
   nav?: Pick<Navigator, 'share'> & Partial<Pick<Navigator, 'canShare'>>;
   download?: (file: File) => void;
-  store?: Pick<Storage, 'getItem' | 'setItem'>;
+  store?: KeyValueStore;
   /** False when the user asked to download instead of sharing. */
   share?: boolean;
 }

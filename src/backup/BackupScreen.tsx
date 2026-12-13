@@ -22,6 +22,8 @@ const RESULT_LINES = { shared: 'Backup saved', downloaded: 'Backup file created'
 export function BackupView(props: BackupViewProps) {
   const { file, lastBackupAt, saving, result } = props;
   const failed = result?.status === 'error' ? result.message : undefined;
+  // Also after a closed share sheet: desktop share menus may offer nowhere to save a file.
+  const offerDownload = file && (failed || result?.status === 'cancelled');
   return (
     <section class="backup" aria-labelledby="backup-title">
       <h2 id="backup-title">Backup</h2>
@@ -43,14 +45,14 @@ export function BackupView(props: BackupViewProps) {
       )}
       <p role="status">{result?.status === 'saved' && RESULT_LINES[result.how]}</p>
       {failed && (
-        <div class="card" role="alert">
-          <p>{failed}</p>
-          {file && (
-            <button type="button" class="btn btn--secondary" onClick={props.onDownload}>
-              Download instead
-            </button>
-          )}
-        </div>
+        <p class="card" role="alert">
+          {failed}
+        </p>
+      )}
+      {offerDownload && (
+        <button type="button" class="btn btn--secondary" onClick={props.onDownload}>
+          Download instead
+        </button>
       )}
       <button type="button" class="btn btn--ghost" onClick={props.onBack}>
         Back

@@ -7,12 +7,13 @@ const DAY_MS = 86_400_000;
 // IndexedDB and outside the backup file; iOS clears it together with the app's other storage.
 const KEY = 'ripple.lastBackupAt';
 
-type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
+export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
 
 /** Epoch ms of the last saved backup, or undefined if none (or the value can't be read). */
-export function readLastBackupAt(store: KeyValueStore = localStorage): number | undefined {
+// `localStorage` is resolved inside each `try`: merely reading it throws when site data is blocked.
+export function readLastBackupAt(store?: KeyValueStore): number | undefined {
   try {
-    const at = Number(store.getItem(KEY) ?? NaN);
+    const at = Number((store ?? localStorage).getItem(KEY) ?? NaN);
     return Number.isFinite(at) && at >= 0 ? at : undefined;
   } catch {
     return undefined; // storage can throw in private mode
@@ -20,9 +21,9 @@ export function readLastBackupAt(store: KeyValueStore = localStorage): number | 
 }
 
 /** Records a saved backup at `at`; a storage that refuses (quota, private mode) is ignored. */
-export function recordBackup(at: number, store: KeyValueStore = localStorage): void {
+export function recordBackup(at: number, store?: KeyValueStore): void {
   try {
-    store.setItem(KEY, String(at));
+    (store ?? localStorage).setItem(KEY, String(at));
   } catch {
     // The backup itself was saved; only the reminder will come back early.
   }

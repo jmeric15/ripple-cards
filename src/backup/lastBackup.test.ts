@@ -54,6 +54,22 @@ describe('last backup time', () => {
     expect(readLastBackupAt(throwingStore as never)).toBeUndefined();
     expect(() => recordBackup(NOW, throwingStore as never)).not.toThrow();
   });
+
+  // Code round 1: with site data blocked, merely reading `localStorage` throws SecurityError.
+  it('survives a localStorage that throws on access', () => {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get: () => {
+        throw new DOMException('blocked', 'SecurityError');
+      },
+    });
+    try {
+      expect(readLastBackupAt()).toBeUndefined();
+      expect(() => recordBackup(NOW)).not.toThrow();
+    } finally {
+      delete (globalThis as { localStorage?: Storage }).localStorage;
+    }
+  });
 });
 
 describe('backupDue', () => {

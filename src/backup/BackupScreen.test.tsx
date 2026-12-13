@@ -61,7 +61,7 @@ describe('BackupView', () => {
     ['shared', { status: 'saved', how: 'shared' }, 'Backup saved', false],
     ['downloaded', { status: 'saved', how: 'downloaded' }, 'Backup file created', false],
     ['share error', { status: 'error', message: SHARE_ERROR }, SHARE_ERROR, true],
-    ['cancelled', { status: 'cancelled' }, undefined, false],
+    ['cancelled', { status: 'cancelled' }, undefined, true],
   ] as const)('after a %s result shows its line', (_, result, line, offersDownload) => {
     const page = view({ result });
     const lines = ['Backup saved', 'Backup file created', SHARE_ERROR];
