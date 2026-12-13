@@ -8,8 +8,6 @@ interface MatchBoardViewProps {
   matched: string[];
   selected?: Tile;
   last?: MatchStep['last'];
-  /** Another board follows (else the button continues to the flip-card end). */
-  more?: boolean;
   onTap: (tile: Tile) => void;
   onNext: () => void;
 }
@@ -23,7 +21,6 @@ export function MatchBoardView({
   matched,
   selected,
   last,
-  more = true,
   onTap,
   onNext,
 }: MatchBoardViewProps) {
@@ -65,7 +62,7 @@ export function MatchBoardView({
       <p role="status">{last ? STATUS[last] : ''}</p>
       {boardDone({ board: fronts.map((card) => card.key), matched }) && (
         <button type="button" class="btn" onClick={onNext}>
-          {more ? 'Next board' : 'Continue'}
+          Next board
         </button>
       )}
     </div>
