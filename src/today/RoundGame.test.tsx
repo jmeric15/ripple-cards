@@ -32,9 +32,14 @@ const question = (reask: boolean) => {
 
 type Props = Parameters<typeof RoundView>[0];
 const props = (overrides: Partial<Props>): Props => ({
-  ...{ session: session([A, false], [card('b'), false]), dayKey: DAY_KEY, pool: POOL4 },
+  ...{
+    session: session([A, false], [card('b'), false]),
+    dayKey: DAY_KEY,
+    pool: POOL4,
+    game: 'choice',
+  },
   ...{ step: { revealed: false, shownAt: NOW }, onReveal: () => {}, onPick: () => {} },
-  ...{ onAnswer: () => {}, onExit: () => {}, ...overrides },
+  ...{ onSubmit: () => {}, onAnswer: () => {}, onExit: () => {}, ...overrides },
 });
 const html = (o: Partial<Props>) => renderToString(<RoundView {...props(o)} />);
 
@@ -135,7 +140,7 @@ describe('roundAt pool and Round', () => {
     if (!found) throw new Error('expected round 1');
     const { day, round, pool } = found;
     const page = renderToString(
-      <Round day={day} live={round.cards} pool={pool} onExit={() => {}} />,
+      <Round day={day} live={round.cards} pool={pool} game="choice" onExit={() => {}} />,
     );
     expect(page.includes('role="group"')).toBe(isChoice);
     expect(page.includes('Show answer')).toBe(!isChoice);

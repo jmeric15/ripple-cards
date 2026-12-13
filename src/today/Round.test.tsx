@@ -89,9 +89,11 @@ const props = (overrides: Partial<Props>): Props => ({
   session: session([A, false], [B, false]),
   dayKey: DAY.day,
   pool: TWO_BACKS,
+  game: 'choice',
   step: { revealed: false, shownAt: 0 },
   onReveal: () => {},
   onPick: () => {},
+  onSubmit: () => {},
   onAnswer: () => {},
   onExit: () => {},
   ...overrides,
@@ -152,7 +154,9 @@ describe('Round', () => {
   it('starts at the first card not yet answered today', () => {
     const day = { ...DAY, answered: { a: 'right' as const } };
     const page = shown(
-      renderToString(<Round day={day} live={[A, B]} pool={TWO_BACKS} onExit={() => {}} />),
+      renderToString(
+        <Round day={day} live={[A, B]} pool={TWO_BACKS} game="choice" onExit={() => {}} />,
+      ),
     );
     expect(page).toContain('front-b');
     expect(page).not.toContain('front-a');

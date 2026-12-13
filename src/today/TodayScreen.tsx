@@ -206,6 +206,7 @@ export function TodayScreen() {
         day={running.day}
         live={running.round.cards}
         pool={running.pool}
+        game={running.round.game}
         onExit={backToToday}
       />
     );
