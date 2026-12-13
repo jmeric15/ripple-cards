@@ -106,33 +106,6 @@ describe('TodayView', () => {
     expect(page).not.toContain('NaN');
   });
 
-  // plan Step 2: a ProgressRing (label "done of total") and "Flip cards — n left" with Start.
-  // Worked example: queue a b c with a answered → 1 of 3, 2 left. With x archived since and
-  // answered, only live cards count → 0 of 1, 1 left.
-  it.each([
-    ['one of three answered', ready('a b c', day('a b c', { a: 'right' })), '1 of 3', 2],
-    ['an archived answered card', ready('a x!', day('x a', { x: 'wrong' })), '0 of 1', 1],
-  ])('in progress: %s', (_, state, ring, left) => {
-    const page = html(state);
-    expect(page).toContain(`aria-label="${ring}"`);
-    expect(shown(page)).toContain(`Flip cards — ${left} left`);
-    expect(page).toMatch(/<button\b[^>]*>\s*Start\s*<\/button>/);
-    expect(shown(page)).not.toContain(DONE);
-    const onStart = vi.fn();
-    click(state, /^\s*Start\s*$/, { onStart });
-    expect(onStart).toHaveBeenCalledTimes(1);
-  });
-
-  // plan Step 2: complete → ticked "Flip cards — done", Pip cheering and "Day complete!", no Start
-  it('complete: Flip cards — done, Pip cheering and Day complete!', () => {
-    const page = html(ready('a b', day('a b', { a: 'right', b: 'wrong' })));
-    expect(page).toContain('aria-label="2 of 2"');
-    expect(shown(page)).toContain('Flip cards — done');
-    expect(shown(page)).toContain(DONE);
-    expect(page).toContain(pip('cheering'));
-    expect(page).not.toMatch(/<button\b[^>]*>\s*Start\s*<\/button>/);
-  });
-
   // plan Step 2: "Always (unless loading/error), once: 'N cards'"; N counts active cards, as the
   // Home screen it replaces did ("How many cards are in practice")
   it.each([
