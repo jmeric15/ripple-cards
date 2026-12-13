@@ -81,7 +81,7 @@ const isText = (value: unknown): value is string => typeof value === 'string';
 const isNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
 const isTime = (value: unknown) =>
   isNumber(value) && (value as number) >= 0 && (value as number) <= MAX_TIME;
-// A real calendar day only: Safari can't parse 2025-02-30, and addDays would then throw.
+// A real calendar day only: engines reject or roll over 2025-02-30, which breaks addDays.
 function isDayKey(value: unknown): boolean {
   if (!isText(value) || !DAY_KEY.test(value)) return false;
   const at = Date.parse(`${value}T00:00:00Z`);
