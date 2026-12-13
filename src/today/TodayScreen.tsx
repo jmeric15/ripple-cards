@@ -6,13 +6,14 @@ import { ImportScreen, plural } from '../import/ImportScreen';
 import { nextLocalMidnight } from '../schedule/day';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { FlipRound } from './FlipRound';
-import { liveQueue, todayProgress } from './session';
+import { roundAt, todayRounds } from './rounds';
 import { loadToday, type TodayState } from './todayActions';
 
 interface TodayViewProps {
   /** Undefined while loading. */
   state: TodayState | undefined;
-  onStart: () => void;
+  /** Called with the index of the round to start. */
+  onStart: (index: number) => void;
   onImport: () => void;
   onRetry: () => void;
 }
@@ -52,33 +53,47 @@ interface TodayBodyProps {
   day: DayRecord | undefined;
   cards: StoredCard[];
   active: number;
-  onStart: () => void;
+  onStart: (index: number) => void;
 }
 
-// Checked in order, so the ring only ever sees a queue with at least one live card.
+// Checked in order, so the ring only ever sees a day with at least one live card.
 function TodayBody({ day, cards, active, onStart }: TodayBodyProps) {
   if (active === 0) return <Message pose="happy" text="Import a card file to start" />;
-  const live = day ? liveQueue(day, cards) : [];
-  if (!day || live.length === 0) return <Message pose="sleepy" text="Nothing due today" />;
-  const { done, total, complete } = todayProgress(day, live);
+  const rounds = day ? todayRounds(day, cards) : [];
+  if (rounds.length === 0) return <Message pose="sleepy" text="Nothing due today" />;
+  const done = rounds.reduce((sum, round) => sum + round.done, 0);
+  const total = rounds.reduce((sum, round) => sum + round.total, 0);
+  const complete = rounds.every((round) => round.complete);
   return (
     <>
       <Pip pose={complete ? 'cheering' : 'happy'} size={96} />
       {complete && <h2>Day complete!</h2>}
       <ProgressRing value={done / total} size={120} stroke={12} label={`${done} of ${total}`} />
       <ul class="checklist">
-        {complete ? (
-          <li class="checklist__item">
-            <span aria-hidden="true">✓</span> Flip cards — done
-          </li>
-        ) : (
-          <li class="checklist__item">
-            {`Flip cards — ${total - done} left`}
-            <button type="button" class="btn" onClick={onStart}>
-              Start
-            </button>
-          </li>
-        )}
+        {rounds.map((round, index) => {
+          const name = `Round ${index + 1}`;
+          return (
+            <li key={name} class="checklist__item">
+              {round.complete ? (
+                <>
+                  <span aria-hidden="true">✓</span> {`${name} — done`}
+                </>
+              ) : (
+                <>
+                  {`${name} — ${round.total - round.done} left`}
+                  <button
+                    type="button"
+                    class="btn"
+                    aria-label={`Start round ${index + 1}`}
+                    onClick={() => onStart(index)}
+                  >
+                    Start
+                  </button>
+                </>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </>
   );
@@ -142,33 +157,53 @@ export function trackToday(
   };
 }
 
-type Mode = 'today' | 'round' | 'import';
+type Mode = { screen: 'today' } | { screen: 'import' } | { screen: 'round'; index: number };
+
+/**
+ * What to show for `mode`. A round that no longer exists (a reload landed in the same render as
+ * Start and left fewer rounds) shows the checklist.
+ */
+export function screenFor(mode: Mode, state: TodayState | undefined) {
+  if (mode.screen === 'import') return { name: 'import' } as const;
+  const running = mode.screen === 'round' ? roundAt(state, mode.index) : undefined;
+  if (mode.screen === 'round' && running) return { name: `round-${mode.index}`, running } as const;
+  return { name: 'today' } as const;
+}
 
 /** Today's checklist, its flip-card round and the import screen, wired to the database. */
 export function TodayScreen() {
-  const [mode, setMode] = useState<Mode>('today');
+  const [mode, setMode] = useState<Mode>({ screen: 'today' });
   const [state, setState] = useState<TodayState>();
   const [attempt, setAttempt] = useState(0);
+  const shown = screenFor(mode, state);
+  const running = 'running' in shown ? shown.running : undefined;
+  // Drop a round request that fell back to the checklist, so a later reload with more rounds
+  // can't open that round unasked.
+  useEffect(() => {
+    if (mode.screen === 'round' && !running) setMode({ screen: 'today' });
+  }, [mode, shown.name]);
   // Only on the checklist: a round in progress keeps the day it started with.
-  useEffect(() => (mode === 'today' ? trackToday(setState) : undefined), [mode, attempt]);
+  useEffect(
+    () => (shown.name === 'today' ? trackToday(setState) : undefined),
+    [shown.name, attempt],
+  );
   // Cleared so a Start tapped before the reload lands can't reuse answers from before the round.
   const backToToday = () => {
     setState(undefined);
-    setMode('today');
+    setMode({ screen: 'today' });
   };
 
   let screen;
-  if (mode === 'import') screen = <ImportScreen onDone={backToToday} />;
-  else if (mode === 'round' && state?.status === 'ready' && state.day) {
-    screen = (
-      <FlipRound day={state.day} live={liveQueue(state.day, state.cards)} onExit={backToToday} />
-    );
+  if (running) {
+    screen = <FlipRound day={running.day} live={running.round.cards} onExit={backToToday} />;
+  } else if (shown.name === 'import') {
+    screen = <ImportScreen onDone={backToToday} />;
   } else {
     screen = (
       <TodayView
         state={state}
-        onStart={() => setMode('round')}
-        onImport={() => setMode('import')}
+        onStart={(index) => setMode({ screen: 'round', index })}
+        onImport={() => setMode({ screen: 'import' })}
         onRetry={() => {
           setState(undefined);
           setAttempt((n) => n + 1);
@@ -176,5 +211,5 @@ export function TodayScreen() {
       />
     );
   }
-  return <ScreenTransition screenKey={mode}>{screen}</ScreenTransition>;
+  return <ScreenTransition screenKey={shown.name}>{screen}</ScreenTransition>;
 }

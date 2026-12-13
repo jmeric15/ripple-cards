@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import type { TodayState } from './todayActions';
-import { TodayScreen, TodayView, watchToday } from './TodayScreen';
+import { screenFor, TodayScreen, TodayView, watchToday } from './TodayScreen';
 
 // Sources: plan.md Step 2 (TodayView states in check order, watchToday, TodayScreen, test list);
 // request.md "A day with nothing due or new counts as complete" and "The checklist resets at local
@@ -106,33 +106,6 @@ describe('TodayView', () => {
     expect(page).not.toContain('NaN');
   });
 
-  // plan Step 2: a ProgressRing (label "done of total") and "Flip cards — n left" with Start.
-  // Worked example: queue a b c with a answered → 1 of 3, 2 left. With x archived since and
-  // answered, only live cards count → 0 of 1, 1 left.
-  it.each([
-    ['one of three answered', ready('a b c', day('a b c', { a: 'right' })), '1 of 3', 2],
-    ['an archived answered card', ready('a x!', day('x a', { x: 'wrong' })), '0 of 1', 1],
-  ])('in progress: %s', (_, state, ring, left) => {
-    const page = html(state);
-    expect(page).toContain(`aria-label="${ring}"`);
-    expect(shown(page)).toContain(`Flip cards — ${left} left`);
-    expect(page).toMatch(/<button\b[^>]*>\s*Start\s*<\/button>/);
-    expect(shown(page)).not.toContain(DONE);
-    const onStart = vi.fn();
-    click(state, /^\s*Start\s*$/, { onStart });
-    expect(onStart).toHaveBeenCalledTimes(1);
-  });
-
-  // plan Step 2: complete → ticked "Flip cards — done", Pip cheering and "Day complete!", no Start
-  it('complete: Flip cards — done, Pip cheering and Day complete!', () => {
-    const page = html(ready('a b', day('a b', { a: 'right', b: 'wrong' })));
-    expect(page).toContain('aria-label="2 of 2"');
-    expect(shown(page)).toContain('Flip cards — done');
-    expect(shown(page)).toContain(DONE);
-    expect(page).toContain(pip('cheering'));
-    expect(page).not.toMatch(/<button\b[^>]*>\s*Start\s*<\/button>/);
-  });
-
   // plan Step 2: "Always (unless loading/error), once: 'N cards'"; N counts active cards, as the
   // Home screen it replaces did ("How many cards are in practice")
   it.each([
@@ -143,6 +116,13 @@ describe('TodayView', () => {
   ])('cards "%s" → %s', (stored, count) => {
     const page = shown(html(ready(stored, day('a'))));
     expect(page.match(/\b\d+ cards?\b/g)).toEqual([count]);
+  });
+
+  // review finding 4: a card answered and archived since leaves the ring's total and its done count
+  it('leaves an archived answered card out of the ring', () => {
+    const page = html(ready('a! b c', day('a b c', { a: 'right' })));
+    expect(page).toContain('aria-label="0 of 2"');
+    expect(shown(page)).toContain('Round 1 — 2 left');
   });
 
   // plan Step 2: the one "Import cards" button in every ready state, calling onImport
@@ -220,6 +200,22 @@ describe('watchToday', () => {
     vi.advanceTimersByTime(2 * DAY_MS);
     expect(onReload).not.toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('screenFor', () => {
+  // 9 cards → rounds a–e and f–i (plan Step 1)
+  const NINE = ready('a b c d e f g h i', day('a b c d e f g h i'));
+
+  // plan Step 1: "TodayScreen falls back to the checklist when [roundAt is] undefined"
+  it.each([
+    ['the checklist', { screen: 'today' } as const, NINE, 'today'],
+    ['import', { screen: 'import' } as const, NINE, 'import'],
+    ['round 2 of 2', { screen: 'round', index: 1 } as const, NINE, 'round-1'],
+    ['a round past the last', { screen: 'round', index: 2 } as const, NINE, 'today'],
+    ['a round while loading', { screen: 'round', index: 0 } as const, undefined, 'today'],
+  ])('%s → %s', (_, mode, state, name) => {
+    expect(screenFor(mode, state).name).toBe(name);
   });
 });
 

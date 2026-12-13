@@ -45,9 +45,11 @@ every card due today, then up to 10 new cards in import order (none on a day wit
 backlog). Cards imported later that day wait until tomorrow, so a finished checklist stays
 finished; the one exception is a first import into an empty app, which gets today's new cards.
 
-The checklist has one round of flip cards. "Knew it" and "Didn't know" set each card's next review
-date; only the first answer of the day counts. A missed card is asked once more at the end of the
-round, without changing its schedule. Left open, the app moves to the new day at midnight, or when
+The checklist splits the queue into rounds of up to 8 cards (sizes within one of each other: 9
+cards make 5 + 4), started in any order. Each round is flip cards: "Knew it" and "Didn't know" set
+each card's next review date; only the first answer of the day counts. A missed card is asked once
+more at the end of its round, without changing its schedule. A round whose cards are all archived
+drops off the list, and the rounds after it are renumbered. Left open, the app moves to the new day at midnight, or when
 it comes back to the foreground.
 
 ## Offline and updates
