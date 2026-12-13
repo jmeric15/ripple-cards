@@ -111,13 +111,12 @@ identity; installed from any other address, Ripple is a different app with no ca
 
 - **iPhone, Safari:** open the address, tap Share (on iOS 26: ⋯ → Share), then Add to Home Screen.
   If the sheet shows **Open as Web App**, leave it on, then tap Add. With it off, the icon opens a
-  Safari tab, and cards imported there stay in Safari (the import screen says Ripple is open in a
-  browser tab).
+  Safari tab, not the app (see below).
 - **iPhone, Chrome** (iOS 16.4 or later): open the address, tap the Share icon in the address bar,
   then Add to Home Screen, leave **Open as Web App** on if the sheet shows it, and tap Add. If
   Chrome doesn't offer it, use Safari.
 - **Mac, Chrome:** click the install icon at the right of the address bar, then Install; or ⋮ →
-  Cast, save and share (Save and share in newer Chrome) → Install page as app.
+  Cast, save, and share (Save and share in newer Chrome) → Install page as app.
 - **Android, Chrome:** ⋮ → Install app (older Chrome: Add to Home screen → Install). A plain
   shortcut is not the app.
 
@@ -125,15 +124,16 @@ Open Ripple from the Home Screen (or Dock, or launcher) once while online. "Read
 appears once, for a few seconds. On a Mac or Android it may not appear if the site was opened in a
 tab first: the app is already cached.
 
-The installed app keeps its own cards, separate from every browser tab: cards imported or restored
-in a tab stay in that tab's browser, which says so above the file picker. Import into the installed
-app. Removing Ripple from the Home Screen can delete its cards, so save a backup first.
+On iPhone, the installed app keeps its own cards, separate from Safari and Chrome tabs: cards
+imported or restored in a tab stay in that tab's browser, which says so above the file picker, so
+import into the installed app. On a Mac or Android, the installed app shares its cards with Chrome
+tabs on the same address. Uninstalling Ripple can delete its cards, so save a backup first.
 
 ### Offline checklist
 
-1. Install Ripple and open it once while online (above).
+1. Install Ripple, open it once while online (above), and import your cards or restore a backup.
 2. Force-quit it and turn on airplane mode.
-3. Open Ripple from the Home Screen: Today shows your cards.
+3. Open Ripple from the Home Screen: Today shows your checklist.
 4. Play a round to the end; answers save as you go (finishing the day plays the celebration
    described under [Today](#today)).
 5. Open **Stats**.
@@ -148,7 +148,7 @@ app. Removing Ripple from the Home Screen can delete its cards, so save a backup
 Ripple checks for a new version when it opens and each time it comes back to the foreground. When
 one is ready, "Update available" appears: tap **Reload**. If you dismiss it, the next time Ripple
 is opened after a force-quit the update is either applied or offered again. Updating keeps your
-cards. Never reinstall to update: a new copy starts empty.
+cards. Never reinstall to update: on iPhone a new copy starts empty.
 
 ### Check offline locally
 
