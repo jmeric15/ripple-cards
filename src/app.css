@@ -72,7 +72,8 @@ main {
   white-space: nowrap;
 }
 
-/* One card at a time: the front large, the back below it once revealed. */
+/* One card at a time: the front large, the back below it once revealed. Shared by both games:
+   flip cards and multiple choice. */
 .flip-card {
   display: flex;
   flex-direction: column;
