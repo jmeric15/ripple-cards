@@ -4,9 +4,9 @@ import { ProgressRing } from '../design/ProgressRing';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { ImportScreen, plural } from '../import/ImportScreen';
 import { nextLocalMidnight } from '../schedule/day';
-import type { DayRecord, StoredCard } from '../storage/db';
+import { queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { FlipRound } from './FlipRound';
-import { liveQueue, todayProgress } from './session';
+import { liveCards, todayProgress } from './session';
 import { loadToday, type TodayState } from './todayActions';
 
 interface TodayViewProps {
@@ -58,7 +58,7 @@ interface TodayBodyProps {
 // Checked in order, so the ring only ever sees a queue with at least one live card.
 function TodayBody({ day, cards, active, onStart }: TodayBodyProps) {
   if (active === 0) return <Message pose="happy" text="Import a card file to start" />;
-  const live = day ? liveQueue(day, cards) : [];
+  const live = day ? liveCards(queueKeys(day), cards) : [];
   if (!day || live.length === 0) return <Message pose="sleepy" text="Nothing due today" />;
   const { done, total, complete } = todayProgress(day, live);
   return (
@@ -161,7 +161,11 @@ export function TodayScreen() {
   if (mode === 'import') screen = <ImportScreen onDone={backToToday} />;
   else if (mode === 'round' && state?.status === 'ready' && state.day) {
     screen = (
-      <FlipRound day={state.day} live={liveQueue(state.day, state.cards)} onExit={backToToday} />
+      <FlipRound
+        day={state.day}
+        live={liveCards(queueKeys(state.day), state.cards)}
+        onExit={backToToday}
+      />
     );
   } else {
     screen = (

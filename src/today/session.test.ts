@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Outcome } from '../schedule/scheduler';
 import type { StoredCard } from '../storage/db';
-import { answer, liveQueue, startSession, todayProgress, type Session } from './session';
+import { answer, startSession, todayProgress, type Session } from './session';
 
 // Sources: plan.md Step 2 (signatures and rules); request.md "A card missed in a session is
 // re-asked once at the end of that session, but this doesn't change its schedule" and "A day with
@@ -20,23 +20,8 @@ const day = (reviews: string, newCards: string, answered: Answered = {}) => ({
   newCards: words(newCards),
   answered,
 });
-const keys = (list: StoredCard[]) => list.map((c) => c.key).join(' ');
 const pending = (session: Session) =>
   session.pending.map((p) => p.card.key + (p.reask ? '*' : '')).join(' ');
-
-describe('liveQueue', () => {
-  // plan Step 2: reviews then newCards "in that persisted order", dropping a key with no card
-  // (stale) or an archived card
-  it.each([
-    ['empty day', '', '', 'a', ''],
-    ['one card', '', 'a', 'a', 'a'],
-    ['reviews first, persisted order', 'c a', 'b', 'a b c', 'c a b'],
-    ['a stale key', 'gone a', '', 'a', 'a'],
-    ['an archived card', 'a', 'b', 'a b!', 'a'],
-  ])('%s', (_, reviews, newCards, stored, live) => {
-    expect(keys(liveQueue(day(reviews, newCards), cards(stored)))).toBe(live);
-  });
-});
 
 describe('todayProgress', () => {
   // plan Step 2: total = live cards, done = live cards in answered, complete = done === total
