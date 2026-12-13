@@ -34,6 +34,7 @@ const ready = (stored: string, record: DayRecord): TodayState => ({
 type Props = Parameters<typeof TodayView>[0];
 const props = (state: TodayState, onStart: Props['onStart'] = () => {}): Props => ({
   ...{ state, onStart, onImport: () => {}, onStats: () => {}, onRetry: () => {} },
+  ...{ backupDue: false, onBackup: () => {} },
 });
 const html = (state: TodayState) => renderToString(<TodayView {...props(state)} />);
 const shown = (markup: string) => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
