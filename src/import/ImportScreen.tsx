@@ -26,7 +26,9 @@ export function ImportView(props: ImportViewProps) {
   const { installed, state, onDone } = props;
   return (
     <section class="import" aria-labelledby="import-title">
-      <h2 id="import-title">Import cards</h2>
+      <h2 id="import-title" data-focus="screen" tabIndex={-1}>
+        Import cards
+      </h2>
       {!installed && <NotInstalled what="cards imported here" verb="import" />}
       {installed && state.status === 'idle' && <Picker {...props} />}
       {installed && state.status === 'done' && <Report {...props} result={state.result} />}

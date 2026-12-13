@@ -15,7 +15,9 @@ const CAPS = Array.from({ length: NEW_PER_DAY_MAX + 1 }, (_, n) => n);
 export function SettingsView({ settings, onChange, onBack }: SettingsViewProps) {
   return (
     <section class="settings" aria-labelledby="settings-title">
-      <h2 id="settings-title">Settings</h2>
+      <h2 id="settings-title" data-focus="screen" tabIndex={-1}>
+        Settings
+      </h2>
       <label class="settings-field">
         New cards per day
         <select

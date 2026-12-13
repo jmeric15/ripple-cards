@@ -137,7 +137,9 @@ export function RoundView({
   const { pick, typed } = step;
   return (
     <section class="round">
-      <p class="muted">{session.pending.length} left</p>
+      <p class="muted" data-focus="screen" tabIndex={-1}>
+        {session.pending.length} left
+      </p>
       {error && (
         <div class="card" role="alert">
           <p>{error}</p>

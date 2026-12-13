@@ -34,6 +34,18 @@ interface TodayViewProps {
 
 /** The Today screen for a given state; `TodayScreen` supplies the state and actions. */
 export function TodayView(props: TodayViewProps) {
+  // The same first child in every branch, so Preact keeps the focused heading from loading to ready.
+  return (
+    <>
+      <h2 class="visually-hidden" data-focus="screen" tabIndex={-1}>
+        Today
+      </h2>
+      <TodayContent {...props} />
+    </>
+  );
+}
+
+function TodayContent(props: TodayViewProps) {
   const { state, onStart, onImport, onStats, onRetry, backupDue, onBackup, onSettings } = props;
   if (!state) {
     return (
