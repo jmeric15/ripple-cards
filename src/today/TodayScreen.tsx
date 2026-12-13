@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Pip } from '../design/Pip';
 import { ProgressRing } from '../design/ProgressRing';
+import { Confetti } from '../design/Confetti';
+import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { ImportScreen, plural } from '../import/ImportScreen';
 import { BackupScreen } from '../backup/BackupScreen';
@@ -16,7 +18,7 @@ import { SettingsScreen } from '../settings/SettingsScreen';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
-import { roundAt, todayRounds, type Game } from './rounds';
+import { roundAt, roundsComplete, todayRounds, type Game } from './rounds';
 import { loadToday, type TodayState } from './todayActions';
 
 interface TodayViewProps {
@@ -33,6 +35,8 @@ interface TodayViewProps {
   onSettings: () => void;
   /** The new-cards-per-day setting, for the empty-day note. */
   newPerDay?: number;
+  /** Just back from the round that completed the day: Pip bounces. */
+  celebrate?: boolean;
 }
 
 /** The Today screen for a given state; `TodayScreen` supplies the state and actions. */
@@ -77,6 +81,7 @@ function TodayContent(props: TodayViewProps) {
         active={active}
         streak={state.streak}
         newPerDay={newPerDay}
+        celebrate={props.celebrate === true}
         onStart={onStart}
       />
       {backupDue && (
@@ -126,11 +131,13 @@ interface TodayBodyProps {
   active: number;
   streak: number;
   newPerDay: number;
+  celebrate: boolean;
   onStart: (index: number) => void;
 }
 
 // Checked in order, so the ring only ever sees a day with at least one live card.
-function TodayBody({ day, cards, active, streak, newPerDay, onStart }: TodayBodyProps) {
+function TodayBody(props: TodayBodyProps) {
+  const { day, cards, active, streak, newPerDay, celebrate, onStart } = props;
   if (cards.length === 0) {
     return (
       <>
@@ -154,10 +161,10 @@ function TodayBody({ day, cards, active, streak, newPerDay, onStart }: TodayBody
   }
   const done = rounds.reduce((sum, round) => sum + round.done, 0);
   const total = rounds.reduce((sum, round) => sum + round.total, 0);
-  const complete = rounds.every((round) => round.complete);
+  const complete = roundsComplete(day as DayRecord, cards);
   return (
     <>
-      <Pip pose={complete ? 'cheering' : 'happy'} size={96} />
+      <Pip pose={complete ? 'cheering' : 'happy'} size={96} animate={complete && celebrate} />
       {complete && <h2>Day complete!</h2>}
       <ProgressRing value={done / total} size={120} stroke={12} label={`${done} of ${total}`} />
       <Streak days={streak} />
@@ -280,7 +287,8 @@ export function trackToday(
 }
 
 type Mode =
-  | { screen: 'today' }
+  // `celebrate`: just back from a round, so a complete day gets the celebration.
+  | { screen: 'today'; celebrate?: true }
   | { screen: 'import' }
   | { screen: 'stats' }
   | { screen: 'backup' }
@@ -300,7 +308,13 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   if (mode.screen === 'backup' && state?.status === 'ready') return { name: 'backup' } as const;
   const running = mode.screen === 'round' ? roundAt(state, mode.index) : undefined;
   if (mode.screen === 'round' && running) return { name: `round-${mode.index}`, running } as const;
-  return { name: 'today' } as const;
+  const celebrate =
+    mode.screen === 'today' &&
+    mode.celebrate === true &&
+    state?.status === 'ready' &&
+    state.day !== undefined &&
+    roundsComplete(state.day, state.cards);
+  return { name: 'today', celebrate } as const;
 }
 
 /** Today's checklist, its rounds and the other screens, wired to the database. */
@@ -325,6 +339,17 @@ export function TodayScreen() {
     setState(undefined);
     setMode({ screen: 'today' });
   };
+  // Not a backToToday parameter: Import, Settings and Backup pass it the click event.
+  const exitRound = () => {
+    setState(undefined);
+    setMode({ screen: 'today', celebrate: true });
+  };
+  const celebrate = 'celebrate' in shown && shown.celebrate;
+  useEffect(() => {
+    if (celebrate) {
+      celebrateHaptic(navigator, matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+  }, [celebrate]);
 
   let screen;
   if (running) {
@@ -334,7 +359,7 @@ export function TodayScreen() {
         live={running.round.cards}
         pool={running.pool}
         game={running.round.game}
-        onExit={backToToday}
+        onExit={exitRound}
         accentsMustMatch={readSettings().accentsMustMatch}
       />
     );
@@ -356,6 +381,7 @@ export function TodayScreen() {
     screen = (
       <TodayView
         state={state}
+        celebrate={celebrate}
         newPerDay={readSettings().newPerDay}
         onStart={(index) => setMode({ screen: 'round', index })}
         onImport={() => setMode({ screen: 'import' })}
@@ -373,5 +399,11 @@ export function TodayScreen() {
       />
     );
   }
-  return <ScreenTransition screenKey={shown.name}>{screen}</ScreenTransition>;
+  return (
+    <>
+      <ScreenTransition screenKey={shown.name}>{screen}</ScreenTransition>
+      {/* Outside the transition, whose transform would pin a fixed layer to it. */}
+      {celebrate && <Confetti />}
+    </>
+  );
 }

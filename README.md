@@ -71,6 +71,10 @@ it comes back to the foreground.
 A streak under the progress ring counts the days in a row with the checklist finished. Today
 counts once it's finished. A day you didn't open counts only if nothing was due or new that day.
 
+Finishing the round that completes the day sets off confetti and a hop from Pip, plus a short buzz
+where the browser can vibrate (Chrome on Android; iPhone Safari can't). With Reduce Motion on there
+is no confetti, hop or buzz.
+
 **Stats** (from Today) shows the streak and how many answers were right over the last 30 days.
 Slow and one-slip answers count as right. It also counts cards by state: new, learning (an
 interval under 21 days) or mature (21 days or more). Below that are the reviews due on each of
