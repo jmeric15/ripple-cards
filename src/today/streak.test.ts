@@ -75,6 +75,7 @@ const pinZone = (zone: string) => {
 beforeEach(() => {
   pinZone('Asia/Tokyo');
   vi.stubGlobal('indexedDB', new IDBFactory());
+  vi.stubGlobal('localStorage', undefined); // the default settings, whatever the host stores
 });
 afterEach(async () => {
   vi.restoreAllMocks();

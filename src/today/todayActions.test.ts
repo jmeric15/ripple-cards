@@ -58,6 +58,7 @@ beforeEach(() => {
   vi.stubEnv('TZ', 'Asia/Tokyo');
   expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe('Asia/Tokyo');
   vi.stubGlobal('indexedDB', new IDBFactory());
+  vi.stubGlobal('localStorage', undefined); // the default settings, whatever the host stores
 });
 afterEach(async () => {
   vi.restoreAllMocks();

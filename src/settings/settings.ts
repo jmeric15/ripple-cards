@@ -1,0 +1,49 @@
+import type { KeyValueStore } from '../backup/lastBackup';
+import { NEW_PER_DAY_DEFAULT, NEW_PER_DAY_MAX } from '../schedule/queue';
+
+/** This phone's preferences. Kept out of the backup file: a restore keeps the phone's own. */
+export interface Settings {
+  /** New cards added to each day's queue, 0…NEW_PER_DAY_MAX. */
+  newPerDay: number;
+  /** When true, a missing or extra accent in a typed answer counts as a slip, not a match. */
+  accentsMustMatch: boolean;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  newPerDay: NEW_PER_DAY_DEFAULT,
+  accentsMustMatch: false,
+};
+
+// One JSON object in localStorage rather than an IndexedDB store: a database version can only go
+// up, and two preferences don't justify a migration.
+const KEY = 'ripple.settings';
+
+// buildDailyQueue throws outside this range, so a bad stored value must not reach it.
+const isCap = (value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) >= 0 && (value as number) <= NEW_PER_DAY_MAX;
+
+/** The stored settings; a missing, unreadable or invalid field reads as its default. */
+export function readSettings(store?: KeyValueStore): Settings {
+  let stored: unknown;
+  try {
+    stored = JSON.parse((store ?? localStorage).getItem(KEY) ?? 'null');
+  } catch {
+    return DEFAULT_SETTINGS; // unreadable storage or corrupt JSON
+  }
+  if (typeof stored !== 'object' || stored === null) return DEFAULT_SETTINGS;
+  const { newPerDay, accentsMustMatch } = stored as Record<string, unknown>;
+  return {
+    newPerDay: isCap(newPerDay) ? newPerDay : DEFAULT_SETTINGS.newPerDay,
+    accentsMustMatch:
+      typeof accentsMustMatch === 'boolean' ? accentsMustMatch : DEFAULT_SETTINGS.accentsMustMatch,
+  };
+}
+
+/** Stores `settings`; a storage that refuses (quota, private mode) is ignored. */
+export function saveSettings(settings: Settings, store?: KeyValueStore): void {
+  try {
+    (store ?? localStorage).setItem(KEY, JSON.stringify(settings));
+  } catch {
+    // Not saved: the rest of the app reads storage, so the choice is lost once Settings closes.
+  }
+}

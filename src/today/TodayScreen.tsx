@@ -10,6 +10,8 @@ import {
   readLastBackupAt,
 } from '../backup/lastBackup';
 import { nextLocalMidnight } from '../schedule/day';
+import { readSettings } from '../settings/settings';
+import { SettingsScreen } from '../settings/SettingsScreen';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
@@ -27,11 +29,12 @@ interface TodayViewProps {
   /** No backup for BACKUP_REMINDER_DAYS: show the reminder. */
   backupDue: boolean;
   onBackup: () => void;
+  onSettings: () => void;
 }
 
 /** The Today screen for a given state; `TodayScreen` supplies the state and actions. */
 export function TodayView(props: TodayViewProps) {
-  const { state, onStart, onImport, onStats, onRetry, backupDue, onBackup } = props;
+  const { state, onStart, onImport, onStats, onRetry, backupDue, onBackup, onSettings } = props;
   if (!state) {
     return (
       <p class="muted" role="status">
@@ -85,6 +88,9 @@ export function TodayView(props: TodayViewProps) {
       )}
       <button type="button" class="btn btn--secondary" onClick={onImport}>
         Import cards
+      </button>
+      <button type="button" class="btn btn--ghost" onClick={onSettings}>
+        Settings
       </button>
     </section>
   );
@@ -229,6 +235,7 @@ type Mode =
   | { screen: 'import' }
   | { screen: 'stats' }
   | { screen: 'backup' }
+  | { screen: 'settings' }
   | { screen: 'round'; index: number };
 
 /**
@@ -237,6 +244,7 @@ type Mode =
  */
 export function screenFor(mode: Mode, state: TodayState | undefined) {
   if (mode.screen === 'import') return { name: 'import' } as const;
+  if (mode.screen === 'settings') return { name: 'settings' } as const;
   if (mode.screen === 'stats' && state?.status === 'ready') {
     return { name: 'stats', cards: state.cards, streak: state.streak } as const;
   }
@@ -246,7 +254,7 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   return { name: 'today' } as const;
 }
 
-/** Today's checklist, its rounds and the import screen, wired to the database. */
+/** Today's checklist, its rounds and the other screens, wired to the database. */
 export function TodayScreen() {
   const [mode, setMode] = useState<Mode>({ screen: 'today' });
   const [state, setState] = useState<TodayState>();
@@ -278,10 +286,13 @@ export function TodayScreen() {
         pool={running.pool}
         game={running.round.game}
         onExit={backToToday}
+        accentsMustMatch={readSettings().accentsMustMatch}
       />
     );
   } else if (shown.name === 'import') {
     screen = <ImportScreen onDone={backToToday} />;
+  } else if (shown.name === 'settings') {
+    screen = <SettingsScreen onBack={backToToday} />;
   } else if (shown.name === 'backup') {
     screen = <BackupScreen onBack={backToToday} />;
   } else if (shown.name === 'stats') {
@@ -300,6 +311,7 @@ export function TodayScreen() {
         onImport={() => setMode({ screen: 'import' })}
         onStats={() => setMode({ screen: 'stats' })}
         onBackup={() => setMode({ screen: 'backup' })}
+        onSettings={() => setMode({ screen: 'settings' })}
         // Read on every render, so coming back from a saved backup clears the reminder.
         backupDue={
           state?.status === 'ready' && isBackupDue(readLastBackupAt(), state.cards, Date.now())

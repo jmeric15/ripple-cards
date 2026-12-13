@@ -34,6 +34,7 @@ const props = (state: TodayState | undefined, overrides: Partial<Props> = {}): P
   onStats: () => {},
   backupDue: false,
   onBackup: () => {},
+  onSettings: () => {},
   onRetry: () => {},
   ...overrides,
 });

@@ -86,7 +86,7 @@ describe('Today wiring', () => {
     renderToString(
       <TodayView
         {...{ state, backupDue, onStart: () => {}, onImport: () => {}, onRetry: () => {} }}
-        {...{ onStats: () => {}, onBackup: () => {} }}
+        {...{ onStats: () => {}, onBackup: () => {}, onSettings: () => {} }}
       />,
     );
   const REMINDER = 'No backup in 14 days. iOS can clear app data, so save a copy.'; // plan.md:91–92

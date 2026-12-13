@@ -67,8 +67,14 @@ export interface Step {
 const freshStep = (): Step => ({ revealed: false, shownAt: Date.now() });
 
 /** The step once `text` is typed for `card`; only the first answer to a question counts. */
-export function withTyped(step: Step, text: string, card: StoredCard): Step {
-  return step.typed ? step : { ...step, typed: { text, result: checkTyped(text, card.back) } };
+export function withTyped(
+  step: Step,
+  text: string,
+  card: StoredCard,
+  accentsMustMatch = false,
+): Step {
+  if (step.typed) return step;
+  return { ...step, typed: { text, result: checkTyped(text, card.back, accentsMustMatch) } };
 }
 
 interface RoundViewProps {
@@ -194,12 +200,15 @@ export function Round({
   pool,
   game,
   onExit,
+  accentsMustMatch = false,
 }: {
   day: DayRecord;
   live: StoredCard[];
   pool: string[];
   game: Game;
   onExit: () => void;
+  /** The setting: a typed answer's accents must match the card's. */
+  accentsMustMatch?: boolean;
 }) {
   const [session, setSession] = useState(() => startSession(live, day.answered));
   const [step, setStep] = useState(freshStep);
@@ -263,7 +272,7 @@ export function Round({
       onPick={(index) => setStep({ ...step, pick: step.pick ?? { index, at: Date.now() } })}
       onSubmit={(text) => {
         const head = session.pending[0];
-        if (head) setStep(withTyped(step, text, head.card));
+        if (head) setStep(withTyped(step, text, head.card, accentsMustMatch));
       }}
       onAnswer={(outcome) => void answerOnce(session, outcome)}
       onExit={onExit}

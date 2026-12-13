@@ -2,21 +2,27 @@
 export const TYPO_MIN_LENGTH = 5;
 
 /**
- * The text with case, punctuation, extra spacing and accents removed (checkTyped also drops the
- * remaining spaces before comparing). Only the combining diacritics block (U+0300–U+036F) is
- * stripped, so marks that are part of a letter in other scripts (Japanese voicing, Devanagari
- * vowel signs) survive; it does fold Cyrillic й/ё to и/е.
+ * The text with case, punctuation, extra spacing and (unless `accentsMustMatch`) accents removed;
+ * checkTyped also drops the remaining spaces before comparing. Only the combining diacritics block
+ * (U+0300–U+036F) is stripped, so marks that are part of a letter in other scripts (Japanese
+ * voicing, Devanagari vowel signs) survive. й stays a letter (it is one in Russian); ё folds to е,
+ * as Russian commonly writes it.
  */
-export function normaliseTyped(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .normalize('NFC')
+export function normaliseTyped(text: string, accentsMustMatch = false): string {
+  const nfc = text.normalize('NFC');
+  return (accentsMustMatch ? nfc : stripAccents(nfc))
     .toLowerCase()
     .replace(/\p{P}/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+// Per character, after NFC, so precomposed й/Й are skipped while a stress mark on и (no
+// precomposed form, so a separate character) is still removed. No regex lookbehind: iOS < 16.4.
+const stripAccents = (nfc: string) =>
+  nfc
+    .replace(/[^йЙ]/gu, (char) => char.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
+    .normalize('NFC'); // recompose what the strip left decomposed (e.g. Hangul)
 
 /** Optimal-string-alignment distance by code point: inserts, deletes, substitutions, adjacent swaps. */
 export function editDistance(a: string, b: string): number {
@@ -48,8 +54,8 @@ export interface TypedAnswer {
  * How a typed answer compares with the card's back; an empty answer is wrong. Spaces are ignored
  * too, since dropping a hyphen joins words ("x-ray" → "xray") that a typist may split ("x ray").
  */
-export function checkTyped(typed: string, back: string): TypedResult {
-  const letters = (text: string) => normaliseTyped(text).replace(/ /g, '');
+export function checkTyped(typed: string, back: string, accentsMustMatch = false): TypedResult {
+  const letters = (text: string) => normaliseTyped(text, accentsMustMatch).replace(/ /g, '');
   const [mine, theirs] = [letters(typed), letters(back)];
   if (mine === '') return 'wrong';
   if (mine === theirs) return 'right';

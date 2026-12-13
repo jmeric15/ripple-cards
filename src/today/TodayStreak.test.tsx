@@ -30,6 +30,7 @@ const html = (state: TodayState) =>
       onStats={() => {}}
       backupDue={false}
       onBackup={() => {}}
+      onSettings={() => {}}
       onRetry={() => {}}
     />,
   );
