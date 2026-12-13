@@ -65,6 +65,12 @@ export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
     }));
 }
 
+/** Today has rounds and every one is done: the checklist's "Day complete!". */
+export function roundsComplete(day: DayRecord, cards: StoredCard[]): boolean {
+  const rounds = todayRounds(day, cards);
+  return rounds.length > 0 && rounds.every((round) => round.complete);
+}
+
 /**
  * The round to run, its day and the deck's distinct backs (the whole active deck, not the round,
  * so a short round still has distractors), or undefined when the state isn't ready, has no day, or `index`
