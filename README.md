@@ -46,7 +46,7 @@ backlog). Cards imported later that day wait until tomorrow, so a finished check
 finished; the one exception is a first import into an empty app, which gets today's new cards.
 
 The checklist splits the queue into rounds of up to 8 cards (sizes within one of each other: 9
-cards make 5 + 4), started in any order. Rounds take turns between two games, and the first round's
+cards make 5 + 4), started in any order. Rounds take turns between three games, and the first round's
 game changes from one day to the next; each row names its game.
 
 - **Multiple choice** (when the deck has at least 4 different backs): pick the back from 4 options,
@@ -56,6 +56,10 @@ game changes from one day to the next; each row names its game.
 - **Typing**: type the back. Case, accents, punctuation and spaces are ignored ("x ray" matches
   "x-ray"). In an answer of 5 or more letters, one slip (a missing, extra, wrong or swapped letter)
   counts as known but hard; anything else that doesn't match counts as "didn't know".
+- **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
+  already done, which don't count). A card's first try counts and is saved at once; a missed card
+  comes back at the end as a flip card. The last pair of a board can't be missed, so that card is
+  asked as a flip card instead. A round of fewer than 4 cards plays the first game instead.
 
 Answers set each card's next review date; only the first answer of the day counts. A missed card is asked once
 more at the end of its round, without changing its schedule. A round whose cards are all archived
