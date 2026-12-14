@@ -26,7 +26,7 @@ import { MatchBoardView } from './MatchBoardView';
 import type { Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
 import { checkTyped, type TypedAnswer } from './typing';
-import { answer, startSession, type Session } from './session';
+import { answer, practiceSession, startSession, type Session } from './session';
 import { recordAnswer } from './todayActions';
 
 /**
@@ -110,7 +110,10 @@ export function questionKey(
   const head = session.pending[0];
   if (!head) return undefined;
   if (match && match.step.board.length > 0) return `board|${match.step.board.join(' ')}`;
-  return `q|${head.card.key}|${head.reask}`;
+  // A practice round asks each card twice, so its game is part of which question this is.
+  return head.game
+    ? `q|${head.card.key}|${head.game}|${head.reask}`
+    : `q|${head.card.key}|${head.reask}`;
 }
 
 /**
@@ -158,6 +161,8 @@ interface RoundViewProps {
   pool: string[];
   /** The round's game; multiple choice still falls back to a flip card for a small deck. */
   game: Game;
+  /** A practice round: says that nothing is saved, and Round done counts answers, not cards. */
+  practice?: boolean;
   step: Step;
   error?: string;
   onReveal: () => void;
@@ -193,9 +198,12 @@ export function RoundDone({
   missed,
   startedAt,
   onExit,
+  unit = ['card', 'cards'],
 }: {
   /** Cards this session answered; none (a round opened already done) shows no summary. */
   cards: number;
+  /** What `cards` counts, singular and plural: a practice round counts answers. */
+  unit?: [string, string];
   missed: number;
   startedAt: number;
   onExit: () => void;
@@ -203,7 +211,7 @@ export function RoundDone({
   // Nothing on Round done changes state, so this renders once, as the round ends.
   const elapsed = Date.now() - startedAt;
   const tiles: [string, string][] = [
-    [String(cards), cards === 1 ? 'card' : 'cards'],
+    [String(cards), cards === 1 ? unit[0] : unit[1]],
     [`${Math.round(((cards - missed) / cards) * 100)}%`, 'right first time'],
     [formatElapsed(elapsed), 'to finish'],
   ];
@@ -238,7 +246,8 @@ export function RoundView({
   started,
   dayKey,
   pool,
-  game,
+  game: roundGame,
+  practice = false,
   step,
   error,
   onReveal,
@@ -258,22 +267,34 @@ export function RoundView({
         missed={session.missed}
         startedAt={started.at}
         onExit={onExit}
+        unit={practice ? ['answer', 'answers'] : undefined}
       />
     );
   }
+  const game = head.game ?? roundGame;
   const question = (() => {
     if (intro) return { kind: 'intro' } as const;
     if (matching) return { kind: 'matching' } as const;
     if (game === 'typing') return { kind: 'typing' } as const;
     if (game === 'matching') return { kind: 'flip' } as const;
-    return questionFor(head.card, pool, `${dayKey}|${head.card.key}`, head.reask);
+    // A practice item salts the seed, so its options aren't laid out as in today's own round.
+    const seed = head.game
+      ? `${dayKey}|${head.card.key}|${head.game}`
+      : `${dayKey}|${head.card.key}`;
+    return questionFor(head.card, pool, seed, head.reask);
   })();
   const cardOf = (key: string) => matching?.cards.find((card) => card.key === key);
   const { pick, typed } = step;
   return (
     <section class="round">
       <RoundHead session={session} total={total} game={game} onExit={onExit} />
-      <p class="muted" data-focus="screen" tabIndex={-1}>
+      {/* Opening a screen focuses data-focus="screen": in practice, the notice, read first. */}
+      {practice && (
+        <p class="muted" data-focus="screen" tabIndex={-1}>
+          Practice — nothing is saved
+        </p>
+      )}
+      <p class="muted" data-focus={practice ? undefined : 'screen'} tabIndex={-1}>
         {session.pending.length} left
       </p>
       {error && (
@@ -341,8 +362,8 @@ function RoundHead({
   game,
   onExit,
 }: Pick<RoundViewProps, 'session' | 'total' | 'game' | 'onExit'>) {
-  // A re-ask repeats its card's key, so a wrong answer never moves the bar back.
-  const done = total - new Set(session.pending.map((item) => item.card.key)).size;
+  // A re-ask repeats its question's card and game, so a wrong answer never moves the bar back.
+  const done = total - new Set(session.pending.map((item) => `${item.card.key}|${item.game}`)).size;
   return (
     <div class="round-head">
       <button type="button" class="btn--close" onClick={onExit}>
@@ -378,6 +399,7 @@ export function Round({
   intro = false,
   accentsMustMatch = false,
   sound = false,
+  practice = false,
 }: {
   day: DayRecord;
   live: StoredCard[];
@@ -390,8 +412,12 @@ export function Round({
   accentsMustMatch?: boolean;
   /** The setting: play a tone with each result. */
   sound?: boolean;
+  /** Keep going's practice: each card as multiple choice then typed, and nothing is saved. */
+  practice?: boolean;
 }) {
-  const [session, setSession] = useState(() => startSession(live, day.answered));
+  const [session, setSession] = useState(() =>
+    practice ? practiceSession(live) : startSession(live, day.answered),
+  );
   const [started] = useState(() => ({ at: Date.now(), cards: session.pending.length }));
   const [step, setStep] = useState(freshStep);
   // Fixed at the start, so the intro shows the cards the session will ask, nothing answered.
@@ -409,6 +435,8 @@ export function Round({
         }
       : undefined,
   );
+  // Practice leaves the day, the schedule and the log as they are.
+  const save: typeof recordAnswer = practice ? async () => ({ ok: true, day }) : recordAnswer;
   // Played inside the tap's own handler, before any save, so iOS lets the audio start.
   const play = (cue: Cue | undefined) => {
     if (sound && cue) playCue(cue, appAudio());
@@ -429,7 +457,7 @@ export function Round({
             outcome,
             day.day,
             Date.now(),
-            recordAnswer,
+            save,
             key,
           );
           saved = !submitted.error;
@@ -448,7 +476,7 @@ export function Round({
       // A flip grade brings its tone, played inside this guard so a double tap plays one.
       oneAtATime(async (current: Session, outcome: Outcome, cue?: Cue) => {
         play(cue);
-        const result = await submitAnswer(current, outcome, day.day, Date.now());
+        const result = await submitAnswer(current, outcome, day.day, Date.now(), save);
         if (!result.error && result.session.pending.length === 0) play('done');
         setSession(result.session);
         setError(result.error);
@@ -463,11 +491,12 @@ export function Round({
   const view = (
     <RoundView
       session={session}
-      total={live.length}
+      total={practice ? started.cards : live.length}
       started={started}
       dayKey={day.day}
       pool={pool}
       game={game}
+      practice={practice}
       step={step}
       error={error}
       onReveal={() => setStep({ ...step, revealed: true, revealedAt: Date.now() })}

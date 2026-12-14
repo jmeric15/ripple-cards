@@ -115,7 +115,14 @@ words** row; leave it part-way and its Start picks it up again, and the card com
 finished. The day stays done: the ring, the streak and "Day complete!" don't change, and leaving
 the round doesn't celebrate again. Each word you learn this way comes back for later reviews like
 any other, so it adds to the days ahead. A day with nothing due has no checklist to finish, so it
-offers no Keep going; the card also hides when no new word is left.
+offers no Keep going.
+
+The same card offers **Practise N weak words** once you've reviewed some words: up to Cards per
+round of the words you find hardest, least stable first (ties: the most missed), words from today
+included. Each is asked as multiple choice, then typed, and a miss is asked once more, in the same
+way, at the end. Nothing is saved: no schedule, log entry or answer, so the ring, the streak,
+Stats and the counts stay as they were, and Round done counts answers rather than cards. The card
+hides only once there's no new word left and no word has been reviewed yet.
 
 Pip, Ripple's brain mascot (drawn for Ripple), also reacts to each multiple-choice or typed answer: a proud nod when
 it's right, and an encouraging tilt and wave when it's wrong. With Reduce Motion on it keeps the

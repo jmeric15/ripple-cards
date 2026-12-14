@@ -16,7 +16,7 @@ export interface DailyQueue {
   typing: string[];
 }
 
-const byKey = (a: StoredCard, b: StoredCard) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+export const byKey = (a: StoredCard, b: StoredCard) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
 /** Active cards never answered, in the order they were imported (then by key): the order new
  * cards join, in the daily queue and in Keep going. */
