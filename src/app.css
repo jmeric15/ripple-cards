@@ -13,8 +13,26 @@
 main {
   max-width: 32rem;
   margin: 0 auto;
-  padding: var(--space-5) 0;
+  padding: var(--space-2) 0 var(--space-5);
   text-align: center;
+}
+
+/* A compact brand row in place of a big heading, so each screen's content starts higher. */
+.top-bar {
+  margin-bottom: var(--space-4);
+}
+
+.top-bar__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+/* iOS rounds the Home Screen icon; this matches it at a small size. */
+.top-bar__icon {
+  border-radius: 8px;
 }
 
 /* Sits above the home indicator. */
