@@ -2,7 +2,7 @@ import type { Outcome } from '../schedule/scheduler';
 import type { Cue } from '../sound/sound';
 import type { StoredCard } from '../storage/db';
 import { sameKey, seededRandom, shuffle } from './choice';
-import { answer, type Session } from './session';
+import { answer, pendingReasks, type Session } from './session';
 
 /** The most pairs on one board; the project plan asks for 4–5. */
 export const BOARD_MAX = 5;
@@ -66,9 +66,7 @@ export function nextBoard(
     .slice(0, BOARD_MAX);
   if (scoring.length === 0 || scoring.length >= MATCH_MIN) return scoring;
   const pending = new Set(session.pending.map((item) => item.card.key));
-  const reasked = new Set(
-    session.pending.filter((item) => item.reask).map((item) => item.card.key),
-  );
+  const reasked = new Set(pendingReasks(session));
   const keys = roundCards.map((card) => card.key);
   const done = keys.filter((key) => !pending.has(key));
   const awaiting = keys.filter((key) => reasked.has(key));

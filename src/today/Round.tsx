@@ -26,7 +26,7 @@ import { MatchBoardView } from './MatchBoardView';
 import type { Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
 import { checkTyped, type TypedAnswer } from './typing';
-import { answer, practiceSession, startSession, type Session } from './session';
+import { answer, pendingReasks, practiceSession, startSession, type Session } from './session';
 import { recordAnswer } from './todayActions';
 
 /**
@@ -400,12 +400,14 @@ export function Round({
   accentsMustMatch = false,
   sound = false,
   practice = false,
+  reasks = [],
 }: {
   day: DayRecord;
   live: StoredCard[];
   pool: string[];
   game: Game;
-  onExit: () => void;
+  /** Leaving: Stop or Round done's Back, with the keys of the misses still to be asked again. */
+  onExit: (reasks: string[]) => void;
   /** A New words round: each unanswered card is shown, word and answer, before the game. */
   intro?: boolean;
   /** The setting: a typed answer's accents must match the card's. */
@@ -414,15 +416,19 @@ export function Round({
   sound?: boolean;
   /** Keep going's practice: each card as multiple choice then typed, and nothing is saved. */
   practice?: boolean;
+  /** Misses kept from an earlier visit today, asked again at the end (keys outside the round are ignored). */
+  reasks?: string[];
 }) {
   const [session, setSession] = useState(() =>
-    practice ? practiceSession(live) : startSession(live, day.answered),
+    practice ? practiceSession(live) : startSession(live, day.answered, reasks),
   );
-  const [started] = useState(() => ({ at: Date.now(), cards: session.pending.length }));
+  // Kept re-asks aren't new answers: Round done counts, and the intro shows, only first answers.
+  const [firstPass] = useState(() => session.pending.filter((item) => !item.reask));
+  const [started] = useState(() => ({ at: Date.now(), cards: firstPass.length }));
   const [step, setStep] = useState(freshStep);
   // Fixed at the start, so the intro shows the cards the session will ask, nothing answered.
   const [introLeft, setIntroLeft] = useState(() => ({
-    cards: intro ? session.pending.map((item) => item.card) : [],
+    cards: intro ? firstPass.map((item) => item.card) : [],
     shownAt: Date.now(),
   }));
   const [error, setError] = useState<string>();
@@ -514,7 +520,7 @@ export function Round({
       }}
       onAnswer={(outcome) => void answerOnce(session, outcome)}
       onGrade={(outcome) => void answerOnce(session, outcome, answerCue(outcome))}
-      onExit={onExit}
+      onExit={() => onExit(pendingReasks(session))}
       intro={
         introCard && {
           card: introCard,

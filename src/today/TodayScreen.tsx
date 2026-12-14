@@ -20,6 +20,7 @@ import { cardStates } from '../stats/stats';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
+import { keepReasks, type KeptReasks } from './session';
 import {
   extraRoundAt,
   keepGoingRounds,
@@ -326,21 +327,13 @@ function TodayBody(props: TodayBodyProps) {
       <ul class="round-list">
         {/* Keyed by place: names repeat ("Review", "Review"). */}
         {rounds.map((round, index) =>
-          roundRow(
-            `round-${index}`,
-            round,
-            KIND_NAMES[round.kind],
-            `Start round ${index + 1}`,
-            () => onStart(index),
+          roundRow(`round-${index}`, round, KIND_NAMES[round.kind], `round ${index + 1}`, () =>
+            onStart(index),
           ),
         )}
         {extras.map((round, index) =>
-          roundRow(
-            `extra-${index}`,
-            round,
-            KIND_NAMES.extra,
-            `Start extra round ${index + 1}`,
-            () => onStartExtra(index),
+          roundRow(`extra-${index}`, round, KIND_NAMES.extra, `extra round ${index + 1}`, () =>
+            onStartExtra(index),
           ),
         )}
       </ul>
@@ -365,12 +358,16 @@ function roundRow(
   key: string,
   round: TodayRound,
   name: string,
-  startLabel: string,
+  which: string,
   onStart: () => void,
 ) {
-  const meta = round.complete
-    ? `done · ${GAME_NAMES[round.game]}`
-    : `${round.total - round.done} left · ${GAME_NAMES[round.game]}`;
+  // Part-done: some cards answered, so the round picks up where it was left.
+  const resume = !round.complete && round.done > 0;
+  const action = resume ? 'Continue' : 'Start';
+  let left = `${round.total - round.done} left`;
+  if (round.complete) left = 'done';
+  else if (resume) left = `${round.total - round.done} of ${round.total} left`;
+  const meta = `${left} · ${GAME_NAMES[round.game]}`;
   return (
     <li key={key} class={round.complete ? 'round-row round-row--done' : 'round-row'}>
       <span class={`round-row__badge round-row__badge--${round.game}`} aria-hidden="true">
@@ -384,8 +381,13 @@ function roundRow(
         <span class="round-row__meta">{meta}</span>
       </span>
       {!round.complete && (
-        <button type="button" class="btn btn--compact" aria-label={startLabel} onClick={onStart}>
-          Start
+        <button
+          type="button"
+          class="btn btn--compact"
+          aria-label={`${action} ${which}`}
+          onClick={onStart}
+        >
+          {action}
         </button>
       )}
     </li>
@@ -598,6 +600,8 @@ export function TodayScreen() {
   const [state, setState] = useState<TodayState>();
   const [attempt, setAttempt] = useState(0);
   const [learnError, setLearnError] = useState<string>();
+  // Misses whose re-ask was pending when a round was left; asked when it's continued (memory only).
+  const [kept, setKept] = useState<KeptReasks>({ day: '', keys: [] });
   // Bumped when Keep going's card goes away under the finger (no word left), so focus has a home.
   const [focusHeading, setFocusHeading] = useState(0);
   const shown = screenFor(mode, state);
@@ -625,7 +629,11 @@ export function TodayScreen() {
   };
   // Not a backToToday parameter: Import, Settings and Backup pass it the click event. A Keep going
   // round comes back without the flag: the day was already complete and celebrated.
-  const exitRound = () => {
+  const exitRound = (reasks: string[] = []) => {
+    if (running) {
+      const roundKeys = running.round.cards.map((card) => card.key);
+      setKept((current) => keepReasks(current, running.day.day, roundKeys, reasks));
+    }
     if (mode.screen === 'extra' || mode.screen === 'practice') return backToToday();
     setState(undefined);
     setMode({ screen: 'today', celebrate: true });
@@ -669,6 +677,7 @@ export function TodayScreen() {
         pool={running.pool}
         game={running.round.game}
         intro={running.round.kind === 'new'}
+        reasks={kept.day === running.day.day ? kept.keys : []}
         onExit={exitRound}
         accentsMustMatch={settings.accentsMustMatch}
         sound={settings.sound}
