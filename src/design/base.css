@@ -69,6 +69,8 @@ h3 {
   min-height: 72px;
   padding: var(--space-3) var(--space-2);
   text-align: center;
+  /* A pill this tall reads as an oval; tiles take the card corner instead. */
+  border-radius: var(--radius-lg);
 }
 
 .btn:active {
