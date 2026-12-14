@@ -16,15 +16,17 @@ const forward: Screens = {
   key: 'stats',
   node: current,
   depth: 1,
+  visit: 1,
   leaving: { key: 'today', node: old, direction: 'forward' },
 };
 const back: Screens = {
   key: 'today',
   node: old,
   depth: 0,
+  visit: 2,
   leaving: { key: 'stats', node: current, direction: 'back' },
 };
-const settled: Screens = { key: 'stats', node: current, depth: 1 };
+const settled: Screens = { key: 'stats', node: current, depth: 1, visit: 1 };
 
 /** Each wrapper div directly holding a screen heading: [opening tag, heading id]. */
 const wrappers = (html: string): [string, string][] =>

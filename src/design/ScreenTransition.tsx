@@ -24,12 +24,12 @@ export function ScreenLayers({ screens, animate, currentRef }: ScreenLayersProps
   const enter = animate && leaving ? ` screen-in--${leaving.direction}` : '';
   return (
     <div class="screens">
-      <div key={screens.key} ref={currentRef} class={`screen${enter}`}>
+      <div key={`${screens.key}#${screens.visit}`} ref={currentRef} class={`screen${enter}`}>
         {screens.node}
       </div>
       {leaving && (
         <div
-          key={leaving.key}
+          key={`${leaving.key}#${screens.visit - 1}`}
           class={`screen screen-out--${leaving.direction}`}
           inert
           aria-hidden="true"
@@ -63,14 +63,14 @@ export function ScreenTransition({ screenKey, depth, children }: ScreenTransitio
   const screens = nextScreens(last.current, screenKey, children, depth);
   last.current = screens;
   useFocusOnChange(root, screenKey, SCREEN_TARGET);
-  const leavingKey = screens.leaving?.key;
+  const leavingVisit = screens.leaving ? screens.visit : undefined;
   useEffect(() => {
-    if (leavingKey === undefined) return;
+    if (leavingVisit === undefined) return;
     const timer = setTimeout(() => {
       if (last.current) last.current = withoutLeaving(last.current);
       rerender((n) => n + 1);
     }, EXIT_MS);
     return () => clearTimeout(timer);
-  }, [leavingKey, screenKey]);
+  }, [leavingVisit]);
   return <ScreenLayers screens={screens} animate={animate} currentRef={root} />;
 }

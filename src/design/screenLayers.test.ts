@@ -90,3 +90,15 @@ describe('withoutLeaving', () => {
     expect(withoutLeaving(first())).toMatchObject({ key: 'today', node: today, depth: 0 });
   });
 });
+
+// Review C1: Backup → Today → Backup inside 240ms must mount a fresh Backup, not reuse its leaving copy.
+describe('returning to the leaving screen', () => {
+  it('gives the returning screen a different visit from the copy still leaving', () => {
+    const backup = nextScreens(undefined, 'backup', 'Backup', 1);
+    const today = nextScreens(backup, 'today', 'Today', 0);
+    const again = nextScreens(today, 'backup', 'Backup', 1);
+    expect(again.leaving?.key).toBe('today');
+    expect(again.visit).not.toBe(backup.visit);
+    expect(again.visit - 1).toBe(today.visit);
+  });
+});
