@@ -72,7 +72,7 @@ Each card's game is fixed when the day's queue is built, so answering a card nev
 another row that day. Each row says whether it reviews or brings in new words, and names its game.
 The rows are joined by a line, like steps on a path; it turns green below each finished round.
 
-A round left part-way says "3 of 8 left" and its button reads **Continue**. Continue asks the cards
+A round with some cards answered says "3 of 8 left" and its button reads **Continue**. Continue asks the cards
 you haven't answered, then the ones you missed that were still waiting to be asked again when you
 pressed Stop; those are kept for today only, and only while the app stays open. Asking a miss again
 never changes its schedule, so once every card in a round is answered the row is done and any miss
@@ -120,7 +120,7 @@ learnt once its gap reaches 21 days.
 **Keep going**: once the day is complete, a card under the rows offers more new words beyond the
 day's cap: **Learn N new words** (up to Cards per round, or as many as are left) opens a round of
 them at once, introduced and played like any New words round. It stays on Today as a **More new
-words** row; leave it part-way and its Continue picks it up again, and the card comes back once it's
+words** row; leave it with some words answered and its Continue picks it up again, and the card comes back once it's
 finished. The day stays done: the ring, the streak and "Day complete!" don't change, and leaving
 the round doesn't celebrate again. Each word you learn this way comes back for later reviews like
 any other, so it adds to the days ahead. A day with nothing due has no checklist to finish, so it

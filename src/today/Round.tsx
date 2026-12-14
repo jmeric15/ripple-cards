@@ -422,15 +422,13 @@ export function Round({
   const [session, setSession] = useState(() =>
     practice ? practiceSession(live) : startSession(live, day.answered, reasks),
   );
-  // Kept re-asks aren't new answers: Round done counts only the cards answered here.
-  const [started] = useState(() => ({
-    at: Date.now(),
-    cards: session.pending.filter((item) => !item.reask).length,
-  }));
+  // Kept re-asks aren't new answers: Round done counts, and the intro shows, only first answers.
+  const [firstPass] = useState(() => session.pending.filter((item) => !item.reask));
+  const [started] = useState(() => ({ at: Date.now(), cards: firstPass.length }));
   const [step, setStep] = useState(freshStep);
   // Fixed at the start, so the intro shows the cards the session will ask, nothing answered.
   const [introLeft, setIntroLeft] = useState(() => ({
-    cards: intro ? session.pending.filter((item) => !item.reask).map((item) => item.card) : [],
+    cards: intro ? firstPass.map((item) => item.card) : [],
     shownAt: Date.now(),
   }));
   const [error, setError] = useState<string>();

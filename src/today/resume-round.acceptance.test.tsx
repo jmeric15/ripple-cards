@@ -238,7 +238,7 @@ describe('Round with kept re-asks (plan step 1, D2, D3, D6)', () => {
     expect(recordAnswer).toHaveBeenCalledTimes(3);
     expect(byFocus(tree, 'done')).toHaveLength(1);
     const summary = text(ofClass(tree, 'round-summary')[0]?.props.children);
-    expect(summary).toContain('3 cards');
+    expect(summary).toMatch(/^3 cards/);
     expect(summary).toContain('100% right first time');
   });
 
@@ -429,10 +429,13 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
     const first = await settle();
     expect(first.key).toBe('practice');
     expect(reasksOf(first.screen)).toEqual([]);
+    // Back on a day where round 1 is part-done (k0 answered): had practice kept k0, Continue
+    // would ask it again.
+    loaded = today(['k0']);
     (first.screen.props.onExit as (r: string[]) => void)(['k0']);
-    click((await settle()).screen, practise);
-    const second = await settle();
-    expect(second.key).toBe('practice');
-    expect(reasksOf(second.screen)).toEqual([]);
+    click((await settle()).screen, ariaIs('Continue round 1'));
+    const next = await settle();
+    expect(next.key).toBe('round-0');
+    expect(reasksOf(next.screen)).toEqual([]);
   });
 });
