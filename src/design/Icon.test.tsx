@@ -54,7 +54,7 @@ describe('Icon (request.md:100, :102)', () => {
 
 describe('Phosphor licence ships with the icons (request.md:95, :102)', () => {
   it('is the MIT licence naming Phosphor Icons', () => {
-    const licence = readFileSync(new URL('./icons/LICENSE-phosphor.txt', import.meta.url), 'utf8');
+    const licence = readFileSync(new URL('./icons/LICENSE-phosphor.md', import.meta.url), 'utf8');
     expect(licence).toContain('MIT License');
     expect(licence).toContain('Copyright (c) 2023 Phosphor Icons');
     expect(licence).toContain('Permission is hereby granted, free of charge');
