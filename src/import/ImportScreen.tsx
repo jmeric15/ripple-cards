@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { Persistence } from '../storage/cards';
 import { isInstalledApp } from '../pwa/isInstalledApp';
 import { FilePicker } from '../design/FilePicker';
+import { StatTile } from '../design/StatTile';
 import { archiveMissing, describeError, importFile, type ImportState } from './importActions';
 import type { ImportResult } from './runImport';
 
@@ -84,9 +85,9 @@ function Report({
       {summary ? (
         <section class="card import-card">
           <ul class="stat-tiles import-counts" role="status">
-            <CountTile value={summary.added} label="Added" />
-            <CountTile value={summary.updated} label="Updated" />
-            <CountTile value={summary.unchanged} label="Unchanged" />
+            <StatTile value={String(summary.added)} label="Added" />
+            <StatTile value={String(summary.updated)} label="Updated" />
+            <StatTile value={String(summary.unchanged)} label="Unchanged" />
           </ul>
         </section>
       ) : (
@@ -137,15 +138,6 @@ function Report({
         </div>
       )}
     </>
-  );
-}
-
-function CountTile({ value, label }: { value: number; label: string }) {
-  return (
-    <li class="stat-tile">
-      <span class="stat-tile__value">{value}</span>
-      <span class="stat-tile__label">{label}</span>
-    </li>
   );
 }
 

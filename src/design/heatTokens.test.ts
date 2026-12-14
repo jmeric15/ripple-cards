@@ -3,7 +3,7 @@ import { contrast } from './contrast';
 import { palette } from './tokens';
 
 describe('heat colours', () => {
-  // plan.md:74–78: heat0..heat3 per theme, on the page background only (plan.md:64–65);
+  // plan.md:74–78: heat0..heat3 per theme, on the page background (plan.md:64–65; M2 PR 16 put them on cards too: stats-charts.test checks the surface);
   // "heat3 ≥ 3:1 on background (bars), heat1 ≥ 2:1, heat0 ≥ 1.5:1". heat3 is the forecast bar
   // colour, so it meets WCAG 2.2 SC 1.4.11 Non-text Contrast (3:1).
   it.each(

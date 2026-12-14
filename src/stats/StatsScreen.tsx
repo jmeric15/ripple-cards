@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { plural } from '../import/ImportScreen';
 import { Icon } from '../design/Icon';
+import { StatTile } from '../design/StatTile';
 import { nextLocalMidnight } from '../schedule/day';
 import type { StoredCard } from '../storage/db';
 import {
@@ -40,7 +41,7 @@ export function StatsView(props: StatsViewProps) {
 
 function StatsContent({ state, cards, streak, now, onBack, onRetry }: StatsViewProps) {
   const back = (
-    <button type="button" class="btn btn--ghost" onClick={onBack}>
+    <button type="button" class="btn btn--ghost btn--block" onClick={onBack}>
       <Icon name="arrow-left" />
       Back
     </button>
@@ -57,53 +58,56 @@ function StatsContent({ state, cards, streak, now, onBack, onRetry }: StatsViewP
   }
   if (state.status === 'error') {
     return (
-      <div class="card" role="alert">
-        <p>{state.message}</p>
-        <button type="button" class="btn" onClick={onRetry}>
-          Try again
-        </button>
+      <>
+        <section class="card stats-card">
+          <p class="inline-alert" role="alert">
+            {state.message}
+          </p>
+          <button type="button" class="btn btn--block" onClick={onRetry}>
+            Try again
+          </button>
+        </section>
         {back}
-      </div>
+      </>
     );
   }
   const states = cardStates(cards);
   return (
     <>
-      <div class="stat-tiles">
-        <Tile label="Streak" value={plural(streak, 'day')} />
-        <AccuracyTile {...accuracy(state.days, state.todayKey)} />
-      </div>
-      <h3>Cards</h3>
-      <div class="stat-tiles">
-        <Tile label="New" value={String(states.new)} />
-        <Tile label="Learning" value={String(states.learning)} />
-        <Tile label="Mature" value={String(states.mature)} note={`${MATURE_DAYS}+ days`} />
-      </div>
-      <h3>{`Next ${FORECAST_DAYS} days`}</h3>
-      <Forecast counts={forecast(cards, now)} now={now} />
-      <h3>{`Last ${HEATMAP_WEEKS} weeks`}</h3>
-      <Heatmap cells={heatmap(state.days, state.todayKey)} />
+      {/* Streak and accuracy lead: the two figures a glance is for. */}
+      <section class="card stats-card">
+        <ul class="stat-tiles">
+          <StatTile label="Streak" value={plural(streak, 'day')} />
+          <AccuracyTile {...accuracy(state.days, state.todayKey)} />
+        </ul>
+      </section>
+      <section class="card stats-card">
+        <h3>Cards</h3>
+        <ul class="stat-tiles">
+          <StatTile label="New" value={String(states.new)} />
+          <StatTile label="Learning" value={String(states.learning)} />
+          <StatTile label="Mature" value={String(states.mature)} note={`${MATURE_DAYS}+ days`} />
+        </ul>
+      </section>
+      <section class="card stats-card">
+        <h3>{`Next ${FORECAST_DAYS} days`}</h3>
+        <Forecast counts={forecast(cards, now)} now={now} />
+      </section>
+      <section class="card stats-card">
+        <h3>{`Last ${HEATMAP_WEEKS} weeks`}</h3>
+        <Heatmap cells={heatmap(state.days, state.todayKey)} />
+      </section>
       {back}
     </>
   );
 }
 
-function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div class="stat-tile">
-      <span class="stat-tile__value">{value}</span>
-      <span class="stat-tile__label">{label}</span>
-      {note && <span class="muted">{note}</span>}
-    </div>
-  );
-}
-
 function AccuracyTile({ answered, right }: { answered: number; right: number }) {
-  if (answered === 0) return <Tile label="Accuracy" value="—" note="No answers yet" />;
+  if (answered === 0) return <StatTile label="Accuracy" value="—" note="No answers yet" />;
   const note = `of ${plural(answered, 'answer')}, last ${ACCURACY_DAYS} days`;
   // Rounded, but never 100% while a wrong answer is in the window (199 of 200 is 99%).
   const percent = Math.min(Math.round((100 * right) / answered), right < answered ? 99 : 100);
-  return <Tile label="Accuracy" value={`${percent}%`} note={note} />;
+  return <StatTile label="Accuracy" value={`${percent}%`} note={note} />;
 }
 
 /** One column per day, today first: the count above a bar scaled to the busiest day. */
@@ -141,7 +145,7 @@ function Heatmap({ cells }: { cells: HeatCell[] }) {
   const summary = `Practised on ${practised} of the last ${cells.length} days, ${plural(total, 'answer')}`;
   return (
     <>
-      <div class="heatmap" role="img" aria-label={summary}>
+      <div class="heatmap" role="img" aria-label={summary} style={{ '--weeks': HEATMAP_WEEKS }}>
         {cells.map((cell) => (
           <span
             key={cell.day}
