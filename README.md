@@ -108,6 +108,15 @@ glow fades in around it, confetti bursts out from the ring, Pip hops and the str
 it ticks up, plus a short buzz where the browser can vibrate (Chrome on Android; iPhone Safari
 can't). With Reduce Motion on the glow is simply there, and there is no confetti, hop, pop or buzz.
 
+**Keep going**: once the day is complete, a card under the rows offers more new words beyond the
+day's cap: **Learn N new words** (up to Cards per round, or as many as are left) opens a round of
+them at once, introduced and played like any New words round. It stays on Today as a **More new
+words** row; leave it part-way and its Start picks it up again, and the card comes back once it's
+finished. The day stays done: the ring, the streak and "Day complete!" don't change, and leaving
+the round doesn't celebrate again. Each word you learn this way comes back for later reviews like
+any other, so it adds to the days ahead. A day with nothing due has no checklist to finish, so it
+offers no Keep going; the card also hides when no new word is left.
+
 Pip, Ripple's brain mascot (drawn for Ripple), also reacts to each multiple-choice or typed answer: a proud nod when
 it's right, and an encouraging tilt and wave when it's wrong. With Reduce Motion on it keeps the
 pose without moving.
