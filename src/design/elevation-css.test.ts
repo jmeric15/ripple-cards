@@ -94,3 +94,8 @@ describe('.update-bar (plan step 2: its 16px text cannot use the 3:1 large-text 
 });
 
 // M2 PR 11 moved the flip card's buttons to .round-actions (flip-css.test.ts checks it wraps).
+
+// A file picker is a <label class="btn btn--block">: content-box, its padding pushed it past a card.
+it('sizes every .btn border-box, so a full-width label button fits its card', () => {
+  expect(last(base, '.btn', 'box-sizing')).toBe('border-box');
+});
