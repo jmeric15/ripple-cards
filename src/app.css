@@ -82,6 +82,7 @@ main {
    Settings. */
 .today,
 .stats,
+.import,
 .backup,
 .settings {
   display: flex;
@@ -91,7 +92,8 @@ main {
   margin: var(--space-5) 0;
 }
 
-/* Settings and Backup are a list and cards across the screen, not a centred column. */
+/* Settings, Backup and Import are lists and cards across the screen, not a centred column. */
+.import,
 .backup,
 .settings {
   align-items: stretch;
@@ -189,16 +191,47 @@ main {
   }
 }
 
-.import {
+/* Import: a card per state, like Backup. */
+.import-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  margin: 0;
   text-align: left;
 }
 
-.import-counts {
+.import-card > * {
+  margin: 0;
+}
+
+/* The fronts no longer in the file, folded behind one row the size of a tap target. */
+.import-missing summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
   list-style: none;
-  font-size: var(--text-lg);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.import-missing summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A chevron drawn from two borders: points down when closed, up when open. */
+.import-missing summary::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--space-1);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.import-missing[open] summary::after {
+  transform: rotate(-135deg);
 }
 
 /* The file input is read by VoiceOver through its visible label. */
@@ -709,10 +742,14 @@ main {
 
 /* Stats: tiles, the 7-day forecast and the 12-week heatmap, all on the page background. */
 .stat-tiles {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
 }
 
 .stat-tile {

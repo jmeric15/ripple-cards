@@ -136,5 +136,9 @@ it('Import shows the browser-tab note as a paragraph, not a card', () => {
   const [note] = all.filter((el) => classes(el).includes('file-picker__note'));
   expect(note?.type).toBe('p');
   expect(text(note)).toContain('browser tab');
-  expect(all.some((el) => classes(el).includes('card'))).toBe(false);
+  // PR 16 puts Import's picker in one card; the note is never a card of its own inside it.
+  const cardsHere = all.filter((el) => classes(el).includes('card'));
+  expect(
+    cardsHere.some((c) => elements(c.props.children).some((el) => classes(el).includes('card'))),
+  ).toBe(false);
 });
