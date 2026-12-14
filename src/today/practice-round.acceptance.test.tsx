@@ -309,6 +309,14 @@ describe('a practice round (plan step 1, D4)', () => {
     expect(muted.indexOf('4 left')).toBeGreaterThan(title);
   });
 
+  // Code review r1: a practice question has its own options seed, not this morning's round's
+  // (same day, same card), so the answer's position isn't remembered from earlier
+  it("lays out a word's options apart from today's own round", () => {
+    const options = (practice: boolean) =>
+      buttons(ofClass(mount(TWO, { practice })(), 'choice')[0]).map((b) => text(b.props.children));
+    expect(options(true)).not.toEqual(options(false));
+  });
+
   // Code review r1: opening a screen focuses data-focus="screen", and VoiceOver reads on from
   // there, so the notice holds it in practice (Gate 1: read before "N left"); a review round's
   // "N left" keeps it.
