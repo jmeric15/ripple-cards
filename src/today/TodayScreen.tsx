@@ -291,7 +291,10 @@ function TodayBody(props: TodayBodyProps) {
             : `${round.total - round.done} left · ${GAME_NAMES[round.game]}`;
           return (
             // Keyed by place: names repeat ("Review", "Review").
-            <li key={`round-${index}`} class="round-row">
+            <li
+              key={`round-${index}`}
+              class={round.complete ? 'round-row round-row--done' : 'round-row'}
+            >
               <span class={`round-row__badge round-row__badge--${round.game}`} aria-hidden="true">
                 {round.complete ? '✓' : <Icon name={GAME_ICONS[round.game]} />}
               </span>

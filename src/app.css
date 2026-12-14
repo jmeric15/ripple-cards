@@ -762,6 +762,7 @@ main {
 }
 
 .round-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -770,6 +771,25 @@ main {
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   text-align: left;
+}
+
+/* The rows read as a path: a line from each badge down to the next row, green once walked. The
+   border colour keeps it 3:1 on the page before any round is done. */
+.round-row:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(var(--space-3) + 20px);
+  z-index: 1;
+  width: 4px;
+  /* Across the gap and both row borders, so it meets the next row's edge. */
+  height: calc(var(--space-3) + 2px);
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.round-row--done:not(:last-child)::after {
+  background: var(--color-success);
 }
 
 .round-row__badge {
