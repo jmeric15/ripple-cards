@@ -29,6 +29,7 @@ describe('app without the style showcase', () => {
   // plan.md Step 1 (App renders the heading and TodayScreen); request.md 7b Today screen.
   it('keeps the Ripple heading and the Today loading state', () => {
     expect(html).toMatch(/<h1[^>]*>(<img[^>]*>)?\s*Ripple\s*<\/h1>/);
-    expect(html.split('Loading…')).toHaveLength(2);
+    // The loading status line, empty until loading has been slow (LOADING_DELAY_MS).
+    expect(html.match(/<p\b[^>]*role="status"[^>]*>\s*<\/p>/g)).toHaveLength(1);
   });
 });

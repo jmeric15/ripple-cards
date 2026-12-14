@@ -8,9 +8,9 @@ import { App } from './App';
 describe('Today screen in the app', () => {
   it('renders the Today loading state, with no home section', () => {
     const html = renderToString(<App />);
-    const loading = html.indexOf('Loading…');
-    expect(loading).toBeGreaterThan(-1);
-    expect(html.indexOf('Loading…', loading + 1)).toBe(-1);
+    // The status line is empty until loading has been slow (LOADING_DELAY_MS).
+    expect(html.match(/<p\b[^>]*role="status"[^>]*>\s*<\/p>/g)).toHaveLength(1);
+    expect(html).not.toContain('Loading…');
     expect(html).not.toMatch(/<button\b[^>]*>\s*Import cards\s*<\/button>/);
   });
 });
