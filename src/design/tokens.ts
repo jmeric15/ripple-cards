@@ -22,7 +22,7 @@ export const palette = {
     onPrimary: WHITE,
     secondary: TEAL,
     onSecondary: WHITE,
-    // Coral is 3.0:1 on the track; the arc needs 3:1 on it, so it's a shade deeper.
+    // Coral is 2.96:1 on the track; the arc needs 3:1 on it, so it's a shade deeper.
     progress: '#e14b35',
     accent: GOLD,
     // Ghost-button edges need 3:1 on the page; the ring track only needs the arc to stand out on it.
