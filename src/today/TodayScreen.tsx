@@ -452,6 +452,7 @@ export function TodayScreen() {
         game={running.round.game}
         onExit={exitRound}
         accentsMustMatch={readSettings().accentsMustMatch}
+        sound={readSettings().sound}
       />
     );
   } else if (shown.name === 'import') {
