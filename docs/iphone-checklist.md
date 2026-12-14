@@ -42,6 +42,9 @@ mode (Settings → Display & Brightness).
       each naming its game.
 - [ ] VoiceOver reads a round row as one phrase ("Review — 3 left · Multiple choice"), then "Start
       round 1".
+- [ ] Stop a round part-way after missing a card: its row says "N of M left" and **Continue** (in
+      light and dark); VoiceOver reads "Continue round N". Continue asks the cards left, then the
+      missed one again, and Round done counts only the cards answered this time.
 - [ ] After answering a review, it stays in its row (that row's count goes down; no card moves to
       Typing the same day).
 - [ ] The first open after updating to milestone 3 may regroup today's rows once; they don't change
