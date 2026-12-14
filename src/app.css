@@ -28,12 +28,25 @@ main {
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   border-radius: 1rem;
-  background: var(--color-secondary);
-  color: var(--color-on-secondary);
+  /* An inverted toast: its 16px text is too small for the white-on-teal large-text pair. */
+  background: var(--color-text);
+  color: var(--color-background);
 }
 
 .update-bar span {
   flex: 1;
+}
+
+.update-bar button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
 }
 
 /* The Today screen (Pip, progress, the checklist, the card count and import), Stats, Backup and
@@ -103,6 +116,7 @@ main {
 
 .flip-card__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-3);
 }
@@ -130,11 +144,13 @@ main {
 
 .choice__option--right {
   border-color: var(--color-success);
+  background: var(--color-success-soft);
   color: var(--color-success);
 }
 
 .choice__option--wrong {
   border-color: var(--color-danger);
+  background: var(--color-danger-soft);
   color: var(--color-danger);
 }
 
@@ -194,6 +210,7 @@ main {
 
 .match__tile--done {
   border-color: var(--color-success);
+  background: var(--color-success-soft);
   color: var(--color-success);
 }
 
