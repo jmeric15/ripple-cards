@@ -5,7 +5,7 @@ import { Confetti } from '../design/Confetti';
 import { Icon, type IconName } from '../design/Icon';
 import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
-import { ImportScreen, plural } from '../import/ImportScreen';
+import { ImportScreen } from '../import/ImportScreen';
 import { BackupScreen } from '../backup/BackupScreen';
 import {
   BACKUP_REMINDER_DAYS,
@@ -16,6 +16,7 @@ import { nextLocalMidnight } from '../schedule/day';
 import { NEW_PER_DAY_DEFAULT } from '../schedule/queue';
 import { readSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
+import { cardStates } from '../stats/stats';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
@@ -140,7 +141,7 @@ function ReadyDay(props: ReadyDayProps) {
             </button>
           </div>
         )}
-        <p class="today-count">{plural(active, 'card')}</p>
+        {active > 0 && <DeckProgress cards={state.cards} />}
         <div class="today-nav">
           {active > 0 && (
             <>
@@ -170,6 +171,44 @@ function ReadyDay(props: ReadyDayProps) {
           </button>
         </div>
       </section>
+    </div>
+  );
+}
+
+/**
+ * The whole deck's progress: a bar and "N learnt · N in progress · N to learn" (archived cards left
+ * out). The bar repeats the line, so VoiceOver skips it.
+ */
+function DeckProgress({ cards }: { cards: StoredCard[] }) {
+  const { new: toLearn, learning, learnt } = cardStates(cards);
+  const total = toLearn + learning + learnt;
+  // Two fills from the left edge, in progress under learnt: each moves by one scaleX.
+  const fill = (stage: 'learning' | 'learnt', count: number) => (
+    <span
+      class={`deck-progress__fill deck-progress__fill--${stage}`}
+      style={{ transform: `scaleX(${count / total})` }}
+    />
+  );
+  // Each count with its legend dot, kept on one line together.
+  const count = (stage: string, text: string) => (
+    <span class="deck-progress__count">
+      <span class={`deck-progress__key deck-progress__key--${stage}`} aria-hidden="true" />
+      {text}
+    </span>
+  );
+  return (
+    <div class="deck-progress">
+      <div class="deck-progress__bar" aria-hidden="true">
+        {fill('learning', learnt + learning)}
+        {fill('learnt', learnt)}
+      </div>
+      <p class="deck-progress__counts">
+        {count('learnt', `${learnt} learnt`)}
+        {' · '}
+        {count('learning', `${learning} in progress`)}
+        {' · '}
+        {count('new', `${toLearn} to learn`)}
+      </p>
     </div>
   );
 }
@@ -255,7 +294,10 @@ function TodayBody(props: TodayBodyProps) {
             : `${round.total - round.done} left · ${GAME_NAMES[round.game]}`;
           return (
             // Keyed by place: names repeat ("Review", "Review").
-            <li key={`round-${index}`} class="round-row">
+            <li
+              key={`round-${index}`}
+              class={round.complete ? 'round-row round-row--done' : 'round-row'}
+            >
               <span class={`round-row__badge round-row__badge--${round.game}`} aria-hidden="true">
                 {round.complete ? '✓' : <Icon name={GAME_ICONS[round.game]} />}
               </span>

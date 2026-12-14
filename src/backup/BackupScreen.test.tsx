@@ -98,7 +98,7 @@ describe('Today wiring', () => {
     const due = today(ready([card('a')]), true);
     expect(shown(due)).toContain(REMINDER);
     expect(due).toMatch(button('Back up now'));
-    expect(due.indexOf('Back up now')).toBeLessThan(due.indexOf('today-count'));
+    expect(due.indexOf('Back up now')).toBeLessThan(due.indexOf('deck-progress'));
     const notDue = today(ready([card('a')]));
     expect(shown(notDue)).not.toContain(REMINDER);
     expect(notDue).not.toMatch(button('Back up now'));

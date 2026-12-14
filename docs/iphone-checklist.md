@@ -31,7 +31,7 @@ mode (Settings → Display & Brightness).
 ## Offline
 
 - [ ] Run the README's **Offline checklist** (under "Install, offline and updates") end to end.
-- [ ] Import a file in the installed app, force-quit, reboot the phone: the cards are still counted.
+- [ ] Import a file in the installed app, force-quit, reboot the phone: Today still counts them.
 
 ## Today
 
@@ -47,6 +47,14 @@ mode (Settings → Display & Brightness).
 - [ ] The first open after updating to milestone 3 may regroup today's rows once; they don't change
       again that day.
 - [ ] Pip shows happy on a normal day and sleepy when nothing is due.
+- [ ] Under the rows, the deck bar (green learnt, blue in progress, grey to learn) and the line
+      "N learnt · N in progress · N to learn" look right in light and dark; the numbers add up to
+      your active cards.
+- [ ] VoiceOver reads the line as one phrase ("10 learnt · 18 in progress · 14 to learn") and skips
+      the bar.
+- [ ] Back from a round, the bar slides to its new width; with Reduce Motion on, it jumps there.
+- [ ] A line joins each round row to the next, in grey, and turns green below a finished round; it
+      sits centred under the badges in light and dark.
 
 ## Buttons and icons
 

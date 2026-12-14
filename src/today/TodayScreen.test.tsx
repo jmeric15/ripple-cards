@@ -117,18 +117,6 @@ describe('TodayView', () => {
     expect(page).not.toContain('NaN');
   });
 
-  // plan Step 2: "Always (unless loading/error), once: 'N cards'"; N counts active cards, as the
-  // Home screen it replaces did ("How many cards are in practice")
-  it.each([
-    ['', '0 cards'],
-    ['a', '1 card'],
-    ['a b!', '1 card'],
-    ['a b', '2 cards'],
-  ])('cards "%s" → %s', (stored, count) => {
-    const page = shown(html(ready(stored, day('a'))));
-    expect(page.match(/\b\d+ cards?\b/g)).toEqual([count]);
-  });
-
   // review finding 4: a card answered and archived since leaves the ring's total and its done count
   it('leaves an archived answered card out of the ring', () => {
     const page = html(ready('a! b c', day('a b c', { a: 'right' })));
