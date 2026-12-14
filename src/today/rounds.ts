@@ -141,6 +141,13 @@ export const openExtraRound = (day: DayRecord, cards: StoredCard[]): number =>
   keepGoingRounds(day, cards).findIndex((round) => !round.complete);
 
 /**
+ * The words Keep going adds now: none while an extra round is still open (finish it first), else
+ * nextExtraKeys. The one rule for the card's offer and for what addExtraRound stores.
+ */
+export const keepGoingPick = (day: DayRecord, cards: StoredCard[], size: number): string[] =>
+  openExtraRound(day, cards) === -1 ? nextExtraKeys(day, cards, size) : [];
+
+/**
  * Today has cards and every one is answered: the checklist's "Day complete!". Every round is then
  * done whatever the round size, so this doesn't need one.
  */

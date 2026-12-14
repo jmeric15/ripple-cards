@@ -768,15 +768,12 @@ main {
   font-weight: 800;
 }
 
-.keep-going__note {
+.keep-going p {
   margin: 0;
-  color: var(--color-text-muted);
 }
 
-.keep-going__error {
-  margin: 0;
-  color: var(--color-danger);
-  font-weight: 600;
+.keep-going__note {
+  color: var(--color-text-muted);
 }
 
 /* Today's rounds: one card-like row each, a badge in the game's colour, then the text and Start. */

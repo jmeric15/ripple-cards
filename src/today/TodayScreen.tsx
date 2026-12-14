@@ -23,7 +23,7 @@ import { Round } from './Round';
 import {
   extraRoundAt,
   keepGoingRounds,
-  nextExtraKeys,
+  keepGoingPick,
   openExtraRound,
   roundAt,
   roundsComplete,
@@ -287,8 +287,7 @@ function TodayBody(props: TodayBodyProps) {
   const complete = day !== undefined && roundsComplete(day, cards);
   const extras = day ? keepGoingRounds(day, cards) : [];
   // Offered once the day is done and no extra round is open; the same pick the button adds.
-  const more =
-    complete && openExtraRound(day, cards) === -1 ? nextExtraKeys(day, cards, roundSize) : [];
+  const more = complete ? keepGoingPick(day, cards, roundSize) : [];
   return (
     <>
       {complete && <h2 class="today-complete">Day complete!</h2>}
@@ -382,7 +381,7 @@ function KeepGoing(props: { words: number; error: string | undefined; onLearnMor
       </h3>
       <p class="keep-going__note">{`Today stays done. Learn ${words} more new ${noun}, scheduled like any others.`}</p>
       {error && (
-        <p class="keep-going__error" role="alert">
+        <p class="inline-alert" role="alert">
           {error}
         </p>
       )}
@@ -581,6 +580,10 @@ export function TodayScreen() {
     setState(undefined);
     setMode({ screen: 'today', celebrate: true });
   };
+  // An error is about the tap that caused it: leaving Today (Stats, a round) drops it.
+  useEffect(() => {
+    if (mode.screen !== 'today') setLearnError(undefined);
+  }, [mode.screen]);
   useEffect(() => {
     if (focusHeading > 0) document.querySelector<HTMLElement>('[data-focus="screen"]')?.focus();
   }, [focusHeading]);

@@ -12,7 +12,7 @@ import {
   type DayRecord,
   type StoredCard,
 } from '../storage/db';
-import { nextExtraKeys, openExtraRound, ROUND_SIZE_MAX, ROUND_SIZE_MIN } from './rounds';
+import { keepGoingPick, ROUND_SIZE_MAX, ROUND_SIZE_MIN } from './rounds';
 import { dayComplete, idleGapDays, readStreak } from './streak';
 
 export type TodayState =
@@ -122,7 +122,7 @@ export async function addExtraRound(
     const days = tx.objectStore('days');
     const [day, cards] = await Promise.all([days.get(dayKey), tx.objectStore('cards').getAll()]);
     if (!day) throw new Error(`there's no record for ${dayKey}`);
-    const keys = openExtraRound(day, cards) === -1 ? nextExtraKeys(day, cards, size) : [];
+    const keys = keepGoingPick(day, cards, size);
     if (keys.length === 0) {
       await commitWrites(tx, []);
       return { ok: true, day };
