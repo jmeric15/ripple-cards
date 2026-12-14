@@ -38,7 +38,7 @@ describe('palette', () => {
     for (const value of Object.values(palette[theme])) expect(value).toMatch(HEX6);
   });
 
-  // request.md:68 "on cream" (light) and "deep navy in dark mode"; request.md:23 "dark mode":
+  // request.md:68 a light page and a dark one in dark mode; request.md:23 "dark mode":
   // a dark theme has text lighter than its background, a light theme the reverse.
   it('is light-on-dark in dark mode and dark-on-light in light mode', () => {
     expect(luminance(palette.light.background)).toBeGreaterThan(luminance(palette.light.text));
@@ -52,9 +52,8 @@ describe('palette', () => {
     ['text', 'surface'],
     ['textMuted', 'background'],
     ['textMuted', 'surface'],
-    ['onPrimary', 'primary'],
-    ['onSecondary', 'secondary'],
   ];
+  // White on primary and secondary is checked as large text in palette-v2.test.ts.
   it.each(THEMES.flatMap((t) => textPairs.map(([fg, bg]) => [t, fg, bg] as const)))(
     '%s: %s on %s is at least 4.5:1',
     (theme, fg, bg) => {

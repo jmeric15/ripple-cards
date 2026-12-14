@@ -1,60 +1,74 @@
 // The single source of Ripple's look. tokensToCss turns these into CSS variables, themePlugin
 // writes the theme-color tags from the palette, and vite.config.ts reads it for the manifest.
 
-const NAVY = '#1b2440';
-const CREAM = '#fff6e9';
-const CORAL = '#ff6f59';
-const TEAL = '#2bb3a3';
-const SUNNY = '#ffc94d';
+const INK = '#1f2430';
+const CORAL = '#f0563f';
+const TEAL = '#0e9488';
+const GOLD = '#ffc233';
+const WHITE = '#ffffff';
 
 // Pip looks the same in both themes; his eyes, nose and whiskers sit on fur or belly, never the page.
-const PIP = { pipFur: '#b06e40', pipBelly: '#f3dcb6', pipInk: NAVY } as const;
+const PIP = { pipFur: '#b06e40', pipBelly: '#f3dcb6', pipInk: '#1b2440' } as const;
 
-// Coral and teal are too light for white text (2.7:1, 2.6:1), so text on them is navy.
+// White on coral (3.4:1) and teal (3.7:1) passes only as large text, so .btn labels are 20px bold
+// (base.css); smaller text never sits on them.
 export const palette = {
   light: {
-    background: CREAM,
-    surface: '#ffffff',
-    text: NAVY,
-    textMuted: '#5b6380',
+    background: WHITE,
+    surface: WHITE,
+    text: INK,
+    textMuted: '#5f6678',
     primary: CORAL,
-    onPrimary: NAVY,
+    onPrimary: WHITE,
     secondary: TEAL,
-    onSecondary: NAVY,
-    // Plain coral is 2.6:1 on cream; graphics need 3:1.
-    progress: '#e0533c',
-    accent: SUNNY,
+    onSecondary: WHITE,
+    // Coral is 3.0:1 on the track; the arc needs 3:1 on it, so it's a shade deeper.
+    progress: '#e14b35',
+    accent: GOLD,
     // Ghost-button edges need 3:1 on the page; the ring track only needs the arc to stand out on it.
-    border: '#9c8a78',
-    track: '#f3e6d3',
-    success: '#1f7a54',
-    danger: '#c23a26',
-    // Sunny is 1.43:1 on cream; Pip's sparkles sit on the page, so they need a deeper gold.
+    border: '#8d93a5',
+    track: '#eceef3',
+    // Hairline card edges: decoration, so no contrast minimum.
+    divider: '#e6e8ee',
+    // Mixed thin into card shadows (base.css).
+    shadow: INK,
+    success: '#157443',
+    danger: '#b93439',
+    // Tints behind a right or wrong answer; success and danger text stays 4.5:1 on them.
+    successSoft: '#e6f6ec',
+    dangerSoft: '#fdeaea',
+    // Gold is 1.6:1 on white; Pip's sparkles sit on the page, so they need a deeper gold.
     sparkle: '#b07d00',
     // Stats heatmap: heat0 marks an empty day; heat1–3 are one teal hue, light to dark, checked
     // with an ordinal palette validator against the page. heat3 is also the forecast bar colour.
-    heat0: '#dcc4a4',
+    heat0: '#cdd2de',
     heat1: '#4fb5a8',
     heat2: '#22887b',
     heat3: '#125a52',
     ...PIP,
   },
+  // Designed, not inverted: a lighter surface and a divider edge show depth; shadows are black,
+  // so nothing glows.
   dark: {
-    background: NAVY,
-    surface: '#26315a',
-    text: CREAM,
-    textMuted: '#a8b0c8',
+    background: '#131722',
+    surface: '#1d2331',
+    text: '#f2f4f8',
+    textMuted: '#a0a8ba',
     primary: CORAL,
-    onPrimary: NAVY,
+    onPrimary: WHITE,
     secondary: TEAL,
-    onSecondary: NAVY,
-    progress: CORAL,
-    accent: SUNNY,
-    border: '#7885b5',
-    track: '#3a4670',
+    onSecondary: WHITE,
+    progress: '#ff6b57',
+    accent: GOLD,
+    border: '#6b7590',
+    track: '#2a3142',
+    divider: '#2d3548',
+    shadow: '#000000',
     success: '#4cc38a',
-    danger: '#ff7a66',
-    sparkle: SUNNY,
+    danger: '#ff7a7e',
+    successSoft: '#173a2a',
+    dangerSoft: '#3d1d22',
+    sparkle: GOLD,
     heat0: '#3d4a78',
     heat1: '#2f7f78',
     heat2: '#3fb3a4',

@@ -42,7 +42,10 @@ h3 {
   border: 2px solid transparent;
   border-radius: var(--radius-pill);
   font: inherit;
-  font-weight: 700;
+  /* After the shorthand, which would reset it: white on coral and teal is only legible as large
+     text (WCAG: 18.66px bold). */
+  font-size: var(--text-lg);
+  font-weight: 800;
   cursor: pointer;
   background: var(--color-primary);
   color: var(--color-on-primary);
@@ -56,7 +59,7 @@ h3 {
 .btn:focus-visible,
 /* The file picker is a label wrapping a hidden input, which takes the focus. */
 .btn:has(:focus-visible) {
-  /* The text colour: 14:1 on the page; teal would be 2.4:1 on cream. */
+  /* The text colour: 15:1 on the page; teal would be 3.7:1 on white. */
   outline: 3px solid var(--color-text);
   outline-offset: 3px;
 }
