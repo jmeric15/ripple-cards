@@ -50,7 +50,7 @@ mode (Settings → Display & Brightness).
 
 ## A round
 
-- [ ] The round header and progress bar look right; the bar eases forward after an answer.
+- [ ] The round header and progress bar look right; the bar eases forward after a right answer.
 - [ ] VoiceOver reads "Round progress, 1 of 6 done" and "Stop, button".
 - [ ] The page doesn't scroll during a round, and nothing sits under the notch or Home indicator.
 - [ ] Each question slides in.
@@ -70,7 +70,7 @@ mode (Settings → Display & Brightness).
 - [ ] A wrong answer shakes.
 - [ ] VoiceOver reads the result line; focusing Next doesn't raise the keyboard, and VoiceOver reads
       the result with Next.
-- [ ] With **Accents must match** on, "cafe" for "café" counts as a slip; off, it counts as right.
+- [ ] With **Accents must match** on, "camion" for "camión" shows "Almost" (one slip); off, it counts as right.
 
 ## Flip cards
 
