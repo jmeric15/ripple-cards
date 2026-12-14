@@ -127,7 +127,7 @@ describe('Keep going card (D3, C2)', () => {
   });
 
   it.each([
-    ['no new word is left', today(0)],
+    ['no new word and no reviewed word is left', today(0)],
     ['the day is unfinished', today(4, dayOf(undefined, [], ['k1']))],
     ['an extra row is unfinished', today(4, dayOf([['k2']]))],
     ['nothing was due today', { ...today(4), day: { ...dayOf(), reviews: [] } } as TodayState],

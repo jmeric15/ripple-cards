@@ -1,4 +1,4 @@
-import { newInImportOrder } from '../schedule/queue';
+import { byKey, newInImportOrder } from '../schedule/queue';
 import { dayKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { backPool, gameFor } from './choice';
 import { MATCH_MIN } from './matching';
@@ -165,6 +165,29 @@ export function roundAt(state: TodayState | undefined, index: number, size: numb
   if (state?.status !== 'ready' || !state.day) return undefined;
   const round = todayRounds(state.day, state.cards, size)[index];
   return round && { day: state.day, round, pool: backPool(state.cards) };
+}
+
+/**
+ * The words to practise: reviewed, not archived, least stable first (ties: most lapses, then
+ * key), at most `size`. Words answered today count too; practice saves nothing.
+ */
+export function weakCards(cards: StoredCard[], size: number): StoredCard[] {
+  return cards
+    .filter((card) => !card.archived && card.schedule)
+    .sort(
+      (a, b) =>
+        a.schedule!.stability - b.schedule!.stability ||
+        b.schedule!.lapses - a.schedule!.lapses ||
+        byKey(a, b),
+    )
+    .slice(0, size);
+}
+
+/** A practice round over today's weak words, or undefined before load or with none. */
+export function practiceAt(state: TodayState | undefined, size: number) {
+  if (state?.status !== 'ready' || !state.day) return undefined;
+  const cards = weakCards(state.cards, size);
+  return cards.length > 0 ? { day: state.day, cards, pool: backPool(state.cards) } : undefined;
 }
 
 /** An extra round to run, as roundAt gives a day's round, or undefined (see roundAt). */
