@@ -22,6 +22,7 @@ const card = (key: string): StoredCard => ({
 const [A, B, C, D] = ['a', 'b', 'c', 'd'].map(card);
 const session = (...items: [StoredCard, boolean][]): Session => ({
   pending: items.map(([c, reask]) => ({ card: c, reask })),
+  missed: 0,
 });
 const POOL = ['back-a', 'back-b', 'back-c', 'back-d'];
 const FRESH: Step = { revealed: false, shownAt: 0 };
@@ -40,7 +41,7 @@ describe('questionKey (plan.md:22)', () => {
     ['a first-pass question', session([A, false], [B, false]), undefined, 'q|a|false'],
     ['a re-ask', session([A, true]), undefined, 'q|a|true'],
     ['a board', session([A, false], [B, false]), { step: BOARD }, 'board|a b c d'],
-    ['a done round', { pending: [] }, undefined, undefined],
+    ['a done round', { pending: [], missed: 0 }, undefined, undefined],
   ])('%s', (_, s, match, want) => {
     expect(questionKey(s, match)).toBe(want);
   });
@@ -62,6 +63,7 @@ const props = (overrides: Extra): Props =>
   ({
     session: session([A, false], [B, false]),
     total: 2,
+    started: { at: 0, cards: 0 },
     dayKey: DAY_KEY,
     pool: POOL,
     game: 'choice',

@@ -17,6 +17,7 @@ const words = (list: string) => list.split(' ').filter(Boolean);
 const deck = (list: string) => words(list).map((k) => card(k));
 const session = (list: string): Session => ({
   pending: words(list).map((w) => ({ card: card(w.replace('*', '')), reask: w.endsWith('*') })),
+  missed: 0,
 });
 const pending = (s: Session) => s.pending.map((p) => p.card.key + (p.reask ? '*' : '')).join(' ');
 const step = (board: string, matched = '', selected?: Tile): MatchStep => ({

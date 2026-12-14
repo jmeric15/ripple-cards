@@ -123,6 +123,57 @@ main {
   margin: 0;
 }
 
+/* Inline boxes ignore transforms, so the pop needs a box of its own. */
+.today-streak__count {
+  display: inline-block;
+}
+
+/* The day's headline: bigger than the top bar's title, in the colour of a right answer. */
+.today-complete {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  color: var(--color-success);
+  text-align: center;
+}
+
+/* The glow and the burst centre on the ring. */
+.today-hero__ring {
+  position: relative;
+}
+
+/* A gold halo round a finished ring: clear inside it, so the count never sits on the glow. */
+.today-hero__glow {
+  position: absolute;
+  inset: -28px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    transparent 52%,
+    color-mix(in srgb, var(--color-accent) 55%, transparent) 68%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* Just finished: the halo fades in once the ring has filled. */
+.today-hero__glow--in {
+  animation: glow-in var(--motion-slow) var(--motion-ease-out) backwards;
+  animation-delay: var(--motion-slow);
+}
+
+@keyframes glow-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .today-hero__glow--in {
+    animation: none;
+  }
+}
+
 .import {
   display: flex;
   flex-direction: column;
@@ -419,6 +470,42 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .match__slot {
+    animation: none;
+  }
+}
+
+/* Round done: how it went, one row each, rising in one after another. Rows, not columns, so
+   "2 min 5 s" never wraps on a narrow phone. */
+.round-summary {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.round-summary li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  animation: motion-rise var(--motion-base) var(--motion-ease-out) backwards;
+  animation-delay: calc(var(--motion-base) + var(--i) * var(--motion-stagger) * 3);
+}
+
+.round-summary b {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .round-summary li {
     animation: none;
   }
 }

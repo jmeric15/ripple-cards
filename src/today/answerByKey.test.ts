@@ -17,6 +17,7 @@ const card = (key: string): StoredCard => ({
 });
 const session = (list: string): Session => ({
   pending: list.split(' ').map((w) => ({ card: card(w.replace('*', '')), reask: w.endsWith('*') })),
+  missed: 0,
 });
 const pending = (s: Session) => s.pending.map((p) => p.card.key + (p.reask ? '*' : '')).join(' ');
 const DAY: DayRecord = { day: DAY_KEY, reviews: ['a', 'b', 'c'], newCards: [], answered: {} };

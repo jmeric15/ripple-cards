@@ -24,6 +24,7 @@ const card = (key: string): StoredCard => ({
 const [A, B, C, D] = ['a', 'b', 'c', 'd'].map(card);
 const session = (...items: [StoredCard, boolean][]): Session => ({
   pending: items.map(([c, reask]) => ({ card: c, reask })),
+  missed: 0,
 });
 // Four distinct backs: enough for multiple choice.
 const POOL = ['back-a', 'back-b', 'back-c', 'back-d'];
@@ -35,6 +36,7 @@ const props = (overrides: Extra): Props =>
   ({
     session: session([A, false], [B, false], [C, false]),
     total: 3,
+    started: { at: 0, cards: 0 },
     dayKey: DAY_KEY,
     pool: POOL,
     game: 'choice',
@@ -80,7 +82,7 @@ describe('round header (plan.md:14)', () => {
 
   // plan.md:3 "Round done screen unchanged"; plan.md:14 header only "while a question is showing"
   it('has no header on Round done', () => {
-    const page = html({ session: { pending: [] } });
+    const page = html({ session: { pending: [], missed: 0 } });
     expect(shown(page)).toContain('Round done');
     expect(elements(page, 'round-head')).toHaveLength(0);
     expect(page).not.toContain('round-progress');

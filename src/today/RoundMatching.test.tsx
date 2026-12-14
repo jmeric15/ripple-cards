@@ -17,6 +17,7 @@ const card = (key: string): StoredCard => ({
 const CARDS = 'abcde'.split('').map(card);
 const session = (list: string): Session => ({
   pending: list.split(' ').map((w) => ({ card: card(w[0]), reask: w.endsWith('*') })),
+  missed: 0,
 });
 // A 1 + 3 board: d scores; a, b and c are fillers (nothing pending).
 const BOARD: MatchStep = { board: ['d', 'a', 'b', 'c'], matched: [] };
@@ -24,6 +25,7 @@ type Props = Parameters<typeof RoundView>[0];
 const props = (overrides: Partial<Props>): Props => ({
   ...{ session: session('d e'), dayKey: DAY_KEY, pool: ['back-a', 'back-b'], game: 'matching' },
   total: 5,
+  started: { at: 0, cards: 0 },
   ...{ step: { revealed: false, shownAt: 0 }, onReveal: () => {}, onPick: () => {} },
   ...{ onSubmit: () => {}, onAnswer: () => {}, onExit: () => {}, ...overrides },
 });

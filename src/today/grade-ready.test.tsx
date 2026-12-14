@@ -34,12 +34,22 @@ const card = (key: string): StoredCard => ({
   ...{ key, front: `front-${key}`, back: `back-${key}`, tags: [], archived: false, createdAt: 1 },
 });
 const A = card('a');
-const SESSION: Session = { pending: [A, card('b')].map((c) => ({ card: c, reask: false })) };
+const SESSION: Session = {
+  pending: [A, card('b')].map((c) => ({ card: c, reask: false })),
+  missed: 0,
+};
 const POOL3 = ['back-a', 'back-b', 'back-c'];
 const POOL4 = [...POOL3, 'back-d'];
 type Props = Parameters<typeof RoundView>[0];
 const props = (overrides: Partial<Props>): Props => ({
-  ...{ session: SESSION, total: 2, dayKey: '2026-12-14', pool: POOL3, game: 'choice' },
+  ...{
+    session: SESSION,
+    total: 2,
+    started: { at: 0, cards: 0 },
+    dayKey: '2026-12-14',
+    pool: POOL3,
+    game: 'choice',
+  },
   ...{ step: REVEALED, onReveal: () => {}, onPick: () => {}, onSubmit: () => {} },
   ...{ onAnswer: () => {}, onExit: () => {}, ...overrides },
 });

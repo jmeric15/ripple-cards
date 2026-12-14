@@ -18,6 +18,7 @@ const [A, B] = [card('a'), card('b')];
 const DAY: DayRecord = { day: DAY_KEY, reviews: ['a'], newCards: ['b'], answered: {} };
 const session = (...items: [StoredCard, boolean][]): Session => ({
   pending: items.map(([c, reask]) => ({ card: c, reask })),
+  missed: 0,
 });
 const okSave = () => vi.fn(async () => ({ ok: true as const, day: DAY }));
 
@@ -26,7 +27,7 @@ describe('submitAnswer', () => {
   // session; a first-pass miss is re-asked at the end (request.md)
   it.each([
     ['right', session([B, false])],
-    ['wrong', session([B, false], [A, true])],
+    ['wrong', { ...session([B, false], [A, true]), missed: 1 }],
   ] as const)('saves a first-pass %s answer and moves on', async (outcome, next) => {
     const save = okSave();
     const result = await submitAnswer(session([A, false], [B, false]), outcome, DAY_KEY, NOW, save);
@@ -40,7 +41,7 @@ describe('submitAnswer', () => {
     const save = okSave();
     const result = await submitAnswer(session([A, true]), o, DAY_KEY, NOW, save);
     expect(save).not.toHaveBeenCalled();
-    expect(result.session).toEqual({ pending: [] });
+    expect(result.session).toEqual({ pending: [], missed: 0 });
   });
 
   // plan Step 1: on { ok: false } "returns the *unchanged* session and the message (the card
@@ -91,6 +92,7 @@ const props = (overrides: Partial<Props>): Props => ({
   pool: TWO_BACKS,
   game: 'choice',
   total: 2,
+  started: { at: 0, cards: 0 },
   step: { revealed: false, shownAt: 0 },
   onReveal: () => {},
   onPick: () => {},
@@ -132,16 +134,30 @@ describe('RoundView', () => {
 
   // plan Step 1: when `pending` is empty, "Round done" with Pip cheering and a "Back to today" button
   it('shows Round done with Pip cheering and Back to today when nothing is pending', () => {
-    const page = html({ session: { pending: [] } });
+    const page = html({ session: { pending: [], missed: 0 } });
     expect(page).toContain('aria-label="Pip the brain, cheering"');
     expect(shown(page)).toContain('Round done');
     expect(shown(page)).toContain('Back to today');
     expect(shown(page)).not.toContain('Show answer');
   });
 
+  // M2 PR 14: Round done sums up this session, from `started` and the session's own miss count,
+  // not from the round's total (a resumed round has fewer cards left than it holds).
+  it('sums up the cards this session started with and the ones it missed', () => {
+    const page = shown(
+      html({
+        session: { pending: [], missed: 1 },
+        total: 8,
+        started: { at: Date.now(), cards: 3 },
+      }),
+    );
+    expect(page).toContain('3 cards');
+    expect(page).toContain('67% right first time');
+  });
+
   // plan Step 1: "Back to today" leaves the round; the ghost "Stop" button exits mid-round
   it.each<[string, Partial<Props>, RegExp]>([
-    ['Back to today', { session: { pending: [] } }, /Back to today/],
+    ['Back to today', { session: { pending: [], missed: 0 } }, /Back to today/],
     ['Stop', {}, /Stop/],
   ])('%s calls onExit', (_, overrides, label) => {
     const onExit = vi.fn();

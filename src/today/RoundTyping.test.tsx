@@ -21,12 +21,14 @@ const POOL4 = ['back-a', 'back-b', 'back-c', 'back-d'];
 const POOL3 = POOL4.slice(0, 3);
 const session = (...items: [StoredCard, boolean][]): Session => ({
   pending: items.map(([c, reask]) => ({ card: c, reask })),
+  missed: 0,
 });
 
 type Props = Parameters<typeof RoundView>[0];
 const props = (overrides: Partial<Props>): Props => ({
   ...{ session: session([A, false], [B, false]), dayKey: DAY_KEY, pool: POOL4, game: 'typing' },
   total: 2,
+  started: { at: 0, cards: 0 },
   ...{ step: { revealed: false, shownAt: NOW }, onReveal: () => {}, onPick: () => {} },
   ...{ onSubmit: () => {}, onAnswer: () => {}, onExit: () => {}, ...overrides },
 });

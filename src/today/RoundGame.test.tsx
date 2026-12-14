@@ -22,6 +22,7 @@ const A = card('a');
 const POOL4 = ['back-a', 'back-b', 'back-c', 'back-d'];
 const session = (...items: [StoredCard, boolean][]): Session => ({
   pending: items.map(([c, reask]) => ({ card: c, reask })),
+  missed: 0,
 });
 // The plan fixes the seed and that the answer is the right option's index (choice.ts, #13).
 const question = (reask: boolean) => {
@@ -38,6 +39,7 @@ const props = (overrides: Partial<Props>): Props => ({
     pool: POOL4,
     game: 'choice',
     total: 2,
+    started: { at: 0, cards: 0 },
   },
   ...{ step: { revealed: false, shownAt: NOW }, onReveal: () => {}, onPick: () => {} },
   ...{ onSubmit: () => {}, onAnswer: () => {}, onExit: () => {}, ...overrides },

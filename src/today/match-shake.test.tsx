@@ -82,7 +82,10 @@ describe('RoundView passes the missed tiles to the board (plan.md:33, 55-56)', (
     ...{ key, front: `front-${key}`, back: `back-${key}` },
     ...{ tags: [], archived: false, createdAt: 1 },
   });
-  const session: Session = { pending: ['d', 'e'].map((k) => ({ card: rcard(k), reask: false })) };
+  const session: Session = {
+    pending: ['d', 'e'].map((k) => ({ card: rcard(k), reask: false })),
+    missed: 0,
+  };
   const step: MatchStep = {
     ...{ board: ['d', 'a', 'b', 'c'], matched: [], last: 'miss' },
     missed: [
@@ -93,6 +96,7 @@ describe('RoundView passes the missed tiles to the board (plan.md:33, 55-56)', (
   type RoundProps = Parameters<typeof RoundView>[0];
   const roundProps: RoundProps = {
     ...{ session, dayKey: '2026-03-10', pool: ['back-a', 'back-b'], game: 'matching', total: 5 },
+    started: { at: 0, cards: 0 },
     ...{ step: { revealed: false, shownAt: 0 }, onReveal: () => {}, onPick: () => {} },
     ...{ onSubmit: () => {}, onAnswer: () => {}, onExit: () => {} },
     matching: {
