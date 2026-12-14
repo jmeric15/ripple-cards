@@ -37,6 +37,8 @@ h3 {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  /* As a <button> already is; a file picker's <label> would overflow at full width otherwise. */
+  box-sizing: border-box;
   min-height: 44px; /* Apple's minimum touch target */
   padding: var(--space-3) var(--space-5);
   border: 2px solid transparent;
