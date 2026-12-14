@@ -35,6 +35,9 @@ export interface DayRecord {
   answered: Record<string, Outcome>;
   /** Set once the day is seen complete, so later archiving or re-keying can't reopen it. */
   complete?: true;
+  /** Keep going: one key list per extra round of new words, in the order they were added. Never
+   * part of the queue, so they can't untick the day. */
+  extraRounds?: string[][];
 }
 
 /** One answer that fed the scheduler. A re-ask at the end of a session isn't logged. */
@@ -50,6 +53,9 @@ export interface ReviewEntry {
 
 /** Every key in the day's queue, reviews first: the one definition of what the queue holds. */
 export const queueKeys = (day: DayRecord) => [...day.reviews, ...day.newCards];
+
+/** Every key the day can answer: its queue, then its extra rounds. */
+export const dayKeys = (day: DayRecord) => [...queueKeys(day), ...(day.extraRounds ?? []).flat()];
 
 interface RippleSchema extends DBSchema {
   cards: { key: string; value: StoredCard };

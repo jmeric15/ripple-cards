@@ -53,6 +53,8 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads the line as one phrase ("10 learnt · 18 in progress · 14 to learn") and skips
       the bar.
 - [ ] Back from a round, the bar slides to its new width; with Reduce Motion on, it jumps there.
+- [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
+      VoiceOver reads its title, the line and "Learn N new words".
 - [ ] A line joins each round row to the next, in grey, and turns green below a finished round; it
       sits centred under the badges in light and dark.
 
@@ -131,6 +133,10 @@ mode (Settings → Display & Brightness).
 - [ ] Confetti colours look right in dark mode.
 - [ ] No vibration and no error (iPhone Safari can't vibrate).
 - [ ] VoiceOver still reads "5-day streak" (or your number) as one phrase.
+- [ ] Keep going: **Learn N new words** opens the new words' intro at once; VoiceOver lands in
+      the round. Leaving it shows a More new words row and no second celebration, glow or confetti;
+      the ring still reads full and the streak is unchanged.
+- [ ] Next day, words learnt with Keep going come back as reviews when due.
 
 ## Stats
 

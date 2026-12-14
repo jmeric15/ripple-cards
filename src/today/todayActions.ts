@@ -7,11 +7,12 @@ import { readSettings } from '../settings/settings';
 import { getDb } from '../storage/connection';
 import {
   commitWrites,
-  queueKeys,
+  dayKeys,
   writeTransaction,
   type DayRecord,
   type StoredCard,
 } from '../storage/db';
+import { keepGoingPick, ROUND_SIZE_MAX, ROUND_SIZE_MIN } from './rounds';
 import { dayComplete, idleGapDays, readStreak } from './streak';
 
 export type TodayState =
@@ -81,8 +82,8 @@ export async function recordAnswer(
       tx.objectStore('days').get(dayKey),
       tx.objectStore('cards').get(key),
     ]);
-    if (!day || !queueKeys(day).includes(key)) {
-      throw new Error(`card "${key}" isn't in the queue for ${dayKey}`);
+    if (!day || !dayKeys(day).includes(key)) {
+      throw new Error(`card "${key}" isn't in the queue or an extra round for ${dayKey}`);
     }
     if (!card || key in day.answered) return { ok: true, day };
     const next = { ...day, answered: { ...day.answered, [key]: outcome } };
@@ -98,5 +99,38 @@ export async function recordAnswer(
     return { ok: true, day: next };
   } catch (error) {
     return { ok: false, message: describeError('save the answer', error) };
+  }
+}
+
+/**
+ * Keep going: adds an extra round of up to `size` new words (nextExtraKeys) to today's record, or
+ * leaves it as it is while an extra round is still open (a double tap or a second tab can't stack
+ * a second one) or when no new word is left. Refuses a day that isn't today (a tab left open past
+ * midnight), a day with no record, and a size outside the setting's range. Never throws.
+ */
+export async function addExtraRound(
+  dayKey: string,
+  size: number,
+  now: number,
+): Promise<AnswerResult> {
+  try {
+    if (!Number.isInteger(size) || size < ROUND_SIZE_MIN || size > ROUND_SIZE_MAX) {
+      throw new RangeError(`size must be ${ROUND_SIZE_MIN}–${ROUND_SIZE_MAX}, got ${size}`);
+    }
+    if (dayKey !== localDayKey(now)) throw new Error(`${dayKey} is no longer today`);
+    const tx = writeTransaction(await getDb(), ['cards', 'days']);
+    const days = tx.objectStore('days');
+    const [day, cards] = await Promise.all([days.get(dayKey), tx.objectStore('cards').getAll()]);
+    if (!day) throw new Error(`there's no record for ${dayKey}`);
+    const keys = keepGoingPick(day, cards, size);
+    if (keys.length === 0) {
+      await commitWrites(tx, []);
+      return { ok: true, day };
+    }
+    const next = { ...day, extraRounds: [...(day.extraRounds ?? []), keys] };
+    await commitWrites(tx, [() => days.put(next)]);
+    return { ok: true, day: next };
+  } catch (error) {
+    return { ok: false, message: describeError('add more new words', error) };
   }
 }

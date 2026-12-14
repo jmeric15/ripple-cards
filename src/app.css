@@ -753,6 +753,29 @@ main {
   }
 }
 
+/* Keep going, under a finished day's rows: a title, what it adds, and the one button. */
+.keep-going {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-2);
+  text-align: left;
+}
+
+.keep-going__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.keep-going p {
+  margin: 0;
+}
+
+.keep-going__note {
+  color: var(--color-text-muted);
+}
+
 /* Today's rounds: one card-like row each, a badge in the game's colour, then the text and Start. */
 /* Isolated, so the badges and the path stay under the update bar. */
 .round-list {

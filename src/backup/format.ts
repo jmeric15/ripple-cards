@@ -159,6 +159,12 @@ function checkDay(day: Fields, path: string): void {
     check(isOutcome(outcome), `${path}.answered[${JSON.stringify(key)}]`, OUTCOME_LIST);
   }
   check(day.complete === undefined || day.complete === true, `${path}.complete`, 'true or nothing');
+  if (day.extraRounds !== undefined) {
+    check(Array.isArray(day.extraRounds), `${path}.extraRounds`, 'a list of lists of text');
+    (day.extraRounds as unknown[]).forEach((round, i) =>
+      checkTextList(round, `${path}.extraRounds[${i}]`),
+    );
+  }
 }
 
 function checkLogEntry(entry: Fields, path: string): void {
