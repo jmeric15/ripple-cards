@@ -66,9 +66,7 @@ export function oneAtATime<A extends unknown[], R>(fn: (...args: A) => Promise<R
 /** What has happened on the current question; reset when the round moves on. */
 export interface Step {
   revealed: boolean;
-  /** When the question appeared, for the slow-answer rule. */
-  shownAt: number;
-  pick?: { index: number; at: number };
+  pick?: { index: number };
   typed?: TypedAnswer;
   /** When a flip card was turned over, so a grade can wait for the turn to end. */
   revealedAt?: number;
@@ -91,10 +89,10 @@ export function gradeReady(step: Step, now: number): boolean {
   return step.revealedAt !== undefined && now - step.revealedAt >= FLIP_MS;
 }
 
-/** The tone for an answer: slow and typo answers show as right, so they sound right too. */
+/** The tone for an answer: Hard answers (a pick, a typo) show as right, so they sound right too. */
 export const answerCue = (outcome: Outcome): Cue => (outcome === 'wrong' ? 'wrong' : 'right');
 
-const freshStep = (): Step => ({ revealed: false, shownAt: Date.now() });
+const freshStep = (): Step => ({ revealed: false });
 
 const target = (name: string) => `[data-focus="${name}"]`;
 
@@ -320,10 +318,7 @@ export function RoundView({
             answer={question.answer}
             picked={pick?.index}
             onPick={(index) => onPick(index, index === question.answer)}
-            onNext={() =>
-              pick &&
-              onAnswer(choiceOutcome(pick.index === question.answer, pick.at - step.shownAt))
-            }
+            onNext={() => pick && onAnswer(choiceOutcome(pick.index === question.answer))}
           />
         )}
         {question.kind === 'flip' && (
@@ -478,9 +473,8 @@ export function Round({
       onReveal={() => setStep({ ...step, revealed: true, revealedAt: Date.now() })}
       onPick={(index, right) => {
         if (step.pick) return; // only the first pick counts
-        const at = Date.now();
-        play(answerCue(choiceOutcome(right, at - step.shownAt)));
-        setStep({ ...step, pick: { index, at } });
+        play(answerCue(choiceOutcome(right)));
+        setStep({ ...step, pick: { index } });
       }}
       onSubmit={(text) => {
         const head = session.pending[0];
@@ -499,8 +493,6 @@ export function Round({
             const now = Date.now();
             if (!introReady(introLeft.shownAt, now)) return;
             setIntroLeft({ cards: introLeft.cards.slice(1), shownAt: now });
-            // The first question's clock starts now, not while the words were being read.
-            if (introLeft.cards.length === 1) setStep(freshStep());
           },
         }
       }

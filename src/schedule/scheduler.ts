@@ -25,15 +25,21 @@ export interface Schedule {
 }
 
 /** How a game round went for one card. */
-export type Outcome = 'wrong' | 'slow' | 'typo' | 'right';
+export type Outcome = 'wrong' | 'slow' | 'typo' | 'recognised' | 'right';
 
-// Project plan: wrong → Again; right but slow, or a typed answer with a typo → Hard; right → Good.
+// Scoring by game: recognising the answer (a multiple-choice pick, a first-try match) or a typed
+// answer with a typo → Hard; recalling it (typed right, or a flip card known) → Good; wrong → Again.
+// 'slow' (a pick over 10 s) is no longer given but stays valid in stored days and backups.
 const RATINGS: Record<Outcome, Grade> = {
   wrong: Rating.Again,
   slow: Rating.Hard,
   typo: Rating.Hard,
+  recognised: Rating.Hard,
   right: Rating.Good,
 };
+
+/** Every outcome, e.g. for a backup's error message. */
+export const OUTCOMES = Object.keys(RATINGS) as Outcome[];
 
 /** Whether `value` is one of the outcomes, e.g. when reading a backup file. */
 export const isOutcome = (value: unknown): value is Outcome =>

@@ -1,17 +1,18 @@
 import { cardKey } from '../cards/cardKey';
 import { localDayKey } from '../schedule/day';
-import { isOutcome } from '../schedule/scheduler';
+import { isOutcome, OUTCOMES } from '../schedule/scheduler';
 import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
 
 // The backup file's shape is frozen once a real backup exists: change it only by a new version
 // that readers of every older one still accept (src/backup/fixtures/v1-backup.json pins v1).
+// v2 (milestone 3): answers may be 'recognised', and log entries may carry `due`.
 export const BACKUP_FORMAT = 'ripple-backup';
-export const BACKUP_VERSION = 1;
+export const BACKUP_VERSION = 2;
 
 /** Everything Ripple stores, each record exactly as stored; the log in the order it was added. */
 export interface Backup {
   format: typeof BACKUP_FORMAT;
-  version: typeof BACKUP_VERSION;
+  version: number; // BACKUP_VERSION when written; a parsed file may be any version up to it
   exportedAt: number; // epoch ms
   cards: StoredCard[];
   days: DayRecord[];
@@ -73,7 +74,7 @@ const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_TIME = 8.64e15; // the largest time a Date can hold
 const A_TIME = 'a time';
 const A_RECORD = 'a record';
-const OUTCOME_LIST = 'an outcome (wrong, slow, typo or right)';
+const OUTCOME_LIST = `an outcome (${OUTCOMES.join(', ')})`;
 
 const isRecord = (value: unknown): value is Fields =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -165,4 +166,5 @@ function checkLogEntry(entry: Fields, path: string): void {
   check(isDayKey(entry.day), `${path}.day`, 'a date (YYYY-MM-DD)');
   check(isTime(entry.at), `${path}.at`, A_TIME);
   check(isOutcome(entry.outcome), `${path}.outcome`, OUTCOME_LIST);
+  if (entry.due !== undefined) check(isTime(entry.due), `${path}.due`, A_TIME);
 }

@@ -89,7 +89,10 @@ export async function recordAnswer(
     const schedule = nextSchedule(card.schedule, outcome, now);
     await commitWrites(tx, [
       () => tx.objectStore('cards').put({ ...card, schedule }),
-      () => tx.objectStore('reviewLog').add({ cardKey: key, day: dayKey, at: now, outcome }),
+      () =>
+        tx
+          .objectStore('reviewLog')
+          .add({ cardKey: key, day: dayKey, at: now, outcome, due: schedule.due }),
       () => tx.objectStore('days').put(next),
     ]);
     return { ok: true, day: next };

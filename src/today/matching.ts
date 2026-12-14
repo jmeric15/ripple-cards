@@ -134,7 +134,7 @@ export function tapTile(
   if (!scores) return { step: matched };
   return forced
     ? { step: matched, defer: front }
-    : { step: matched, answer: { key: front, outcome: 'right' } };
+    : { step: matched, answer: { key: front, outcome: 'recognised' } };
 }
 
 /** The runner's state after a tap; an answer applies only once it has saved. */

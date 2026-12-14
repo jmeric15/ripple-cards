@@ -4,17 +4,8 @@ import type { StoredCard } from '../storage/db';
 /** Options in a multiple-choice question: the right back and three from other cards. */
 export const CHOICE_COUNT = 4;
 
-/** A right pick taking longer than this (from when the options appear) counts as Hard. */
-export const SLOW_MS = 10_000;
-
-/**
- * The outcome of a pick. A negative or NaN time (the clock was set back) counts as on time,
- * since a slow verdict would wrongly push the card sooner.
- */
-export function choiceOutcome(correct: boolean, elapsedMs: number): Outcome {
-  if (!correct) return 'wrong';
-  return elapsedMs > SLOW_MS ? 'slow' : 'right';
-}
+/** The outcome of a pick: picking the answer from options is recognising it, so Hard at best. */
+export const choiceOutcome = (correct: boolean): Outcome => (correct ? 'recognised' : 'wrong');
 
 /** Two backs are the same answer when they match after trimming, NFC and case-folding. */
 export const sameKey = (back: string) => back.trim().normalize('NFC').toLowerCase();

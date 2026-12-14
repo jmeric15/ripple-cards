@@ -40,7 +40,7 @@ const props = (overrides: Extra): Props =>
     dayKey: DAY_KEY,
     pool: POOL,
     game: 'choice',
-    step: { revealed: false, shownAt: 0 },
+    step: { revealed: false },
     onReveal: () => {},
     onPick: () => {},
     onSubmit: () => {},

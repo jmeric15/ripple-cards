@@ -26,7 +26,7 @@ const props = (overrides: Partial<Props>): Props => ({
   ...{ session: session('d e'), dayKey: DAY_KEY, pool: ['back-a', 'back-b'], game: 'matching' },
   total: 5,
   started: { at: 0, cards: 0 },
-  ...{ step: { revealed: false, shownAt: 0 }, onReveal: () => {}, onPick: () => {} },
+  ...{ step: { revealed: false }, onReveal: () => {}, onPick: () => {} },
   ...{ onSubmit: () => {}, onAnswer: () => {}, onGrade: () => {}, onExit: () => {}, ...overrides },
 });
 const board = (step: MatchStep, onTap = () => {}) => ({

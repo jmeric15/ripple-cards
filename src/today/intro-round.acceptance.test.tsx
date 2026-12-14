@@ -273,34 +273,6 @@ describe('a resumed New words round (plan step 1)', () => {
   });
 });
 
-describe('B1: the first question is timed from the end of the intro (plan, After round 1)', () => {
-  // plan B1 "when the last Got it empties introLeft, Round calls setStep(freshStep()) ...
-  // fake timers, a 3-card new-words choice round, 11 s through the intro, right pick at once →
-  // saved outcome 'right'"
-  it("a right pick made at once after an 11 s intro is saved as 'right', not slow", async () => {
-    vi.useFakeTimers({ now: 0 });
-    const live = CARDS.slice(0, 3);
-    const render = mount(live, { intro: true, game: 'choice' });
-    let tree = render();
-    for (let i = 0; i < 3; i += 1) {
-      vi.advanceTimersByTime(11_000 / 3 + 1);
-      gotIt(tree);
-      tree = render();
-    }
-    expect(introCard(tree)).toBeUndefined();
-    const right = buttons(tree).find((b) => text(b.props.children).includes('meaning k0'));
-    expect(right, 'the right option').toBeDefined();
-    right!.props.onClick?.();
-    tree = render();
-    const next = button(tree, 'Next');
-    expect(next, 'Next after the pick').toBeDefined();
-    next!.props.onClick?.();
-    await flush();
-    expect(recordAnswer).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(recordAnswer).mock.calls[0].slice(0, 3)).toEqual([DAY, 'k0', 'right']);
-  });
-});
-
 describe('C1: focus moves to each intro word, then to the game (plan, After round 1)', () => {
   // plan C1 "after each Got it, document.activeElement is the next intro front; after the last,
   // the board (or first question)"; plan step 1 "key intro|<card key>, focus the front". Without a

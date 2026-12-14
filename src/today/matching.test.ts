@@ -82,8 +82,8 @@ describe('tapTile: an attempt', () => {
   it.each([
     // plan Step 2: a match → matched, last 'match', answer right "only if F is still first-pass
     // pending"; a miss → last 'miss', answer wrong only then; the order of taps is free
-    ['a first-try match', 'a b c d e', 'Fa Ba', 'a right', 'match', 'a'],
-    ['back first, then front', 'a b c d e', 'Ba Fa', 'a right', 'match', 'a'],
+    ['a first-try match', 'a b c d e', 'Fa Ba', 'a recognised', 'match', 'a'],
+    ['back first, then front', 'a b c d e', 'Ba Fa', 'a recognised', 'match', 'a'],
     ['a first-try miss', 'a b c d e', 'Fa Bb', 'a wrong', 'miss', ''],
     // plan Unsettled: "Attempt is charged to the front's card only"
     ['a miss is charged to the front', 'a b c d e', 'Bb Fa', 'a wrong', 'miss', ''],
@@ -101,7 +101,13 @@ describe('tapTile: an attempt', () => {
   // plan Step 2: backs compare "after sameKey", so same-back cards are interchangeable; same-front
   // cards are not: "the attempt belongs to the front tile's own card"
   it.each([
-    ['same backs are interchangeable', card('a', 'same'), card('b', ' Same'), 'Fa Bb', 'a right'],
+    [
+      'same backs are interchangeable',
+      card('a', 'same'),
+      card('b', ' Same'),
+      'Fa Bb',
+      'a recognised',
+    ],
     ['same fronts are not', card('a', 'cat', 'gato'), card('b', 'dog', 'gato'), 'Fb Ba', 'b wrong'],
   ])('%s', (_, a, b, taps, want) => {
     const cards = [a, b, ...deck('c d e')];
@@ -120,7 +126,7 @@ describe('tapTile: a forced pair', () => {
     ['the last pair, a missed card', 'a b c d', 'a b c', deck('a b c d'), 'd*', 'Fd Bd', '-'],
     ['1 + 3, fillers matched first', 'f a b c', 'a b c', deck('a b c f'), 'f', 'Ff Bf', 'defer f'],
     ['the last two share a back', 'a b c d', 'a b', SAME_CD, 'c d', 'Fc Bd', 'defer c'],
-    ['the last two differ', 'a b c d', 'a b', deck('a b c d'), 'c d', 'Fc Bc', 'c right'],
+    ['the last two differ', 'a b c d', 'a b', deck('a b c d'), 'c d', 'Fc Bc', 'c recognised'],
     // code review rounds 1–2: every open scoring back matches F's, so F can be found by elimination
     ['the only scoring card, others open', 'd a b c', '', deck('a b c d'), 'd', 'Fd Bd', 'defer d'],
     ['two scoring share a back, fillers open', 'c d a b', '', SAME_CD, 'c d', 'Fc Bd', 'defer c'],
@@ -182,7 +188,14 @@ describe('applyTapResult', () => {
       log.push(effect(result));
       state = applyTapResult(state, result, true);
     }
-    expect(log).toEqual(['a wrong', '-', 'b right', 'c right', 'd right', 'defer e']);
+    expect(log).toEqual([
+      'a wrong',
+      '-',
+      'b recognised',
+      'c recognised',
+      'd recognised',
+      'defer e',
+    ]);
     expect([pending(state.session), state.deferred]).toEqual(['e a*', ['e']]);
     expect(boardDone(state.step)).toBe(true);
     // plan Step 2: then no board: the deferred card and the re-ask play as flip cards

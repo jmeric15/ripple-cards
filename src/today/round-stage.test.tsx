@@ -25,7 +25,7 @@ const session = (...items: [StoredCard, boolean][]): Session => ({
   missed: 0,
 });
 const POOL = ['back-a', 'back-b', 'back-c', 'back-d'];
-const FRESH: Step = { revealed: false, shownAt: 0 };
+const FRESH: Step = { revealed: false };
 const BOARD: MatchStep = { board: ['a', 'b', 'c', 'd'], matched: [] };
 
 type QuestionKey = (s: Session, match: { step: MatchStep } | undefined) => string | undefined;
@@ -113,11 +113,7 @@ describe('.round-stage (plan.md:23, :25)', () => {
 
   // plan.md:25 "the same across a pick, a typed answer, a matching tap and an error"
   it.each<[string, Extra, Extra]>([
-    [
-      'a pick',
-      { game: 'choice' },
-      { game: 'choice', step: { ...FRESH, pick: { index: 1, at: 5 } } },
-    ],
+    ['a pick', { game: 'choice' }, { game: 'choice', step: { ...FRESH, pick: { index: 1 } } }],
     ['a typed answer', { game: 'typing' }, { game: 'typing', step: withTyped(FRESH, 'x', A) }],
     ['a reveal', { game: 'flip' }, { game: 'flip', step: { ...FRESH, revealed: true } }],
     [

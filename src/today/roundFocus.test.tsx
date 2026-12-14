@@ -25,9 +25,9 @@ const board = (keys: string, matched = '') => ({
   step: { board: words(keys), matched: words(matched) },
   deferred: [],
 });
-const FRESH: Step = { revealed: false, shownAt: 0 };
+const FRESH: Step = { revealed: false };
 const TYPED: Step = { ...FRESH, typed: { text: 'x', result: 'wrong' } };
-const PICKED: Step = { ...FRESH, pick: { index: 0, at: 1 } };
+const PICKED: Step = { ...FRESH, pick: { index: 0 } };
 const REVEALED: Step = { ...FRESH, revealed: true };
 const [QUESTION, NEXT] = ['[data-focus="question"]', '[data-focus="next"]'];
 

@@ -93,7 +93,7 @@ const props = (overrides: Partial<Props>): Props => ({
   game: 'choice',
   total: 2,
   started: { at: 0, cards: 0 },
-  step: { revealed: false, shownAt: 0 },
+  step: { revealed: false },
   onReveal: () => {},
   onPick: () => {},
   onSubmit: () => {},

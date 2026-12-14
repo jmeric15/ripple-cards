@@ -7,11 +7,11 @@ import { roundAt } from './rounds';
 import type { Session } from './session';
 import { buttons, text } from './testVnodes';
 
-// Sources: plan.md Step 3 (RoundView picks the game by the pool; Step = { revealed, shownAt,
-// pick?: { index, at } }; Next answers choiceOutcome(pick.index === answer, pick.at − shownAt);
+// Sources: plan.md Step 3 (RoundView picks the game by the pool; Step = { revealed,
+// pick?: { index } }; Next answers choiceOutcome(pick.index === answer) (M3 PR 2);
 // seed `${day.day}|${head.card.key}`; a save error keeps the step; roundAt's pool is the whole
 // active deck); request.md "with fewer [than 4 cards], the round falls back to a flip card".
-const NOW = Date.UTC(2026, 2, 10, 9);
+
 const DAY_KEY = '2026-03-10';
 const card = (key: string, archived = false): StoredCard => ({
   ...{ key, front: `front-${key}`, back: `back-${key}` },
@@ -41,7 +41,7 @@ const props = (overrides: Partial<Props>): Props => ({
     total: 2,
     started: { at: 0, cards: 0 },
   },
-  ...{ step: { revealed: false, shownAt: NOW }, onReveal: () => {}, onPick: () => {} },
+  ...{ step: { revealed: false }, onReveal: () => {}, onPick: () => {} },
   ...{ onSubmit: () => {}, onAnswer: () => {}, onGrade: () => {}, onExit: () => {}, ...overrides },
 });
 const html = (o: Partial<Props>) => renderToString(<RoundView {...props(o)} />);
@@ -71,10 +71,7 @@ describe('RoundView', () => {
   it('a flip card reveals, then answers with the user verdict', () => {
     const [onReveal, onGrade] = [vi.fn(), vi.fn()];
     click({ pool: POOL4.slice(0, 3), onReveal }, /Show answer/);
-    click(
-      { pool: POOL4.slice(0, 3), step: { revealed: true, shownAt: NOW, revealedAt: 0 }, onGrade },
-      /Knew/,
-    );
+    click({ pool: POOL4.slice(0, 3), step: { revealed: true, revealedAt: 0 }, onGrade }, /Knew/);
     expect([onReveal.mock.calls.length, onGrade.mock.calls]).toEqual([1, [['right']]]);
   });
 
@@ -89,18 +86,15 @@ describe('RoundView', () => {
     expect(right.filter(Boolean)).toHaveLength(1);
   });
 
-  // plan Step 3: "on Next it answers choiceOutcome(pick.index === answer, pick.at − shownAt)";
-  // plan Step 1: right within 10 000 ms inclusive → right, after → slow, wrong → wrong
+  // M3 PR 2 (scoring by game): a right pick is recognised (Hard), a wrong one wrong
   it.each([
-    ['wrong at once', false, 1_000, 'wrong'],
-    ['wrong and slow', false, 20_000, 'wrong'],
-    ['right at exactly 10 s', true, 10_000, 'right'],
-    ['right 1 ms after 10 s', true, 10_001, 'slow'],
-  ])('Next after a pick %s answers %s', (_, right, elapsed, outcome) => {
+    ['wrong', false, 'wrong'],
+    ['right', true, 'recognised'],
+  ])('Next after a %s pick answers %s', (_, right, outcome) => {
     const { answer } = question(false);
-    const pick = { index: right ? answer : (answer + 1) % 4, at: NOW + elapsed };
+    const pick = { index: right ? answer : (answer + 1) % 4 };
     const onAnswer = vi.fn();
-    click({ step: { revealed: false, shownAt: NOW, pick }, onAnswer }, /Next/);
+    click({ step: { revealed: false, pick }, onAnswer }, /Next/);
     expect(onAnswer.mock.calls).toEqual([[outcome]]);
   });
 
@@ -109,8 +103,7 @@ describe('RoundView', () => {
   it.each([undefined, 'Could not save: disk full'])('keeps the pick shown (error: %s)', (error) => {
     const step = {
       revealed: false,
-      shownAt: NOW,
-      pick: { index: question(false).answer, at: NOW },
+      pick: { index: question(false).answer },
     };
     expect(options({ step, error }).every((b) => b.props.disabled)).toBe(true);
     expect(all({ step, error }).some((b) => /Next/.test(text(b)))).toBe(true);

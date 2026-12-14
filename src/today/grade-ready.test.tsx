@@ -11,7 +11,7 @@ import { buttons, text } from './testVnodes';
 // RoundView-level test).
 const T = Date.UTC(2026, 11, 14, 9);
 const FLIP_MS = 400; // plan.md:63 "motion.flip = '400ms'"; plan.md:48 FLIP_MS = parseInt(motion.flip)
-const SHOWN: Step = { revealed: false, shownAt: T - 5000 };
+const SHOWN: Step = { revealed: false };
 const REVEALED: Step = { ...SHOWN, revealed: true, revealedAt: T };
 
 describe('gradeReady (plan.md:47-48, 54-55)', () => {
@@ -100,7 +100,7 @@ describe('RoundView ignores a grade before the card has turned (plan.md:49-56)',
   it("multiple choice's Next still answers at once (no revealedAt)", () => {
     const onAnswer = vi.fn();
     vi.setSystemTime(T);
-    const picked: Step = { revealed: false, shownAt: T - 1000, pick: { index: 0, at: T - 500 } };
+    const picked: Step = { revealed: false, pick: { index: 0 } };
     press({ pool: POOL4, step: picked, onAnswer }, 'Next');
     expect(onAnswer.mock.calls).toHaveLength(1);
   });
@@ -108,7 +108,7 @@ describe('RoundView ignores a grade before the card has turned (plan.md:49-56)',
   it("typing's Next still answers at once (no revealedAt)", () => {
     const onAnswer = vi.fn();
     vi.setSystemTime(T);
-    const typed: Step = { revealed: false, shownAt: T, typed: { text: 'x', result: 'wrong' } };
+    const typed: Step = { revealed: false, typed: { text: 'x', result: 'wrong' } };
     press({ game: 'typing', step: typed, onAnswer }, 'Next');
     expect(onAnswer.mock.calls).toEqual([['wrong']]);
   });
