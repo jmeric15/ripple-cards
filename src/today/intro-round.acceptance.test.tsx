@@ -104,6 +104,8 @@ const button = (tree: ComponentChildren, label: string) =>
 const gotIt = (tree: ComponentChildren) => {
   const b = button(tree, 'Got it');
   expect(b, '"Got it" button').toBeDefined();
+  // Code round 1: a Got it within the card's slide-in is ignored, so each tap comes after it.
+  vi.setSystemTime(Date.now() + 1_000);
   b!.props.onClick?.();
 };
 /** Clicks "Got it" `n` times, re-rendering between; returns the tree after the last. */
@@ -168,6 +170,15 @@ describe('a New words round starts with the intro (plan step 1)', () => {
     const render = mount(ROUND, { intro: true });
     expect(introWord(render())).toBe('word k0');
     expect(introWord(through(render, 1))).toBe('word k1');
+  });
+
+  // Code round 1: a double tap on Got it must not skip the word sliding in under it.
+  it("a second Got it during the next card's slide-in is ignored", () => {
+    const render = mount(ROUND, { intro: true });
+    gotIt(render());
+    const second = button(render(), 'Got it');
+    second!.props.onClick?.(); // no time passes: the same double tap
+    expect(introWord(render())).toBe('word k1');
   });
 
   // plan step 1 "While introLeft is non-empty, RoundView shows the intro card ... instead of the

@@ -6,7 +6,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { stylesheets } from './fixtures';
 import type { MatchStep } from './matching';
 import * as RoundModule from './Round';
-import { Round, RoundView, roundFocus, withTyped, type Step } from './Round';
+import { introReady, Round, RoundView, roundFocus, withTyped, type Step } from './Round';
 import type { Session } from './session';
 
 // Acceptance, plan.md Step 2 (stage and question transition), plan.md:21-25.
@@ -218,5 +218,17 @@ describe('question transition CSS (plan.md:23)', () => {
   // plan.md:23 "Under Reduce Motion .question-enter { animation: none }"; request.md:81
   it('Reduce Motion stops the slide', () => {
     expect(values(parse(reduced), '.question-enter', 'animation')).toContain('none');
+  });
+});
+
+describe('introReady', () => {
+  // Code round 1: Got it waits out the card's slide-in (motion.base, 240 ms).
+  it.each([
+    [0, false],
+    [239, false],
+    [240, true],
+    [5_000, true],
+  ])('%i ms after the card appeared → %s', (elapsed, ready) => {
+    expect(introReady(1_000, 1_000 + elapsed)).toBe(ready);
   });
 });

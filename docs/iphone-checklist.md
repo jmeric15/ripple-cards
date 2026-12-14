@@ -58,7 +58,9 @@ mode (Settings → Display & Brightness).
 
 - [ ] A New words round first shows each word with its answer, one at a time; "Got it" moves on,
       and the matching board (or multiple choice) comes after the last. VoiceOver lands on each new
-      word, then on the board.
+      word and reads it, then its answer; after the last, it lands on the board.
+- [ ] A quick double tap on Got it moves on one word, not two.
+- [ ] With Sounds on, nothing plays during the intro; tones start with the game.
 - [ ] Each intro card slides in like a question; with Reduce Motion it appears without moving.
 - [ ] The round header and progress bar look right; the bar eases forward after a right answer.
 - [ ] VoiceOver reads "Round progress, 1 of 6 done" and "Stop, button".
