@@ -59,7 +59,7 @@ const click = (state: TodayState, label: string, onStart: Props['onStart']) => {
 
 const D9 = letters(9);
 const DONE = 'Day complete!';
-const CHEERING = 'aria-label="Pip the otter, cheering"';
+const CHEERING = 'aria-label="Pip the brain, cheering"';
 const rows = (markup: string) =>
   shown(markup)
     .match(/(✓ )?Round \d+ — (\d+ left|done)/g)

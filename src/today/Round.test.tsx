@@ -133,7 +133,7 @@ describe('RoundView', () => {
   // plan Step 1: when `pending` is empty, "Round done" with Pip cheering and a "Back to today" button
   it('shows Round done with Pip cheering and Back to today when nothing is pending', () => {
     const page = html({ session: { pending: [] } });
-    expect(page).toContain('aria-label="Pip the otter, cheering"');
+    expect(page).toContain('aria-label="Pip the brain, cheering"');
     expect(shown(page)).toContain('Round done');
     expect(shown(page)).toContain('Back to today');
     expect(shown(page)).not.toContain('Show answer');

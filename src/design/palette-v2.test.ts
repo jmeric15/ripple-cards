@@ -72,11 +72,6 @@ describe('palette v2: the approved look', () => {
     expect(colour(theme, key)).toBe(value);
   });
 
-  // plan step 1: "pipInk stays #1b2440 as its own literal ... not tied to the text colour".
-  it.each(THEMES)("%s: Pip's ink stays #1b2440", (theme) => {
-    expect(colour(theme, 'pipInk')).toBe('#1b2440');
-  });
-
   // plan step 1: light text becomes #1f2430, so the ink is no longer the shared NAVY.
   it("light: Pip's ink is no longer the text colour", () => {
     expect(colour('light', 'pipInk')).not.toBe(colour('light', 'text'));

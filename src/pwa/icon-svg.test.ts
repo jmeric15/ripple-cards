@@ -156,3 +156,17 @@ describe('src/pwa/iconPreset.ts (plan step 1, R1-1/R1-2: no white frame from the
     expect(viteConfig).not.toMatch(/preset:\s*'minimal-2023'/);
   });
 });
+
+// M2 PR 13: icon.svg can't import the tokens, so this keeps its brain in step with them.
+describe("icon.svg's brain colours", () => {
+  // The brain is the nested <svg> (the outer one only adds the teal background).
+  const brain = svg.slice(svg.indexOf('<svg', svg.indexOf('<svg') + 1), svg.lastIndexOf('</svg>'));
+  const paints = [...brain.matchAll(/\b(?:fill|stroke)="(#[0-9a-f]{6})"/gi)].map(([, hex]) =>
+    hex.toLowerCase(),
+  );
+  const PIP_KEYS = ['pipBody', 'pipEdge', 'pipInk', 'pipCheek', 'pipShine'] as const;
+
+  it('are exactly the five pip tokens', () => {
+    expect([...new Set(paints)].sort()).toEqual(PIP_KEYS.map((key) => palette.light[key]).sort());
+  });
+});

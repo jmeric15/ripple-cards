@@ -61,7 +61,7 @@ describe('TodayView celebrate', () => {
     const page = renderToString(
       <TodayView state={COMPLETE} celebrate={celebrate} {...actions} {...more} />,
     );
-    expect(page).toContain('aria-label="Pip the otter, cheering"');
+    expect(page).toContain('aria-label="Pip the brain, cheering"');
     expect(/class="[^"]*\bpip--bounce\b/.test(page)).toBe(bounces);
   });
 });
