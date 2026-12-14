@@ -23,6 +23,7 @@ const BOARD: MatchStep = { board: ['d', 'a', 'b', 'c'], matched: [] };
 type Props = Parameters<typeof RoundView>[0];
 const props = (overrides: Partial<Props>): Props => ({
   ...{ session: session('d e'), dayKey: DAY_KEY, pool: ['back-a', 'back-b'], game: 'matching' },
+  total: 5,
   ...{ step: { revealed: false, shownAt: 0 }, onReveal: () => {}, onPick: () => {} },
   ...{ onSubmit: () => {}, onAnswer: () => {}, onExit: () => {}, ...overrides },
 });
@@ -36,7 +37,11 @@ const shown = (o: Partial<Props>) =>
   html(o)
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ');
-const labels = (o: Partial<Props>) => buttons(RoundView(props(o))).map((b) => text(b).trim());
+// The header's close button comes first; these tests are about the board's tiles.
+const labels = (o: Partial<Props>) =>
+  buttons(RoundView(props(o)))
+    .map((b) => text(b).trim())
+    .filter((label) => label !== 'Stop');
 
 describe('RoundView, matching', () => {
   // plan Step 5: the board, fillers included, from the round's cards; backs in backOrder
@@ -69,7 +74,8 @@ describe('RoundView, matching', () => {
   // plan Step 5: every tap goes to the runner's handler
   it('passes taps on', () => {
     const onTap = vi.fn();
-    buttons(RoundView(props({ matching: board(BOARD, onTap) })))[0].props.onClick?.();
+    // [0] is the header's close button; [1] is the first tile.
+    buttons(RoundView(props({ matching: board(BOARD, onTap) })))[1].props.onClick?.();
     expect(onTap.mock.calls).toEqual([[{ side: 'front', key: 'd' }]]);
   });
 });

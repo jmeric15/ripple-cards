@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { useFocusOnChange } from '../design/focus';
+import { Icon } from '../design/Icon';
 import { Pip } from '../design/Pip';
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
@@ -106,6 +107,8 @@ export function withTyped(
 }
 
 interface RoundViewProps {
+  /** How many cards the round started with, for the progress bar. */
+  total: number;
   session: Session;
   dayKey: string;
   /** The deck's distinct backs (backPool): decides the game and supplies the options. */
@@ -132,6 +135,7 @@ interface RoundViewProps {
 /** A round for a given session and step; `Round` supplies the state and actions. */
 export function RoundView({
   session,
+  total,
   dayKey,
   pool,
   game,
@@ -168,6 +172,7 @@ export function RoundView({
   const { pick, typed } = step;
   return (
     <section class="round">
+      <RoundHead session={session} total={total} game={game} onExit={onExit} />
       <p class="muted" data-focus="screen" tabIndex={-1}>
         {session.pending.length} left
       </p>
@@ -220,10 +225,39 @@ export function RoundView({
           onAnswer={onAnswer}
         />
       )}
-      <button type="button" class="btn btn--ghost" onClick={onExit}>
-        Stop
-      </button>
     </section>
+  );
+}
+
+/** The close button and a bar of how many of the round's cards are done, in the game's colour. */
+function RoundHead({
+  session,
+  total,
+  game,
+  onExit,
+}: Pick<RoundViewProps, 'session' | 'total' | 'game' | 'onExit'>) {
+  // A re-ask repeats its card's key, so a wrong answer never moves the bar back.
+  const done = total - new Set(session.pending.map((item) => item.card.key)).size;
+  return (
+    <div class="round-head">
+      <button type="button" class="btn--close" onClick={onExit}>
+        <Icon name="x" />
+        <span class="visually-hidden">Stop</span>
+      </button>
+      <div
+        class="round-progress"
+        role="progressbar"
+        aria-label={`${done} of ${total} done`}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={done}
+      >
+        <span
+          class={`round-progress__fill round-progress__fill--${game}`}
+          style={{ transform: `scaleX(${done / total})` }}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -300,6 +334,7 @@ export function Round({
   const view = (
     <RoundView
       session={session}
+      total={live.length}
       dayKey={day.day}
       pool={pool}
       game={game}

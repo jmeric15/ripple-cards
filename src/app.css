@@ -261,6 +261,72 @@ main {
   gap: var(--space-4);
 }
 
+/* A round's header: the close button, then how far through the round's cards it is. */
+.round-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.btn--close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.btn--close .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.round-progress {
+  flex: 1;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-track);
+  overflow: hidden;
+}
+
+/* Scaled, not resized, so the bar grows on the compositor at 60fps. */
+.round-progress__fill {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  transition: transform var(--motion-slow) var(--motion-ease-out);
+}
+
+.round-progress__fill--choice {
+  background: var(--color-game-choice);
+}
+
+.round-progress__fill--typing {
+  background: var(--color-game-typing);
+}
+
+.round-progress__fill--matching {
+  background: var(--color-game-matching);
+}
+
+/* Coral is 2.96:1 on the light track; the ring's deeper coral reaches 3:1, as the arc does. */
+.round-progress__fill--flip {
+  background: var(--color-progress);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .round-progress__fill {
+    transition: none;
+  }
+}
+
 /* Today's rounds: one card-like row each, a badge in the game's colour, then the text and Start. */
 .round-list {
   list-style: none;
