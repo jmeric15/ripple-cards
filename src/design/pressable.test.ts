@@ -125,3 +125,9 @@ describe('button edges (plan step 2)', () => {
     expect(values(outside, '.btn--disabled', 'box-shadow').at(-1)).toBe('none');
   });
 });
+
+describe('stacked buttons in a card (plan step 2)', () => {
+  it('are spaced so one never sits on the edge of the one above', () => {
+    expect(values(outside, '.card > .btn + .btn', 'margin-top').at(-1)).toBe('var(--space-2)');
+  });
+});

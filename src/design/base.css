@@ -89,6 +89,11 @@ h3 {
   --btn-edge: var(--color-secondary-edge);
 }
 
+/* Stacked buttons in a card would otherwise sit on each other's edge. */
+.card > .btn + .btn {
+  margin-top: var(--space-2);
+}
+
 .btn--danger {
   background: var(--color-danger);
   color: var(--color-on-danger);
