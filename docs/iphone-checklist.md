@@ -42,6 +42,12 @@ mode (Settings → Display & Brightness).
       round 1".
 - [ ] Pip shows happy on a normal day and sleepy when nothing is due.
 
+## Buttons and icons
+
+- [ ] Tapping a button presses it in: its bottom edge disappears while your finger is down.
+- [ ] Icons are crisp in light and dark.
+- [ ] **Replace everything** (Backup → Restore) is red.
+
 ## A round
 
 - [ ] The round header and progress bar look right; the bar eases forward after an answer.
