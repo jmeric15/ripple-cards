@@ -1,5 +1,5 @@
 import type { StoredCard } from '../storage/db';
-import { AnswerPanel } from './AnswerPanel';
+import { AnswerPanel, type AnswerResult } from './AnswerPanel';
 
 interface ChoiceCardViewProps {
   card: StoredCard;
@@ -22,7 +22,6 @@ export function ChoiceCardView({
   onNext,
 }: ChoiceCardViewProps) {
   const done = picked !== undefined;
-  const right = picked === answer;
   return (
     <>
       <div class="card flip-card">
@@ -46,8 +45,7 @@ export function ChoiceCardView({
         </div>
       </div>
       <AnswerPanel
-        tone={done ? (right ? 'right' : 'wrong') : undefined}
-        status={right ? 'Correct!' : `Not quite — the answer is ${card.back}`}
+        result={done ? choiceResult(picked === answer, card.back) : undefined}
         onNext={onNext}
       >
         {card.example && <p>{card.example}</p>}
@@ -55,6 +53,11 @@ export function ChoiceCardView({
       </AnswerPanel>
     </>
   );
+}
+
+function choiceResult(right: boolean, back: string): AnswerResult {
+  if (right) return { tone: 'right', status: 'Correct!' };
+  return { tone: 'wrong', status: `Not quite — the answer is ${back}` };
 }
 
 function optionMark(i: number, answer: number, picked: number) {

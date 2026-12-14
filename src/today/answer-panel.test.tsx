@@ -190,8 +190,7 @@ describe('AnswerPanel itself (plan.md:14)', () => {
   const load = async () =>
     (await import(/* @vite-ignore */ `./${'AnswerPanel'}`)) as {
       AnswerPanel: (p: {
-        tone?: 'right' | 'wrong';
-        status?: string;
+        result?: { tone: 'right' | 'wrong'; status: string };
         onNext: () => void;
         children?: ComponentChildren;
       }) => VNode;
@@ -200,7 +199,7 @@ describe('AnswerPanel itself (plan.md:14)', () => {
   it('untoned: status empty, no body, no Next, children not shown', async () => {
     const { AnswerPanel } = await load();
     const markup = renderToString(
-      <AnswerPanel status="Correct!" onNext={() => {}}>
+      <AnswerPanel onNext={() => {}}>
         <p>hidden detail</p>
       </AnswerPanel>,
     );
@@ -217,7 +216,7 @@ describe('AnswerPanel itself (plan.md:14)', () => {
     const { AnswerPanel } = await load();
     const onNext = vi.fn();
     const el = (
-      <AnswerPanel tone={tone} status="Line" onNext={onNext}>
+      <AnswerPanel result={{ tone, status: 'Line' }} onNext={onNext}>
         <p>detail</p>
       </AnswerPanel>
     );

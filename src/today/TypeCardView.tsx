@@ -60,8 +60,13 @@ export function TypeCardView({ card, typed, onSubmit, onNext }: TypeCardViewProp
         </form>
       </div>
       <AnswerPanel
-        tone={typed && (typed.result === 'wrong' ? 'wrong' : 'right')}
-        status={typed ? STATUS[typed.result](card.back) : ''}
+        result={
+          typed && {
+            // A typo is accepted, so it reads as right: "Almost — the answer is …".
+            tone: typed.result === 'wrong' ? 'wrong' : 'right',
+            status: STATUS[typed.result](card.back),
+          }
+        }
         onNext={onNext}
       >
         {typed && typed.result !== 'right' && <p class="muted">You typed: {typed.text}</p>}
