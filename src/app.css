@@ -82,6 +82,7 @@ main {
    Settings. */
 .today,
 .stats,
+.import,
 .backup,
 .settings {
   display: flex;
@@ -91,10 +92,13 @@ main {
   margin: var(--space-5) 0;
 }
 
-/* Settings and Backup are a list and cards across the screen, not a centred column. */
+/* Settings, Backup, Import and Stats are lists and cards across the screen, not a centred column. */
+.stats,
+.import,
 .backup,
 .settings {
   align-items: stretch;
+  text-align: left;
 }
 
 /* A screen's own title, a step above the brand bar's so the two never read as one. */
@@ -189,16 +193,51 @@ main {
   }
 }
 
-.import {
+/* A card per job on Import, Stats and Backup: stacked, left-aligned, spaced by the gap alone. */
+.import-card,
+.stats-card,
+.backup-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  margin: 0;
   text-align: left;
 }
 
-.import-counts {
+.import-card > *,
+.stats-card > *,
+.backup-card > * {
+  margin: 0;
+}
+
+/* The fronts no longer in the file, folded behind one row the size of a tap target. */
+.import-missing summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
   list-style: none;
-  font-size: var(--text-lg);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.import-missing summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A chevron drawn from two borders: points down when closed, up when open. */
+.import-missing summary::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--space-1);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.import-missing[open] summary::after {
+  transform: rotate(-135deg);
 }
 
 /* The file input is read by VoiceOver through its visible label. */
@@ -707,29 +746,34 @@ main {
   color: var(--color-text-muted);
 }
 
-/* Stats: tiles, the 7-day forecast and the 12-week heatmap, all on the page background. */
+/* Stats: tiles, the 7-day forecast and the 12-week heatmap, on card surfaces. */
 .stat-tiles {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
 }
 
 .stat-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 6rem;
 }
 
 .stat-tile__value {
   font-size: var(--text-2xl);
   font-weight: 700;
+  /* "14 days" on one line: a two-tile card is about 113px a tile on a 320pt phone. */
+  white-space: nowrap;
 }
 
 .forecast {
   display: grid;
-  grid-template-columns: repeat(7, 2.5rem);
+  grid-template-columns: repeat(7, 1fr);
   gap: var(--space-1);
   list-style: none;
   margin: 0;
@@ -741,30 +785,39 @@ main {
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  height: 7rem;
+  height: 9rem;
   font-size: var(--text-sm);
 }
 
 .forecast__bar {
-  width: 1.25rem;
+  width: 60%;
+  min-width: 1.25rem;
   /* --share is the day's count over the busiest day's, set by the view. */
-  height: calc(var(--share) * 4.5rem);
+  height: calc(var(--share) * 6rem);
   background: var(--color-heat3);
   border-radius: 4px 4px 0 0;
 }
 
+/* Fills the card: one column per week (--weeks, set by the view), seven square cells each. */
 .heatmap {
   display: grid;
-  grid-template-rows: repeat(7, 0.875rem);
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  grid-template-rows: repeat(7, auto);
   grid-auto-flow: column;
-  grid-auto-columns: 0.875rem;
-  gap: 2px;
+  gap: 3px;
+}
+
+.heatmap .heat {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 4px;
 }
 
 .heat {
   display: inline-block;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1rem;
+  height: 1rem;
   border-radius: 2px;
 }
 
@@ -787,19 +840,6 @@ main {
   gap: 2px;
   margin: 0;
   font-size: var(--text-sm);
-}
-
-/* Backup: a card per job, its buttons full width, so Save and Restore read as the same shape. */
-.backup-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-  text-align: left;
-}
-
-.backup-card > * {
-  margin: 0;
 }
 
 /* An error inside a card: tinted, not a card within a card. */

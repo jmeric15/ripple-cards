@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { Persistence } from '../storage/cards';
 import { isInstalledApp } from '../pwa/isInstalledApp';
 import { FilePicker } from '../design/FilePicker';
+import { StatTile } from '../design/StatTile';
 import { archiveMissing, describeError, importFile, type ImportState } from './importActions';
 import type { ImportResult } from './runImport';
 
@@ -32,14 +33,21 @@ export function ImportView(props: ImportViewProps) {
       {state.status === 'idle' && <Picker {...props} />}
       {state.status === 'done' && <Report {...props} result={state.result} />}
       {state.status === 'error' && (
-        <div class="card" role="alert">
-          <p>{state.message}</p>
-          <button type="button" class="btn" onClick={props.onRetry}>
+        <section class="card import-card">
+          <p class="inline-alert" role="alert">
+            {state.message}
+          </p>
+          <button type="button" class="btn btn--block" onClick={props.onRetry}>
             Try again
           </button>
-        </div>
+        </section>
       )}
-      <button type="button" class="btn btn--ghost" disabled={props.busy} onClick={onDone}>
+      <button
+        type="button"
+        class="btn btn--ghost btn--block"
+        disabled={props.busy}
+        onClick={onDone}
+      >
         Done
       </button>
     </section>
@@ -48,7 +56,7 @@ export function ImportView(props: ImportViewProps) {
 
 function Picker({ installed, busy, onPick }: ImportViewProps) {
   return (
-    <>
+    <section class="card import-card">
       <p class="muted">
         A .csv, .tsv or .txt file with front and back columns; example, notes, tags and id are
         optional.
@@ -58,9 +66,10 @@ function Picker({ installed, busy, onPick }: ImportViewProps) {
         accept={ACCEPT}
         disabled={busy}
         onPick={onPick}
+        block
         inBrowserTab={!installed}
       />
-    </>
+    </section>
   );
 }
 
@@ -74,11 +83,13 @@ function Report({
   return (
     <>
       {summary ? (
-        <ul class="import-counts" role="status">
-          <li>Added: {summary.added}</li>
-          <li>Updated: {summary.updated}</li>
-          <li>Unchanged: {summary.unchanged}</li>
-        </ul>
+        <section class="card import-card">
+          <ul class="stat-tiles import-counts" role="status">
+            <StatTile value={String(summary.added)} label="Added" />
+            <StatTile value={String(summary.updated)} label="Updated" />
+            <StatTile value={String(summary.unchanged)} label="Unchanged" />
+          </ul>
+        </section>
       ) : (
         <p role="status">No cards found in this file.</p>
       )}
@@ -103,18 +114,22 @@ function Report({
         </ReportList>
       )}
       {summary && summary.missing.length > 0 && (
-        <div class="card">
+        <div class="card import-card">
           <h3>Not in this file</h3>
-          <ul>
-            {summary.missing.map((card) => (
-              <li key={card.key}>{card.front}</li>
-            ))}
-          </ul>
+          {/* Collapsed: a whole old deck would otherwise push Archive far down the page. */}
+          <details class="import-missing">
+            <summary>Show {plural(summary.missing.length, 'card')}</summary>
+            <ul>
+              {summary.missing.map((card) => (
+                <li key={card.key}>{card.front}</li>
+              ))}
+            </ul>
+          </details>
           <p class="muted">
             Fixed a typo on the front? The corrected card is new; archive the old one here.
           </p>
           {archivedCount === undefined ? (
-            <button type="button" class="btn btn--secondary" onClick={onArchive}>
+            <button type="button" class="btn btn--secondary btn--block" onClick={onArchive}>
               Archive these {plural(summary.missing.length, 'card')}
             </button>
           ) : (
@@ -128,7 +143,7 @@ function Report({
 
 function ReportList({ title, children }: { title: string; children: string[] }) {
   return (
-    <div class="card">
+    <div class="card import-card">
       <h3>{title}</h3>
       <ul>
         {children.map((line) => (
