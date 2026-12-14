@@ -69,7 +69,10 @@ describe('RoundView', () => {
   it('a flip card reveals, then answers with the user verdict', () => {
     const [onReveal, onAnswer] = [vi.fn(), vi.fn()];
     click({ pool: POOL4.slice(0, 3), onReveal }, /Show answer/);
-    click({ pool: POOL4.slice(0, 3), step: { revealed: true, shownAt: NOW }, onAnswer }, /Knew/);
+    click(
+      { pool: POOL4.slice(0, 3), step: { revealed: true, shownAt: NOW, revealedAt: 0 }, onAnswer },
+      /Knew/,
+    );
     expect([onReveal.mock.calls.length, onAnswer.mock.calls]).toEqual([1, [['right']]]);
   });
 

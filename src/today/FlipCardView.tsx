@@ -9,7 +9,10 @@ interface FlipCardViewProps {
 }
 
 /** The face turned away: out of reach for taps, focus and VoiceOver. */
-const away = (turned: boolean) => ({ inert: turned, 'aria-hidden': turned ? 'true' : undefined });
+const away = (turned: boolean) => ({
+  inert: turned,
+  'aria-hidden': turned ? ('true' as const) : undefined,
+});
 
 /**
  * A flip card that turns over to show its back, then the user's own verdict on whether they knew
