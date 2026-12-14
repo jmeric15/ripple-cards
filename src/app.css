@@ -91,6 +91,21 @@ main {
   margin: var(--space-5) 0;
 }
 
+/* Settings and Backup are lists and cards across the screen, not a centred column. */
+.backup,
+.settings {
+  align-items: stretch;
+}
+
+/* A screen's own title, a step above the brand bar's so the two never read as one. */
+.screen-title {
+  align-self: stretch;
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  text-align: left;
+}
+
 .today-count {
   color: var(--color-text-muted);
   margin: 0;
@@ -774,20 +789,35 @@ main {
   font-size: var(--text-sm);
 }
 
-.settings-field {
+/* A grouped list, like iOS Settings: one card, rows split by dividers, the control on the right. */
+.settings-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.settings-row {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: 44px; /* Apple's minimum tap target */
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
 }
 
-.settings-field select {
-  min-height: 44px;
-  padding: 0 var(--space-2);
-  font: inherit;
+.settings-row + .settings-row {
+  border-top: 1px solid var(--color-divider);
 }
 
-.settings-field input {
-  width: 24px;
-  height: 24px;
+.settings-row__text {
+  font-weight: 700;
+}
+
+.settings-row__hint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
 }
