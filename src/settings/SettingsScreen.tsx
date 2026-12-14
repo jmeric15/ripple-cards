@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { Icon } from '../design/Icon';
 import { NEW_PER_DAY_MAX } from '../schedule/queue';
 import { readSettings, saveSettings, type Settings } from './settings';
 
@@ -46,6 +47,7 @@ export function SettingsView({ settings, onChange, onBack }: SettingsViewProps) 
       </label>
       <p class="muted">Off: cafe counts as café.</p>
       <button type="button" class="btn btn--ghost" onClick={onBack}>
+        <Icon name="arrow-left" />
         Back
       </button>
     </section>

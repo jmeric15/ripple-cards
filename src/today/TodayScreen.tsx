@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Pip } from '../design/Pip';
 import { ProgressRing } from '../design/ProgressRing';
 import { Confetti } from '../design/Confetti';
+import { Icon } from '../design/Icon';
 import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { ImportScreen, plural } from '../import/ImportScreen';
@@ -88,6 +89,7 @@ function TodayContent(props: TodayViewProps) {
         <div class="card" role="note">
           <p>{`No backup in ${BACKUP_REMINDER_DAYS} days. iOS can clear app data, so save a copy.`}</p>
           <button type="button" class="btn" onClick={onBackup}>
+            <Icon name="floppy-disk" />
             Back up now
           </button>
         </div>
@@ -96,22 +98,27 @@ function TodayContent(props: TodayViewProps) {
       {active > 0 && (
         <>
           <button type="button" class="btn btn--secondary" onClick={onStats}>
+            <Icon name="chart-bar" />
             Stats
           </button>
           <button type="button" class="btn btn--secondary" onClick={onBackup}>
+            <Icon name="floppy-disk" />
             Backup
           </button>
         </>
       )}
       {active === 0 && (
         <button type="button" class="btn btn--secondary" onClick={onBackup}>
+          <Icon name="floppy-disk" />
           Restore a backup
         </button>
       )}
       <button type="button" class="btn btn--secondary" onClick={onImport}>
+        <Icon name="upload-simple" />
         Import cards
       </button>
       <button type="button" class="btn btn--ghost" onClick={onSettings}>
+        <Icon name="gear-six" />
         Settings
       </button>
     </section>

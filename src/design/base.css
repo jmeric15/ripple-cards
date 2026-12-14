@@ -210,3 +210,10 @@ h3 {
     display: none;
   }
 }
+
+/* Sized to the text beside it; inside a .btn, the gap spaces it from the label. */
+.icon {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
