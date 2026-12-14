@@ -37,7 +37,7 @@ const DAYS = [
   rec('2026-03-09', ['right', 'right']),
   rec('2026-03-10', ['right', 'slow', 'wrong', 'typo']),
 ];
-const READY: StatsState = { status: 'ready', days: DAYS, todayKey: '2026-03-10' };
+const READY: StatsState = { status: 'ready', days: DAYS, log: [], todayKey: '2026-03-10' };
 
 type Props = Parameters<typeof StatsView>[0];
 const props = (state: StatsState | undefined, overrides: Partial<Props> = {}): Props => ({

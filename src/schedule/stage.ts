@@ -13,10 +13,13 @@ export type Stage = 'new' | 'learning' | 'learnt';
 const intervalAtLeast = (schedule: Schedule, days: number) =>
   schedule.due - schedule.lastReview >= days * DAY_MS;
 
+/** An answer at `from` that set the card due at `due` left it learnt: a gap of MATURE_DAYS or more. */
+export const learntGap = (from: number, due: number): boolean => due - from >= MATURE_DAYS * DAY_MS;
+
 /** The card's stage, from the interval its last answer gave it. */
 export function cardStage({ schedule }: StoredCard): Stage {
   if (!schedule) return 'new';
-  return intervalAtLeast(schedule, MATURE_DAYS) ? 'learnt' : 'learning';
+  return learntGap(schedule.lastReview, schedule.due) ? 'learnt' : 'learning';
 }
 
 /**

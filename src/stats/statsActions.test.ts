@@ -42,6 +42,7 @@ describe('loadStats', () => {
       status: 'ready',
       todayKey: '2026-03-10',
       days: [rec('2025-12-22'), rec('2026-03-10')],
+      log: [],
     });
   });
 

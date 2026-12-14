@@ -1,6 +1,6 @@
 import { addDays, nextLocalMidnight } from '../schedule/day';
-import { cardStage, type Stage } from '../schedule/stage';
-import type { DayRecord, StoredCard } from '../storage/db';
+import { cardStage, learntGap, type Stage } from '../schedule/stage';
+import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
 
 // The forecast and heatmap grids in app.css are laid out for these two counts.
 export const FORECAST_DAYS = 7;
@@ -8,6 +8,8 @@ export const ACCURACY_DAYS = 30;
 /** The heatmap shows this week plus the ones before it, to this many in all. */
 export const HEATMAP_WEEKS = 12;
 const HEAT_LEVELS = 3;
+/** The words-learnt chart: the end of each day from 30 days ago to today. */
+export const LEARNT_POINTS = 31;
 
 /** How many active cards are new, learning or learnt (see cardStage). */
 export function cardStates(cards: StoredCard[]): Record<Stage, number> {
@@ -30,6 +32,33 @@ export function forecast(cards: StoredCard[], now: number): number[] {
     if (day >= 0) counts[day]++;
   }
   return counts;
+}
+
+/**
+ * How many of today's active cards were learnt at the end of each day from LEARNT_POINTS − 1 days
+ * ago to today, oldest first, rebuilt from the review log: a card's state on a day is its newest
+ * answer (by time) logged on or before it. Answers without `due` (before milestone 3) never count,
+ * nor do answers dated after today.
+ */
+export function learntByDay(log: ReviewEntry[], cards: StoredCard[], todayKey: string) {
+  const active = new Set(cards.filter((card) => !card.archived).map((card) => card.key));
+  const byKey = new Map<string, ReviewEntry[]>();
+  for (const entry of log) {
+    if (!active.has(entry.cardKey) || entry.day > todayKey) continue;
+    const entries = byKey.get(entry.cardKey);
+    if (entries) entries.push(entry);
+    else byKey.set(entry.cardKey, [entry]);
+  }
+  // Newest first, so each day takes the first entry it reaches.
+  const histories = [...byKey.values()].map((entries) => entries.sort((a, b) => b.at - a.at));
+  const learntOn = (day: string, entries: ReviewEntry[]) => {
+    const latest = entries.find((entry) => entry.day <= day);
+    return latest?.due !== undefined && learntGap(latest.at, latest.due);
+  };
+  return Array.from({ length: LEARNT_POINTS }, (_, i) => {
+    const day = addDays(todayKey, i + 1 - LEARNT_POINTS);
+    return { day, learnt: histories.filter((entries) => learntOn(day, entries)).length };
+  });
 }
 
 const inWindow = (days: DayRecord[], first: string, last: string) =>

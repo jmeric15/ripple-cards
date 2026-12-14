@@ -939,6 +939,32 @@ main {
   border-radius: 4px 4px 0 0;
 }
 
+/* One column per day (--points, set by the view), bars rising from a baseline. Static. */
+.learnt-chart {
+  display: grid;
+  grid-template-columns: repeat(var(--points), minmax(0, 1fr));
+  grid-template-rows: 100%;
+  align-items: end;
+  gap: 2px;
+  height: 6rem;
+  border-bottom: 2px solid var(--color-border);
+}
+
+.learnt-chart__bar {
+  width: 100%;
+  /* --share is the day's count over the highest, set by the view. */
+  height: calc(var(--share) * 100%);
+  background: var(--color-success);
+  border-radius: 4px 4px 0 0;
+}
+
+.learnt-chart__axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
 /* Fills the card: one column per week (--weeks, set by the view), seven square cells each. */
 .heatmap {
   display: grid;

@@ -31,7 +31,7 @@ it.each([
 
 describe('screen focus targets', () => {
   const idle = { status: 'idle' };
-  const stats: StatsState = { status: 'ready', todayKey: '2026-12-13', days: [] };
+  const stats: StatsState = { status: 'ready', todayKey: '2026-12-13', days: [], log: [] };
   const settings = { newPerDay: 10, accentsMustMatch: false };
   const round = { pending: [{ card: CARD, reask: false }] };
   // plan.md:19-20, 76-77 the existing h2 on Import, Backup and Settings; a round's "N left"
