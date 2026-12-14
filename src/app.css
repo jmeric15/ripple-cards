@@ -161,14 +161,69 @@ main {
 }
 
 .flip-card__answer {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
+  font-weight: 800;
 }
 
-.flip-card__actions {
+/* A flip card turns over to its back: two faces share one grid cell, so the card is as tall as
+   the taller face and nothing below moves while it turns. */
+.flip {
+  width: 100%;
+  perspective: 1000px;
+}
+
+.flip__inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform var(--motion-flip) var(--motion-ease-out);
+}
+
+.flip__inner--revealed {
+  transform: rotateY(180deg);
+}
+
+.flip__face {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  justify-content: center;
+  backface-visibility: hidden;
+}
+
+/* Both faces carry a 3D transform: WebKit can let an untransformed face bleed through mid-turn. */
+.flip__face--front {
+  transform: rotateY(0deg);
+}
+
+.flip__face--back {
+  transform: rotateY(180deg);
+}
+
+.flip__face p {
+  margin: 0;
+}
+
+.flip-card__asked {
+  font-size: var(--text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip__inner {
+    transition: none;
+  }
+}
+
+/* A game's own buttons, pinned to the bottom of the stage where Next sits in the other games. A
+   pair that can't fit side by side wraps to one per line, so a 20px label never breaks. */
+.round-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--space-3);
+  width: 100%;
+  margin-top: auto;
+}
+
+.round-actions > .btn {
+  flex: 1 1 auto;
 }
 
 /* Multiple choice: options stacked full width; after a pick, the right one and a wrong pick are

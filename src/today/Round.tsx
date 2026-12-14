@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { useFocusOnChange } from '../design/focus';
+import { motion } from '../design/tokens';
 import { Icon } from '../design/Icon';
 import { Pip } from '../design/Pip';
 import type { Outcome } from '../schedule/scheduler';
@@ -66,6 +67,18 @@ export interface Step {
   shownAt: number;
   pick?: { index: number; at: number };
   typed?: TypedAnswer;
+  /** When a flip card was turned over, so a grade can wait for the turn to end. */
+  revealedAt?: number;
+}
+
+const FLIP_MS = parseInt(motion.flip, 10);
+
+/**
+ * Whether a flip card has finished turning, so it can be graded. A second tap on Show answer lands
+ * where the grades appear: until the turn ends it would grade a card whose answer wasn't read.
+ */
+export function gradeReady(step: Step, now: number): boolean {
+  return step.revealedAt !== undefined && now - step.revealedAt >= FLIP_MS;
 }
 
 const freshStep = (): Step => ({ revealed: false, shownAt: Date.now() });
@@ -234,7 +247,7 @@ export function RoundView({
             card={head.card}
             revealed={step.revealed}
             onReveal={onReveal}
-            onAnswer={onAnswer}
+            onAnswer={(outcome) => gradeReady(step, Date.now()) && onAnswer(outcome)}
           />
         )}
       </div>
@@ -355,7 +368,7 @@ export function Round({
       game={game}
       step={step}
       error={error}
-      onReveal={() => setStep({ ...step, revealed: true })}
+      onReveal={() => setStep({ ...step, revealed: true, revealedAt: Date.now() })}
       onPick={(index) => setStep({ ...step, pick: step.pick ?? { index, at: Date.now() } })}
       onSubmit={(text) => {
         const head = session.pending[0];

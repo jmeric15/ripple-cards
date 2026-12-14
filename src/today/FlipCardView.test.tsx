@@ -43,14 +43,16 @@ const click = (overrides: Partial<Props>, label: RegExp) => {
   if (!button) throw new Error(`no button labelled ${label}`);
   button.props.onClick?.();
 };
-const BACK = ['cat', 'El gato duerme.', 'masculine noun', 'Knew it', "Didn't know"];
+const GRADES = ['Knew it', "Didn't know"];
+const BACK = ['cat', 'El gato duerme.', 'masculine noun', ...GRADES];
 
 describe('FlipCardView', () => {
-  // plan Step 4: "the front and 'Show answer'"; the back and the answer buttons only once revealed
-  it('shows the front and Show answer before reveal, and nothing of the back', () => {
+  // plan Step 4: "the front and 'Show answer'"; the answer buttons only once revealed. M2 PR 11:
+  // the back is rendered before reveal, turned away (flip-faces.test.tsx checks it's hidden).
+  it('shows the front and Show answer before reveal, and no answer buttons', () => {
     const html = shown({ revealed: false });
     expect([html.includes('gato'), html.includes('Show answer')]).toEqual([true, true]);
-    expect(BACK.filter((s) => html.includes(s))).toEqual([]);
+    expect(GRADES.filter((s) => html.includes(s))).toEqual([]);
   });
 
   // plan Step 4: "once revealed, the back plus example and notes (when present) and two buttons"

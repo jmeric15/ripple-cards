@@ -125,6 +125,8 @@ export const motion = {
   fast: '120ms',
   base: '240ms',
   slow: '600ms',
+  // A flip card turning over: slow enough to read as a card, quick enough not to wait on.
+  flip: '400ms',
   // The day-complete confetti's fall.
   celebrate: '1600ms',
   // A slight overshoot: the "playful" in warm & playful.
