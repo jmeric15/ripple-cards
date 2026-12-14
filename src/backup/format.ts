@@ -12,7 +12,7 @@ export const BACKUP_VERSION = 2;
 /** Everything Ripple stores, each record exactly as stored; the log in the order it was added. */
 export interface Backup {
   format: typeof BACKUP_FORMAT;
-  version: typeof BACKUP_VERSION;
+  version: number; // BACKUP_VERSION when written; a parsed file may be any version up to it
   exportedAt: number; // epoch ms
   cards: StoredCard[];
   days: DayRecord[];

@@ -80,7 +80,7 @@ another row that day. Each row says whether it reviews or brings in new words, a
   typed answer counts as known.
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once: a match as
-  known but hard, as for multiple choice; a missed card comes back at the end as a flip card. The last card on a board that still counts could be found
+  known but hard, as for multiple choice; a missed card comes back at the end as a flip card, where "Knew it" counts as known. The last card on a board that still counts could be found
   by elimination, so it is asked as a flip card instead. A new-words round of fewer than 4 cards plays multiple choice (or flip cards) instead.
 
 Answers set each card's next review date; only the first answer of the day counts. A missed card is asked once

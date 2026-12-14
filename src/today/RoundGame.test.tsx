@@ -7,8 +7,8 @@ import { roundAt } from './rounds';
 import type { Session } from './session';
 import { buttons, text } from './testVnodes';
 
-// Sources: plan.md Step 3 (RoundView picks the game by the pool; Step = { revealed, shownAt,
-// pick?: { index, at } }; Next answers choiceOutcome(pick.index === answer, pick.at − shownAt);
+// Sources: plan.md Step 3 (RoundView picks the game by the pool; Step = { revealed,
+// pick?: { index } }; Next answers choiceOutcome(pick.index === answer) (M3 PR 2);
 // seed `${day.day}|${head.card.key}`; a save error keeps the step; roundAt's pool is the whole
 // active deck); request.md "with fewer [than 4 cards], the round falls back to a flip card".
 
