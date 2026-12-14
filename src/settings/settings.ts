@@ -7,15 +7,18 @@ export interface Settings {
   newPerDay: number;
   /** When true, a missing or extra accent in a typed answer counts as a slip, not a match. */
   accentsMustMatch: boolean;
+  /** When true, short tones play with each answer's result; off by default. */
+  sound: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   newPerDay: NEW_PER_DAY_DEFAULT,
   accentsMustMatch: false,
+  sound: false,
 };
 
 // One JSON object in localStorage rather than an IndexedDB store: a database version can only go
-// up, and two preferences don't justify a migration.
+// up, and a few preferences don't justify a migration.
 const KEY = 'ripple.settings';
 
 // buildDailyQueue throws outside this range, so a bad stored value must not reach it.
@@ -31,11 +34,12 @@ export function readSettings(store?: KeyValueStore): Settings {
     return DEFAULT_SETTINGS; // unreadable storage or corrupt JSON
   }
   if (typeof stored !== 'object' || stored === null) return DEFAULT_SETTINGS;
-  const { newPerDay, accentsMustMatch } = stored as Record<string, unknown>;
+  const { newPerDay, accentsMustMatch, sound } = stored as Record<string, unknown>;
   return {
     newPerDay: isCap(newPerDay) ? newPerDay : DEFAULT_SETTINGS.newPerDay,
     accentsMustMatch:
       typeof accentsMustMatch === 'boolean' ? accentsMustMatch : DEFAULT_SETTINGS.accentsMustMatch,
+    sound: typeof sound === 'boolean' ? sound : DEFAULT_SETTINGS.sound,
   };
 }
 

@@ -21,7 +21,11 @@ const HINT_ACCENTS = 'Off: cafe counts as café.';
 const attr = (el: { props: unknown }, name: string) => (el.props as Record<string, unknown>)[name];
 const render = (newPerDay = 10, accentsMustMatch = false) => {
   const [onChange, onBack] = [vi.fn(), vi.fn()];
-  const tree = SettingsView({ settings: { newPerDay, accentsMustMatch }, onChange, onBack });
+  const tree = SettingsView({
+    settings: { newPerDay, accentsMustMatch, sound: false },
+    onChange,
+    onBack,
+  });
   return { tree, all: elements(tree), onChange, onBack };
 };
 const byId = (all: ElementNode[], id: unknown) => all.find((el) => attr(el, 'id') === id);
@@ -34,7 +38,7 @@ describe('Settings as a grouped list', () => {
     const [list] = byClass(tree, 'settings-list');
     expect(list?.type).toBe('ul');
     const rows = byClass(tree, 'settings-row');
-    expect(rows.map((r) => r.type)).toEqual(['li', 'li']);
+    expect(rows.map((r) => r.type)).toEqual(['li', 'li', 'li']);
     expect(all.some((el) => el.type === 'select' || el.type === 'input')).toBe(false);
     expect(text(rows[0])).toContain('New cards per day');
     expect(text(rows[0])).toContain(HINT_NEW);
@@ -72,11 +76,11 @@ describe('Settings as a grouped list', () => {
     const tap = (pick: (b: ElementNode) => boolean) => buttons(tree).find(pick)?.props.onClick?.();
     tap((b) => attr(b, 'aria-label') === 'Increase');
     tap((b) => attr(b, 'aria-label') === 'Decrease');
-    tap((b) => attr(b, 'role') === 'switch');
+    tap((b) => attr(b, 'aria-labelledby') === 'accents-label');
     expect(onChange.mock.calls).toEqual([
-      [{ newPerDay: 11, accentsMustMatch: false }],
-      [{ newPerDay: 9, accentsMustMatch: false }],
-      [{ newPerDay: 10, accentsMustMatch: true }],
+      [{ newPerDay: 11, accentsMustMatch: false, sound: false }],
+      [{ newPerDay: 9, accentsMustMatch: false, sound: false }],
+      [{ newPerDay: 10, accentsMustMatch: true, sound: false }],
     ]);
     const back = buttons(tree).find((b) => text(b).trim() === 'Back')!;
     expect(classes(back)).toEqual(expect.arrayContaining(['btn', 'btn--ghost', 'btn--block']));
@@ -94,7 +98,7 @@ describe('screen titles', () => {
       () =>
         renderToString(
           SettingsView({
-            settings: { newPerDay: 10, accentsMustMatch: false },
+            settings: { newPerDay: 10, accentsMustMatch: false, sound: false },
             onChange: () => {},
             onBack: () => {},
           }),
