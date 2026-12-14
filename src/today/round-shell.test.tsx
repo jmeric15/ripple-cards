@@ -45,6 +45,7 @@ const props = (overrides: Extra): Props =>
     onPick: () => {},
     onSubmit: () => {},
     onAnswer: () => {},
+    onGrade: () => {},
     onExit: () => {},
     ...overrides,
   }) as Props;

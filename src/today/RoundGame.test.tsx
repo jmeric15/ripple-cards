@@ -42,7 +42,7 @@ const props = (overrides: Partial<Props>): Props => ({
     started: { at: 0, cards: 0 },
   },
   ...{ step: { revealed: false, shownAt: NOW }, onReveal: () => {}, onPick: () => {} },
-  ...{ onSubmit: () => {}, onAnswer: () => {}, onExit: () => {}, ...overrides },
+  ...{ onSubmit: () => {}, onAnswer: () => {}, onGrade: () => {}, onExit: () => {}, ...overrides },
 });
 const html = (o: Partial<Props>) => renderToString(<RoundView {...props(o)} />);
 
@@ -69,20 +69,24 @@ describe('RoundView', () => {
 
   // plan Step 3: the flip game still reveals and answers as before
   it('a flip card reveals, then answers with the user verdict', () => {
-    const [onReveal, onAnswer] = [vi.fn(), vi.fn()];
+    const [onReveal, onGrade] = [vi.fn(), vi.fn()];
     click({ pool: POOL4.slice(0, 3), onReveal }, /Show answer/);
     click(
-      { pool: POOL4.slice(0, 3), step: { revealed: true, shownAt: NOW, revealedAt: 0 }, onAnswer },
+      { pool: POOL4.slice(0, 3), step: { revealed: true, shownAt: NOW, revealedAt: 0 }, onGrade },
       /Knew/,
     );
-    expect([onReveal.mock.calls.length, onAnswer.mock.calls]).toEqual([1, [['right']]]);
+    expect([onReveal.mock.calls.length, onGrade.mock.calls]).toEqual([1, [['right']]]);
   });
 
   // plan Step 3: an option passes its index up; Round stores { index, at }
-  it('an option calls onPick with its index', () => {
+  // PR 17: onPick also says whether the option is the card's back, for the answer's tone.
+  it('an option calls onPick with its index and whether it is the answer', () => {
     const onPick = vi.fn();
-    options({ onPick })[2].props.onClick?.();
-    expect(onPick.mock.calls).toEqual([[2]]);
+    const shown = options({ onPick });
+    shown.forEach((option) => option.props.onClick?.());
+    const right = shown.map((option) => text(option).includes('back-a'));
+    expect(onPick.mock.calls).toEqual(right.map((isAnswer, i) => [i, isAnswer]));
+    expect(right.filter(Boolean)).toHaveLength(1);
   });
 
   // plan Step 3: "on Next it answers choiceOutcome(pick.index === answer, pick.at − shownAt)";
