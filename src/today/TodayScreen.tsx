@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Pip } from '../design/Pip';
 import { ProgressRing } from '../design/ProgressRing';
 import { Confetti } from '../design/Confetti';
-import { Icon } from '../design/Icon';
+import { Icon, type IconName } from '../design/Icon';
 import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { ImportScreen, plural } from '../import/ImportScreen';
@@ -131,32 +131,34 @@ function ReadyDay(props: ReadyDayProps) {
           </div>
         )}
         <p class="today-count">{plural(active, 'card')}</p>
-        {active > 0 && (
-          <>
-            <button type="button" class="btn btn--secondary" onClick={onStats}>
-              <Icon name="chart-bar" />
-              Stats
-            </button>
-            <button type="button" class="btn btn--secondary" onClick={onBackup}>
+        <div class="today-nav">
+          {active > 0 && (
+            <>
+              <button type="button" class="btn btn--secondary btn--tile" onClick={onStats}>
+                <Icon name="chart-bar" />
+                Stats
+              </button>
+              <button type="button" class="btn btn--secondary btn--tile" onClick={onBackup}>
+                <Icon name="floppy-disk" />
+                Backup
+              </button>
+            </>
+          )}
+          {active === 0 && (
+            <button type="button" class="btn btn--secondary btn--tile" onClick={onBackup}>
               <Icon name="floppy-disk" />
-              Backup
+              Restore a backup
             </button>
-          </>
-        )}
-        {active === 0 && (
-          <button type="button" class="btn btn--secondary" onClick={onBackup}>
-            <Icon name="floppy-disk" />
-            Restore a backup
+          )}
+          <button type="button" class="btn btn--secondary btn--tile" onClick={onImport}>
+            <Icon name="upload-simple" />
+            Import cards
           </button>
-        )}
-        <button type="button" class="btn btn--secondary" onClick={onImport}>
-          <Icon name="upload-simple" />
-          Import cards
-        </button>
-        <button type="button" class="btn btn--ghost" onClick={onSettings}>
-          <Icon name="gear-six" />
-          Settings
-        </button>
+          <button type="button" class="btn btn--ghost btn--tile" onClick={onSettings}>
+            <Icon name="gear-six" />
+            Settings
+          </button>
+        </div>
       </section>
     </div>
   );
@@ -167,6 +169,13 @@ const GAME_NAMES: Record<Game, string> = {
   flip: 'Flip cards',
   typing: 'Typing',
   matching: 'Matching pairs',
+};
+
+const GAME_ICONS: Record<Game, IconName> = {
+  choice: 'list-checks',
+  flip: 'cards',
+  typing: 'keyboard',
+  matching: 'link-simple',
 };
 
 interface TodayBodyProps {
@@ -208,31 +217,39 @@ function TodayBody(props: TodayBodyProps) {
   const complete = day !== undefined && roundsComplete(day, cards);
   return (
     <>
-      <Pip pose={complete ? 'cheering' : 'happy'} size={96} animate={complete && celebrate} />
       {complete && <h2>Day complete!</h2>}
-      <ProgressRing value={done / total} size={120} stroke={12} label={`${done} of ${total}`} />
+      <div class="today-hero">
+        <Pip pose={complete ? 'cheering' : 'happy'} size={96} animate={complete && celebrate} />
+        <ProgressRing value={done / total} size={120} stroke={12} label={`${done} of ${total}`} />
+      </div>
       <Streak days={streak} />
-      <ul class="checklist">
+      <ul class="round-list">
         {rounds.map((round, index) => {
           const name = `Round ${index + 1}`;
+          const meta = round.complete
+            ? `done · ${GAME_NAMES[round.game]}`
+            : `${round.total - round.done} left · ${GAME_NAMES[round.game]}`;
           return (
-            <li key={name} class="checklist__item">
-              {round.complete ? (
-                <>
-                  <span aria-hidden="true">✓</span> {`${name} — done · ${GAME_NAMES[round.game]}`}
-                </>
-              ) : (
-                <>
-                  {`${name} — ${round.total - round.done} left · ${GAME_NAMES[round.game]}`}
-                  <button
-                    type="button"
-                    class="btn"
-                    aria-label={`Start round ${index + 1}`}
-                    onClick={() => onStart(index)}
-                  >
-                    Start
-                  </button>
-                </>
+            <li key={name} class="round-row">
+              <span class={`round-row__badge round-row__badge--${round.game}`} aria-hidden="true">
+                {round.complete ? '✓' : <Icon name={GAME_ICONS[round.game]} />}
+              </span>
+              {/* Two lines on screen; the hidden dash keeps "Round 1 — 5 left · …" as one phrase
+                  for VoiceOver. */}
+              <span class="round-row__text">
+                <span class="round-row__name">{name}</span>
+                <span class="visually-hidden"> — </span>
+                <span class="round-row__meta">{meta}</span>
+              </span>
+              {!round.complete && (
+                <button
+                  type="button"
+                  class="btn btn--compact"
+                  aria-label={`Start round ${index + 1}`}
+                  onClick={() => onStart(index)}
+                >
+                  Start
+                </button>
               )}
             </li>
           );

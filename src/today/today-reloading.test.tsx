@@ -67,8 +67,9 @@ describe('TodayView reloading with the previous day (plan Step 1)', () => {
     expect(body).toBeDefined();
     expect(body?.tag).toMatch(INERT);
     expect(body?.tag).toMatch(BUSY);
-    expect(body?.inner).toContain('Round 1 —');
-    expect(body?.inner).toContain('Round 2 —');
+    const text = (body?.inner ?? '').replace(/<[^>]+>/g, '');
+    expect(text).toContain('Round 1 —');
+    expect(text).toContain('Round 2 —');
   });
 
   it('puts every Start button inside the inert wrapper', () => {
@@ -82,7 +83,8 @@ describe('TodayView reloading with the previous day (plan Step 1)', () => {
 
   it('keeps the hidden "Today" h2 first and outside the wrapper', () => {
     expect(page).toMatch(HIDDEN_TODAY);
-    expect(body?.inner ?? '').not.toContain('visually-hidden');
+    // The rows' hidden dash is visually-hidden too; what must stay outside is the Today heading.
+    expect(body?.inner ?? '').not.toMatch(/<h2 class="visually-hidden"/);
   });
 
   // plan line 13: "backupDue is computed from the day on screen" so the card doesn't pop in late
@@ -107,7 +109,7 @@ describe('TodayView with a ready state (plan Step 1)', () => {
 describe('TodayView with neither state nor previous (plan Step 1, Step 2)', () => {
   it('shows no list, only an empty role=status paragraph', () => {
     const page = render({});
-    expect(page).not.toContain('class="checklist"');
+    expect(page).not.toContain('class="round-list"');
     expect(count(page, START)).toBe(0);
     expect(page).toMatch(/<p\b[^>]*role="status"[^>]*>\s*<\/p>/);
     expect(page).not.toContain('Loading…');

@@ -55,6 +55,23 @@ h3 {
   transition: transform var(--motion-fast) var(--motion-ease-out);
 }
 
+/* A row's action: the same press and 20px label, with less side padding so the row's text keeps
+   the room. */
+.btn--compact {
+  flex: none;
+  padding: var(--space-2) var(--space-4);
+}
+
+/* A grid tile: icon above its label, which may wrap on a narrow phone. */
+.btn--tile {
+  flex-direction: column;
+  min-height: 72px;
+  padding: var(--space-3) var(--space-2);
+  text-align: center;
+  /* A pill this tall reads as an oval; tiles take the card corner instead. */
+  border-radius: var(--radius-lg);
+}
+
 /* Pushed in: the face drops onto its edge at once. Under Reduce Motion the edge still goes. */
 .btn:active {
   transform: translateY(4px);

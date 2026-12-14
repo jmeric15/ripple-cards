@@ -6,6 +6,13 @@ const CORAL = '#f0563f';
 const TEAL = '#0e9488';
 const GOLD = '#ffc233';
 const WHITE = '#ffffff';
+// Game badges on Today: one colour per game, the same in both themes (white icons, 3:1 or more).
+const GAMES = {
+  gameChoice: '#2f80ed',
+  gameTyping: '#8b5cf6',
+  gameMatching: TEAL,
+  gameFlip: CORAL,
+} as const;
 // The darker ledge under a button, so it reads as a key you can press.
 const CORAL_EDGE = '#c8432f';
 const TEAL_EDGE = '#0a6e65';
@@ -53,6 +60,7 @@ export const palette = {
     heat2: '#22887b',
     heat3: '#125a52',
     ...PIP,
+    ...GAMES,
   },
   // Designed, not inverted: a lighter surface and a divider edge show depth; shadows are black,
   // so nothing glows.
@@ -86,6 +94,7 @@ export const palette = {
     heat2: '#3fb3a4',
     heat3: '#86e3d6',
     ...PIP,
+    ...GAMES,
   },
 } as const;
 
