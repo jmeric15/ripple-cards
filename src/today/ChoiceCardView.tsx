@@ -1,4 +1,5 @@
 import type { StoredCard } from '../storage/db';
+import { AnswerPanel } from './AnswerPanel';
 
 interface ChoiceCardViewProps {
   card: StoredCard;
@@ -11,7 +12,7 @@ interface ChoiceCardViewProps {
   onNext: () => void;
 }
 
-/** A multiple-choice card: the front and its options, then feedback on the pick and Next. */
+/** A multiple-choice card: the front and its options, then the result panel with Next. */
 export function ChoiceCardView({
   card,
   options,
@@ -21,47 +22,38 @@ export function ChoiceCardView({
   onNext,
 }: ChoiceCardViewProps) {
   const done = picked !== undefined;
+  const right = picked === answer;
   return (
-    <div class="card flip-card">
-      <p class="flip-card__front" data-focus="question" tabIndex={-1}>
-        {card.front}
-      </p>
-      <div class="choice" role="group" aria-label={card.front}>
-        {options.map((option, i) => (
-          <button
-            key={option}
-            type="button"
-            class={`choice__option${done ? optionMark(i, answer, picked) : ''}`}
-            disabled={done}
-            onClick={() => onPick(i)}
-          >
-            {option}
-            {done && i === answer && <Mark icon="✓" text="correct answer" />}
-            {done && i === picked && i !== answer && <Mark icon="✗" text="your answer" />}
-          </button>
-        ))}
-      </div>
-      {/* Always present, so iOS announces the line when it fills in. */}
-      <p id="answer-status" role="status">
-        {done && (picked === answer ? 'Correct!' : `Not quite — the answer is ${card.back}`)}
-      </p>
-      {done && (
-        // The shared enter animation, so Reduce Motion turns it off too.
-        <div class="flip-card__back screen-enter">
-          {card.example && <p>{card.example}</p>}
-          {card.notes && <p class="muted">{card.notes}</p>}
-          <button
-            type="button"
-            class="btn"
-            data-focus="next"
-            aria-describedby="answer-status"
-            onClick={onNext}
-          >
-            Next
-          </button>
+    <>
+      <div class="card flip-card">
+        <p class="flip-card__front" data-focus="question" tabIndex={-1}>
+          {card.front}
+        </p>
+        <div class="choice" role="group" aria-label={card.front}>
+          {options.map((option, i) => (
+            <button
+              key={option}
+              type="button"
+              class={`choice__option${done ? optionMark(i, answer, picked) : ''}`}
+              disabled={done}
+              onClick={() => onPick(i)}
+            >
+              {option}
+              {done && i === answer && <Mark icon="✓" text="correct answer" />}
+              {done && i === picked && i !== answer && <Mark icon="✗" text="your answer" />}
+            </button>
+          ))}
         </div>
-      )}
-    </div>
+      </div>
+      <AnswerPanel
+        tone={done ? (right ? 'right' : 'wrong') : undefined}
+        status={right ? 'Correct!' : `Not quite — the answer is ${card.back}`}
+        onNext={onNext}
+      >
+        {card.example && <p>{card.example}</p>}
+        {card.notes && <p class="muted">{card.notes}</p>}
+      </AnswerPanel>
+    </>
   );
 }
 

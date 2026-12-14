@@ -72,6 +72,11 @@ h3 {
   border-radius: var(--radius-lg);
 }
 
+/* Full width: the one action of a panel. */
+.btn--block {
+  width: 100%;
+}
+
 /* Pushed in: the face drops onto its edge at once. Under Reduce Motion the edge still goes. */
 .btn:active {
   transform: translateY(4px);

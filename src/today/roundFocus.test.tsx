@@ -81,7 +81,8 @@ it.each([
   const html = render(view, after);
   expect(openTag(html, 'Next')).toMatch(/^<button\b(?=[^>]*data-focus="next")/);
   expect(openTag(html, 'Next')).toContain('aria-describedby="answer-status"');
-  expect(openTag(html, 'Not quite')).toMatch(/id="answer-status"/);
+  // The result line leads with its decorative icon, then the words.
+  expect(html).toMatch(/<p\b[^>]*id="answer-status"[^>]*><svg\b[\s\S]*?<\/svg>Not quite/);
 });
 
 // plan.md:32-36, 42-44, 81-83 the board line; the label MatchBoardView is given, via RoundView

@@ -223,6 +223,69 @@ main {
   font-size: var(--text-lg);
 }
 
+/* The result of an answer, pinned to the bottom of the round's stage below the card. Empty, and
+   so takes no room, until there's an answer. */
+.answer-panel {
+  width: 100%;
+  margin-top: auto;
+  text-align: left;
+}
+
+.answer-panel--right,
+.answer-panel--wrong {
+  box-sizing: border-box;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+}
+
+.answer-panel--right {
+  background: var(--color-success-soft);
+}
+
+.answer-panel--wrong {
+  background: var(--color-danger-soft);
+}
+
+.answer-panel__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.answer-panel__status .icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.answer-panel--right .answer-panel__status {
+  color: var(--color-success);
+}
+
+.answer-panel--wrong .answer-panel__status {
+  color: var(--color-danger);
+}
+
+.answer-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.answer-panel__body p {
+  margin: 0;
+}
+
+/* Every game's card takes the stage's full width. */
+.round-stage > .card {
+  width: 100%;
+  box-sizing: border-box;
+}
+
 /* Matching: fronts and their shuffled backs side by side; a found pair dims and locks. */
 .match {
   display: flex;
