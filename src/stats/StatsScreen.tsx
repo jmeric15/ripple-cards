@@ -30,7 +30,7 @@ export function StatsView(props: StatsViewProps) {
   // The same first child in every branch, so focus lands on it while Stats is still loading.
   return (
     <section class="stats">
-      <h2 data-focus="screen" tabIndex={-1}>
+      <h2 class="screen-title" data-focus="screen" tabIndex={-1}>
         Stats
       </h2>
       <StatsContent {...props} />

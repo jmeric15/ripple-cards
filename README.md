@@ -90,8 +90,9 @@ the next 7 days, and a heatmap of answers per day over the last 12 weeks.
 
 ## Settings
 
-**Settings** on Today sets how many new cards join each day's queue (0–50, default 10) and
-whether accents must match in typed answers (default off). A new count applies when the next
+**Settings** on Today sets how many new cards join each day's queue (0–50, default 10, with − and
++) and whether accents must match in typed answers (an on/off switch, default off). Each change is
+saved as it's made. A new count applies when the next
 day's queue is set; today's stays as it is. Settings are kept on this phone only: a backup doesn't
 include them, and a restore keeps the phone's own.
 

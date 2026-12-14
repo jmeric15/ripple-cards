@@ -26,7 +26,7 @@ export function ImportView(props: ImportViewProps) {
   const { state, onDone } = props;
   return (
     <section class="import" aria-labelledby="import-title">
-      <h2 id="import-title" data-focus="screen" tabIndex={-1}>
+      <h2 id="import-title" class="screen-title" data-focus="screen" tabIndex={-1}>
         Import cards
       </h2>
       {state.status === 'idle' && <Picker {...props} />}
