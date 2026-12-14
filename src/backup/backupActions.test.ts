@@ -6,7 +6,7 @@ import { getDb } from '../storage/connection';
 import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
 import { readBackup } from './backupActions';
 import fixture from './fixtures/v1-backup.json';
-import { BACKUP_VERSION, backupFile, backupFileName, type Backup } from './format';
+import { backupFile, backupFileName, type Backup } from './format';
 
 // Sources: plan.md "Backup format" (lines 12–25) and step 2 (41–53). The fixture is hand-written
 // test data: 3 cards in key order, as getAll returns them (one scheduled, one archived), 2 days (one `complete: true`), 3 log entries
@@ -40,7 +40,7 @@ afterEach(async () => {
 describe('v1 format', () => {
   // plan.md:14–17 the frozen v1 header, checked against literals
   it('pins the frozen v1 header in the committed fixture', () => {
-    expect(BACKUP_VERSION).toBe(1);
+    // M3 PR 2: the app now writes v2; the fixture stays a v1 file that must still read.
     expect(Object.keys(fixture).sort()).toEqual(
       ['cards', 'days', 'exportedAt', 'format', 'reviewLog', 'version'].sort(),
     );
@@ -73,7 +73,7 @@ describe('readBackup', () => {
   it('reads a seeded db as exactly the committed fixture', async () => {
     await seed(V1.cards, V1.days, V1.reviewLog);
     const backup = await readBackup(NOW);
-    expect(backup).toEqual(fixture);
+    expect(backup).toEqual({ ...fixture, version: 2 }); // M3 PR 2: written backups are v2
     expect(backup.reviewLog.map((e) => e.at)).toEqual([
       1796958300000, 1796958360000, 1796954760000,
     ]);
@@ -82,7 +82,7 @@ describe('readBackup', () => {
   // plan.md:51 "empty db → empty arrays"
   it('reads an empty db as the header and empty arrays', async () => {
     expect(await readBackup(NOW)).toEqual({
-      ...{ format: 'ripple-backup', version: 1, exportedAt: NOW },
+      ...{ format: 'ripple-backup', version: 2, exportedAt: NOW },
       ...{ cards: [], days: [], reviewLog: [] },
     });
   });

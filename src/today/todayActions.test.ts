@@ -165,8 +165,10 @@ describe('recordAnswer', () => {
     const result = await recordAnswer(TODAY, key, outcome, NOW);
     expect(result).toEqual({ ok: true, day: { ...RECORD, answered: { [key]: outcome } } });
     const { days, log } = await stored();
-    expect((await cardIn(key))?.schedule).toEqual(nextSchedule(before?.schedule, outcome, NOW));
-    expect(log).toEqual([{ cardKey: key, day: TODAY, at: NOW, outcome }]);
+    const schedule = nextSchedule(before?.schedule, outcome, NOW);
+    expect((await cardIn(key))?.schedule).toEqual(schedule);
+    // M3 PR 2: the log entry keeps when the card fell due after this answer
+    expect(log).toEqual([{ cardKey: key, day: TODAY, at: NOW, outcome, due: schedule.due }]);
     expect(days).toEqual([{ ...RECORD, answered: { [key]: outcome } }]);
   });
 

@@ -43,6 +43,9 @@ export interface ReviewEntry {
   day: string;
   at: number; // epoch ms
   outcome: Outcome;
+  /** Epoch ms: when the card fell due after this answer, so its gap then is due − at. Absent on
+   * answers saved before milestone 3. */
+  due?: number;
 }
 
 /** Every key in the day's queue, reviews first: the one definition of what the queue holds. */

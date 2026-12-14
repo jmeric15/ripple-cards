@@ -33,7 +33,8 @@ describe('parseBackup', () => {
     expect(parseBackup(JSON.stringify(backup))).toEqual({ ok: true, backup });
   });
 
-  // plan.md:24–27, 79–80: not JSON; wrong format; version 0, 1.5, "1"; version 2
+  // plan.md:24–27, 79–80: not JSON; wrong format; version 0, 1.5, "1"; a newer version (3 since
+  // M3 PR 2)
   it.each([
     ['not JSON', '{"format": "ripple-backup",', NOT_JSON],
     ['null', 'null', NOT_RIPPLE],
@@ -43,7 +44,7 @@ describe('parseBackup', () => {
     ['version 1.5', edited(['version'], 1.5), NOT_RIPPLE],
     ['version "1"', edited(['version'], '1'), NOT_RIPPLE],
     ['no version', edited(['version'], undefined), NOT_RIPPLE],
-    ['version 2', edited(['version'], 2), NEWER],
+    ['version 3', edited(['version'], 3), NEWER],
     // plan.md:28 exportedAt a finite number ≥ 0; cards, days, reviewLog arrays (text unsettled)
     ['exportedAt -1', edited(['exportedAt'], -1), /./],
     ['exportedAt "today"', edited(['exportedAt'], 'today'), /./],
