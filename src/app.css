@@ -5,14 +5,25 @@
 }
 
 /* Keeps content clear of the notch, the Dynamic Island and the home indicator. */
+/* A flex chain down to the round lets it fill the screen without guessing the top bar's
+   height; border-box keeps the padding and safe areas inside the 100dvh. */
 #app {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
     max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
 main {
+  /* A flex item with auto margins no longer stretches, so the width is set. */
+  width: 100%;
   max-width: 32rem;
   margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   padding: var(--space-2) 0 var(--space-5);
   text-align: center;
 }
@@ -254,11 +265,114 @@ main {
 }
 
 /* A round: what's left, the card, and the way out. */
+.screens,
+.screen,
+.round-root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 .round {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-4);
+}
+
+/* Takes the rest of the screen, so the header stays put as questions change height. */
+.round-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+/* The next question arrives from the direction of travel. */
+.question-enter {
+  animation: question-enter var(--motion-base) var(--motion-ease-out);
+}
+
+@keyframes question-enter {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question-enter {
+    animation: none;
+  }
+}
+
+/* A round's header: the close button, then how far through the round's cards it is. */
+.round-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.btn--close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.btn--close .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.round-progress {
+  flex: 1;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-track);
+  overflow: hidden;
+}
+
+/* Scaled, not resized, so the bar grows on the compositor at 60fps. */
+.round-progress__fill {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  transition: transform var(--motion-slow) var(--motion-ease-out);
+}
+
+.round-progress__fill--choice {
+  background: var(--color-game-choice);
+}
+
+.round-progress__fill--typing {
+  background: var(--color-game-typing);
+}
+
+.round-progress__fill--matching {
+  background: var(--color-game-matching);
+}
+
+/* Coral is 2.96:1 on the light track; the ring's deeper coral reaches 3:1, as the arc does. */
+.round-progress__fill--flip {
+  background: var(--color-progress);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .round-progress__fill {
+    transition: none;
+  }
 }
 
 /* Today's rounds: one card-like row each, a badge in the game's colour, then the text and Start. */

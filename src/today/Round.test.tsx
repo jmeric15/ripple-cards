@@ -90,6 +90,7 @@ const props = (overrides: Partial<Props>): Props => ({
   dayKey: DAY.day,
   pool: TWO_BACKS,
   game: 'choice',
+  total: 2,
   step: { revealed: false, shownAt: 0 },
   onReveal: () => {},
   onPick: () => {},

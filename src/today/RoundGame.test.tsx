@@ -37,13 +37,15 @@ const props = (overrides: Partial<Props>): Props => ({
     dayKey: DAY_KEY,
     pool: POOL4,
     game: 'choice',
+    total: 2,
   },
   ...{ step: { revealed: false, shownAt: NOW }, onReveal: () => {}, onPick: () => {} },
   ...{ onSubmit: () => {}, onAnswer: () => {}, onExit: () => {}, ...overrides },
 });
 const html = (o: Partial<Props>) => renderToString(<RoundView {...props(o)} />);
 
-const all = (o: Partial<Props>) => buttons(RoundView(props(o)));
+// The header's close button comes first; these tests are about the question's own buttons.
+const all = (o: Partial<Props>) => buttons(RoundView(props(o))).filter((b) => text(b) !== 'Stop');
 const options = (o: Partial<Props>) => all(o).slice(0, 4); // the options come first in DOM order
 const click = (o: Partial<Props>, label: RegExp) => {
   const button = all(o).find((b) => label.test(text(b)));

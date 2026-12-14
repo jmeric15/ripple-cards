@@ -26,6 +26,7 @@ const session = (...items: [StoredCard, boolean][]): Session => ({
 type Props = Parameters<typeof RoundView>[0];
 const props = (overrides: Partial<Props>): Props => ({
   ...{ session: session([A, false], [B, false]), dayKey: DAY_KEY, pool: POOL4, game: 'typing' },
+  total: 2,
   ...{ step: { revealed: false, shownAt: NOW }, onReveal: () => {}, onPick: () => {} },
   ...{ onSubmit: () => {}, onAnswer: () => {}, onExit: () => {}, ...overrides },
 });
