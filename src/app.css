@@ -474,11 +474,11 @@ main {
   }
 }
 
-/* Round done: how it went, as three tiles that rise in one after another. */
+/* Round done: how it went, one row each, rising in one after another. Rows, not columns, so
+   "2 min 5 s" never wraps on a narrow phone. */
 .round-summary {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-3);
+  gap: var(--space-2);
   width: 100%;
   margin: 0;
   padding: 0;
@@ -487,13 +487,12 @@ main {
 
 .round-summary li {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3);
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  font-size: var(--text-sm);
   color: var(--color-text-muted);
   animation: motion-rise var(--motion-base) var(--motion-ease-out) backwards;
   animation-delay: calc(var(--motion-base) + var(--i) * var(--motion-stagger) * 3);

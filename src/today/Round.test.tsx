@@ -141,6 +141,20 @@ describe('RoundView', () => {
     expect(shown(page)).not.toContain('Show answer');
   });
 
+  // M2 PR 14: Round done sums up this session, from `started` and the session's own miss count,
+  // not from the round's total (a resumed round has fewer cards left than it holds).
+  it('sums up the cards this session started with and the ones it missed', () => {
+    const page = shown(
+      html({
+        session: { pending: [], missed: 1 },
+        total: 8,
+        started: { at: Date.now(), cards: 3 },
+      }),
+    );
+    expect(page).toContain('3 cards');
+    expect(page).toContain('67% right first time');
+  });
+
   // plan Step 1: "Back to today" leaves the round; the ghost "Stop" button exits mid-round
   it.each<[string, Partial<Props>, RegExp]>([
     ['Back to today', { session: { pending: [], missed: 0 } }, /Back to today/],
