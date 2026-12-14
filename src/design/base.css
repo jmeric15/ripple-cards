@@ -161,6 +161,37 @@ h3 {
   }
 }
 
+/* Answer reactions: a right answer swells into place, a wrong one shakes its head. Colour, ✓/✗
+   and the status line carry the meaning, so Reduce Motion loses nothing by turning these off. */
+.motion-pop {
+  animation: motion-pop var(--motion-base) var(--motion-spring);
+}
+
+@keyframes motion-pop {
+  from {
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+}
+
+.motion-shake {
+  animation: motion-shake var(--motion-base) var(--motion-ease-out);
+}
+
+@keyframes motion-shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
+
 /* The day-complete burst: over everything, clipped to the screen, never in the way of a tap. */
 .confetti {
   position: fixed;
@@ -209,7 +240,9 @@ h3 {
   }
 
   .screen-enter,
-  .pip--bounce {
+  .pip--bounce,
+  .motion-pop,
+  .motion-shake {
     animation: none;
   }
 

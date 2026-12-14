@@ -35,7 +35,7 @@ export function MatchBoardView({
           <button
             key={card.key}
             type="button"
-            class={`match__tile${done ? ' match__tile--done' : ''}`}
+            class={`match__tile${done ? ' match__tile--done motion-pop' : ''}`}
             aria-pressed={selected?.side === side && selected.key === card.key}
             // aria-disabled, not disabled: a disabled button drops keyboard and VoiceOver focus.
             aria-disabled={done}

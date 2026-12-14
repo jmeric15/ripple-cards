@@ -66,8 +66,8 @@ export function ChoiceCardView({
 }
 
 function optionMark(i: number, answer: number, picked: number) {
-  if (i === answer) return ' choice__option--right';
-  return i === picked ? ' choice__option--wrong' : '';
+  if (i === answer) return ' choice__option--right motion-pop';
+  return i === picked ? ' choice__option--wrong motion-shake' : '';
 }
 
 /** A symbol for sighted users and words for VoiceOver, so colour never carries the meaning alone. */
