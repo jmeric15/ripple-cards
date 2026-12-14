@@ -10,7 +10,6 @@ import { TypeCardView } from './TypeCardView';
 // Sources: plan.md Step 4 (Round/RoundView get game; 'typing' → TypeCardView keyed per question,
 // a re-ask too; Step.typed = { text, result }; Next answers typed.result; no slow rule; otherwise
 // questionFor as now, flip for a small deck); request.md "a one-edit typo … → Hard".
-const NOW = Date.UTC(2026, 2, 10, 9);
 const DAY_KEY = '2026-03-10';
 const card = (key: string): StoredCard => ({
   ...{ key, front: `front-${key}`, back: `back-${key}` },
@@ -29,7 +28,7 @@ const props = (overrides: Partial<Props>): Props => ({
   ...{ session: session([A, false], [B, false]), dayKey: DAY_KEY, pool: POOL4, game: 'typing' },
   total: 2,
   started: { at: 0, cards: 0 },
-  ...{ step: { revealed: false, shownAt: NOW }, onReveal: () => {}, onPick: () => {} },
+  ...{ step: { revealed: false }, onReveal: () => {}, onPick: () => {} },
   ...{ onSubmit: () => {}, onAnswer: () => {}, onGrade: () => {}, onExit: () => {}, ...overrides },
 });
 const html = (o: Partial<Props>) => renderToString(<RoundView {...props(o)} />);
@@ -73,7 +72,7 @@ describe('RoundView game', () => {
   // plan Step 4: "Next answers typed.result"; no slow rule, so a minute's typing still counts right
   it.each(['right', 'typo', 'wrong'] as const)('Next after a %s answer answers it', (result) => {
     const onAnswer = vi.fn();
-    const step = { revealed: false, shownAt: NOW - 60_000, typed: { text: 'x', result } };
+    const step = { revealed: false, typed: { text: 'x', result } };
     click({ step, onAnswer }, /Next/);
     expect(onAnswer.mock.calls).toEqual([[result]]);
   });
@@ -98,7 +97,7 @@ it('Round plays the game it is given', () => {
 
 // code review round 1: Round records the first typed answer, checked against the card's back
 describe('withTyped', () => {
-  const step = { revealed: false, shownAt: NOW };
+  const step = { revealed: false };
   it.each([
     ['the back', 'back-a', 'right'],
     ['a slip in it', 'bakc-a', 'typo'],

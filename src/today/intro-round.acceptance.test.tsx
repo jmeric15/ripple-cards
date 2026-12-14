@@ -277,7 +277,8 @@ describe('B1: the first question is timed from the end of the intro (plan, After
   // plan B1 "when the last Got it empties introLeft, Round calls setStep(freshStep()) ...
   // fake timers, a 3-card new-words choice round, 11 s through the intro, right pick at once →
   // saved outcome 'right'"
-  it("a right pick made at once after an 11 s intro is saved as 'right', not slow", async () => {
+  // M3 PR 2 removed the slow rule: a right pick is 'recognised' however long the intro took.
+  it("a right pick made at once after an 11 s intro is saved as 'recognised'", async () => {
     vi.useFakeTimers({ now: 0 });
     const live = CARDS.slice(0, 3);
     const render = mount(live, { intro: true, game: 'choice' });
@@ -297,7 +298,7 @@ describe('B1: the first question is timed from the end of the intro (plan, After
     next!.props.onClick?.();
     await flush();
     expect(recordAnswer).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(recordAnswer).mock.calls[0].slice(0, 3)).toEqual([DAY, 'k0', 'right']);
+    expect(vi.mocked(recordAnswer).mock.calls[0].slice(0, 3)).toEqual([DAY, 'k0', 'recognised']);
   });
 });
 

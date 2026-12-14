@@ -40,7 +40,7 @@ describe('checkTyped accents', () => {
 
 // plan.md:39 withTyped(step, text, card, accentsMustMatch)
 it('withTyped passes accentsMustMatch to the check', () => {
-  const step = { revealed: false, shownAt: 0 };
+  const step = { revealed: false };
   expect(withTyped(step, 'cafe', card(CAFE_ACUTE)).typed?.result).toBe('right');
   expect(withTyped(step, 'cafe', card(CAFE_ACUTE), true).typed?.result).toBe('wrong');
 });

@@ -20,7 +20,7 @@ const session = (...cards: StoredCard[]): Session => ({
   pending: cards.map((c) => ({ card: c, reask: false })),
   missed: 0,
 });
-const FRESH: Step = { revealed: false, shownAt: 0 };
+const FRESH: Step = { revealed: false };
 const BOARD = { step: { board: ['a', 'b'], matched: [] } as MatchStep };
 
 type IntroKey = (s: Session, m: { step: MatchStep } | undefined, intro?: StoredCard) => unknown;
