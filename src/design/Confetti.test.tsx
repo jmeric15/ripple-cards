@@ -2,6 +2,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import { Confetti } from './Confetti';
 import { Pip } from './Pip';
+import { splitReducedMotion } from './testReading';
 import { tokensToCss } from './tokensToCss';
 
 // Vitest stubs .css imports to '', so base.css is read from disk (pattern from base-css.test.ts).
@@ -12,9 +13,7 @@ const css = readFileSync(new URL('./base.css', import.meta.url), 'utf8').replace
   /\/\*[\s\S]*?\*\//g,
   '',
 );
-const reducedMotion =
-  /@media[^{]*prefers-reduced-motion\s*:\s*reduce[^{]*\{((?:[^{}]*\{[^{}]*\})*)/.exec(css)?.[1] ??
-  '';
+const reducedMotion = splitReducedMotion(css).reduced;
 const bodies = (source: string, selector: string): string =>
   [...source.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .filter(([, sel]) => sel.split(',').some((s) => s.trim() === selector))

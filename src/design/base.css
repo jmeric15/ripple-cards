@@ -149,13 +149,46 @@ h3 {
 }
 
 .screen-enter {
-  animation: screen-enter var(--motion-base) var(--motion-spring) both;
+  /* No fill: a transform left in effect after the end would make this wrapper the containing
+     block of any position: fixed layer inside it. Nothing to fill before, as there's no delay. */
+  animation: screen-enter var(--motion-base) var(--motion-spring);
 }
 
 @keyframes screen-enter {
   from {
     opacity: 0;
     transform: translateY(12px);
+  }
+}
+
+/* Answer reactions: a right answer swells into place, a wrong one shakes its head. Colour, ✓/✗
+   and the status line carry the meaning, so Reduce Motion loses nothing by turning these off. */
+.motion-pop {
+  animation: motion-pop var(--motion-base) var(--motion-spring);
+}
+
+@keyframes motion-pop {
+  from {
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+}
+
+.motion-shake {
+  animation: motion-shake var(--motion-base) var(--motion-ease-out);
+}
+
+@keyframes motion-shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-4px);
   }
 }
 
@@ -207,7 +240,9 @@ h3 {
   }
 
   .screen-enter,
-  .pip--bounce {
+  .pip--bounce,
+  .motion-pop,
+  .motion-shake {
     animation: none;
   }
 
