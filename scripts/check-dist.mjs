@@ -1,5 +1,5 @@
 // Fails the build when the installable/offline output is wrong, so CI stops it before deploy.
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import process from 'node:process';
 
@@ -7,6 +7,9 @@ const DIST = 'dist';
 const APPLE_ICON = 'apple-touch-icon-180x180.png';
 // Workbox's own runtime files load the precache list; they aren't in it themselves.
 const NOT_PRECACHED = [/^sw\.js$/, /^workbox-.*\.js$/];
+// What a phone downloads to work offline. Measured 2026-12-14: 126 KB before the launch images,
+// 268 KB with them; the dark launch set alone would add about 180 KB more, and iPads far more.
+const PRECACHE_BUDGET = 500 * 1024;
 
 // The base path is set once, in vite.config.ts (vite.config.test.ts pins it); this script checks
 // that the manifest and index.html agree with the base the manifest declares as its id.
@@ -36,8 +39,10 @@ function checkManifest(errors, base) {
   }
 }
 
+const precacheUrls = () => [...read('sw.js').matchAll(/url:\s*"([^"]+)"/g)].map(([, url]) => url);
+
 function checkPrecache(errors) {
-  const urls = [...read('sw.js').matchAll(/url:\s*"([^"]+)"/g)].map(([, url]) => url);
+  const urls = precacheUrls();
   const duplicates = urls.filter((url, i) => urls.indexOf(url) !== i);
   if (duplicates.length > 0) {
     // Workbox throws on a URL listed twice, so the service worker would never install.
@@ -48,6 +53,25 @@ function checkPrecache(errors) {
   );
   if (missing.length > 0) {
     errors.push(`sw.js: not precached, so missing offline: ${missing.join(', ')}`);
+  }
+  const bytes = urls.reduce((sum, url) => sum + statSync(join(DIST, url)).size, 0);
+  if (bytes > PRECACHE_BUDGET) {
+    errors.push(`sw.js: precache is ${bytes} bytes, over the ${PRECACHE_BUDGET}-byte budget`);
+  }
+}
+
+// iOS shows these while the installed app starts; a missing or unprecached one means a white launch.
+function checkLaunchImages(errors, base) {
+  const hrefs = [
+    ...read('index.html').matchAll(/<link rel="apple-touch-startup-image"[^>]*href="([^"]+)"/g),
+  ].map(([, href]) => href.slice(base.length));
+  if (!hrefs.some((href) => href.includes('portrait'))) {
+    errors.push('index.html: no portrait apple-touch-startup-image');
+  }
+  const urls = precacheUrls();
+  const unprecached = hrefs.filter((href) => !urls.includes(href));
+  if (unprecached.length > 0) {
+    errors.push(`index.html: launch images missing or not precached: ${unprecached.join(', ')}`);
   }
 }
 
@@ -87,7 +111,7 @@ try {
 } catch (error) {
   errors.push(`manifest.webmanifest: ${error.message}`);
 }
-for (const check of [checkManifest, checkPrecache, checkHtmlLinks, checkTheme]) {
+for (const check of [checkManifest, checkPrecache, checkHtmlLinks, checkTheme, checkLaunchImages]) {
   try {
     check(errors, base);
   } catch (error) {
