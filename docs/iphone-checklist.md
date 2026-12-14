@@ -162,6 +162,11 @@ mode (Settings → Display & Brightness).
       button", and announces the new value after a tap. At 0 and 50 the end button reads dimmed and
       keeps focus.
 - [ ] A changed new-cards count applies from the next day, not today.
+- [ ] Milestone 3: VoiceOver reads "Cards per round, group" with its hint; at 5 and 12 the end
+      button reads dimmed. Back on Today, the rows regroup at once after a Cards per round change
+      (e.g. 12 puts 10 new words in one row), and nothing answered is lost.
+- [ ] At Cards per round 5 with 6 new words, Today shows one New words row of 6 (a matching board
+      needs at least 4).
 - [ ] VoiceOver reads "Accents must match, switch, off" with its hint; a double-tap turns it on and
       announces it.
 - [ ] The switch knob slides smoothly, and its off state (the knob's edge) is visible in light and
