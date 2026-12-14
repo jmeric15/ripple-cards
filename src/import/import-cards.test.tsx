@@ -37,7 +37,7 @@ describe('Import layout matches the other screens', () => {
     expect(values(APP, '.import', 'align-items')).toContain('stretch');
     // no rule of its own with a different gap or alignment, so titles don't jump between screens
     expect(values(APP, '.import', 'gap')).toEqual(values(APP, '.settings', 'gap'));
-    expect(values(APP, '.import', 'text-align')).toEqual([]);
+    expect(values(APP, '.import', 'text-align')).toEqual(values(APP, '.settings', 'text-align'));
   });
 
   // plan step 2: idle is a card holding the columns line, the tab note and a block picker
