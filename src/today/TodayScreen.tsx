@@ -444,6 +444,7 @@ export function TodayScreen() {
 
   let screen;
   if (running) {
+    const settings = readSettings();
     screen = (
       <Round
         day={running.day}
@@ -451,8 +452,8 @@ export function TodayScreen() {
         pool={running.pool}
         game={running.round.game}
         onExit={exitRound}
-        accentsMustMatch={readSettings().accentsMustMatch}
-        sound={readSettings().sound}
+        accentsMustMatch={settings.accentsMustMatch}
+        sound={settings.sound}
       />
     );
   } else if (shown.name === 'import') {
