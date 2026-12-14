@@ -454,6 +454,7 @@ export function TodayScreen() {
         live={running.round.cards}
         pool={running.pool}
         game={running.round.game}
+        intro={running.round.kind === 'new'}
         onExit={exitRound}
         accentsMustMatch={settings.accentsMustMatch}
         sound={settings.sound}
