@@ -93,8 +93,4 @@ describe('.update-bar (plan step 2: its 16px text cannot use the 3:1 large-text 
   });
 });
 
-describe('.flip-card__actions (plan step 2: 20px labels must not overflow a 390px screen)', () => {
-  it('wraps', () => {
-    expect(last(app, '.flip-card__actions', 'flex-wrap')).toBe('wrap');
-  });
-});
+// M2 PR 11 moved the flip card's buttons to .round-actions (flip-css.test.ts checks it wraps).
