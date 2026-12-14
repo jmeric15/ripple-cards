@@ -9,7 +9,7 @@ import { TodayView } from './TodayScreen';
 // Acceptance, plan.md Step 2 (round rows). plan.md Design: "each round is a row card (ListRow): a
 // 44px rounded badge in the game's colour with a white game icon, two text lines ... and a compact
 // Start button on the right. A finished round: neutral badge with ✓, meta "done · Multiple
-// choice", no button." Assumptions: row text with tags stripped stays "Round 1 — 5 left ·
+// choice", no button." Assumptions: row text with tags stripped stays "Review — 5 left ·
 // Matching pairs"; Start keeps aria-label "Start round N". request.md: keep VoiceOver labels.
 
 const html = (state: TodayState) => renderToString(<TodayView {...props(state)} />);
@@ -69,9 +69,9 @@ describe('round rows (plan.md Step 2)', () => {
   it('an open row ends with a Start button labelled "Start round N" after its text', () => {
     const row = rowsOf(html(day(THREE)))[1];
     const button = row.indexOf('<button');
-    expect(button).toBeGreaterThan(row.indexOf('Round 2'));
+    expect(button).toBeGreaterThan(row.indexOf('Review'));
     expect(row.slice(button)).toMatch(/^<button\b[^>]*aria-label="Start round 2"/);
-    expect(shown(row)).toBe('Round 2 — 8 left · Typing Start');
+    expect(shown(row)).toBe('Review — 8 left · Typing Start');
   });
 
   it('a done row has ✓ text in its badge, the done meta, and no button', () => {
@@ -80,16 +80,16 @@ describe('round rows (plan.md Step 2)', () => {
     expect(b.tag).toContain('aria-hidden="true"');
     expect(shown(b.inner)).toBe('✓');
     expect(row).not.toContain('<button');
-    expect(shown(row)).toBe('✓ Round 3 — done · Matching pairs');
+    expect(shown(row)).toBe('✓ New words — done · Matching pairs');
   });
 
   it('keeps the stripped row text for every game', () => {
     expect(rowsOf(html(day(THREE))).map(shown)).toEqual([
-      'Round 1 — 8 left · Multiple choice Start',
-      'Round 2 — 8 left · Typing Start',
-      'Round 3 — 8 left · Matching pairs Start',
+      'Review — 8 left · Multiple choice Start',
+      'Review — 8 left · Typing Start',
+      'New words — 8 left · Matching pairs Start',
     ]);
-    expect(shown(rowFor(FLIP, 'flip'))).toMatch(/^Round \d — 8 left · Flip cards Start$/);
+    expect(shown(rowFor(FLIP, 'flip'))).toMatch(/^Review — 8 left · Flip cards Start$/);
   });
 });
 

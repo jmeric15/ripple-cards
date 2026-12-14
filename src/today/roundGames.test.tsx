@@ -19,7 +19,7 @@ describe('round games', () => {
     ]);
     const page = shown(renderToString(<TodayView {...props(state)} />));
     expect(page).toContain(
-      'Round 1 — 4 left · Multiple choice Start Round 2 — 4 left · Typing Start Round 3 — 4 left · Matching pairs Start',
+      'Review — 4 left · Multiple choice Start Review — 4 left · Typing Start New words — 4 left · Matching pairs Start',
     );
   });
 });
