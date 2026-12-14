@@ -214,6 +214,7 @@ export function RoundView({
             matched={matching.step.matched}
             selected={matching.step.selected}
             last={matching.step.last}
+            missed={matching.step.missed}
             onTap={matching.onTap}
             onNext={matching.onNext}
             nextLabel={matching.nextLabel}
