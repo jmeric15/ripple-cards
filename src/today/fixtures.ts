@@ -56,5 +56,7 @@ const { readFileSync } = (await import('node:fs' as string)) as {
 };
 // Vitest stubs .css imports to '', so stylesheets are read from disk.
 export const stylesheets = () =>
-  readFileSync(new URL('../app.css', import.meta.url), 'utf8') +
-  readFileSync(new URL('../design/base.css', import.meta.url), 'utf8');
+  (
+    readFileSync(new URL('../app.css', import.meta.url), 'utf8') +
+    readFileSync(new URL('../design/base.css', import.meta.url), 'utf8')
+  ).replace(/\/\*[\s\S]*?\*\//g, '');

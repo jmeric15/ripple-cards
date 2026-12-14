@@ -81,8 +81,29 @@ main {
 }
 
 .today-count {
-  font-size: var(--text-xl);
+  color: var(--color-text-muted);
   margin: 0;
+}
+
+/* Pip beside the ring, so the day's progress reads at a glance without a tall column. */
+.today-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+/* Stats, Backup, Import and Settings as equal tiles, two to a row. */
+.today-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+/* The empty day has three tiles: the last takes the whole row rather than leaving a hole. */
+.today-nav > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .today-streak {

@@ -131,32 +131,34 @@ function ReadyDay(props: ReadyDayProps) {
           </div>
         )}
         <p class="today-count">{plural(active, 'card')}</p>
-        {active > 0 && (
-          <>
-            <button type="button" class="btn btn--secondary" onClick={onStats}>
-              <Icon name="chart-bar" />
-              Stats
-            </button>
-            <button type="button" class="btn btn--secondary" onClick={onBackup}>
+        <div class="today-nav">
+          {active > 0 && (
+            <>
+              <button type="button" class="btn btn--secondary btn--tile" onClick={onStats}>
+                <Icon name="chart-bar" />
+                Stats
+              </button>
+              <button type="button" class="btn btn--secondary btn--tile" onClick={onBackup}>
+                <Icon name="floppy-disk" />
+                Backup
+              </button>
+            </>
+          )}
+          {active === 0 && (
+            <button type="button" class="btn btn--secondary btn--tile" onClick={onBackup}>
               <Icon name="floppy-disk" />
-              Backup
+              Restore a backup
             </button>
-          </>
-        )}
-        {active === 0 && (
-          <button type="button" class="btn btn--secondary" onClick={onBackup}>
-            <Icon name="floppy-disk" />
-            Restore a backup
+          )}
+          <button type="button" class="btn btn--secondary btn--tile" onClick={onImport}>
+            <Icon name="upload-simple" />
+            Import cards
           </button>
-        )}
-        <button type="button" class="btn btn--secondary" onClick={onImport}>
-          <Icon name="upload-simple" />
-          Import cards
-        </button>
-        <button type="button" class="btn btn--ghost" onClick={onSettings}>
-          <Icon name="gear-six" />
-          Settings
-        </button>
+          <button type="button" class="btn btn--ghost btn--tile" onClick={onSettings}>
+            <Icon name="gear-six" />
+            Settings
+          </button>
+        </div>
       </section>
     </div>
   );
@@ -215,9 +217,11 @@ function TodayBody(props: TodayBodyProps) {
   const complete = day !== undefined && roundsComplete(day, cards);
   return (
     <>
-      <Pip pose={complete ? 'cheering' : 'happy'} size={96} animate={complete && celebrate} />
       {complete && <h2>Day complete!</h2>}
-      <ProgressRing value={done / total} size={120} stroke={12} label={`${done} of ${total}`} />
+      <div class="today-hero">
+        <Pip pose={complete ? 'cheering' : 'happy'} size={96} animate={complete && celebrate} />
+        <ProgressRing value={done / total} size={120} stroke={12} label={`${done} of ${total}`} />
+      </div>
       <Streak days={streak} />
       <ul class="round-list">
         {rounds.map((round, index) => {
