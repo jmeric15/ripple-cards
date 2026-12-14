@@ -89,6 +89,12 @@ h3 {
   --btn-edge: var(--color-secondary-edge);
 }
 
+.btn--danger {
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+  --btn-edge: var(--color-danger-edge);
+}
+
 .btn--ghost {
   background: transparent;
   border-color: var(--color-border);

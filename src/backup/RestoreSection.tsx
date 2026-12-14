@@ -85,7 +85,7 @@ function Confirm({
       <p>{`Backup from ${formatDay(backup.exportedAt)}: ${contents(backup)}.`}</p>
       {snapshot && <p>{`This device has ${contents(snapshot)}.`}</p>}
       <p>Restoring replaces them; save a backup first if you might want them.</p>
-      <button type="button" class="btn" disabled={busy} onClick={onReplace}>
+      <button type="button" class="btn btn--danger" disabled={busy} onClick={onReplace}>
         Replace everything
       </button>
       <button type="button" class="btn btn--ghost" disabled={busy} onClick={onCancelRestore}>
