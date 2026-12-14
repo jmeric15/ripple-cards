@@ -62,9 +62,11 @@ const DONE = 'Day complete!';
 const CHEERING = 'aria-label="Pip the brain, cheering"';
 const rows = (markup: string) =>
   shown(markup)
-    .match(/(✓ )?(Review|New words) — (\d+ left|done)/g)
+    .match(/(✓ )?(Review|New words) — (\d+ (of \d+ )?left|done)/g)
     ?.join(' · ');
-const starts = (markup: string) => markup.match(/aria-label="Start round \d+"/g)?.length ?? 0;
+// M3 PR 8: a part-done round's button is Continue; both open the round.
+const starts = (markup: string) =>
+  markup.match(/aria-label="(Start|Continue) round \d+"/g)?.length ?? 0;
 
 describe('TodayView rounds', () => {
   // Step 1 sizes, Step 2 labels; the ring sums over rounds; "Day complete!" (and Pip cheering)
@@ -72,8 +74,8 @@ describe('TodayView rounds', () => {
   // "4 left", round 2 done with no Start, ring 5 of 9
   it.each([
     ['a fresh day', D9, '', 'Review — 5 left · Review — 4 left', '0 of 9', 2],
-    ['one round done', D9, 'a f g h i', 'Review — 4 left · ✓ Review — done', '5 of 9', 1],
-    ['a single round', 'a b c', 'a', 'Review — 2 left', '1 of 3', 1],
+    ['one round done', D9, 'a f g h i', 'Review — 4 of 5 left · ✓ Review — done', '5 of 9', 1],
+    ['a single round', 'a b c', 'a', 'Review — 2 of 3 left', '1 of 3', 1],
     ['every round done', D9, D9, '✓ Review — done · ✓ Review — done', '9 of 9', 0],
   ])('%s', (_, queue, answered, want, ring, startCount) => {
     const page = html(ready(queue, day(queue, answeredAll(answered))));
@@ -103,11 +105,11 @@ describe('TodayView rounds', () => {
       day(letters(17), answeredAll('m')),
     );
     const page = html(state);
-    expect(rows(page)).toBe('Review — 6 left · Review — 4 left');
+    expect(rows(page)).toBe('Review — 6 left · Review — 4 of 5 left');
     expect(page).toContain('aria-label="1 of 11"');
     expect(starts(page)).toBe(2);
     const onStart = vi.fn();
-    click(state, 'Start round 2', onStart);
+    click(state, 'Continue round 2', onStart);
     expect(onStart.mock.calls).toEqual([[1]]);
   });
 });

@@ -28,12 +28,49 @@ export interface Session {
   missed: number;
 }
 
-/** A session over the live cards not yet answered today, so a half-done day resumes. */
-export function startSession(live: StoredCard[], answered: DayRecord['answered']): Session {
+/**
+ * A session over the live cards not yet answered today, so a half-done day resumes; then the
+ * answered ones named in `reasks` (misses whose re-ask was still pending when the round was left),
+ * asked again at the end as re-asks, so they aren't recorded twice.
+ */
+export function startSession(
+  live: StoredCard[],
+  answered: DayRecord['answered'],
+  reasks: string[] = [],
+): Session {
   return {
-    pending: live.filter((c) => !(c.key in answered)).map((card) => ({ card, reask: false })),
+    pending: [
+      ...live.filter((c) => !(c.key in answered)).map((card) => ({ card, reask: false })),
+      ...live
+        .filter((c) => c.key in answered && reasks.includes(c.key))
+        .map((card) => ({ card, reask: true })),
+    ],
     missed: 0,
   };
+}
+
+/** The keys of the misses still waiting to be asked again. */
+export const pendingReasks = (session: Session): string[] =>
+  session.pending.filter((item) => item.reask).map((item) => item.card.key);
+
+/** Re-asks kept for the rest of a day (in memory), by card key. */
+export interface KeptReasks {
+  day: string;
+  keys: string[];
+}
+
+/**
+ * The kept re-asks after leaving a round on `dayKey` over `roundKeys` with `reasks` pending: that
+ * round's keys are replaced by what it left; other rounds' stay. Another day starts empty.
+ */
+export function keepReasks(
+  kept: KeptReasks,
+  dayKey: string,
+  roundKeys: string[],
+  reasks: string[],
+): KeptReasks {
+  const others = kept.day === dayKey ? kept.keys.filter((key) => !roundKeys.includes(key)) : [];
+  return { day: dayKey, keys: [...others, ...reasks] };
 }
 
 /**

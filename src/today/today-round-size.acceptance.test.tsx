@@ -37,12 +37,11 @@ describe('TodayView cuts rows at its roundSize prop (plan.md:24, 32)', () => {
   // done is lost": k0–k4 answered is round 1 done at 5, and 5 of round 1's 7 at 8
   it('progress stays with the cards when the size changes', () => {
     const state = ready(deck(13), keys(5));
-    expect(rows(state, 5).map((r) => /done|\d+ left/.exec(r)?.[0])).toEqual([
-      'done',
-      '4 left',
-      '4 left',
-    ]);
-    expect(rows(state, 8).map((r) => /done|\d+ left/.exec(r)?.[0])).toEqual(['2 left', '6 left']);
+    // M3 PR 8: a part-done row reads "N of M left".
+    const lefts = (size: number) =>
+      rows(state, size).map((r) => /done|\d+( of \d+)? left/.exec(r)?.[0]);
+    expect(lefts(5)).toEqual(['done', '4 left', '4 left']);
+    expect(lefts(8)).toEqual(['2 of 7 left', '6 left']);
   });
 });
 
