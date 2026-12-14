@@ -58,7 +58,10 @@ describe('Today rows as a path: the connector (plan.md Step 2)', () => {
   // Every row but the last draws a line to the next, in the border colour before it is walked
   it('draws a connector under every row but the last, in --color-border', () => {
     expect(declsOn(plain, 'position')).toContain('absolute');
-    expect(declsOn(plain, 'top')).toContain('100%');
+    // From the badge's centre down; the next row's ::before runs up from its badge to meet it.
+    expect(declsOn(plain, 'top')).toContain('50%');
+    const upper = (sel: string) => sel === '.round-row + .round-row::before';
+    expect(declsOn(upper, 'bottom')).toContain('50%');
     const paint = [...declsOn(plain, 'background'), ...declsOn(plain, 'background-color')];
     expect(paint.join(' ')).toContain('var(--color-border)');
   });

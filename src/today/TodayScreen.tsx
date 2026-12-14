@@ -189,8 +189,12 @@ function DeckProgress({ cards }: { cards: StoredCard[] }) {
       style={{ transform: `scaleX(${count / total})` }}
     />
   );
-  const key = (stage: string) => (
-    <span class={`deck-progress__key deck-progress__key--${stage}`} aria-hidden="true" />
+  // Each count with its legend dot, kept on one line together.
+  const count = (stage: string, text: string) => (
+    <span class="deck-progress__count">
+      <span class={`deck-progress__key deck-progress__key--${stage}`} aria-hidden="true" />
+      {text}
+    </span>
   );
   return (
     <div class="deck-progress">
@@ -199,12 +203,11 @@ function DeckProgress({ cards }: { cards: StoredCard[] }) {
         {fill('learnt', learnt)}
       </div>
       <p class="deck-progress__counts">
-        {key('learnt')}
-        {`${learnt} learnt · `}
-        {key('learning')}
-        {`${learning} in progress · `}
-        {key('new')}
-        {`${toLearn} to learn`}
+        {count('learnt', `${learnt} learnt`)}
+        {' · '}
+        {count('learning', `${learning} in progress`)}
+        {' · '}
+        {count('new', `${toLearn} to learn`)}
       </p>
     </div>
   );
