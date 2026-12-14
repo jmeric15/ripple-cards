@@ -1,6 +1,4 @@
-import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import { ScreenTransition } from './ScreenTransition';
 import { splitReducedMotion } from './testReading';
 
 // Vitest stubs .css imports to '', so base.css is read from disk (pattern from index-html.test.ts).
@@ -23,16 +21,7 @@ const bodiesFor = (source: string, selector: string): string =>
     .join(';');
 
 describe('ScreenTransition', () => {
-  // request.md:68 "smooth screen transitions": the screen is wrapped in the animated element.
-  it('renders its child inside a .screen-enter element', () => {
-    const html = renderToString(
-      <ScreenTransition screenKey="style">
-        <p>child</p>
-      </ScreenTransition>,
-    );
-    expect(html).toMatch(/<div[^>]*class="[^"]*\bscreen-enter\b[^"]*"[^>]*>\s*<p>child<\/p>/);
-  });
-
+  // The answer panels still rise with .screen-enter; screens slide (screen-transition.test.tsx).
   // request.md:68 "smooth screen transitions".
   it('animates .screen-enter when motion is allowed', () => {
     expect(bodiesFor(outside, '.screen-enter')).toMatch(/animation(-name)?\s*:\s*(?!none)\S/);
