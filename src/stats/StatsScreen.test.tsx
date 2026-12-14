@@ -6,7 +6,7 @@ import type { TodayState } from '../today/todayActions';
 import { screenFor, TodayView } from '../today/TodayScreen';
 import type { StatsState } from './statsActions';
 import { StatsView } from './StatsScreen';
-import { OPTIONAL_ICON } from '../design/iconMarkup';
+import { OPTIONAL_ICON } from '../design/testReading';
 
 // Sources: request.md "4. A streak and simple progress stats"; plan item 11 "cards by state, a
 // 7-day forecast, a 30-day accuracy figure and a small heatmap"; plan.md step 3 (lines 49–83).

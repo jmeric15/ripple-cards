@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decls, parse, values, type Rule } from './cssRules';
+import { decls, parse, values, type Rule } from './testReading';
 
 // Vitest stubs .css imports to '', so the stylesheets are read from disk (pattern from
 // base-css.test.ts); the widened specifier keeps tsc from needing node types.

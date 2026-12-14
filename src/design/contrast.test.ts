@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contrast, luminance } from './contrast';
-import { decls, parse, values } from './cssRules';
+import { decls, parse, values } from './testReading';
 
 // Acceptance, plan step 1. request.md:101 "add a shared WCAG contrast test helper replacing the
 // four duplicate luminance functions"; request.md:82 keeps contrast. Expected values are WCAG 2.2
@@ -54,9 +54,9 @@ describe('the four duplicate luminance functions are gone (request.md:101)', () 
   });
 });
 
-// plan step 1 (R1-3) moves elevation-css.test.ts's rule helpers into cssRules.ts. request.md does
+// plan step 1 (R1-3) moves elevation-css.test.ts's rule helpers into testReading.ts. request.md does
 // not settle this structure; the expected values come from the worked CSS literal below.
-describe('cssRules helpers (plan step 1, worked example)', () => {
+describe('testReading CSS helpers (plan step 1, worked example)', () => {
   const css = '.a, .b { color: red; transform: none } @media (x) { .a { color: blue } }';
   const rules = parse(css);
 

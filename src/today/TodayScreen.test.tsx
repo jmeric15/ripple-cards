@@ -5,7 +5,7 @@ import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import type { TodayState } from './todayActions';
 import { screenFor, TodayScreen, TodayView, watchToday } from './TodayScreen';
-import { OPTIONAL_ICON } from '../design/iconMarkup';
+import { OPTIONAL_ICON } from '../design/testReading';
 
 // Sources: plan.md Step 2 (TodayView states in check order, watchToday, TodayScreen, test list);
 // request.md "A day with nothing due or new counts as complete" and "The checklist resets at local

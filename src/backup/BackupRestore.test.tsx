@@ -5,7 +5,7 @@ import { TodayView } from '../today/TodayScreen';
 import { BackupView } from './BackupScreen';
 import fixture from './fixtures/v1-backup.json';
 import type { Backup } from './format';
-import { OPTIONAL_ICON } from '../design/iconMarkup';
+import { OPTIONAL_ICON } from '../design/testReading';
 
 // Sources: plan.md "Where" and "Installed-app gate" (lines 11–21), "Flow on the Backup screen"
 // (52–75), step 3 (92–100).

@@ -1,6 +1,10 @@
-// CSS reading for the stylesheet tests: Vitest stubs .css imports to '', so tests read the files
-// from disk and check rules with these. Regex-level on purpose: our CSS has no nested braces
-// beyond @media.
+// Helpers for tests that read stylesheets and rendered markup. Vitest stubs .css imports to '', so
+// tests read the files from disk and check rules with these. Regex-level on purpose: our CSS has
+// no nested braces beyond @media.
+
+/** An optional decorative <Icon> before a button's label, so a regex on the label still finds the
+ * button (the icon is aria-hidden; the label stays its accessible name). */
+export const OPTIONAL_ICON = String.raw`(?:<svg\b[^>]*aria-hidden="true"[^>]*>.*?</svg>)?`;
 
 export type Rule = { selectors: string[]; body: string };
 

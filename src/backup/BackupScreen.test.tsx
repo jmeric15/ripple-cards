@@ -4,7 +4,7 @@ import type { StoredCard } from '../storage/db';
 import type { TodayState } from '../today/todayActions';
 import { screenFor, TodayView } from '../today/TodayScreen';
 import { BackupView } from './BackupScreen';
-import { OPTIONAL_ICON } from '../design/iconMarkup';
+import { OPTIONAL_ICON } from '../design/testReading';
 
 // Sources: plan.md step 5 (lines 89–108).
 const FILE = new File(['{}'], 'ripple-backup-2026-12-13.ripple.json', { type: 'application/json' });

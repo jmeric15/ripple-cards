@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { luminance } from './contrast';
-import { decls, parse, values } from './cssRules';
+import { decls, parse, values } from './testReading';
 import { enablePressStates } from './pressable';
 import { palette } from './tokens';
 
