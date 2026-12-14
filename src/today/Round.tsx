@@ -9,6 +9,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { choiceOutcome, questionFor } from './choice';
 import { ChoiceCardView } from './ChoiceCardView';
 import { FlipCardView } from './FlipCardView';
+import { IntroCardView } from './IntroCardView';
 import {
   applyTapResult,
   backOrder,
@@ -74,6 +75,13 @@ export interface Step {
 }
 
 const FLIP_MS = parseInt(motion.flip, 10);
+const ENTER_MS = parseInt(motion.base, 10);
+
+/**
+ * Whether a new word has been on screen long enough to move on from. Every intro card puts Got it
+ * in the same place, so a double tap would otherwise skip the word sliding in underneath it.
+ */
+export const introReady = (shownAt: number, now: number) => now - shownAt >= ENTER_MS;
 
 /**
  * Whether a flip card has finished turning, so it can be graded. A second tap on Show answer lands
@@ -91,10 +99,16 @@ const freshStep = (): Step => ({ revealed: false, shownAt: Date.now() });
 const target = (name: string) => `[data-focus="${name}"]`;
 
 /**
- * What's on stage: the head question (a re-ask is its own) or the matching board in play. A pair
- * matched mid-board keeps the key. Undefined once the round is done.
+ * What's on stage: the new word being introduced, else the head question (a re-ask is its own) or
+ * the matching board in play. A pair matched mid-board keeps the key. Undefined once the round is
+ * done.
  */
-export function questionKey(session: Session, match?: { step: MatchStep }): string | undefined {
+export function questionKey(
+  session: Session,
+  match?: { step: MatchStep },
+  intro?: StoredCard,
+): string | undefined {
+  if (intro) return `intro|${intro.key}`;
   const head = session.pending[0];
   if (!head) return undefined;
   if (match && match.step.board.length > 0) return `board|${match.step.board.join(' ')}`;
@@ -102,17 +116,19 @@ export function questionKey(session: Session, match?: { step: MatchStep }): stri
 }
 
 /**
- * Where focus goes in a round, and the key that moves it there when it changes: each new
- * question's front, its answer once shown, Next once answered, a new board, a finished board's
- * button, and Round done.
+ * Where focus goes in a round, and the key that moves it there when it changes: each new word's
+ * front during the intro, each new question's front, its answer once shown, Next once answered, a
+ * new board, a finished board's button, and Round done.
  */
 export function roundFocus(
   session: Session,
   step: Step,
   match: { step: MatchStep } | undefined,
+  intro?: StoredCard,
 ): { key: string; selector: string } {
-  const key = questionKey(session, match);
+  const key = questionKey(session, match, intro);
   if (!key) return { key: 'done', selector: target('done') };
+  if (intro) return { key, selector: target('question') };
   if (match && match.step.board.length > 0) {
     if (boardDone(match.step)) return { key: `${key}|done`, selector: target('next') };
     return { key, selector: target('board') };
@@ -154,6 +170,8 @@ interface RoundViewProps {
   /** A flip card graded; its tone plays with the answer, once per grade. */
   onGrade: (outcome: Outcome) => void;
   onExit: () => void;
+  /** The new word being introduced, with the action that moves on; the game waits until none. */
+  intro?: { card: StoredCard; onNext: () => void };
   /** The board in play in a matching round; without one, what's left plays as flip cards. */
   matching?: {
     step: MatchStep;
@@ -231,6 +249,7 @@ export function RoundView({
   onAnswer,
   onGrade,
   onExit,
+  intro,
   matching,
 }: RoundViewProps) {
   const head = session.pending[0];
@@ -245,6 +264,7 @@ export function RoundView({
     );
   }
   const question = (() => {
+    if (intro) return { kind: 'intro' } as const;
     if (matching) return { kind: 'matching' } as const;
     if (game === 'typing') return { kind: 'typing' } as const;
     if (game === 'matching') return { kind: 'flip' } as const;
@@ -264,8 +284,11 @@ export function RoundView({
         </div>
       )}
       {/* Keyed per question, so each one slides in; a matched pair keeps the board in place. */}
-      <div key={questionKey(session, matching)} class="round-stage question-enter">
-        {matching && (
+      <div key={questionKey(session, matching, intro?.card)} class="round-stage question-enter">
+        {question.kind === 'intro' && intro && (
+          <IntroCardView card={intro.card} onNext={intro.onNext} />
+        )}
+        {question.kind === 'matching' && matching && (
           <MatchBoardView
             fronts={matching.step.board.map(cardOf).filter((card) => card !== undefined)}
             backs={backOrder(matching.step.board, dayKey)
@@ -357,6 +380,7 @@ export function Round({
   pool,
   game,
   onExit,
+  intro = false,
   accentsMustMatch = false,
   sound = false,
 }: {
@@ -365,6 +389,8 @@ export function Round({
   pool: string[];
   game: Game;
   onExit: () => void;
+  /** A New words round: each unanswered card is shown, word and answer, before the game. */
+  intro?: boolean;
   /** The setting: a typed answer's accents must match the card's. */
   accentsMustMatch?: boolean;
   /** The setting: play a tone with each result. */
@@ -373,6 +399,11 @@ export function Round({
   const [session, setSession] = useState(() => startSession(live, day.answered));
   const [started] = useState(() => ({ at: Date.now(), cards: session.pending.length }));
   const [step, setStep] = useState(freshStep);
+  // Fixed at the start, so the intro shows the cards the session will ask, nothing answered.
+  const [introLeft, setIntroLeft] = useState(() => ({
+    cards: intro ? session.pending.map((item) => item.card) : [],
+    shownAt: Date.now(),
+  }));
   const [error, setError] = useState<string>();
   // A matching round's board and the cards it put off to the flip-card end.
   const [match, setMatch] = useState(() =>
@@ -431,7 +462,8 @@ export function Round({
     [day.day, sound],
   );
   const root = useRef<HTMLDivElement>(null);
-  const focus = roundFocus(session, step, match);
+  const introCard = introLeft.cards[0];
+  const focus = roundFocus(session, step, match, introCard);
   useFocusOnChange(root, focus.key, focus.selector);
   const view = (
     <RoundView
@@ -460,6 +492,18 @@ export function Round({
       onAnswer={(outcome) => void answerOnce(session, outcome)}
       onGrade={(outcome) => void answerOnce(session, outcome, answerCue(outcome))}
       onExit={onExit}
+      intro={
+        introCard && {
+          card: introCard,
+          onNext: () => {
+            const now = Date.now();
+            if (!introReady(introLeft.shownAt, now)) return;
+            setIntroLeft({ cards: introLeft.cards.slice(1), shownAt: now });
+            // The first question's clock starts now, not while the words were being read.
+            if (introLeft.cards.length === 1) setStep(freshStep());
+          },
+        }
+      }
       matching={
         match && match.step.board.length > 0
           ? {

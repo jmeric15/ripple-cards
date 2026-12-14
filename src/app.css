@@ -311,6 +311,24 @@ main {
   font-size: var(--text-sm);
 }
 
+/* A new word before its game: the word large, its answer under a divider. */
+.intro-card__label {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.intro-card__front {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+}
+
+.intro-card__back {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-divider);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flip__inner {
     transition: none;

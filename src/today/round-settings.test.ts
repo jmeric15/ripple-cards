@@ -21,4 +21,9 @@ describe("Today passes this phone's settings to a round", () => {
     expect(round).toContain(prop);
     expect(source).toContain('const settings = readSettings();');
   });
+
+  // M3 PR 1b: a New words round opens with the intro; review rounds don't.
+  it('intro for New words rounds', () => {
+    expect(round).toContain("intro={running.round.kind === 'new'}");
+  });
 });

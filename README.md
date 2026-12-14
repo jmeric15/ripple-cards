@@ -60,7 +60,10 @@ first, new words last, each group split into rounds of up to 8 cards (sizes with
 - **Review, multiple choice**: cards whose last gap was under 7 days.
 - **Review, typing**: cards whose gap has grown to 7 days or more, including learnt cards (21 days or
   more, the "Mature" count in Stats).
-- **New words, matching pairs**: cards seen for the first time.
+- **New words, matching pairs**: cards seen for the first time. The round first shows each word
+  with its answer (and any example or notes); "Got it" moves to the next, and the game starts after
+  the last. The intro isn't scored. A round reopened after Stop introduces only the words not yet
+  answered.
 
 Each card's game is fixed when the day's queue is built, so answering a card never moves it to
 another row that day. Each row says whether it reviews or brings in new words, and names its game.
