@@ -1,5 +1,6 @@
 import type { StoredCard } from '../storage/db';
 import type { TypedAnswer } from './typing';
+import { AnswerPanel } from './AnswerPanel';
 
 const ANSWER_FIELD = 'answer';
 
@@ -29,52 +30,49 @@ const STATUS = {
   wrong: (back: string) => `Not quite — the answer is ${back}`,
 };
 
-/** A type-the-answer card: the front and a text box, then feedback on the answer and Next. */
+/** A type-the-answer card: the front and a text box, then the result panel with Next. */
 export function TypeCardView({ card, typed, onSubmit, onNext }: TypeCardViewProps) {
   return (
-    <div class="card flip-card">
-      <p class="flip-card__front" data-focus="question" tabIndex={-1}>
-        {card.front}
-      </p>
-      <form class="typing" onSubmit={(event) => onSubmit(submittedText(event))}>
-        <input
-          name={ANSWER_FIELD}
-          type="text"
-          aria-label={`Answer for ${card.front}`}
-          autocomplete="off"
-          autocapitalize="off"
-          autocorrect="off"
-          spellcheck={false}
-          enterkeyhint="done"
-          readOnly={typed !== undefined}
-        />
-        {!typed && (
-          <button type="submit" class="btn">
-            Check
-          </button>
-        )}
-      </form>
-      {/* Always present, so iOS announces the line when it fills in. */}
-      <p id="answer-status" role="status">
-        {typed && STATUS[typed.result](card.back)}
-      </p>
-      {typed && (
-        // The shared enter animation, so Reduce Motion turns it off too.
-        <div class="flip-card__back screen-enter">
-          {typed.result !== 'right' && <p class="muted">You typed: {typed.text}</p>}
-          {card.example && <p>{card.example}</p>}
-          {card.notes && <p class="muted">{card.notes}</p>}
-          <button
-            type="button"
-            class="btn"
-            data-focus="next"
-            aria-describedby="answer-status"
-            onClick={onNext}
-          >
-            Next
-          </button>
-        </div>
-      )}
-    </div>
+    <>
+      <div class="card flip-card">
+        <p class="flip-card__front" data-focus="question" tabIndex={-1}>
+          {card.front}
+        </p>
+        <form class="typing" onSubmit={(event) => onSubmit(submittedText(event))}>
+          <input
+            name={ANSWER_FIELD}
+            type="text"
+            aria-label={`Answer for ${card.front}`}
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck={false}
+            enterkeyhint="done"
+            readOnly={typed !== undefined}
+            // A wrong answer shakes the box, as a wrong option does; a typo is accepted.
+            class={typed?.result === 'wrong' ? 'motion-shake' : undefined}
+          />
+          {!typed && (
+            <button type="submit" class="btn">
+              Check
+            </button>
+          )}
+        </form>
+      </div>
+      <AnswerPanel
+        result={
+          typed && {
+            // A typo is accepted, so it reads as right: "Almost — the answer is …".
+            tone: typed.result === 'wrong' ? 'wrong' : 'right',
+            status: STATUS[typed.result](card.back),
+          }
+        }
+        onNext={onNext}
+      >
+        {typed && typed.result !== 'right' && <p class="muted">You typed: {typed.text}</p>}
+        {card.example && <p>{card.example}</p>}
+        {card.notes && <p class="muted">{card.notes}</p>}
+      </AnswerPanel>
+    </>
   );
 }
