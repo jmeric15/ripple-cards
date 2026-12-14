@@ -161,6 +161,66 @@ h3 {
   }
 }
 
+/* Screens slide: deeper comes in from the right while the old screen leaves left; back runs the
+   other way. The leaving screen lies over the new one until ScreenTransition removes it. */
+.screens {
+  position: relative;
+  /* clip, not hidden: no scroll container, so the 24px slide can't pan the page sideways. */
+  overflow-x: clip;
+}
+
+.screens > [inert] {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.screen-in--forward {
+  animation: screen-in-forward var(--motion-base) var(--motion-ease-out);
+}
+
+.screen-in--back {
+  animation: screen-in-back var(--motion-base) var(--motion-ease-out);
+}
+
+/* forwards: stays gone for the moment between its end and its removal. */
+.screen-out--forward {
+  animation: screen-out-forward var(--motion-base) var(--motion-ease-out) forwards;
+}
+
+.screen-out--back {
+  animation: screen-out-back var(--motion-base) var(--motion-ease-out) forwards;
+}
+
+@keyframes screen-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes screen-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes screen-out-forward {
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes screen-out-back {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
 /* Answer reactions: a right answer swells into place, a wrong one shakes its head. Colour, ✓/✗
    and the status line carry the meaning, so Reduce Motion loses nothing by turning these off. */
 .motion-pop {
@@ -229,6 +289,12 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* The old screen goes at once, as before screens slid. */
+  .screen-out--forward,
+  .screen-out--back {
+    display: none;
+  }
+
   .btn,
   .btn:active {
     transition: none;
@@ -240,6 +306,8 @@ h3 {
   }
 
   .screen-enter,
+  .screen-in--forward,
+  .screen-in--back,
   .pip--bounce,
   .motion-pop,
   .motion-shake {
