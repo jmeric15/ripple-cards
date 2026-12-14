@@ -98,7 +98,7 @@ function TodayContent(props: TodayViewProps) {
   return <ReadyDay {...props} state={state} />;
 }
 
-interface ReadyDayProps extends TodayViewProps {
+interface ReadyDayProps extends Omit<TodayViewProps, 'state' | 'onRetry' | 'previous'> {
   state: ReadyToday;
   /** Showing the previous day while the fresh one loads: nothing in it can be used. */
   reloading?: boolean;
@@ -450,8 +450,8 @@ export function TodayScreen() {
         onStats={() => setMode({ screen: 'stats' })}
         onBackup={() => setMode({ screen: 'backup' })}
         onSettings={() => setMode({ screen: 'settings' })}
+        previous={lastReady.current}
         // Read on every render, so coming back from a saved backup clears the reminder.
-        previous={state ? undefined : lastReady.current}
         backupDue={
           onScreen?.status === 'ready' &&
           isBackupDue(readLastBackupAt(), onScreen.cards, Date.now())
