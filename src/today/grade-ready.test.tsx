@@ -5,7 +5,7 @@ import type { Session } from './session';
 import { buttons, text } from './testVnodes';
 
 // Sources: plan.md:46-56 (step 1b: Step.revealedAt, gradeReady(step, now) true once
-// now - revealedAt >= FLIP_MS; only FlipCardView's onAnswer is wrapped; choice fallback and a
+// now - revealedAt >= FLIP_MS; only FlipCardView's grade (RoundView's onGrade since PR 17) is wrapped; choice fallback and a
 // matching round's flip tail reach it; typing/choice Next untouched), plan.md:63 (motion.flip is
 // 400ms, so FLIP_MS = 400), decisions.md R2-1/R2-2 (guard only on FlipCardView's onAnswer; a
 // RoundView-level test).
@@ -51,7 +51,7 @@ const props = (overrides: Partial<Props>): Props => ({
     game: 'choice',
   },
   ...{ step: REVEALED, onReveal: () => {}, onPick: () => {}, onSubmit: () => {} },
-  ...{ onAnswer: () => {}, onExit: () => {}, ...overrides },
+  ...{ onAnswer: () => {}, onGrade: () => {}, onExit: () => {}, ...overrides },
 });
 const press = (overrides: Partial<Props>, label: string) => {
   const button = buttons(RoundView(props(overrides))).find((b) => text(b).trim() === label);
@@ -68,7 +68,7 @@ describe('RoundView ignores a grade before the card has turned (plan.md:49-56)',
   });
 
   // plan.md:7-8, 49-50: the choice fallback (pool of 3), game 'flip' (small deck) and a matching
-  // round's flip tail (no board) all render FlipCardView through the wrapped onAnswer.
+  // round's flip tail (no board) all render FlipCardView through the wrapped onGrade.
   const FLIP_ROUNDS: [string, Partial<Props>][] = [
     ['multiple choice with a small deck', { game: 'choice' }],
     ["game 'flip'", { game: 'flip' }],
@@ -77,23 +77,23 @@ describe('RoundView ignores a grade before the card has turned (plan.md:49-56)',
 
   // plan.md:55-56 "reveal at t, 'Knew it' at t+100 → no onAnswer, at t+400 → onAnswer('right')"
   it.each(FLIP_ROUNDS)('%s: Knew it at t+100 is ignored, at t+400 answers right', (_, round) => {
-    const onAnswer = vi.fn();
+    const onGrade = vi.fn();
     vi.setSystemTime(T + 100);
-    press({ ...round, onAnswer }, 'Knew it');
-    expect(onAnswer.mock.calls).toEqual([]);
+    press({ ...round, onGrade }, 'Knew it');
+    expect(onGrade.mock.calls).toEqual([]);
     vi.setSystemTime(T + FLIP_MS);
-    press({ ...round, onAnswer }, 'Knew it');
-    expect(onAnswer.mock.calls).toEqual([['right']]);
+    press({ ...round, onGrade }, 'Knew it');
+    expect(onGrade.mock.calls).toEqual([['right']]);
   });
 
   // plan.md:52-53 "a double tap on Show answer can't land on 'Didn't know'/'Knew it' mid-turn"
   it("Didn't know mid-turn is ignored, and answers wrong once the card has turned", () => {
-    const onAnswer = vi.fn();
+    const onGrade = vi.fn();
     vi.setSystemTime(T + 1);
-    press({ onAnswer }, "Didn't know");
+    press({ onGrade }, "Didn't know");
     vi.setSystemTime(T + FLIP_MS + 1);
-    press({ onAnswer }, "Didn't know");
-    expect(onAnswer.mock.calls).toEqual([['wrong']]);
+    press({ onGrade }, "Didn't know");
+    expect(onGrade.mock.calls).toEqual([['wrong']]);
   });
 
   // plan.md:50-51 "typing/choice Next are untouched, as their steps never set revealedAt"

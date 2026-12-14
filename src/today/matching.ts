@@ -1,4 +1,5 @@
 import type { Outcome } from '../schedule/scheduler';
+import type { Cue } from '../sound/sound';
 import type { StoredCard } from '../storage/db';
 import { sameKey, seededRandom, shuffle } from './choice';
 import { answer, type Session } from './session';
@@ -21,6 +22,16 @@ export interface MatchStep {
   last?: 'match' | 'miss';
   /** The two tiles of the last attempt, if it missed: they shake once and stay red until the next tap. */
   missed?: Tile[];
+}
+
+/**
+ * The tone for a tap, from what the tap itself did: a miss always makes a new `missed`, a new match
+ * grows `matched`; a selection, or a tap on a matched tile that keeps an old miss, plays none.
+ */
+export function tapCue(before: MatchStep, after: MatchStep): Cue | undefined {
+  if (after.missed !== undefined && after.missed !== before.missed) return 'wrong';
+  if (after.matched.length > before.matched.length) return 'right';
+  return undefined;
 }
 
 /** A tap's effect: the new step, plus a first try to save, or a card to ask at the end instead. */

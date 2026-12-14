@@ -4,6 +4,7 @@ import { motion } from '../design/tokens';
 import { Icon } from '../design/Icon';
 import { Pip } from '../design/Pip';
 import type { Outcome } from '../schedule/scheduler';
+import { appAudio, playCue, type Cue } from '../sound/sound';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { choiceOutcome, questionFor } from './choice';
 import { ChoiceCardView } from './ChoiceCardView';
@@ -14,6 +15,7 @@ import {
   boardDone,
   hasNextBoard,
   nextBoard,
+  tapCue,
   tapTile,
   type MatchStep,
   type RunnerState,
@@ -81,6 +83,9 @@ export function gradeReady(step: Step, now: number): boolean {
   return step.revealedAt !== undefined && now - step.revealedAt >= FLIP_MS;
 }
 
+/** The tone for an answer: slow and typo answers show as right, so they sound right too. */
+export const answerCue = (outcome: Outcome): Cue => (outcome === 'wrong' ? 'wrong' : 'right');
+
 const freshStep = (): Step => ({ revealed: false, shownAt: Date.now() });
 
 const target = (name: string) => `[data-focus="${name}"]`;
@@ -142,9 +147,12 @@ interface RoundViewProps {
   step: Step;
   error?: string;
   onReveal: () => void;
-  onPick: (index: number) => void;
+  /** A choice picked, and whether it's the answer (only the view knows the question). */
+  onPick: (index: number, right: boolean) => void;
   onSubmit: (text: string) => void;
   onAnswer: (outcome: Outcome) => void;
+  /** A flip card graded; its tone plays with the answer, once per grade. */
+  onGrade: (outcome: Outcome) => void;
   onExit: () => void;
   /** The board in play in a matching round; without one, what's left plays as flip cards. */
   matching?: {
@@ -221,6 +229,7 @@ export function RoundView({
   onPick,
   onSubmit,
   onAnswer,
+  onGrade,
   onExit,
   matching,
 }: RoundViewProps) {
@@ -287,7 +296,7 @@ export function RoundView({
             options={question.options}
             answer={question.answer}
             picked={pick?.index}
-            onPick={onPick}
+            onPick={(index) => onPick(index, index === question.answer)}
             onNext={() =>
               pick &&
               onAnswer(choiceOutcome(pick.index === question.answer, pick.at - step.shownAt))
@@ -299,7 +308,7 @@ export function RoundView({
             card={head.card}
             revealed={step.revealed}
             onReveal={onReveal}
-            onAnswer={(outcome) => gradeReady(step, Date.now()) && onAnswer(outcome)}
+            onAnswer={(outcome) => gradeReady(step, Date.now()) && onGrade(outcome)}
           />
         )}
       </div>
@@ -349,6 +358,7 @@ export function Round({
   game,
   onExit,
   accentsMustMatch = false,
+  sound = false,
 }: {
   day: DayRecord;
   live: StoredCard[];
@@ -357,6 +367,8 @@ export function Round({
   onExit: () => void;
   /** The setting: a typed answer's accents must match the card's. */
   accentsMustMatch?: boolean;
+  /** The setting: play a tone with each result. */
+  sound?: boolean;
 }) {
   const [session, setSession] = useState(() => startSession(live, day.answered));
   const [started] = useState(() => ({ at: Date.now(), cards: session.pending.length }));
@@ -371,12 +383,17 @@ export function Round({
         }
       : undefined,
   );
+  // Played inside the tap's own handler, before any save, so iOS lets the audio start.
+  const play = (cue: Cue | undefined) => {
+    if (sound && cue) playCue(cue, appAudio());
+  };
   // One handler for every tap, so a tap made while a save is in flight is dropped, not applied
   // on top of the step that save will set.
   const tapOnce = useMemo(
     () =>
       oneAtATime(async (state: RunnerState, tile: Tile, cards: StoredCard[]) => {
         const result = tapTile(state.step, state.session, cards, tile);
+        play(tapCue(state.step, result.step));
         setError(undefined);
         let saved: boolean | undefined;
         if ('answer' in result) {
@@ -393,21 +410,25 @@ export function Round({
           setError(submitted.error);
         }
         const next = applyTapResult(state, result, saved);
+        if (next.session.pending.length === 0) play('done');
         setSession(next.session);
         setMatch({ step: next.step, deferred: next.deferred });
       }),
-    [day.day],
+    [day.day, sound],
   );
   // Made once per day, so its in-flight flag outlives re-renders.
   const answerOnce = useMemo(
     () =>
-      oneAtATime(async (current: Session, outcome: Outcome) => {
+      // A flip grade brings its tone, played inside this guard so a double tap plays one.
+      oneAtATime(async (current: Session, outcome: Outcome, cue?: Cue) => {
+        play(cue);
         const result = await submitAnswer(current, outcome, day.day, Date.now());
+        if (!result.error && result.session.pending.length === 0) play('done');
         setSession(result.session);
         setError(result.error);
         if (!result.error) setStep(freshStep());
       }),
-    [day.day],
+    [day.day, sound],
   );
   const root = useRef<HTMLDivElement>(null);
   const focus = roundFocus(session, step, match);
@@ -423,12 +444,21 @@ export function Round({
       step={step}
       error={error}
       onReveal={() => setStep({ ...step, revealed: true, revealedAt: Date.now() })}
-      onPick={(index) => setStep({ ...step, pick: step.pick ?? { index, at: Date.now() } })}
+      onPick={(index, right) => {
+        if (step.pick) return; // only the first pick counts
+        const at = Date.now();
+        play(answerCue(choiceOutcome(right, at - step.shownAt)));
+        setStep({ ...step, pick: { index, at } });
+      }}
       onSubmit={(text) => {
         const head = session.pending[0];
-        if (head) setStep(withTyped(step, text, head.card, accentsMustMatch));
+        if (!head || step.typed) return; // only the first answer counts
+        const next = withTyped(step, text, head.card, accentsMustMatch);
+        play(next.typed && answerCue(next.typed.result));
+        setStep(next);
       }}
       onAnswer={(outcome) => void answerOnce(session, outcome)}
+      onGrade={(outcome) => void answerOnce(session, outcome, answerCue(outcome))}
       onExit={onExit}
       matching={
         match && match.step.board.length > 0

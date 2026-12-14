@@ -98,6 +98,7 @@ const props = (overrides: Partial<Props>): Props => ({
   onPick: () => {},
   onSubmit: () => {},
   onAnswer: () => {},
+  onGrade: () => {},
   onExit: () => {},
   ...overrides,
 });
