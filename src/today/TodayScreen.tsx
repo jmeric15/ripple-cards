@@ -19,7 +19,14 @@ import { SettingsScreen } from '../settings/SettingsScreen';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
-import { roundAt, roundsComplete, todayRounds, type Game, type RoundKind } from './rounds';
+import {
+  roundAt,
+  roundsComplete,
+  ROUND_SIZE_DEFAULT,
+  todayRounds,
+  type Game,
+  type RoundKind,
+} from './rounds';
 import { loadToday, type TodayState } from './todayActions';
 
 interface TodayViewProps {
@@ -36,6 +43,8 @@ interface TodayViewProps {
   onSettings: () => void;
   /** The new-cards-per-day setting, for the empty-day note. */
   newPerDay?: number;
+  /** Cards per round: the rows are cut at this size, as is the round Start opens. */
+  roundSize?: number;
   /** Just back from the round that completed the day: Pip bounces. */
   celebrate?: boolean;
   /** While state reloads: the last day shown, kept on screen (inert) so nothing flashes. */
@@ -106,7 +115,7 @@ interface ReadyDayProps extends Omit<TodayViewProps, 'state' | 'onRetry' | 'prev
 
 function ReadyDay(props: ReadyDayProps) {
   const { state, onStart, onImport, onStats, backupDue, onBackup, onSettings, reloading } = props;
-  const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
+  const { newPerDay = NEW_PER_DAY_DEFAULT, roundSize = ROUND_SIZE_DEFAULT } = props;
   const active = state.cards.filter((card) => !card.archived).length;
   return (
     // The same wrapper loaded or reloading, so the ring animates to fresh values, never remounts.
@@ -118,6 +127,7 @@ function ReadyDay(props: ReadyDayProps) {
           active={active}
           streak={state.streak}
           newPerDay={newPerDay}
+          roundSize={roundSize}
           celebrate={props.celebrate === true}
           onStart={onStart}
         />
@@ -186,13 +196,14 @@ interface TodayBodyProps {
   active: number;
   streak: number;
   newPerDay: number;
+  roundSize: number;
   celebrate: boolean;
   onStart: (index: number) => void;
 }
 
 // Checked in order, so the ring only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
-  const { day, cards, active, streak, newPerDay, celebrate, onStart } = props;
+  const { day, cards, active, streak, newPerDay, roundSize, celebrate, onStart } = props;
   if (cards.length === 0) {
     return (
       <>
@@ -204,7 +215,7 @@ function TodayBody(props: TodayBodyProps) {
   if (active === 0) {
     return <Message pose="happy" text="All your cards are archived. Import a file to add more." />;
   }
-  const rounds = day ? todayRounds(day, cards) : [];
+  const rounds = day ? todayRounds(day, cards, roundSize) : [];
   if (rounds.length === 0) {
     return (
       <>
@@ -369,7 +380,9 @@ type Mode =
   | { screen: 'stats' }
   | { screen: 'backup' }
   | { screen: 'settings' }
-  | { screen: 'round'; index: number };
+  // `size`: the round size the rows were cut at when Start was tapped, so a change elsewhere (another
+  // tab's Settings) can't regroup a running round.
+  | { screen: 'round'; index: number; size: number };
 
 /**
  * What to show for `mode`. A round that no longer exists (a reload landed in the same render as
@@ -382,7 +395,7 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
     return { name: 'stats', cards: state.cards, streak: state.streak } as const;
   }
   if (mode.screen === 'backup' && state?.status === 'ready') return { name: 'backup' } as const;
-  const running = mode.screen === 'round' ? roundAt(state, mode.index) : undefined;
+  const running = mode.screen === 'round' ? roundAt(state, mode.index, mode.size) : undefined;
   if (mode.screen === 'round' && running) return { name: `round-${mode.index}`, running } as const;
   const celebrate =
     mode.screen === 'today' &&
@@ -475,12 +488,15 @@ export function TodayScreen() {
       />
     );
   } else {
+    // One read for the rows and for Start, so the round opened is the row tapped.
+    const roundSize = readSettings().roundSize;
     screen = (
       <TodayView
         state={state}
         celebrate={celebrate}
         newPerDay={readSettings().newPerDay}
-        onStart={(index) => setMode({ screen: 'round', index })}
+        roundSize={roundSize}
+        onStart={(index) => setMode({ screen: 'round', index, size: roundSize })}
         onImport={() => setMode({ screen: 'import' })}
         onStats={() => setMode({ screen: 'stats' })}
         onBackup={() => setMode({ screen: 'backup' })}

@@ -104,7 +104,7 @@ describe('loadToday typing', () => {
     expect(day).toEqual(record);
     expect(dayPuts()).toBe(0);
     expect(await storedDays()).toEqual([record]);
-    const rounds = todayRounds(day, loaded);
+    const rounds = todayRounds(day, loaded, 8);
     expect(rounds.map((r) => [r.game, r.cards.map((c) => c.key)])).toEqual([
       ['choice', ['r1', 'r2', 'r3', 'r4']],
     ]);
