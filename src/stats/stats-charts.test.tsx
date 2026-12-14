@@ -19,7 +19,7 @@ const APP = parse(
 const last = (selector: string, property: string) => values(APP, selector, property).at(-1) ?? '';
 const view = (): ComponentChildren =>
   StatsView({
-    ...{ state: { status: 'ready', days: [], todayKey: '2026-03-10' } },
+    ...{ state: { status: 'ready', days: [], log: [], todayKey: '2026-03-10' } },
     ...{ cards: [], streak: 0, now: Date.UTC(2026, 2, 10, 3), onBack: () => {}, onRetry: () => {} },
   });
 const styleVar = (style: unknown, name: string) =>

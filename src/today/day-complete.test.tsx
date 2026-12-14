@@ -30,7 +30,7 @@ describe('"Day complete!" heading (plan.md:54-55)', () => {
 
   // plan.md:54 "--text-2xl, 800, success colour, centred"
   it('is styled as the moment: 2xl, 800, success colour, centred', () => {
-    const d = new Map(decls(rules, (s) => s.includes('.today-complete')));
+    const d = new Map(decls(rules, (s) => s === '.today-complete'));
     expect(d.get('font-size')).toMatch(/var\(--text-2xl\)/);
     expect(d.get('font-weight')).toBe('800');
     expect(d.get('color')).toMatch(/success/);

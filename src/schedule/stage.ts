@@ -10,13 +10,17 @@ export const TYPING_DAYS = 7;
 /** How well a card is known: never answered, still being learnt, or learnt. */
 export type Stage = 'new' | 'learning' | 'learnt';
 
+const gapAtLeast = (from: number, due: number, days: number) => due - from >= days * DAY_MS;
 const intervalAtLeast = (schedule: Schedule, days: number) =>
-  schedule.due - schedule.lastReview >= days * DAY_MS;
+  gapAtLeast(schedule.lastReview, schedule.due, days);
+
+/** An answer at `from` that set the card due at `due` left it learnt: a gap of MATURE_DAYS or more. */
+export const learntGap = (from: number, due: number): boolean => gapAtLeast(from, due, MATURE_DAYS);
 
 /** The card's stage, from the interval its last answer gave it. */
 export function cardStage({ schedule }: StoredCard): Stage {
   if (!schedule) return 'new';
-  return intervalAtLeast(schedule, MATURE_DAYS) ? 'learnt' : 'learning';
+  return learntGap(schedule.lastReview, schedule.due) ? 'learnt' : 'learning';
 }
 
 /**

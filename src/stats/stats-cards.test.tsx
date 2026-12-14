@@ -16,7 +16,7 @@ const APP = parse(
   readFileSync(new URL('../app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''),
 );
 const NOW = Date.UTC(2026, 2, 10, 3);
-const READY: StatsState = { status: 'ready', days: [], todayKey: '2026-03-10' };
+const READY: StatsState = { status: 'ready', days: [], log: [], todayKey: '2026-03-10' };
 const view = (state: StatsState | undefined): ComponentChildren =>
   StatsView({ state, cards: [], streak: 3, now: NOW, onBack: () => {}, onRetry: () => {} });
 const within = (card: ElementNode) => elements(card.props.children);
@@ -37,16 +37,24 @@ const expand = (tree: ComponentChildren) => {
 describe('Stats in grouped cards', () => {
   // request.md:133 lead with streak and accuracy; plan step 3: four section.card.stats-card,
   // (1) Streak + Accuracy with no heading, (2) Cards, (3) Next 7 days, (4) Last 12 weeks
-  it('groups the figures into four cards, streak and accuracy first', () => {
+  // M3 PR 7 adds Words learnt after Cards.
+  it('groups the figures into five cards, streak and accuracy first', () => {
     const cards = byClass(view(READY), 'stats-card');
     expect(cards.map((c) => [c.type, classes(c).includes('card')])).toEqual(
-      Array(4).fill(['section', true]),
+      Array(5).fill(['section', true]),
     );
-    expect(cards.map(heading)).toEqual(['', 'Cards', 'Next 7 days', 'Last 12 weeks']);
+    expect(cards.map(heading)).toEqual([
+      '',
+      'Cards',
+      'Words learnt',
+      'Next 7 days',
+      'Last 12 weeks',
+    ]);
     expect(labels(cards[0])).toEqual(['Streak', 'Accuracy']);
     expect(labels(cards[1])).toEqual(['New', 'Learning', 'Mature']);
-    expect(within(cards[2]).some((el) => classes(el).includes('forecast'))).toBe(true);
-    const inLast = within(cards[3]).flatMap(classes);
+    expect(within(cards[2]).some((el) => classes(el).includes('learnt-chart'))).toBe(true);
+    expect(within(cards[3]).some((el) => classes(el).includes('forecast'))).toBe(true);
+    const inLast = within(cards[4]).flatMap(classes);
     expect(inLast).toEqual(expect.arrayContaining(['heatmap', 'heatmap__legend']));
   });
 

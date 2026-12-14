@@ -107,6 +107,9 @@ Finishing the round that completes the day shows "Day complete!": once the ring 
 glow fades in around it, confetti bursts out from the ring, Pip hops and the streak number pops as
 it ticks up, plus a short buzz where the browser can vibrate (Chrome on Android; iPhone Safari
 can't). With Reduce Motion on the glow is simply there, and there is no confetti, hop, pop or buzz.
+Under "Day complete!", a line counts the new words answered today, Keep going's included: "3 new
+words learnt today". That "learnt" means met and answered; the Today counts and Stats call a word
+learnt once its gap reaches 21 days.
 
 **Keep going**: once the day is complete, a card under the rows offers more new words beyond the
 day's cap: **Learn N new words** (up to Cards per round, or as many as are left) opens a round of
@@ -132,7 +135,11 @@ pose without moving.
 Hard answers (a right pick or match, a one-slip typed answer) count as right. It also counts cards by state: new, learning (an
 interval under 21 days) or mature (21 days or more). Below that are the reviews due on each of
 the next 7 days, and a heatmap of answers per day over the last 12 weeks, each group in its own
-card.
+card. Between the counts and the forecast, **Words learnt** charts how many words were learnt (a
+gap of 21 days or more) at the end of each day over the last 30 days, with how much that changed;
+until a word gets there it says the chart starts flat. It's rebuilt from the answers saved since
+milestone 3, so it can fall short of the Mature count for a card re-keyed by an import (its answers
+keep the old key), answers restored from an older backup, or a phone clock that went back.
 
 **Import cards** (from Today) reads a .csv, .tsv or .txt file, then shows how many cards it added,
 updated and left unchanged. Cards on this phone that aren't in the file are folded behind

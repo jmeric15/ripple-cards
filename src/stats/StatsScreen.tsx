@@ -13,6 +13,8 @@ import {
   FORECAST_DAYS,
   heatmap,
   HEATMAP_WEEKS,
+  LEARNT_POINTS,
+  learntByDay,
 } from './stats';
 import { loadStats, type StatsState } from './statsActions';
 
@@ -89,6 +91,7 @@ function StatsContent({ state, cards, streak, now, onBack, onRetry }: StatsViewP
           <StatTile label="Mature" value={String(states.learnt)} note={`${MATURE_DAYS}+ days`} />
         </ul>
       </section>
+      <WordsLearnt points={learntByDay(state.log, cards, state.todayKey)} />
       <section class="card stats-card">
         <h3>{`Next ${FORECAST_DAYS} days`}</h3>
         <Forecast counts={forecast(cards, now)} now={now} />
@@ -108,6 +111,46 @@ function AccuracyTile({ answered, right }: { answered: number; right: number }) 
   // Rounded, but never 100% while a wrong answer is in the window (199 of 200 is 99%).
   const percent = Math.min(Math.round((100 * right) / answered), right < answered ? 99 : 100);
   return <StatTile label="Accuracy" value={`${percent}%`} note={note} />;
+}
+
+const LEARNT_SPAN = `${LEARNT_POINTS - 1} days`;
+
+/** How the count moved over the chart: "+3 in 30 days", "−1 in 30 days" or no change. */
+function learntChange(change: number): string {
+  if (change > 0) return `+${change} in ${LEARNT_SPAN}`;
+  if (change < 0) return `\u2212${-change} in ${LEARNT_SPAN}`;
+  return `No change in ${LEARNT_SPAN}`;
+}
+
+/** Words learnt at the end of each day, oldest on the left; flat with a note until one is. */
+function WordsLearnt({ points }: { points: ReturnType<typeof learntByDay> }) {
+  const counts = points.map((point) => point.learnt);
+  const [first, last, max] = [counts[0], counts[counts.length - 1], Math.max(...counts)];
+  const label = `Words learnt over the last ${LEARNT_SPAN}: ${max === 0 ? 'none yet' : `from ${first} to ${last}`}`;
+  const note =
+    max === 0
+      ? `A word counts as learnt once its gap reaches ${MATURE_DAYS} days, so this starts flat.`
+      : learntChange(last - first);
+  return (
+    <section class="card stats-card">
+      <h3>Words learnt</h3>
+      {/* An image of the counts: the label reads them, so VoiceOver skips 31 bars. */}
+      <div class="learnt-chart" role="img" aria-label={label} style={{ '--points': LEARNT_POINTS }}>
+        {points.map((point) => (
+          <span
+            key={point.day}
+            class="learnt-chart__bar"
+            style={{ '--share': max === 0 ? 0 : point.learnt / max }}
+          />
+        ))}
+      </div>
+      <p class="learnt-chart__axis muted" aria-hidden="true">
+        <span>{`${LEARNT_SPAN} ago`}</span>
+        <span>Today</span>
+      </p>
+      <p class="muted">{note}</p>
+    </section>
+  );
 }
 
 /** One column per day, today first: the count above a bar scaled to the busiest day. */
