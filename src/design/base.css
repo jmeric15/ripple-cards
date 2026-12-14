@@ -310,6 +310,30 @@ h3 {
   }
 }
 
+/* A right answer: two small nods, pivoting where Pip stands. */
+.pip--nod {
+  transform-origin: 50% 100%;
+  animation: pip-nod var(--motion-base) var(--motion-ease-out) 2;
+}
+
+@keyframes pip-nod {
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+/* A wrong answer: one slow, kind tilt of the head and back. */
+.pip--tilt {
+  transform-origin: 50% 100%;
+  animation: pip-tilt var(--motion-slow) var(--motion-ease-out);
+}
+
+@keyframes pip-tilt {
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* The old screen goes at once, as before screens slid. */
   .screen-out--forward,
@@ -331,6 +355,8 @@ h3 {
   .screen-in--forward,
   .screen-in--back,
   .pip--bounce,
+  .pip--nod,
+  .pip--tilt,
   .motion-pop,
   .motion-shake {
     animation: none;

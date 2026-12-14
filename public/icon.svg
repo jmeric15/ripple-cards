@@ -2,12 +2,12 @@
   <!-- Full-bleed square: iOS rounds the corners itself and shows transparency as black.
        An SVG file can't read src/design/tokens.ts, so colours are spelled out: the background is
        palette secondaryEdge (src/pwa/iconPreset.ts fills any letterbox gap with the same);
-       the pinks and ink are the brain mascot's own colours.
+       the pinks and ink are the pip* tokens (icon-svg.test.ts keeps them in step).
        The brain's box stays inside the maskable safe circle (radius 40%), so no launcher crops it. -->
   <rect width="512" height="512" fill="#0a6e65"/>
   <svg x="106" y="132.5" width="300" height="247" viewBox="-2 0 124 102">
-    <path d="M60 14c-8-10-26-10-32 0-12-2-22 8-18 20-10 6-10 22 0 28-4 12 6 24 18 22 4 10 20 12 26 4 3 2 9 2 12 0 6 8 22 6 26-4 12 2 22-10 18-22 10-6 10-22 0-28 4-12-6-22-18-20-6-10-24-10-32 0z" fill="#ff9db2" stroke="#e8718c" stroke-width="3"/>
-    <path d="M60 16v18M34 24q8 6 4 16M86 24q-8 6-4 16M22 46q8-2 12 6M98 46q-8-2-12 6M30 82q4-8 12-6M90 82q-4-8-12-6" stroke="#e8718c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M60 14c-8-10-26-10-32 0-12-2-22 8-18 20-10 6-10 22 0 28-4 12 6 24 18 22 4 10 20 12 26 4 3 2 9 2 12 0 6 8 22 6 26-4 12 2 22-10 18-22 10-6 10-22 0-28 4-12-6-22-18-20-6-10-24-10-32 0z" fill="#ff9db2" stroke="#d45a77" stroke-width="3"/>
+    <path d="M60 16v18M34 24q8 6 4 16M86 24q-8 6-4 16M22 46q8-2 12 6M98 46q-8-2-12 6M30 82q4-8 12-6M90 82q-4-8-12-6" stroke="#d45a77" stroke-width="3" fill="none" stroke-linecap="round"/>
     <circle cx="34" cy="66" r="6" fill="#ff7a90" opacity="0.55"/>
     <circle cx="86" cy="66" r="6" fill="#ff7a90" opacity="0.55"/>
     <circle cx="45" cy="56" r="6.5" fill="#3a1d2b"/>

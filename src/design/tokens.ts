@@ -17,8 +17,16 @@ const GAMES = {
 const CORAL_EDGE = '#c8432f';
 const TEAL_EDGE = '#0a6e65';
 
-// Pip looks the same in both themes; his eyes, nose and whiskers sit on fur or belly, never the page.
-const PIP = { pipFur: '#b06e40', pipBelly: '#f3dcb6', pipInk: '#1b2440' } as const;
+// Pip, the brain, looks the same in both themes, and public/icon.svg draws him in these colours.
+// His edge is what separates the pale body from the page and the answer tints, so it is dark
+// enough for 3:1 on all of them; his eyes and mouth sit on the body, never the page.
+const PIP = {
+  pipBody: '#ff9db2',
+  pipEdge: '#d45a77',
+  pipInk: '#3a1d2b',
+  pipCheek: '#ff7a90',
+  pipShine: '#ffffff',
+} as const;
 
 // White on coral (3.4:1) and teal (3.7:1) passes only as large text, so .btn labels are 20px bold
 // (base.css); smaller text never sits on them.

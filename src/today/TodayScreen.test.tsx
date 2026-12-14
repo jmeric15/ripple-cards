@@ -73,7 +73,7 @@ const NO_CARDS = 'Import a card file to start';
 const NOTHING_DUE = 'Nothing due today';
 const ARCHIVED = 'All your cards are archived. Import a file to add more.';
 const DONE = 'Day complete!';
-const pip = (pose: string) => `aria-label="Pip the otter, ${pose}"`;
+const pip = (pose: string) => `aria-label="Pip the brain, ${pose}"`;
 
 describe('TodayView', () => {
   // plan Step 2: loading → "nothing but a polite 'Loading…' (role="status")"; M2 PR 7: the word

@@ -1,24 +1,37 @@
 import type { JSX } from 'preact';
 
-export type PipPose = 'happy' | 'cheering' | 'sleepy';
+export type PipPose = 'happy' | 'cheering' | 'sleepy' | 'proud' | 'encouraging';
 
 interface PipProps {
   pose: PipPose;
   /** Width and height in pixels; the drawing scales from a 120-unit square. */
   size?: number;
-  /** Hops for the day-complete celebration (none with Reduce Motion). */
+  /** Plays the pose's reaction, if it has one (none with Reduce Motion). */
   animate?: boolean;
 }
 
-const FUR = 'var(--color-pip-fur)';
-const BELLY = 'var(--color-pip-belly)';
+const BODY = 'var(--color-pip-body)';
+const EDGE = 'var(--color-pip-edge)';
 const INK = 'var(--color-pip-ink)';
+const CHEEK = 'var(--color-pip-cheek)';
+const SHINE = 'var(--color-pip-shine)';
 // Marks off Pip's body sit on the page, so they take theme-aware colours.
 const SPARKLE = 'var(--color-sparkle)';
 const Z = 'var(--color-text)';
+// The same soft blush as public/icon.svg.
+const CHEEK_OPACITY = 0.55;
 
-// The ink outline keeps fur-on-fur shapes (arms, ears) apart, like a sticker.
-const furShape = { fill: FUR, stroke: INK, 'stroke-width': 2 };
+// The brain is drawn in public/icon.svg's 124×102 units, then shrunk into the lower part of the
+// square, leaving room above and beside it for arms, sparkles and the "z".
+const BRAIN_PLACE = 'translate(12 28) scale(0.8)';
+
+/** Each pose's reaction when animated; poses without one stay still. */
+const REACTIONS: Partial<Record<PipPose, string>> = {
+  cheering: 'pip--bounce',
+  proud: 'pip--nod',
+  encouraging: 'pip--tilt',
+};
+
 const line = (stroke: string, width: number) => ({
   fill: 'none',
   stroke,
@@ -26,6 +39,13 @@ const line = (stroke: string, width: number) => ({
   'stroke-linecap': 'round' as const,
   'stroke-linejoin': 'round' as const,
 });
+
+// Arms sit outside the brain, so they're drawn in the square's own units (no transform).
+const arm = (d: string) => <path data-part="arm" {...line(EDGE, 6)} d={d} />;
+const LEFT_DOWN = 'M22 84Q13 90 16 100';
+const RIGHT_DOWN = 'M98 84Q107 90 104 100';
+const LEFT_UP = 'M17 70Q7 58 11 42';
+const RIGHT_UP = 'M103 70Q113 58 109 42';
 
 // A four-point star centred on (x, y).
 const sparkle = (x: number, y: number, r: number) => (
@@ -36,88 +56,136 @@ const sparkle = (x: number, y: number, r: number) => (
   />
 );
 
+const OPEN_EYES = (
+  <>
+    <g fill={INK}>
+      <circle cx={45} cy={56} r={6.5} />
+      <circle cx={75} cy={56} r={6.5} />
+    </g>
+    <g fill={SHINE}>
+      <circle cx={47.5} cy={53.5} r={2.2} />
+      <circle cx={77.5} cy={53.5} r={2.2} />
+    </g>
+  </>
+);
+
 interface PoseParts {
-  /** Drawn before the body, so it seems to come from behind it. */
-  behind?: JSX.Element;
-  eyes: JSX.Element;
-  /** Drawn last, over the belly. */
-  front?: JSX.Element;
+  /** Drawn on the brain, in its own units. */
+  face: JSX.Element;
+  /** Drawn around the brain, in the square's units. */
+  around: JSX.Element;
 }
 
 const POSE_PARTS: Record<PipPose, PoseParts> = {
   happy: {
-    eyes: (
-      <g fill={INK}>
-        <circle cx={49} cy={41} r={3.2} />
-        <circle cx={71} cy={41} r={3.2} />
-      </g>
+    face: (
+      <>
+        {OPEN_EYES}
+        <path {...line(INK, 3.5)} d="M51 67q9 8 18 0" />
+      </>
     ),
-    // Paws held together at the chest, the way otters hold things.
-    front: (
-      <g {...furShape}>
-        <ellipse cx={51} cy={80} rx={7} ry={5} />
-        <ellipse cx={69} cy={80} rx={7} ry={5} />
-      </g>
+    around: (
+      <>
+        {arm(LEFT_DOWN)}
+        {arm(RIGHT_DOWN)}
+      </>
     ),
   },
   cheering: {
-    behind: (
-      <g {...furShape}>
-        <ellipse cx={29} cy={60} rx={6.5} ry={15} transform="rotate(-30 29 60)" />
-        <ellipse cx={91} cy={60} rx={6.5} ry={15} transform="rotate(30 91 60)" />
-      </g>
+    face: (
+      <>
+        {OPEN_EYES}
+        <path fill={INK} d="M49 66q11 14 22 0z" />
+      </>
     ),
-    eyes: <path {...line(INK, 2.4)} d="M45 42Q49 36 53 42M67 42Q71 36 75 42" />,
-    front: (
-      <g>
-        {sparkle(14, 26, 7)}
-        {sparkle(106, 24, 7)}
-        {sparkle(108, 50, 4.5)}
-      </g>
+    around: (
+      <>
+        {arm(LEFT_UP)}
+        {arm(RIGHT_UP)}
+        {sparkle(14, 20, 7)}
+        {sparkle(106, 18, 7)}
+        {sparkle(60, 12, 4.5)}
+      </>
     ),
   },
   sleepy: {
-    eyes: <path {...line(INK, 2.4)} d="M45 41Q49 45 53 41M67 41Q71 45 75 41" />,
-    front: (
+    face: (
       <>
-        <rect {...furShape} x={40} y={80} width={40} height={11} rx={5.5} />
-        <path data-part="z" {...line(Z, 2.4)} d="M92 9h9l-9 10h9M105 2h5l-5 6h5" />
+        <path {...line(INK, 3.5)} d="M39 56q6 5 12 0M69 56q6 5 12 0" />
+        <ellipse fill={INK} cx={60} cy={70} rx={4} ry={3} />
+      </>
+    ),
+    around: (
+      <>
+        {arm(LEFT_DOWN)}
+        {arm(RIGHT_DOWN)}
+        <path data-part="z" {...line(Z, 2.4)} d="M92 9H101L92 19H101M105 2H110L105 8H110" />
+      </>
+    ),
+  },
+  // A right answer: eyes shut with pleasure and a wide grin.
+  proud: {
+    face: (
+      <>
+        <path {...line(INK, 3.5)} d="M39 58q6-8 12 0M69 58q6-8 12 0" />
+        <path {...line(INK, 3.5)} d="M47 65q13 13 26 0" />
+      </>
+    ),
+    around: (
+      <>
+        {arm(LEFT_DOWN)}
+        {arm(RIGHT_DOWN)}
+      </>
+    ),
+  },
+  // A wrong answer: kind, raised brows, a small smile and a wave that says "next one".
+  encouraging: {
+    face: (
+      <>
+        <path {...line(INK, 3)} d="M37 45L49 41M83 45L71 41" />
+        {OPEN_EYES}
+        <path {...line(INK, 3.5)} d="M53 68q7 5 14 0" />
+      </>
+    ),
+    around: (
+      <>
+        {arm(LEFT_DOWN)}
+        {arm(RIGHT_UP)}
       </>
     ),
   },
 };
 
-/** Pip, Ripple's otter mascot, in one of his poses. Colours come from the design tokens. */
+/** Pip, Ripple's brain mascot, in one of his poses. Colours come from the design tokens. */
 export function Pip({ pose, size = 120, animate }: PipProps) {
-  const { behind, eyes, front } = POSE_PARTS[pose];
+  const { face, around } = POSE_PARTS[pose];
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 120 120"
-      class={animate ? 'pip--bounce' : undefined}
+      class={animate ? REACTIONS[pose] : undefined}
       role="img"
-      aria-label={`Pip the otter, ${pose}`}
+      aria-label={`Pip the brain, ${pose}`}
     >
-      <path {...furShape} d="M80 104Q104 104 108 80Q110 71 103 74Q100 94 80 93Z" />
-      {behind}
-      <ellipse {...furShape} cx={60} cy={84} rx={28} ry={28} />
-      <ellipse fill={BELLY} cx={60} cy={90} rx={17} ry={18} />
-      <ellipse {...furShape} cx={47} cy={111} rx={9} ry={5} />
-      <ellipse {...furShape} cx={73} cy={111} rx={9} ry={5} />
-      <circle {...furShape} cx={35} cy={32} r={5} />
-      <circle {...furShape} cx={85} cy={32} r={5} />
-      <ellipse {...furShape} cx={60} cy={46} rx={28} ry={22} />
-      {/* Otters have small, low ears and a broad muzzle with two whisker pads. */}
-      <circle fill={BELLY} cx={54} cy={55} r={7.5} />
-      <circle fill={BELLY} cx={66} cy={55} r={7.5} />
-      <ellipse fill={INK} cx={60} cy={50} rx={5} ry={3.5} />
-      <path {...line(INK, 1.6)} d="M57 58Q60 61 63 58" />
-      <circle fill="var(--color-primary)" cx={42} cy={60} r={3} />
-      <circle fill="var(--color-primary)" cx={78} cy={60} r={3} />
-      <path {...line(INK, 1.2)} d="M47 53L38 50M47 57L38 58M73 53L82 50M73 57L82 58" />
-      {eyes}
-      {front}
+      {around}
+      <g transform={BRAIN_PLACE}>
+        <path
+          fill={BODY}
+          stroke={EDGE}
+          stroke-width={3}
+          d="M60 14c-8-10-26-10-32 0-12-2-22 8-18 20-10 6-10 22 0 28-4 12 6 24 18 22 4 10 20 12 26 4 3 2 9 2 12 0 6 8 22 6 26-4 12 2 22-10 18-22 10-6 10-22 0-28 4-12-6-22-18-20-6-10-24-10-32 0z"
+        />
+        <path
+          {...line(EDGE, 3)}
+          d="M60 16v18M34 24q8 6 4 16M86 24q-8 6-4 16M22 46q8-2 12 6M98 46q-8-2-12 6M30 82q4-8 12-6M90 82q-4-8-12-6"
+        />
+        <g fill={CHEEK} opacity={CHEEK_OPACITY}>
+          <circle cx={34} cy={66} r={6} />
+          <circle cx={86} cy={66} r={6} />
+        </g>
+        {face}
+      </g>
     </svg>
   );
 }
