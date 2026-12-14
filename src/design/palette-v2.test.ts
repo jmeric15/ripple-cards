@@ -131,6 +131,8 @@ describe('palette v2: contrast (request.md:82 "Keep ... accessibility (... contr
     ...PAGES.map((bg): [string, string] => ['border', bg]),
     ...PAGES.map((bg): [string, string] => ['progress', bg]),
     ['progress', 'track'],
+    // The Switch's off knob edge on its track: the knob's position is the state cue.
+    ['textMuted', 'track'],
   ];
   it.each(THEMES.flatMap((t) => graphicPairs.map(([fg, bg]) => [t, fg, bg] as const)))(
     '%s: %s on %s is at least 3:1',

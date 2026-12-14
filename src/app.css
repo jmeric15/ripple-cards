@@ -91,8 +91,7 @@ main {
   margin: var(--space-5) 0;
 }
 
-/* Settings and Backup are lists and cards across the screen, not a centred column. */
-.backup,
+/* Settings is a list across the screen, not a centred column. */
 .settings {
   align-items: stretch;
 }

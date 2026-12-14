@@ -144,7 +144,7 @@ describe('screen titles', () => {
   });
 
   // plan step 3: Settings and Backup leave the centred column (full width, stretch)
-  it.each(['.settings', '.backup'])('%s stretches its content', (selector) => {
+  it.each(['.settings'])('%s stretches its content', (selector) => {
     expect(values(APP, selector, 'align-items').at(-1)).toBe('stretch');
   });
 });

@@ -85,6 +85,8 @@ h3 {
 }
 
 .btn:focus-visible,
+.stepper__button:focus-visible,
+.switch:focus-visible,
 /* The file picker is a label wrapping a hidden input, which takes the focus. */
 .btn:has(:focus-visible) {
   /* The text colour: 15:1 on the page; teal would be 3.7:1 on white. */
@@ -362,6 +364,10 @@ h3 {
   cursor: pointer;
 }
 
+.stepper__button:active {
+  opacity: 0.6;
+}
+
 .stepper__button[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
@@ -374,14 +380,13 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
-/* 51×31 like iOS, inside a 44pt-tall tap area from the padding. */
+/* A 51×31 track like iOS, centred in a 44pt-tall tap area; the knob sits 4px inside the track. */
 .switch {
   position: relative;
   flex: none;
-  box-sizing: content-box;
   width: 51px;
-  height: 31px;
-  padding: 6px 0;
+  height: 44px;
+  padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -389,8 +394,9 @@ h3 {
 
 .switch::before {
   content: '';
-  display: block;
-  height: 100%;
+  position: absolute;
+  inset: 6.5px 0;
+  height: 31px;
   box-sizing: border-box;
   border: 2px solid var(--color-border);
   border-radius: var(--radius-pill);
@@ -402,19 +408,22 @@ h3 {
   background: var(--color-progress);
 }
 
+/* Off, the knob's edge is the muted text colour: 3:1 on the track, so where it sits shows. */
 .switch__knob {
   position: absolute;
-  top: 10px;
+  top: 10.5px;
   left: 4px;
+  box-sizing: border-box;
   width: 23px;
   height: 23px;
-  border: 1px solid var(--color-border);
+  border: 2px solid var(--color-text-muted);
   border-radius: 50%;
   background: var(--color-surface);
   transition: transform var(--motion-fast) var(--motion-ease-out);
 }
 
 .switch[aria-checked='true'] .switch__knob {
+  border-color: var(--color-surface);
   transform: translateX(20px);
 }
 

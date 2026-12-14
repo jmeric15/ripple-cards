@@ -53,6 +53,12 @@ describe('Switch', () => {
     const all = rules.map((r) => r.body).join(';');
     expect(all).toMatch(/(?:^|[;\s])width\s*:\s*51px/);
     expect(all).toMatch(/(?:^|[;\s])height\s*:\s*31px/);
+    // review round 1: the tap area is Apple's 44pt, not just the 31px track
+    const own = rules
+      .filter((r) => r.selectors.includes('.switch'))
+      .map((r) => r.body)
+      .join(';');
+    expect(own).toMatch(/(?:^|[;\s])height\s*:\s*44px/);
     const on = rules.filter((r) =>
       r.selectors.some((s) => /\[aria-checked=['"]true['"]\]/.test(s)),
     );
