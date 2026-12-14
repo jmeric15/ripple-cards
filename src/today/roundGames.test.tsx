@@ -12,7 +12,7 @@ const state = ready(cards, [], { typing: keys.slice(4, 8), newCards: keys.slice(
 
 describe('round games', () => {
   it('roundAt opens each round with the game its row names', () => {
-    expect([0, 1, 2].map((i) => roundAt(state, i)?.round.game)).toEqual([
+    expect([0, 1, 2].map((i) => roundAt(state, i, 8)?.round.game)).toEqual([
       'choice',
       'typing',
       'matching',

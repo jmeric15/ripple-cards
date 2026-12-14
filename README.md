@@ -54,8 +54,11 @@ until tomorrow, so a finished checklist stays finished; the one exception is a f
 an empty app, which gets today's new cards.
 
 The checklist is a learning path: the game depends on how well each card is known. Reviews come
-first, new words last, each group split into rounds of up to 8 cards (sizes within one of each other:
-9 cards make 5 + 4), started in any order. A small group makes a small round, even of one card.
+first, new words last, each group split into rounds of up to **Cards per round** (Settings, 5–12,
+default 8), sizes within one of each other (at 8, 9 cards make 5 + 4), started in any order. A small
+group makes a small round, even of one card. New-word rounds keep at least 4 words for a matching
+board, so at a small size one can run up to 7 (6 new words at 5 make one round of 6). The size
+changes only how the day is split: every card due today stays in the day.
 
 - **Review, multiple choice**: cards whose last gap was under 7 days.
 - **Review, typing**: cards whose gap has grown to 7 days or more, including learnt cards (21 days or
@@ -116,10 +119,11 @@ updated and left unchanged. Cards on this phone that aren't in the file are fold
 ## Settings
 
 **Settings** on Today sets how many new cards join each day's queue (0–50, default 10, with − and
-+) and whether accents must match in typed answers (an on/off switch, default off). **Sounds** (off
++), how many cards make a round (**Cards per round**, 5–12, default 8; today's rows regroup at once)
+and whether accents must match in typed answers (an on/off switch, default off). **Sounds** (off
 by default) plays a short tone with each right or wrong answer and at the end of a round, and a
 sample as it's turned on; every result is still shown on screen. Tones are meant to follow the
-iPhone's silent switch on iOS 17 and later. Each change is saved as it's made. A new count applies
+iPhone's silent switch on iOS 17 and later. Each change is saved as it's made. A new daily count applies
 when the next day's queue is set; today's stays as it is. Settings are kept on this phone only: a
 backup doesn't include them, and a restore keeps the phone's own.
 

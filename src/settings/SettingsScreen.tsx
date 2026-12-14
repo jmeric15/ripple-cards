@@ -3,6 +3,7 @@ import { Icon } from '../design/Icon';
 import { Stepper } from '../design/Stepper';
 import { Switch } from '../design/Switch';
 import { NEW_PER_DAY_MAX } from '../schedule/queue';
+import { ROUND_SIZE_MAX, ROUND_SIZE_MIN } from '../today/rounds';
 import { appAudio, playCue } from '../sound/sound';
 import { readSettings, saveSettings, type Settings } from './settings';
 
@@ -36,6 +37,23 @@ export function SettingsView({ settings, onChange, onBack }: SettingsViewProps) 
             min={0}
             max={NEW_PER_DAY_MAX}
             onChange={(newPerDay) => onChange({ ...settings, newPerDay })}
+          />
+        </li>
+        <li class="settings-row">
+          <div class="settings-row__text">
+            <span id="round-size-label">Cards per round</span>
+            {/* Only the cut changes: the day's cards stay, so rows regroup at once. */}
+            <p id="round-size-hint" class="settings-row__hint">
+              Every card due today still gets its turn.
+            </p>
+          </div>
+          <Stepper
+            labelledBy="round-size-label"
+            describedBy="round-size-hint"
+            value={settings.roundSize}
+            min={ROUND_SIZE_MIN}
+            max={ROUND_SIZE_MAX}
+            onChange={(roundSize) => onChange({ ...settings, roundSize })}
           />
         </li>
         <li class="settings-row">

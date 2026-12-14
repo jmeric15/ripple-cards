@@ -222,9 +222,9 @@ describe('screenFor', () => {
   it.each([
     ['the checklist', { screen: 'today' } as const, NINE, 'today'],
     ['import', { screen: 'import' } as const, NINE, 'import'],
-    ['round 2 of 2', { screen: 'round', index: 1 } as const, NINE, 'round-1'],
-    ['a round past the last', { screen: 'round', index: 2 } as const, NINE, 'today'],
-    ['a round while loading', { screen: 'round', index: 0 } as const, undefined, 'today'],
+    ['round 2 of 2', { screen: 'round', index: 1, size: 8 } as const, NINE, 'round-1'],
+    ['a round past the last', { screen: 'round', index: 2, size: 8 } as const, NINE, 'today'],
+    ['a round while loading', { screen: 'round', index: 0, size: 8 } as const, undefined, 'today'],
   ])('%s → %s', (_, mode, state, name) => {
     expect(screenFor(mode, state).name).toBe(name);
   });
