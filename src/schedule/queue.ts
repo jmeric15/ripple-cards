@@ -18,6 +18,13 @@ export interface DailyQueue {
 
 const byKey = (a: StoredCard, b: StoredCard) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
+/** Active cards never answered, in the order they were imported (then by key): the order new
+ * cards join, in the daily queue and in Keep going. */
+export const newInImportOrder = (cards: StoredCard[]): StoredCard[] =>
+  cards
+    .filter((card) => !card.archived && !card.schedule)
+    .sort((a, b) => a.createdAt - b.createdAt || byKey(a, b));
+
 /**
  * Today's cards: due reviews first, then up to `newPerDay` new cards, or none when the review
  * backlog is high. Throws a RangeError if `now` isn't a finite time or `newPerDay` isn't a whole
@@ -36,12 +43,7 @@ export function buildDailyQueue(cards: StoredCard[], now: number, newPerDay: num
     .filter((card) => card.schedule && card.schedule.due < endOfToday)
     .sort((a, b) => a.schedule!.due - b.schedule!.due || byKey(a, b));
   const throttled = reviews.length > BACKLOG_FACTOR * newPerDay;
-  const newCards = throttled
-    ? []
-    : active
-        .filter((card) => !card.schedule)
-        .sort((a, b) => a.createdAt - b.createdAt || byKey(a, b))
-        .slice(0, newPerDay);
+  const newCards = throttled ? [] : newInImportOrder(active).slice(0, newPerDay);
   const reviewKeys = reviews.map((card) => card.key);
   return {
     reviews: reviewKeys,

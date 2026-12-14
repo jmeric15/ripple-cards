@@ -1,4 +1,5 @@
-import type { DayRecord, StoredCard } from '../storage/db';
+import { newInImportOrder } from '../schedule/queue';
+import { dayKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { backPool, gameFor } from './choice';
 import { MATCH_MIN } from './matching';
 import { liveCards, todayProgress } from './session';
@@ -95,6 +96,25 @@ export function todayRounds(day: DayRecord, cards: StoredCard[], size: number): 
       .map((round) => liveCards(round, cards))
       .filter((live) => live.length > 0)
       .map((live) => ({ kind, cards: live, game: game(live.length), ...todayProgress(day, live) })),
+  );
+}
+
+/**
+ * Keep going's next words: the first `size` new cards in import order that today hasn't taken
+ * (not in the queue or an extra round). The one rule for the button's count and the round added.
+ */
+export function nextExtraKeys(day: DayRecord, cards: StoredCard[], size: number): string[] {
+  const taken = new Set(dayKeys(day));
+  return newInImportOrder(cards)
+    .filter((card) => !taken.has(card.key))
+    .slice(0, size)
+    .map((card) => card.key);
+}
+
+/** The first extra round with a live card still to answer, or -1: Keep going's one open round. */
+export function openExtraRound(day: DayRecord, cards: StoredCard[]): number {
+  return (day.extraRounds ?? []).findIndex(
+    (keys) => !todayProgress(day, liveCards(keys, cards)).complete,
   );
 }
 
