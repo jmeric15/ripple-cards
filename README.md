@@ -123,7 +123,7 @@ updated and left unchanged. Cards on this phone that aren't in the file are fold
 and whether accents must match in typed answers (an on/off switch, default off). **Sounds** (off
 by default) plays a short tone with each right or wrong answer and at the end of a round, and a
 sample as it's turned on; every result is still shown on screen. Tones are meant to follow the
-iPhone's silent switch on iOS 17 and later. Each change is saved as it's made. A new count applies
+iPhone's silent switch on iOS 17 and later. Each change is saved as it's made. A new daily count applies
 when the next day's queue is set; today's stays as it is. Settings are kept on this phone only: a
 backup doesn't include them, and a restore keeps the phone's own.
 
