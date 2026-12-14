@@ -1,8 +1,8 @@
-import type { ComponentChildren, VNode } from 'preact';
+import type { ComponentChildren } from 'preact';
 import { describe, expect, it, vi } from 'vitest';
 import type { StoredCard } from '../storage/db';
 import { FlipCardView } from './FlipCardView';
-import { text } from './testVnodes';
+import { byClass, classes, elements, inside, text, type ElementNode } from './testVnodes';
 
 // Sources: request.md:107 ("11 flip (back face inert and aria-hidden until reveal;
 // data-focus="answer" only after reveal; decide whether to reuse AnswerPanel)"); request.md:82
@@ -17,26 +17,12 @@ type Props = Parameters<typeof FlipCardView>[0];
 const view = (revealed: boolean, overrides: Partial<Props> = {}) =>
   FlipCardView({ card: CARD, revealed, onReveal: () => {}, onAnswer: () => {}, ...overrides });
 
-type El = VNode<Record<string, unknown> & { children?: ComponentChildren }>;
-// Every host element in the tree, in document order (function components and fragments expanded).
-const elements = (node: ComponentChildren): El[] => {
-  if (node == null || typeof node !== 'object') return [];
-  if (Array.isArray(node)) return node.flatMap(elements);
-  const vnode = node as El;
-  if (typeof vnode.type === 'function') {
-    return elements((vnode.type as (p: object) => ComponentChildren)(vnode.props));
-  }
-  return [...(typeof vnode.type === 'string' ? [vnode] : []), ...elements(vnode.props.children)];
-};
-const classes = (el: El) => String(el.props.class ?? el.props.className ?? '').split(/\s+/);
-const byClass = (root: ComponentChildren, name: string) =>
-  elements(root).filter((el) => classes(el).includes(name));
+type El = ElementNode;
 const only = (root: ComponentChildren, name: string): El => {
   const found = byClass(root, name);
   if (found.length !== 1) throw new Error(`expected one .${name}, found ${found.length}`);
   return found[0];
 };
-const inside = (ancestor: El, el: El) => elements(ancestor.props.children).includes(el);
 const tabIndex = (el: El) => el.props.tabIndex ?? el.props.tabindex;
 // Turned away: inert and aria-hidden="true" (plan.md:40).
 const turnedAway = (el: El) =>

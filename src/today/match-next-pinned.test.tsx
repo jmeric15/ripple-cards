@@ -1,8 +1,8 @@
-import type { ComponentChildren, VNode } from 'preact';
+import type { ComponentChildren } from 'preact';
 import { describe, expect, it, vi } from 'vitest';
 import type { StoredCard } from '../storage/db';
 import { MatchBoardView } from './MatchBoardView';
-import { text } from './testVnodes';
+import { byClass, classes, elements, inside, text, type ElementNode as El } from './testVnodes';
 
 // Sources: request.md:108 ("12 matching polish (miss shake, stagger)"); request.md:82 (focus
 // moves kept); plan.md:5-7 (PR 11 note: "PR 12 can put matching's Next board/Continue in
@@ -28,23 +28,8 @@ const view = (overrides: Partial<Props>) =>
     ...{ onTap: () => {}, onNext: () => {}, nextLabel: 'Next board', ...overrides },
   });
 
-type El = VNode<Record<string, unknown> & { children?: ComponentChildren }>;
-// Every host element in the tree, in document order (function components and fragments expanded).
-const all = (node: ComponentChildren): El[] => {
-  if (node == null || typeof node !== 'object') return [];
-  if (Array.isArray(node)) return node.flatMap(all);
-  const vnode = node as El;
-  if (typeof vnode.type === 'function') {
-    return all((vnode.type as (p: object) => ComponentChildren)(vnode.props));
-  }
-  return [...(typeof vnode.type === 'string' ? [vnode] : []), ...all(vnode.props.children)];
-};
-const classes = (el: El) => String(el.props.class ?? el.props.className ?? '').split(/\s+/);
-const byClass = (root: ComponentChildren, name: string) =>
-  all(root).filter((el) => classes(el).includes(name));
-const inside = (ancestor: El, el: El) => all(ancestor.props.children).includes(el);
 const nextButton = (root: ComponentChildren) =>
-  all(root).find((el) => el.type === 'button' && /Next board|Continue/.test(text(el)));
+  elements(root).find((el) => el.type === 'button' && /Next board|Continue/.test(text(el)));
 const DONE = ['a', 'b', 'c', 'd'];
 
 describe('Next board is pinned in .round-actions (plan.md:48-52)', () => {
@@ -67,7 +52,7 @@ describe('Next board is pinned in .round-actions (plan.md:48-52)', () => {
 
   // plan.md:49 "after it": the action row comes after the card in document order
   it('comes after the card', () => {
-    const order = all(view({ matched: DONE }));
+    const order = elements(view({ matched: DONE }));
     const [board] = byClass(order, 'match');
     const [actions] = byClass(order, 'round-actions');
     expect(order.indexOf(actions)).toBeGreaterThan(order.indexOf(board));

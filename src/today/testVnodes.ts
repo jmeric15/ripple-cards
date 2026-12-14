@@ -25,3 +25,25 @@ export const buttons = (node: ComponentChildren): ButtonNode[] => {
   if (typeof vnode.type === 'function') return buttons(expand(vnode));
   return [...(vnode.type === 'button' ? [vnode] : []), ...buttons(vnode.props.children)];
 };
+
+export type ElementNode = VNode<Record<string, unknown> & { children?: ComponentChildren }>;
+
+/** Every host element in the tree, in document order (function components and fragments expanded). */
+export const elements = (node: ComponentChildren): ElementNode[] => {
+  if (node == null || typeof node !== 'object') return [];
+  if (Array.isArray(node)) return node.flatMap(elements);
+  const vnode = node as ElementNode;
+  if (typeof vnode.type === 'function') {
+    return elements((vnode.type as (p: object) => ComponentChildren)(vnode.props));
+  }
+  return [...(typeof vnode.type === 'string' ? [vnode] : []), ...elements(vnode.props.children)];
+};
+
+export const classes = (el: ElementNode) =>
+  String(el.props.class ?? el.props.className ?? '').split(/\s+/);
+
+export const byClass = (root: ComponentChildren, name: string) =>
+  elements(root).filter((el) => classes(el).includes(name));
+
+export const inside = (ancestor: ElementNode, el: ElementNode) =>
+  elements(ancestor.props.children).includes(el);

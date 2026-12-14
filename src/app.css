@@ -382,7 +382,8 @@ main {
   color: var(--color-success);
 }
 
-/* After the selected style, so a missed pair shows red until the next tap. */
+/* A missed pair shows red until the next tap; a miss clears the selection, so the selected
+   style (more specific) never hides it. */
 .match__tile--miss {
   border-color: var(--color-danger);
   background: var(--color-danger-soft);

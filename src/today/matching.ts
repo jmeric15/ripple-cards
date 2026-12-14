@@ -19,7 +19,7 @@ export interface MatchStep {
   matched: string[];
   selected?: Tile;
   last?: 'match' | 'miss';
-  /** The two tiles of the last attempt, if it missed: they shake until the next tap. */
+  /** The two tiles of the last attempt, if it missed: they shake once and stay red until the next tap. */
   missed?: Tile[];
 }
 

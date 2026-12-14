@@ -30,12 +30,11 @@ export function MatchBoardView({
   onNext,
   nextLabel,
 }: MatchBoardViewProps) {
-  // By side and key: a card's key is in both columns, and only the two tiles tapped shake.
-  const miss = (side: Tile['side'], key: string) =>
-    missed.some((tile) => tile.side === side && tile.key === key);
-  const mark = (side: Tile['side'], key: string) => {
-    if (matched.includes(key)) return ' match__tile--done motion-pop';
-    return miss(side, key) ? ' match__tile--miss motion-shake' : '';
+  const mark = (side: Tile['side'], key: string, done: boolean) => {
+    if (done) return ' match__tile--done motion-pop';
+    // By side and key: a card's key is in both columns, and only the two tiles tapped shake.
+    const miss = missed.some((tile) => tile.side === side && tile.key === key);
+    return miss ? ' match__tile--miss motion-shake' : '';
   };
   const column = (side: Tile['side'], cards: StoredCard[]) => (
     <div class="match__column">
@@ -46,7 +45,7 @@ export function MatchBoardView({
           <div key={card.key} class="match__slot" style={{ '--i': row }}>
             <button
               type="button"
-              class={`match__tile${mark(side, card.key)}`}
+              class={`match__tile${mark(side, card.key, done)}`}
               aria-pressed={selected?.side === side && selected.key === card.key}
               // aria-disabled, not disabled: a disabled button drops keyboard and VoiceOver focus.
               aria-disabled={done}
