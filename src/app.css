@@ -192,7 +192,7 @@ main {
   }
 }
 
-/* Import: a card per state, like Backup. */
+/* Import: a card per state and per report list, like Backup. */
 .import-card {
   display: flex;
   flex-direction: column;
@@ -763,6 +763,8 @@ main {
 .stat-tile__value {
   font-size: var(--text-2xl);
   font-weight: 700;
+  /* "14 days" on one line: a two-tile card is about 113px a tile on a 320pt phone. */
+  white-space: nowrap;
 }
 
 .forecast {
@@ -842,6 +844,7 @@ main {
   flex-direction: column;
   gap: var(--space-3);
   margin: 0;
+  text-align: left;
 }
 
 .stats-card > * {

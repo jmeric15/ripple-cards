@@ -114,7 +114,7 @@ function Report({
         </ReportList>
       )}
       {summary && summary.missing.length > 0 && (
-        <div class="card">
+        <div class="card import-card">
           <h3>Not in this file</h3>
           {/* Collapsed: a whole old deck would otherwise push Archive far down the page. */}
           <details class="import-missing">
@@ -143,7 +143,7 @@ function Report({
 
 function ReportList({ title, children }: { title: string; children: string[] }) {
   return (
-    <div class="card">
+    <div class="card import-card">
       <h3>{title}</h3>
       <ul>
         {children.map((line) => (
