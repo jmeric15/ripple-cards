@@ -63,6 +63,7 @@ const props = (overrides: Extra): Props =>
   ({
     session: session([A, false], [B, false]),
     total: 2,
+    started: { at: 0, cards: 0 },
     dayKey: DAY_KEY,
     pool: POOL,
     game: 'choice',

@@ -39,6 +39,7 @@ const props = (overrides: Partial<Props>): Props => ({
     pool: POOL4,
     game: 'choice',
     total: 2,
+    started: { at: 0, cards: 0 },
   },
   ...{ step: { revealed: false, shownAt: NOW }, onReveal: () => {}, onPick: () => {} },
   ...{ onSubmit: () => {}, onAnswer: () => {}, onExit: () => {}, ...overrides },

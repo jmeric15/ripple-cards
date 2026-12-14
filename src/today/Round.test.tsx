@@ -92,6 +92,7 @@ const props = (overrides: Partial<Props>): Props => ({
   pool: TWO_BACKS,
   game: 'choice',
   total: 2,
+  started: { at: 0, cards: 0 },
   step: { revealed: false, shownAt: 0 },
   onReveal: () => {},
   onPick: () => {},

@@ -68,7 +68,7 @@ const render = (view: unknown, props: object) => renderToString(h(view as never,
 const A = CARDS[0];
 const CHOICE = { card: A, options: ['back-a', 'b', 'c', 'd'], answer: 0 };
 const DONE_BOARD = { board: words('a b c d'), matched: words('a b c d') };
-const ROUND = { dayKey: '2026-12-13', pool: [], step: FRESH };
+const ROUND = { dayKey: '2026-12-13', pool: [], step: FRESH, started: { at: 0, cards: 0 } };
 
 // plan.md:28-30, 39-41, 80-81 the front is the question target; once answered, Next is the
 // target and is described by the result line #answer-status

@@ -131,6 +131,8 @@ export function withTyped(
 interface RoundViewProps {
   /** How many cards the round started with, for the progress bar. */
   total: number;
+  /** When this session began and how many cards it had to answer, for Round done's summary. */
+  started: { at: number; cards: number };
   session: Session;
   dayKey: string;
   /** The deck's distinct backs (backPool): decides the game and supplies the options. */
@@ -154,10 +156,62 @@ interface RoundViewProps {
   };
 }
 
+/** "45 s" or "2 min 5 s": whole seconds, never below zero. */
+export function formatElapsed(ms: number): string {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(seconds / 60);
+  return minutes === 0 ? `${seconds} s` : `${minutes} min ${seconds % 60} s`;
+}
+
+/** The end of a round: Pip cheers in, then how it went, then the way back. */
+export function RoundDone({
+  cards,
+  missed,
+  startedAt,
+  onExit,
+}: {
+  /** Cards this session answered; none (a round opened already done) shows no summary. */
+  cards: number;
+  missed: number;
+  startedAt: number;
+  onExit: () => void;
+}) {
+  // Nothing on Round done changes state, so this renders once, as the round ends.
+  const elapsed = Date.now() - startedAt;
+  const tiles: [string, string][] = [
+    [String(cards), cards === 1 ? 'card' : 'cards'],
+    [`${Math.round(((cards - missed) / cards) * 100)}%`, 'right first time'],
+    [formatElapsed(elapsed), 'to finish'],
+  ];
+  return (
+    <section class="round">
+      <Pip pose="cheering" size={96} animate />
+      <h2 data-focus="done" tabIndex={-1}>
+        Round done
+      </h2>
+      {cards > 0 && (
+        <ul class="round-summary">
+          {tiles.map(([value, words], i) => (
+            <li key={words} style={{ '--i': i }}>
+              <b>{value}</b> {words}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div class="round-actions">
+        <button type="button" class="btn btn--block" onClick={onExit}>
+          Back to today
+        </button>
+      </div>
+    </section>
+  );
+}
+
 /** A round for a given session and step; `Round` supplies the state and actions. */
 export function RoundView({
   session,
   total,
+  started,
   dayKey,
   pool,
   game,
@@ -173,15 +227,12 @@ export function RoundView({
   const head = session.pending[0];
   if (!head) {
     return (
-      <section class="round">
-        <Pip pose="cheering" size={96} />
-        <h2 data-focus="done" tabIndex={-1}>
-          Round done
-        </h2>
-        <button type="button" class="btn" onClick={onExit}>
-          Back to today
-        </button>
-      </section>
+      <RoundDone
+        cards={started.cards}
+        missed={session.missed}
+        startedAt={started.at}
+        onExit={onExit}
+      />
     );
   }
   const question = (() => {
@@ -308,6 +359,7 @@ export function Round({
   accentsMustMatch?: boolean;
 }) {
   const [session, setSession] = useState(() => startSession(live, day.answered));
+  const [started] = useState(() => ({ at: Date.now(), cards: session.pending.length }));
   const [step, setStep] = useState(freshStep);
   const [error, setError] = useState<string>();
   // A matching round's board and the cards it put off to the flip-card end.
@@ -364,6 +416,7 @@ export function Round({
     <RoundView
       session={session}
       total={live.length}
+      started={started}
       dayKey={day.day}
       pool={pool}
       game={game}

@@ -423,6 +423,43 @@ main {
   }
 }
 
+/* Round done: how it went, as three tiles that rise in one after another. */
+.round-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.round-summary li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  animation: motion-rise var(--motion-base) var(--motion-ease-out) backwards;
+  animation-delay: calc(var(--motion-base) + var(--i) * var(--motion-stagger) * 3);
+}
+
+.round-summary b {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .round-summary li {
+    animation: none;
+  }
+}
+
 /* A round: what's left, the card, and the way out. */
 .screens,
 .screen,
