@@ -309,6 +309,17 @@ describe('a practice round (plan step 1, D4)', () => {
     expect(muted.indexOf('4 left')).toBeGreaterThan(title);
   });
 
+  // Code review r1: opening a screen focuses data-focus="screen", and VoiceOver reads on from
+  // there, so the notice holds it in practice (Gate 1: read before "N left"); a review round's
+  // "N left" keeps it.
+  it.each([
+    [true, 'Practice — nothing is saved'],
+    [false, '2 left'],
+  ])('practice %s: the screen focus is on "%s"', (practice, want) => {
+    const tree = mount(TWO, { practice })();
+    expect(byFocus(tree, 'screen').map((el) => text(el.props.children).trim())).toEqual([want]);
+  });
+
   // D4 "No intro, no matching"
   it('shows no intro and no matching board, even for 4 words', () => {
     const tree = mount(CARDS.slice(0, 4), {})();

@@ -277,15 +277,24 @@ export function RoundView({
     if (matching) return { kind: 'matching' } as const;
     if (game === 'typing') return { kind: 'typing' } as const;
     if (game === 'matching') return { kind: 'flip' } as const;
-    return questionFor(head.card, pool, `${dayKey}|${head.card.key}`, head.reask);
+    // A practice item salts the seed, so its options aren't laid out as in today's own round.
+    const seed = head.game
+      ? `${dayKey}|${head.card.key}|${head.game}`
+      : `${dayKey}|${head.card.key}`;
+    return questionFor(head.card, pool, seed, head.reask);
   })();
   const cardOf = (key: string) => matching?.cards.find((card) => card.key === key);
   const { pick, typed } = step;
   return (
     <section class="round">
       <RoundHead session={session} total={total} game={game} onExit={onExit} />
-      {practice && <p class="muted">Practice — nothing is saved</p>}
-      <p class="muted" data-focus="screen" tabIndex={-1}>
+      {/* Opening a screen focuses data-focus="screen": in practice, the notice, read first. */}
+      {practice && (
+        <p class="muted" data-focus="screen" tabIndex={-1}>
+          Practice — nothing is saved
+        </p>
+      )}
+      <p class="muted" data-focus={practice ? undefined : 'screen'} tabIndex={-1}>
         {session.pending.length} left
       </p>
       {error && (

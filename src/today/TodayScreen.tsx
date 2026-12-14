@@ -23,6 +23,7 @@ import { Round } from './Round';
 import {
   extraRoundAt,
   keepGoingRounds,
+  keepGoingOpen,
   keepGoingPick,
   openExtraRound,
   practiceAt,
@@ -295,9 +296,7 @@ function TodayBody(props: TodayBodyProps) {
   const extras = day ? keepGoingRounds(day, cards) : [];
   // Offered once the day is done and no extra round is open; the same pick the button adds.
   const more = complete ? keepGoingPick(day, cards, roundSize) : [];
-  // Practice waits for an open extra round too, as a new batch does.
-  const weak =
-    complete && openExtraRound(day, cards) === -1 ? weakCards(cards, roundSize).length : 0;
+  const weak = complete && keepGoingOpen(day, cards) ? weakCards(cards, roundSize).length : 0;
   return (
     <>
       {complete && <h2 class="today-complete">Day complete!</h2>}
