@@ -1,25 +1,76 @@
-import type { ComponentChildren } from 'preact';
-import { useRef } from 'preact/hooks';
+import type { ComponentChildren, RefObject } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useFocusOnChange } from './focus';
+import { nextScreens, withoutLeaving, type Screens } from './screenLayers';
+import { motion } from './tokens';
 
 const SCREEN_TARGET = '[data-focus="screen"]';
+// The slide's length, from the one motion token, so the old screen goes as its animation ends.
+const EXIT_MS = parseInt(motion.base, 10);
+
+interface ScreenLayersProps {
+  screens: Screens;
+  /** False on the first render: the launch shows its screen still. */
+  animate: boolean;
+  currentRef?: RefObject<HTMLDivElement | null>;
+}
+
+/**
+ * The current screen, then (during a change) the leaving one on top of it. The leaving screen is
+ * inert and hidden from VoiceOver; it comes second so ids and labels resolve to the live screen.
+ */
+export function ScreenLayers({ screens, animate, currentRef }: ScreenLayersProps) {
+  const { leaving } = screens;
+  const enter = animate && leaving ? ` screen-in--${leaving.direction}` : '';
+  return (
+    <div class="screens">
+      <div key={screens.key} ref={currentRef} class={`screen${enter}`}>
+        {screens.node}
+      </div>
+      {leaving && (
+        <div
+          key={leaving.key}
+          class={`screen screen-out--${leaving.direction}`}
+          inert
+          aria-hidden="true"
+        >
+          {leaving.node}
+        </div>
+      )}
+    </div>
+  );
+}
 
 interface ScreenTransitionProps {
-  /** Changing the key remounts the wrapper, which replays the enter animation. */
+  /** A new key slides the new screen in and the old one out. */
   screenKey: string;
+  /** How deep the screen sits (Today 0): deeper slides forward, shallower back. */
+  depth: number;
   children: ComponentChildren;
 }
 
 /**
- * Plays the screen-enter animation each time the screen changes (none with Reduce Motion) and
- * moves focus to the new screen's `data-focus="screen"` heading.
+ * Slides between screens (still under Reduce Motion) and moves focus to the new screen's
+ * `data-focus="screen"` heading. Keys keep the leaving screen's components alive, never
+ * remounted, until a timer removes it: animationend never fires under Reduce Motion.
  */
-export function ScreenTransition({ screenKey, children }: ScreenTransitionProps) {
+export function ScreenTransition({ screenKey, depth, children }: ScreenTransitionProps) {
   const root = useRef<HTMLDivElement>(null);
+  const last = useRef<Screens | undefined>(undefined);
+  const [, rerender] = useState(0);
+  // During render, not in an effect: the new screen must never mount in the old key's wrapper.
+  const animate = last.current !== undefined;
+  const screens = nextScreens(last.current, screenKey, children, depth);
+  last.current = screens;
   useFocusOnChange(root, screenKey, SCREEN_TARGET);
-  return (
-    <div key={screenKey} ref={root} class="screen-enter">
-      {children}
-    </div>
-  );
+  const leavingKey = screens.leaving?.key;
+  useEffect(() => {
+    if (leavingKey === undefined) return;
+    const timer = setTimeout(() => {
+      if (last.current) last.current = withoutLeaving(last.current);
+      rerender((n) => n + 1);
+    }, EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [leavingKey, screenKey]);
+  return <ScreenLayers screens={screens} animate={animate} currentRef={root} />;
 }

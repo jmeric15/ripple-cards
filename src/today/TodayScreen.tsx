@@ -421,7 +421,9 @@ export function TodayScreen() {
   }
   return (
     <>
-      <ScreenTransition screenKey={shown.name}>{screen}</ScreenTransition>
+      <ScreenTransition screenKey={shown.name} depth={shown.name === 'today' ? 0 : 1}>
+        {screen}
+      </ScreenTransition>
       {/* Outside the transition, whose transform would pin a fixed layer to it. */}
       {celebrate && <Confetti />}
     </>
