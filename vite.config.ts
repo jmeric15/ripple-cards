@@ -3,6 +3,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import { themePlugin } from './src/design/themePlugin';
 import { palette } from './src/design/tokens';
+import { iconPreset } from './src/pwa/iconPreset';
 
 // GitHub Pages serves this project site from /<repo-name>/, not from the domain root. It is also
 // the manifest id: changing it makes iOS treat the Home Screen app as a new app with empty storage.
@@ -30,7 +31,7 @@ export default defineConfig({
       // The PNG icons, apple-touch icon and favicon are generated from the one SVG at build time.
       pwaAssets: {
         image: 'public/icon.svg',
-        preset: 'minimal-2023',
+        preset: iconPreset,
         overrideManifestIcons: true,
         // index.html owns the light and dark theme-color tags.
         injectThemeColor: false,
