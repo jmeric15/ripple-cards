@@ -8,35 +8,54 @@ interface FlipCardViewProps {
   onAnswer: (outcome: Outcome) => void;
 }
 
-/** A plain flip card: the front, then the back with the user's own verdict on whether they knew it. */
+/** The face turned away: out of reach for taps, focus and VoiceOver. */
+const away = (turned: boolean) => ({ inert: turned, 'aria-hidden': turned ? 'true' : undefined });
+
+/**
+ * A flip card that turns over to show its back, then the user's own verdict on whether they knew
+ * it, pinned to the bottom of the round where the other games put Next.
+ */
 export function FlipCardView({ card, revealed, onReveal, onAnswer }: FlipCardViewProps) {
   return (
-    <div class="card flip-card">
-      <p class="flip-card__front" data-focus="question" tabIndex={-1}>
-        {card.front}
-      </p>
-      {revealed ? (
-        // The shared enter animation, so Reduce Motion turns the reveal off too.
-        <div class="flip-card__back screen-enter">
-          <p class="flip-card__answer" data-focus="answer" tabIndex={-1}>
-            {card.back}
-          </p>
-          {card.example && <p>{card.example}</p>}
-          {card.notes && <p class="muted">{card.notes}</p>}
-          <div class="flip-card__actions">
+    <>
+      <div class="flip">
+        <div class={revealed ? 'flip__inner flip__inner--revealed' : 'flip__inner'}>
+          <div class="card flip-card flip__face flip__face--front" {...away(revealed)}>
+            <p class="flip-card__front" data-focus="question" tabIndex={-1}>
+              {card.front}
+            </p>
+          </div>
+          <div class="card flip-card flip__face flip__face--back" {...away(!revealed)}>
+            {/* The front is turned away now, so what was asked stays in sight here. */}
+            <p class="flip-card__asked muted">{card.front}</p>
+            <p
+              class="flip-card__answer"
+              data-focus={revealed ? 'answer' : undefined}
+              tabIndex={revealed ? -1 : undefined}
+            >
+              {card.back}
+            </p>
+            {card.example && <p>{card.example}</p>}
+            {card.notes && <p class="muted">{card.notes}</p>}
+          </div>
+        </div>
+      </div>
+      <div class="round-actions">
+        {revealed ? (
+          <>
             <button type="button" class="btn btn--secondary" onClick={() => onAnswer('wrong')}>
               Didn't know
             </button>
             <button type="button" class="btn" onClick={() => onAnswer('right')}>
               Knew it
             </button>
-          </div>
-        </div>
-      ) : (
-        <button type="button" class="btn" onClick={onReveal}>
-          Show answer
-        </button>
-      )}
-    </div>
+          </>
+        ) : (
+          <button type="button" class="btn btn--block" onClick={onReveal}>
+            Show answer
+          </button>
+        )}
+      </div>
+    </>
   );
 }
