@@ -70,6 +70,12 @@ changes only how the day is split: every card due today stays in the day.
 
 Each card's game is fixed when the day's queue is built, so answering a card never moves it to
 another row that day. Each row says whether it reviews or brings in new words, and names its game.
+The rows are joined by a line, like steps on a path; it turns green below each finished round.
+
+Under the rows, a bar and the line **N learnt · N in progress · N to learn** show the whole deck
+(archived cards left out): learnt words have a gap of 21 days or more (the "Mature" count in
+Stats), words in progress have been answered but aren't learnt yet ("Learning" in Stats), and words
+to learn have never been answered. Learnt stays at 0 for your first three weeks.
 
 - **Multiple choice** (when the deck has at least 4 different backs): pick the back from 4 options,
   the other 3 taken from other cards. A right pick counts as known but hard (spotting an answer is
