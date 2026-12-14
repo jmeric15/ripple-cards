@@ -776,6 +776,11 @@ main {
   color: var(--color-text-muted);
 }
 
+/* Narrower sides, so "Practise 12 weak words" keeps to one line at 390 pt (labels can't shrink). */
+.keep-going .btn {
+  padding-inline: var(--space-3);
+}
+
 /* Today's rounds: one card-like row each, a badge in the game's colour, then the text and Start. */
 /* Isolated, so the badges and the path stay under the update bar. */
 .round-list {
