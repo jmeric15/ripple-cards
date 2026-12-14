@@ -1,4 +1,7 @@
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
+import { Pip } from '../design/Pip';
 import { minimal2023Preset } from '@vite-pwa/assets-generator/config';
 import { contrast, luminance } from '../design/contrast';
 import { palette } from '../design/tokens';
@@ -168,5 +171,15 @@ describe("icon.svg's brain colours", () => {
 
   it('are exactly the five pip tokens', () => {
     expect([...new Set(paints)].sort()).toEqual(PIP_KEYS.map((key) => palette.light[key]).sort());
+  });
+});
+
+// The mascot draws the icon's brain, so reshaping one without the other fails here.
+describe("icon.svg's brain shape", () => {
+  const pip = renderToString(h(Pip, { pose: 'happy' }));
+  const icon = elements(svg).filter((e) => e.name === 'path');
+
+  it.each([0, 1])("Pip draws the icon's path %i exactly", (i) => {
+    expect(pip).toContain(`d="${icon[i].attrs.d}"`);
   });
 });
