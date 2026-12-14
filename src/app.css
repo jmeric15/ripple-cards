@@ -382,6 +382,35 @@ main {
   color: var(--color-success);
 }
 
+/* A missed pair shows red until the next tap; a miss clears the selection, so the selected
+   style (more specific) never hides it. */
+.match__tile--miss {
+  border-color: var(--color-danger);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+/* A new board's tiles rise in a row at a time. The delay comes after the shorthand, which would
+   reset it; backwards fill keeps a waiting tile hidden instead of showing it, then hiding it. */
+.match__slot {
+  display: grid;
+  animation: motion-rise var(--motion-base) var(--motion-ease-out) backwards;
+  animation-delay: calc(var(--i) * var(--motion-stagger));
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match__slot {
+    animation: none;
+  }
+}
+
 /* A round: what's left, the card, and the way out. */
 .screens,
 .screen,
