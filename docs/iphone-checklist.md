@@ -139,6 +139,8 @@ mode (Settings → Display & Brightness).
       the round. Leaving it shows a More new words row and no second celebration, glow or confetti;
       the ring still reads full and the streak is unchanged.
 - [ ] Next day, words learnt with Keep going come back as reviews when due.
+- [ ] Day complete shows "N new words learnt today" under the title, and counts Keep going's new
+      words once their round is done.
 - [ ] Practise: each weak word is asked as multiple choice, then typed (the keyboard opens for
       the typed pass); "Practice — nothing is saved" shows above the count, and Round done says
       answers. Back on Today the ring, the streak and the deck counts haven't moved.
@@ -148,6 +150,8 @@ mode (Settings → Display & Brightness).
 - [ ] The Stats cards look right in light and dark; the heatmap squares fill their card.
 - [ ] VoiceOver reads the forecast columns ("Thu: 2 reviews due") and the heatmap summary.
 - [ ] On an iPhone SE, a 3-digit streak ("120 days") fits its tile.
+- [ ] **Words learnt**: the 31 bars sit on the baseline with small gaps, in light and dark;
+      VoiceOver reads one summary ("Words learnt over the last 30 days: from 2 to 12").
 - [ ] **Back** returns to Today.
 
 ## Import
