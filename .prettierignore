@@ -1,3 +1,5 @@
 package-lock.json
 dist
 coverage
+# Third-party licence text, kept verbatim.
+src/design/icons/LICENSE-phosphor.md

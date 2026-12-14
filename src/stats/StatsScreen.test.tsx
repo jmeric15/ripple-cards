@@ -6,6 +6,7 @@ import type { TodayState } from '../today/todayActions';
 import { screenFor, TodayView } from '../today/TodayScreen';
 import type { StatsState } from './statsActions';
 import { StatsView } from './StatsScreen';
+import { OPTIONAL_ICON } from '../design/testReading';
 
 // Sources: request.md "4. A streak and simple progress stats"; plan item 11 "cards by state, a
 // 7-day forecast, a 30-day accuracy figure and a small heatmap"; plan.md step 3 (lines 49–83).
@@ -63,11 +64,17 @@ describe('StatsView', () => {
   // plan.md:50 "loading → 'Loading…'; error → message + Try again"; plan.md:63 a btn--ghost Back
   it('shows Loading…, the error with Try again, and Back on the stats', () => {
     expect(shown(html(undefined))).toContain('Loading…');
-    expect(html(undefined)).toMatch(/<button\b[^>]*>\s*Back\s*</); // code round 1: no dead end
+    expect(html(undefined)).toMatch(
+      new RegExp(String.raw`<button\b[^>]*>\s*${OPTIONAL_ICON}\s*Back\s*<`),
+    ); // code round 1: no dead end
     const error = html({ status: 'error', message: "Couldn't load stats: disk gone" });
     expect(shown(error)).toContain("Couldn't load stats: disk gone");
     expect(error).toMatch(/<button\b[^>]*>\s*Try again\s*<\/button>/);
-    expect(html(READY)).toMatch(/<button\b[^>]*class="[^"]*\bbtn--ghost\b[^>]*>\s*Back\s*</);
+    expect(html(READY)).toMatch(
+      new RegExp(
+        String.raw`<button\b[^>]*class="[^"]*\bbtn--ghost\b[^>]*>\s*${OPTIONAL_ICON}\s*Back\s*<`,
+      ),
+    );
   });
 
   // plan.md:52–54: Streak "N days"; Accuracy whole percent + "of N answers, last 30 days";
@@ -150,8 +157,10 @@ describe('Today wiring', () => {
         onSettings={() => {}}
       />,
     );
-  const statsButton =
-    /<button\b[^>]*class="[^"]*\bbtn--secondary\b[^"]*"[^>]*>\s*Stats\s*<\/button>/g;
+  const statsButton = new RegExp(
+    String.raw`<button\b[^>]*class="[^"]*\bbtn--secondary\b[^"]*"[^>]*>\s*${OPTIONAL_ICON}\s*Stats\s*</button>`,
+    'g',
+  );
 
   // plan.md:71–72 a "Stats" button (btn--secondary) beside "Import cards", only with an active card
   it.each([

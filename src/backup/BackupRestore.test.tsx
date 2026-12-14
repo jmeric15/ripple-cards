@@ -5,6 +5,7 @@ import { TodayView } from '../today/TodayScreen';
 import { BackupView } from './BackupScreen';
 import fixture from './fixtures/v1-backup.json';
 import type { Backup } from './format';
+import { OPTIONAL_ICON } from '../design/testReading';
 
 // Sources: plan.md "Where" and "Installed-app gate" (lines 11–21), "Flow on the Backup screen"
 // (52–75), step 3 (92–100).
@@ -17,9 +18,10 @@ const PHONE_LINE = 'This device has 2 cards, 0 days of history.';
 const WARNING = 'Restoring replaces them; save a backup first if you might want them.'; // :60–61
 const FAILED = "Couldn't restore the backup: storage gone"; // plan.md:69
 const shown = (markup: string) => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-const button = (label: string) => new RegExp(`<button\\b[^>]*>\\s*${label}\\s*</button>`);
+const button = (label: string) =>
+  new RegExp(`<button\\b[^>]*>\\s*${OPTIONAL_ICON}\\s*${label}\\s*</button>`);
 const disabled = (label: string) =>
-  new RegExp(`<button\\b[^>]*\\bdisabled\\b[^>]*>\\s*${label}\\s*</button>`);
+  new RegExp(`<button\\b[^>]*\\bdisabled\\b[^>]*>\\s*${OPTIONAL_ICON}\\s*${label}\\s*</button>`);
 const PICKER = /<input\b[^>]*type="file"[^>]*>/;
 
 type Props = Parameters<typeof BackupView>[0];
@@ -127,8 +129,10 @@ describe('Today', () => {
           {...{ onStats: () => {}, onBackup: () => {}, onSettings: () => {} }}
         />,
       );
-      const restore =
-        /<button\b[^>]*class="[^"]*\bbtn--secondary\b[^"]*"[^>]*>\s*Restore a backup\s*<\/button>/g;
+      const restore = new RegExp(
+        String.raw`<button\b[^>]*class="[^"]*\bbtn--secondary\b[^"]*"[^>]*>\s*${OPTIONAL_ICON}\s*Restore a backup\s*</button>`,
+        'g',
+      );
       expect(page.match(restore)?.length ?? 0).toBe(count);
     },
   );

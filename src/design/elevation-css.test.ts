@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { decls, parse, values, type Rule } from './testReading';
 
 // Vitest stubs .css imports to '', so the stylesheets are read from disk (pattern from
 // base-css.test.ts); the widened specifier keeps tsc from needing node types.
@@ -8,29 +9,9 @@ const { readFileSync } = (await import('node:fs' as string)) as {
 const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-type Rule = { selectors: string[]; body: string };
-// Innermost rules only: `[^{}]` stops a match from spanning an enclosing @media.
-const parse = (css: string): Rule[] =>
-  [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({
-    selectors: sel.split(',').map((s) => s.trim().replace(/\s+/g, ' ')),
-    body,
-  }));
 const base = parse(read('./base.css'));
 const app = parse(read('../app.css'));
 
-// Every declaration of the rules whose selector list matches, in source order.
-const decls = (rules: Rule[], matches: (selector: string) => boolean): [string, string][] =>
-  rules
-    .filter((r) => r.selectors.some(matches))
-    .flatMap((r) =>
-      [...r.body.matchAll(/(?:^|;|\s)([\w-]+)\s*:\s*([^;]+)/g)].map(
-        ([, p, v]): [string, string] => [p, v.trim()],
-      ),
-    );
-const values = (rules: Rule[], selector: string, property: string): string[] =>
-  decls(rules, (s) => s === selector)
-    .filter(([p]) => p === property)
-    .map(([, v]) => v);
 const last = (rules: Rule[], selector: string, property: string) =>
   values(rules, selector, property).at(-1);
 const toPx = (length: string): number => {

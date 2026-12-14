@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { Icon } from '../design/Icon';
 import { describeError } from '../import/importActions';
 import { isInstalledApp } from '../pwa/isInstalledApp';
 import { applyRestore, readBackup, readBackupFile } from './backupActions';
@@ -69,6 +70,7 @@ export function BackupView(props: BackupViewProps) {
         disabled={props.restore.status === 'restoring'}
         onClick={props.onBack}
       >
+        <Icon name="arrow-left" />
         Back
       </button>
     </section>

@@ -5,6 +5,7 @@ import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import type { TodayState } from './todayActions';
 import { screenFor, TodayScreen, TodayView, watchToday } from './TodayScreen';
+import { OPTIONAL_ICON } from '../design/testReading';
 
 // Sources: plan.md Step 2 (TodayView states in check order, watchToday, TodayScreen, test list);
 // request.md "A day with nothing due or new counts as complete" and "The checklist resets at local
@@ -41,7 +42,9 @@ const props = (state: TodayState | undefined, overrides: Partial<Props> = {}): P
 const html = (state: TodayState | undefined) => renderToString(<TodayView {...props(state)} />);
 const shown = (markup: string) => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 const importButtons = (markup: string) =>
-  markup.match(/<button\b[^>]*>\s*Import cards\s*<\/button>/g)?.length ?? 0;
+  markup.match(
+    new RegExp(String.raw`<button\b[^>]*>\s*${OPTIONAL_ICON}\s*Import cards\s*</button>`, 'g'),
+  )?.length ?? 0;
 
 // Walks the vnode tree, calling function components, to find a button by its text and click it.
 type Node = VNode<{ onClick?: () => void; children?: ComponentChildren }>;

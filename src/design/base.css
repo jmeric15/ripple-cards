@@ -49,11 +49,17 @@ h3 {
   cursor: pointer;
   background: var(--color-primary);
   color: var(--color-on-primary);
-  transition: transform var(--motion-fast) var(--motion-spring);
+  --btn-edge: var(--color-primary-edge);
+  box-shadow: 0 4px 0 var(--btn-edge);
+  /* Only the release eases, and without overshoot, so the face never parts from its edge. */
+  transition: transform var(--motion-fast) var(--motion-ease-out);
 }
 
+/* Pushed in: the face drops onto its edge at once. Under Reduce Motion the edge still goes. */
 .btn:active {
-  transform: scale(0.96);
+  transform: translateY(4px);
+  box-shadow: none;
+  transition: none;
 }
 
 .btn:focus-visible,
@@ -71,6 +77,7 @@ h3 {
 
 .btn:disabled,
 .btn--disabled {
+  box-shadow: none;
   opacity: 0.45;
   pointer-events: none;
   transform: none;
@@ -79,12 +86,25 @@ h3 {
 .btn--secondary {
   background: var(--color-secondary);
   color: var(--color-on-secondary);
+  --btn-edge: var(--color-secondary-edge);
+}
+
+/* Stacked buttons in a card would otherwise sit on each other's edge. */
+.card > .btn + .btn {
+  margin-top: var(--space-2);
+}
+
+.btn--danger {
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+  --btn-edge: var(--color-danger-edge);
 }
 
 .btn--ghost {
   background: transparent;
   border-color: var(--color-border);
   color: var(--color-text);
+  --btn-edge: var(--color-border);
 }
 
 .card {
@@ -194,4 +214,11 @@ h3 {
   .confetti {
     display: none;
   }
+}
+
+/* Sized to the text beside it; inside a .btn, the gap spaces it from the label. */
+.icon {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
 }

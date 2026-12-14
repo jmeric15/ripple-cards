@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { plural } from '../import/ImportScreen';
+import { Icon } from '../design/Icon';
 import { nextLocalMidnight } from '../schedule/day';
 import type { StoredCard } from '../storage/db';
 import {
@@ -40,6 +41,7 @@ export function StatsView(props: StatsViewProps) {
 function StatsContent({ state, cards, streak, now, onBack, onRetry }: StatsViewProps) {
   const back = (
     <button type="button" class="btn btn--ghost" onClick={onBack}>
+      <Icon name="arrow-left" />
       Back
     </button>
   );

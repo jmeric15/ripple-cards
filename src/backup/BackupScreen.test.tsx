@@ -4,12 +4,14 @@ import type { StoredCard } from '../storage/db';
 import type { TodayState } from '../today/todayActions';
 import { screenFor, TodayView } from '../today/TodayScreen';
 import { BackupView } from './BackupScreen';
+import { OPTIONAL_ICON } from '../design/testReading';
 
 // Sources: plan.md step 5 (lines 89–108).
 const FILE = new File(['{}'], 'ripple-backup-2026-12-13.ripple.json', { type: 'application/json' });
 const SHARE_ERROR = "Couldn't open the share sheet. Tap Save again."; // plan.md:62–63
 const shown = (markup: string) => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-const button = (label: string) => new RegExp(`<button\\b[^>]*>\\s*${label}\\s*</button>`);
+const button = (label: string) =>
+  new RegExp(`<button\\b[^>]*>\\s*${OPTIONAL_ICON}\\s*${label}\\s*</button>`);
 
 type Props = Parameters<typeof BackupView>[0];
 const view = (overrides: Partial<Props> = {}) =>
@@ -108,8 +110,10 @@ describe('Today wiring', () => {
     ['no cards', [], 0],
     ['only archived cards', [card('x', true)], 0],
   ])('with %s shows the expected number of Backup buttons', (_, cards, count) => {
-    const backupButton =
-      /<button\b[^>]*class="[^"]*\bbtn--secondary\b[^"]*"[^>]*>\s*Backup\s*<\/button>/g;
+    const backupButton = new RegExp(
+      String.raw`<button\b[^>]*class="[^"]*\bbtn--secondary\b[^"]*"[^>]*>\s*${OPTIONAL_ICON}\s*Backup\s*</button>`,
+      'g',
+    );
     expect(today(ready(cards)).match(backupButton)?.length ?? 0).toBe(count);
   });
 

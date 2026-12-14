@@ -6,6 +6,9 @@ const CORAL = '#f0563f';
 const TEAL = '#0e9488';
 const GOLD = '#ffc233';
 const WHITE = '#ffffff';
+// The darker ledge under a button, so it reads as a key you can press.
+const CORAL_EDGE = '#c8432f';
+const TEAL_EDGE = '#0a6e65';
 
 // Pip looks the same in both themes; his eyes, nose and whiskers sit on fur or belly, never the page.
 const PIP = { pipFur: '#b06e40', pipBelly: '#f3dcb6', pipInk: '#1b2440' } as const;
@@ -22,6 +25,8 @@ export const palette = {
     onPrimary: WHITE,
     secondary: TEAL,
     onSecondary: WHITE,
+    primaryEdge: CORAL_EDGE,
+    secondaryEdge: TEAL_EDGE,
     // Coral is 2.96:1 on the track; the arc needs 3:1 on it, so it's a shade deeper.
     progress: '#e14b35',
     accent: GOLD,
@@ -34,6 +39,8 @@ export const palette = {
     shadow: INK,
     success: '#157443',
     danger: '#b93439',
+    onDanger: WHITE,
+    dangerEdge: '#8e2529',
     // Tints behind a right or wrong answer; success and danger text stays 4.5:1 on them.
     successSoft: '#e6f6ec',
     dangerSoft: '#fdeaea',
@@ -58,6 +65,8 @@ export const palette = {
     onPrimary: WHITE,
     secondary: TEAL,
     onSecondary: WHITE,
+    primaryEdge: CORAL_EDGE,
+    secondaryEdge: TEAL_EDGE,
     progress: '#ff6b57',
     accent: GOLD,
     border: '#6b7590',
@@ -66,6 +75,9 @@ export const palette = {
     shadow: '#000000',
     success: '#4cc38a',
     danger: '#ff7a7e',
+    // White on this light red is 2.5:1, so dark mode's danger button takes ink.
+    onDanger: INK,
+    dangerEdge: '#c9555a',
     successSoft: '#173a2a',
     dangerSoft: '#3d1d22',
     sparkle: GOLD,
