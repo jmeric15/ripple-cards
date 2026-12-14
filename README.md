@@ -36,7 +36,14 @@ the tokens). `src/design/tokens.test.ts` checks every text and graphic colour pa
 WCAG contrast minimums in both modes.
 
 Type uses `ui-rounded`, which is SF Pro Rounded on iPhone, so there is no web font to download.
-Animations stop when the phone's Reduce Motion setting is on.
+Dark mode has its own palette, designed rather than inverted.
+
+Only `transform` and `opacity` animate, so motion stays smooth on a phone; the progress ring's
+stroke is the one exception. Every animation has a still version for the phone's Reduce Motion
+setting. `src/design/motion-rules.test.ts` checks both rules across the CSS.
+
+Shared components live in `src/design`. UI icons are copied from Phosphor (MIT licence, in
+`src/design/icons/`).
 
 ## Today
 
@@ -79,8 +86,8 @@ glow fades in around it, confetti bursts out from the ring, Pip hops and the str
 it ticks up, plus a short buzz where the browser can vibrate (Chrome on Android; iPhone Safari
 can't). With Reduce Motion on the glow is simply there, and there is no confetti, hop, pop or buzz.
 
-Pip, Ripple's brain mascot, also reacts to each multiple-choice or typed answer: a proud nod when
-it's right, and an encouraging tilt and wave when it's wrong. With Reduce Motion on he keeps the
+Pip, Ripple's brain mascot (drawn for Ripple), also reacts to each multiple-choice or typed answer: a proud nod when
+it's right, and an encouraging tilt and wave when it's wrong. With Reduce Motion on it keeps the
 pose without moving.
 
 **Stats** (from Today) shows the streak and how many answers were right over the last 30 days.
@@ -144,6 +151,9 @@ On iPhone, the installed app keeps its own cards, separate from Safari and Chrom
 imported or restored in a tab stay in that tab's browser, which says so above the file picker, so
 import into the installed app. On a Mac or Android, the installed app shares its cards with Chrome
 tabs on the same address. Uninstalling Ripple can delete its cards, so save a backup first.
+
+The full list of checks to run on a real iPhone (look, motion, VoiceOver, sounds and more) is in
+[docs/iphone-checklist.md](docs/iphone-checklist.md).
 
 ### Offline checklist
 

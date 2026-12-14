@@ -1,0 +1,211 @@
+# iPhone checklist
+
+Everything to check on a real iPhone that can't be checked in a desktop browser: milestone 1's
+checks still owed, plus milestone 2's look-and-feel checks. Tick items off as you go. Use your own
+cards; no card file ever goes in this repo.
+
+Unless an item says otherwise, check it in the installed app (Home Screen), in both light and dark
+mode (Settings → Display & Brightness).
+
+## Before you start
+
+- [ ] Back up first: Today → **Backup** → **Save a backup**, to On My iPhone.
+- [ ] Install from Safari on iOS 26: ⋯ → **Share** → **Add to Home Screen**, with **Open as Web
+      App** on. The app opens full screen, with no Safari bars.
+
+## Install, icon and launch
+
+- [ ] The Home Screen icon is the brain on teal, with its darker outline. An icon added before
+      milestone 2 only changes after a re-add: back up → remove the app → add it again → restore.
+      Your cards come back.
+- [ ] Opening the app shows a teal launch screen with the brain, then the "Ripple" bar, in light and
+      dark mode.
+- [ ] Launching in airplane mode shows the same launch screen, then Today.
+- [ ] Returning to Today never shows "Loading" text; the counts and ring animate to their new
+      values.
+- [ ] Install from Chrome on iPhone (Share → Add to Home Screen), import there, and the app works
+      offline.
+- [ ] After an update, dismiss the "update available" prompt and force-quit: the update is applied,
+      or offered again, on the next launch.
+
+## Offline
+
+- [ ] Run the README's **Offline checklist** (under "Install, offline and updates") end to end.
+- [ ] Import a file in the installed app, force-quit, reboot the phone: the cards are still counted.
+
+## Today
+
+- [ ] Today looks right in light and dark: ring, streak, and round rows with their game colours and
+      icons.
+- [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
+- [ ] VoiceOver reads a round row as one phrase ("Round 1 — 6 left · Matching pairs"), then "Start
+      round 1".
+- [ ] Pip shows happy on a normal day and sleepy when nothing is due.
+
+## Buttons and icons
+
+- [ ] Tapping a button presses it in: its bottom edge disappears while your finger is down.
+- [ ] Icons are crisp in light and dark.
+- [ ] **Replace everything** (Backup → Restore) is red.
+
+## A round
+
+- [ ] The round header and progress bar look right; the bar eases forward after a right answer.
+- [ ] VoiceOver reads "Round progress, 1 of 6 done" and "Stop, button".
+- [ ] The page doesn't scroll during a round, and nothing sits under the notch or Home indicator.
+- [ ] Each question slides in.
+- [ ] VoiceOver announces the screen heading, "N left" and the card's front.
+
+## Multiple choice
+
+- [ ] VoiceOver reads the result line ("Correct!" or "Not quite…") and the locked options after a
+      pick.
+- [ ] Focus doesn't jump to the top of the page after a pick. (If it does, the options should
+      switch to `aria-disabled`.)
+
+## Typing
+
+- [ ] The keyboard doesn't capitalise or autocorrect.
+- [ ] Return submits; the keyboard drops, and the result and Next are visible.
+- [ ] A wrong answer shakes.
+- [ ] VoiceOver reads the result line; focusing Next doesn't raise the keyboard, and VoiceOver reads
+      the result with Next.
+- [ ] With **Accents must match** on, "camion" for "camión" shows "Almost" (one slip); off, it counts as right.
+
+## Flip cards
+
+- [ ] The card turns smoothly, and its back never shows mirrored.
+- [ ] VoiceOver reads the answer after **Show answer**, and never reads the hidden face.
+- [ ] A grade tapped within 0.4 s of **Show answer** is ignored. Check it doesn't feel annoying.
+- [ ] **Didn't know** and **Knew it** sit side by side on a 390pt phone and stack on an iPhone SE.
+
+## Matching pairs
+
+- [ ] Tiles are comfortable to tap.
+- [ ] A new board's rows rise in one after another.
+- [ ] A miss shakes the two tiles red; a second miss shakes again.
+- [ ] VoiceOver reads each tile's pressed or matched state and the result line.
+- [ ] VoiceOver focus stays on the tile after a miss or a match, then moves to **Next board** or
+      **Continue** when the board is done; both are announced.
+- [ ] On an iPhone SE the page scrolls to **Continue**.
+
+## Answer panel and Pip
+
+- [ ] The result panel rises from the bottom, tinted green or red, in light and dark.
+- [ ] VoiceOver announces the result line as the panel rises, but never "Pip the brain" in the
+      panel.
+- [ ] **Next** is reachable on an iPhone SE.
+- [ ] Pip reads well at 96 pt (Today) and 64 pt (the panel), in light and dark.
+- [ ] Pip's nod (right) and tilt (wrong) are smooth and pivot at Pip's feet.
+
+## Round done and Day complete
+
+- [ ] Round done: the summary rows rise in one by one as Pip bounces, and look right in light and
+      dark.
+- [ ] VoiceOver lands on "Round done" and reads each row as one phrase (for example "2 min 5 s to
+      finish").
+- [ ] Day complete: the ring fills, then the gold glow fades in, confetti bursts out from under the
+      ring, Pip hops and the streak number pops, all smoothly. Nothing is left on screen afterwards.
+- [ ] Confetti colours look right in dark mode.
+- [ ] No vibration and no error (iPhone Safari can't vibrate).
+- [ ] VoiceOver still reads "5-day streak" (or your number) as one phrase.
+
+## Stats
+
+- [ ] The Stats cards look right in light and dark; the heatmap squares fill their card.
+- [ ] VoiceOver reads the forecast columns ("Thu: 2 reviews due") and the heatmap summary.
+- [ ] On an iPhone SE, a 3-digit streak ("120 days") fits its tile.
+- [ ] **Back** returns to Today.
+
+## Import
+
+- [ ] The Files picker offers .csv, .tsv and .txt files.
+- [ ] After an import, the count tiles read sensibly with VoiceOver ("1, Added").
+- [ ] VoiceOver reads the heading "Not in this file", then "Show 39 cards, collapsed" (your number);
+      a double-tap expands the list.
+- [ ] **Archive these N cards** archives them.
+- [ ] In a Safari tab (not the installed app), Import shows the note that the tab keeps its own
+      cards, and the installed app keeps its own.
+
+## Backup and restore
+
+- [ ] The Backup cards look right in light and dark.
+- [ ] **Save a backup** opens the share sheet with the file; Save to Files works.
+- [ ] The backup reminder shows on Today after 14 days without a backup, and clears after saving.
+- [ ] Restore: the Files picker offers .ripple.json files; the confirm step shows the card counts,
+      then a red full-width **Replace everything** with **Cancel** under it, inside the Restore card.
+- [ ] After a restore, "Restored N cards" shows, and a relaunch shows the restored cards.
+- [ ] **Back** is dimmed while "Restoring…" shows.
+- [ ] Sending the app to the background mid-restore lands on the failed state, with your data
+      unchanged.
+- [ ] A bad file shows a tinted red line, and VoiceOver announces it.
+- [ ] VoiceOver reads "Save a backup" and "Restore" as headings.
+
+## Settings
+
+- [ ] The screen titles on Settings, Import and Stats look clearly bigger than the "Ripple" bar.
+- [ ] VoiceOver reads "New cards per day, group" with its hint, "Decrease, button" and "Increase,
+      button", and announces the new value after a tap. At 0 and 50 the end button reads dimmed and
+      keeps focus.
+- [ ] A changed new-cards count applies from the next day, not today.
+- [ ] VoiceOver reads "Accents must match, switch, off" with its hint; a double-tap turns it on and
+      announces it.
+- [ ] The switch knob slides smoothly, and its off state (the knob's edge) is visible in light and
+      dark.
+- [ ] A changed setting is still set after force-quitting and reopening the app.
+
+## Sounds
+
+- [ ] Sounds is off on a first run, and with it off nothing ever plays.
+- [ ] VoiceOver reads "Sounds, switch, off" with its hint.
+- [ ] Turning Sounds on plays a soft two-note sample.
+- [ ] With Sounds on: a tone at each multiple-choice pick, typed answer and flip grade, and no
+      second tone at **Next**.
+- [ ] Matching: a miss sounds wrong, a match sounds right, selecting a tile is silent.
+- [ ] A short three-note tone at the end of a round.
+- [ ] With the ring/silent switch on (iOS 17 and later), no tones play. Tell me the result: the
+      README says tones "are meant to follow" the switch until this is confirmed.
+- [ ] Music playing in another app keeps playing, and isn't noticeably ducked.
+- [ ] After sending the app to the background mid-round, tones still play on the next tap.
+- [ ] Every result is still shown and announced exactly as with Sounds off.
+
+## Moving between screens
+
+- [ ] Screens slide smoothly: forward from right to left, back the reverse; no sideways page pan.
+- [ ] VoiceOver reads only the new screen while the slide runs.
+- [ ] Leaving a long screen you've scrolled down (Stats, an Import report): its lower part is
+      cropped at once as it slides away. Tell me if it looks wrong.
+
+## Reduce Motion
+
+Turn on Settings → Accessibility → Motion → Reduce Motion, then:
+
+- [ ] Screens change instantly.
+- [ ] A pressed button still loses its edge, without moving.
+- [ ] The question doesn't slide in, the answer panel doesn't rise, and Pip keeps its pose without
+      nodding or tilting.
+- [ ] A flip card turns instantly.
+- [ ] Matching: rows don't rise and missed tiles don't shake, but they still turn red.
+- [ ] Round done: rows are simply there, Pip doesn't bounce.
+- [ ] Day complete: the gold glow is shown, nothing moves, no confetti.
+- [ ] The Settings switch knob jumps instead of sliding.
+
+## iPhone SE (320 pt wide)
+
+- [ ] The top bar fits.
+- [ ] Today's tiles and round rows fit.
+- [ ] Flip grades stack; **Next** and **Continue** are reachable.
+- [ ] No screen scrolls sideways.
+
+## Other devices
+
+Not iPhone checks, but still owed:
+
+- [ ] A backup saved from Chrome on the Mac lands in Downloads (Chrome offers its share menu or
+      Download).
+- [ ] Installing on the Mac (Chrome's install icon, or ⋮ → Cast, save and share → Install page as
+      app) and on Android works.
+
+## If something's wrong
+
+Note the item, the screen, light or dark mode, and whether Reduce Motion was on.
