@@ -341,6 +341,83 @@ h3 {
   }
 }
 
+/* Settings controls: a − value + stepper and an on/off switch, each at least Apple's 44pt target. */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.stepper__button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.stepper__button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.stepper__value {
+  min-width: 2.5ch;
+  text-align: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 51×31 like iOS, inside a 44pt-tall tap area from the padding. */
+.switch {
+  position: relative;
+  flex: none;
+  box-sizing: content-box;
+  width: 51px;
+  height: 31px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.switch::before {
+  content: '';
+  display: block;
+  height: 100%;
+  box-sizing: border-box;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-track);
+}
+
+.switch[aria-checked='true']::before {
+  border-color: var(--color-progress);
+  background: var(--color-progress);
+}
+
+.switch__knob {
+  position: absolute;
+  top: 10px;
+  left: 4px;
+  width: 23px;
+  height: 23px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  transition: transform var(--motion-fast) var(--motion-ease-out);
+}
+
+.switch[aria-checked='true'] .switch__knob {
+  transform: translateX(20px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* The old screen goes at once, as before screens slid. */
   .screen-out--forward,
@@ -354,7 +431,8 @@ h3 {
     transform: none;
   }
 
-  .progress-ring__arc {
+  .progress-ring__arc,
+  .switch__knob {
     transition: none;
   }
 
