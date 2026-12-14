@@ -55,6 +55,8 @@ mode (Settings → Display & Brightness).
 - [ ] Back from a round, the bar slides to its new width; with Reduce Motion on, it jumps there.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
       VoiceOver reads its title, the line and "Learn N new words".
+- [ ] With reviewed words, the card also shows a teal **Practise N weak words** under Learn (or on
+      its own once no new word is left), in light and dark.
 - [ ] A line joins each round row to the next, in grey, and turns green below a finished round; it
       sits centred under the badges in light and dark.
 
@@ -137,6 +139,9 @@ mode (Settings → Display & Brightness).
       the round. Leaving it shows a More new words row and no second celebration, glow or confetti;
       the ring still reads full and the streak is unchanged.
 - [ ] Next day, words learnt with Keep going come back as reviews when due.
+- [ ] Practise: each weak word is asked as multiple choice, then typed (the keyboard opens for
+      the typed pass); "Practice — nothing is saved" shows above the count, and Round done says
+      answers. Back on Today the ring, the streak and the deck counts haven't moved.
 
 ## Stats
 
