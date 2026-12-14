@@ -258,5 +258,12 @@ describe('TodayScreen Keep going flow (B1, C3, D7)', () => {
     click((await settle()).screen, (b) => text(b).trim() === 'Learn 4 new words');
     const after = await settle();
     expect([after.key, after.screen.props.learnError]).toEqual(['today', "Couldn't add: boom"]);
+    // Code review r1: leaving Today (Stats, then Back) drops the error, so it isn't announced again
+    (after.screen.props.onStats as () => void)();
+    const stats = await settle();
+    expect(stats.key).toBe('stats');
+    (stats.screen.props.onBack as () => void)();
+    const back = await settle();
+    expect([back.key, back.screen.props.learnError]).toEqual(['today', undefined]);
   });
 });
