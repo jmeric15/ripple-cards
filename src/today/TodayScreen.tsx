@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Pip } from '../design/Pip';
 import { ProgressRing } from '../design/ProgressRing';
 import { Confetti } from '../design/Confetti';
@@ -38,6 +38,27 @@ interface TodayViewProps {
   newPerDay?: number;
   /** Just back from the round that completed the day: Pip bounces. */
   celebrate?: boolean;
+  /** While state reloads: the last day shown, kept on screen (inert) so nothing flashes. */
+  previous?: ReadyToday;
+}
+
+type ReadyToday = Extract<TodayState, { status: 'ready' }>;
+
+/** How long a load may take before "Loading…" appears: a normal IndexedDB read is far quicker. */
+export const LOADING_DELAY_MS = 500;
+
+/** The loading status line: empty at first, "Loading…" only once loading has been slow. */
+function LoadingStatus() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), LOADING_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <p class="muted" role="status">
+      {slow ? 'Loading…' : ''}
+    </p>
+  );
 }
 
 /** The Today screen for a given state; `TodayScreen` supplies the state and actions. */
@@ -54,13 +75,14 @@ export function TodayView(props: TodayViewProps) {
 }
 
 function TodayContent(props: TodayViewProps) {
-  const { state, onStart, onImport, onStats, onRetry, backupDue, onBackup, onSettings } = props;
-  const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
+  const { state, onRetry, previous } = props;
   if (!state) {
+    if (!previous) return <LoadingStatus />;
     return (
-      <p class="muted" role="status">
-        Loading…
-      </p>
+      <>
+        <ReadyDay {...props} state={previous} reloading />
+        <LoadingStatus />
+      </>
     );
   }
   if (state.status === 'error') {
@@ -73,55 +95,70 @@ function TodayContent(props: TodayViewProps) {
       </div>
     );
   }
+  return <ReadyDay {...props} state={state} />;
+}
+
+interface ReadyDayProps extends TodayViewProps {
+  state: ReadyToday;
+  /** Showing the previous day while the fresh one loads: nothing in it can be used. */
+  reloading?: boolean;
+}
+
+function ReadyDay(props: ReadyDayProps) {
+  const { state, onStart, onImport, onStats, backupDue, onBackup, onSettings, reloading } = props;
+  const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
   const active = state.cards.filter((card) => !card.archived).length;
   return (
-    <section class="today">
-      <TodayBody
-        day={state.day}
-        cards={state.cards}
-        active={active}
-        streak={state.streak}
-        newPerDay={newPerDay}
-        celebrate={props.celebrate === true}
-        onStart={onStart}
-      />
-      {backupDue && (
-        <div class="card" role="note">
-          <p>{`No backup in ${BACKUP_REMINDER_DAYS} days. iOS can clear app data, so save a copy.`}</p>
-          <button type="button" class="btn" onClick={onBackup}>
-            <Icon name="floppy-disk" />
-            Back up now
-          </button>
-        </div>
-      )}
-      <p class="today-count">{plural(active, 'card')}</p>
-      {active > 0 && (
-        <>
-          <button type="button" class="btn btn--secondary" onClick={onStats}>
-            <Icon name="chart-bar" />
-            Stats
-          </button>
+    // The same wrapper loaded or reloading, so the ring animates to fresh values, never remounts.
+    <div class="today-body" inert={reloading} aria-busy={reloading ? 'true' : undefined}>
+      <section class="today">
+        <TodayBody
+          day={state.day}
+          cards={state.cards}
+          active={active}
+          streak={state.streak}
+          newPerDay={newPerDay}
+          celebrate={props.celebrate === true}
+          onStart={onStart}
+        />
+        {backupDue && (
+          <div class="card" role="note">
+            <p>{`No backup in ${BACKUP_REMINDER_DAYS} days. iOS can clear app data, so save a copy.`}</p>
+            <button type="button" class="btn" onClick={onBackup}>
+              <Icon name="floppy-disk" />
+              Back up now
+            </button>
+          </div>
+        )}
+        <p class="today-count">{plural(active, 'card')}</p>
+        {active > 0 && (
+          <>
+            <button type="button" class="btn btn--secondary" onClick={onStats}>
+              <Icon name="chart-bar" />
+              Stats
+            </button>
+            <button type="button" class="btn btn--secondary" onClick={onBackup}>
+              <Icon name="floppy-disk" />
+              Backup
+            </button>
+          </>
+        )}
+        {active === 0 && (
           <button type="button" class="btn btn--secondary" onClick={onBackup}>
             <Icon name="floppy-disk" />
-            Backup
+            Restore a backup
           </button>
-        </>
-      )}
-      {active === 0 && (
-        <button type="button" class="btn btn--secondary" onClick={onBackup}>
-          <Icon name="floppy-disk" />
-          Restore a backup
+        )}
+        <button type="button" class="btn btn--secondary" onClick={onImport}>
+          <Icon name="upload-simple" />
+          Import cards
         </button>
-      )}
-      <button type="button" class="btn btn--secondary" onClick={onImport}>
-        <Icon name="upload-simple" />
-        Import cards
-      </button>
-      <button type="button" class="btn btn--ghost" onClick={onSettings}>
-        <Icon name="gear-six" />
-        Settings
-      </button>
-    </section>
+        <button type="button" class="btn btn--ghost" onClick={onSettings}>
+          <Icon name="gear-six" />
+          Settings
+        </button>
+      </section>
+    </div>
   );
 }
 
@@ -339,6 +376,11 @@ export function TodayScreen() {
   const [state, setState] = useState<TodayState>();
   const [attempt, setAttempt] = useState(0);
   const shown = screenFor(mode, state);
+  // Display only: decisions below still read `state`, which is cleared on every return so a Start
+  // can't act on the day from before a round. An error clears it, so Retry shows no old day.
+  const lastReady = useRef<ReadyToday | undefined>(undefined);
+  if (state) lastReady.current = state.status === 'ready' ? state : undefined;
+  const onScreen = state ?? lastReady.current;
   const running = 'running' in shown ? shown.running : undefined;
   // Drop a round, Stats or Backup request that fell back to the checklist, so a later reload can't open
   // it unasked.
@@ -409,8 +451,10 @@ export function TodayScreen() {
         onBackup={() => setMode({ screen: 'backup' })}
         onSettings={() => setMode({ screen: 'settings' })}
         // Read on every render, so coming back from a saved backup clears the reminder.
+        previous={state ? undefined : lastReady.current}
         backupDue={
-          state?.status === 'ready' && isBackupDue(readLastBackupAt(), state.cards, Date.now())
+          onScreen?.status === 'ready' &&
+          isBackupDue(readLastBackupAt(), onScreen.cards, Date.now())
         }
         onRetry={() => {
           setState(undefined);

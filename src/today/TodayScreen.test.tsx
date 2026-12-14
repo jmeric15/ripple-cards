@@ -76,10 +76,11 @@ const DONE = 'Day complete!';
 const pip = (pose: string) => `aria-label="Pip the otter, ${pose}"`;
 
 describe('TodayView', () => {
-  // plan Step 2: loading → "nothing but a polite 'Loading…' (role="status")"
-  it('shows only a polite Loading… while loading', () => {
+  // plan Step 2: loading → "nothing but a polite 'Loading…' (role="status")"; M2 PR 7: the word
+  // waits for LOADING_DELAY_MS, so the first render's status line is empty.
+  it('shows only a polite, still-empty status line while loading', () => {
     const page = html(undefined);
-    expect(page).toMatch(/role="status"[^>]*>[\s\S]*Loading…/);
+    expect(page).toMatch(/<p\b[^>]*role="status"[^>]*>\s*<\/p>/);
     expect(page).not.toContain('<button');
     expect(shown(page)).not.toMatch(/\bcards?\b/);
   });
@@ -233,7 +234,7 @@ describe('TodayScreen', () => {
   // plan Step 2 test: "TodayScreen initial render is the loading state" (effects don't run here)
   it('first renders the loading state', () => {
     const page = renderToString(<TodayScreen />);
-    expect(page).toMatch(/role="status"[^>]*>[\s\S]*Loading…/);
+    expect(page).toMatch(/<p\b[^>]*role="status"[^>]*>\s*<\/p>/);
     expect(page).not.toContain('<button');
   });
 });
