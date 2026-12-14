@@ -17,11 +17,11 @@ describe('Pip in the answer panel', () => {
   it.each([
     ['right', 'proud', 'pip--nod'],
     ['wrong', 'encouraging', 'pip--tilt'],
-  ] as const)('%s: the head shows Pip %s, 48px, playing %s', (tone, pose, reaction) => {
+  ] as const)('%s: the head shows Pip %s, 64px, playing %s', (tone, pose, reaction) => {
     const markup = head(render(tone));
     const svg = /<svg\b[^>]*aria-label="Pip the brain[^"]*"[^>]*>/.exec(markup)?.[0] ?? '';
     expect(svg).toContain(`aria-label="Pip the brain, ${pose}"`);
-    expect(svg).toMatch(/\swidth="48"/);
+    expect(svg).toMatch(/\swidth="64"/);
     expect(svg).toMatch(new RegExp(`\\sclass="[^"]*\\b${reaction}\\b`));
   });
 

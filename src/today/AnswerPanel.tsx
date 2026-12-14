@@ -5,7 +5,7 @@ import { Pip } from '../design/Pip';
 const ICONS = { right: 'check-circle', wrong: 'x-circle' } as const;
 // Pip's reaction to each tone: a proud nod, or an encouraging tilt.
 const POSES = { right: 'proud', wrong: 'encouraging' } as const;
-const PIP_SIZE = 48;
+const PIP_SIZE = 64;
 
 /** How an answer went: its tone, and the result in words, e.g. "Not quite — the answer is cat". */
 export interface AnswerResult {

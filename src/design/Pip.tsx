@@ -23,7 +23,7 @@ const CHEEK_OPACITY = 0.55;
 
 // The brain is drawn in public/icon.svg's 124×102 units, then shrunk into the lower part of the
 // square, leaving room above and beside it for arms, sparkles and the "z".
-const BRAIN_PLACE = 'translate(15 32) scale(0.75)';
+const BRAIN_PLACE = 'translate(12 28) scale(0.8)';
 
 /** Each pose's reaction when animated; poses without one stay still. */
 const REACTIONS: Partial<Record<PipPose, string>> = {
@@ -42,10 +42,10 @@ const line = (stroke: string, width: number) => ({
 
 // Arms sit outside the brain, so they're drawn in the square's own units (no transform).
 const arm = (d: string) => <path data-part="arm" {...line(EDGE, 6)} d={d} />;
-const LEFT_DOWN = 'M20 82Q12 88 15 97';
-const RIGHT_DOWN = 'M100 82Q108 88 105 97';
-const LEFT_UP = 'M19 70Q9 58 13 42';
-const RIGHT_UP = 'M101 70Q111 58 107 42';
+const LEFT_DOWN = 'M22 84Q13 90 16 100';
+const RIGHT_DOWN = 'M98 84Q107 90 104 100';
+const LEFT_UP = 'M17 70Q7 58 11 42';
+const RIGHT_UP = 'M103 70Q113 58 109 42';
 
 // A four-point star centred on (x, y).
 const sparkle = (x: number, y: number, r: number) => (
