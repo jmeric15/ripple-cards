@@ -217,12 +217,23 @@ function TodayBody(props: TodayBodyProps) {
   const complete = day !== undefined && roundsComplete(day, cards);
   return (
     <>
-      {complete && <h2>Day complete!</h2>}
+      {complete && <h2 class="today-complete">Day complete!</h2>}
       <div class="today-hero">
         <Pip pose={complete ? 'cheering' : 'happy'} size={96} animate={complete && celebrate} />
-        <ProgressRing value={done / total} size={120} stroke={12} label={`${done} of ${total}`} />
+        {/* Always here, so the ring never remounts and its arc eases to the new value. */}
+        <div class="today-hero__ring">
+          {complete && (
+            <span
+              class={celebrate ? 'today-hero__glow today-hero__glow--in' : 'today-hero__glow'}
+              aria-hidden="true"
+            />
+          )}
+          {/* Behind the ring, so the pieces fly out from under its edge. */}
+          {complete && celebrate && <Confetti />}
+          <ProgressRing value={done / total} size={120} stroke={12} label={`${done} of ${total}`} />
+        </div>
       </div>
-      <Streak days={streak} />
+      <Streak days={streak} ticks={complete && celebrate} />
       <ul class="round-list">
         {rounds.map((round, index) => {
           const name = `Round ${index + 1}`;
@@ -259,12 +270,13 @@ function TodayBody(props: TodayBodyProps) {
   );
 }
 
-/** The streak line; nothing before the first complete day. */
-function Streak({ days }: { days: number }) {
+/** The streak line; nothing before the first complete day. `ticks`: the number pops in. */
+function Streak({ days, ticks = false }: { days: number; ticks?: boolean }) {
   if (days === 0) return null;
   return (
     <p class="today-streak">
-      <span aria-hidden="true">🔥</span> {days}-day streak
+      <span aria-hidden="true">🔥</span>{' '}
+      {ticks ? <span class="today-streak__count motion-pop">{days}</span> : days}-day streak
     </p>
   );
 }
@@ -481,12 +493,8 @@ export function TodayScreen() {
     );
   }
   return (
-    <>
-      <ScreenTransition screenKey={shown.name} depth={shown.name === 'today' ? 0 : 1}>
-        {screen}
-      </ScreenTransition>
-      {/* Outside the transition, whose transform would pin a fixed layer to it. */}
-      {celebrate && <Confetti />}
-    </>
+    <ScreenTransition screenKey={shown.name} depth={shown.name === 'today' ? 0 : 1}>
+      {screen}
+    </ScreenTransition>
   );
 }

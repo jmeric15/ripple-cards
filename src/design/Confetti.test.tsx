@@ -33,9 +33,10 @@ describe('Confetti', () => {
     expect(renderToString(<Confetti />)).toBe(confetti); // deterministic: no randomness
   });
 
-  it('gives each span --x, --delay and a --colour from the four theme variables only', () => {
+  it('gives each span --dx, --dy, --delay and a --colour from the four theme variables only', () => {
     for (const span of spans) {
-      expect(span).toMatch(/--x:/);
+      expect(span).toMatch(/--dx:/);
+      expect(span).toMatch(/--dy:/);
       expect(span).toMatch(/--delay:/);
       expect(span).toMatch(/--colour:\s*var\(--color-(primary|secondary|accent|progress)\)/);
     }

@@ -274,29 +274,36 @@ h3 {
   }
 }
 
-/* The day-complete burst: over everything, clipped to the screen, never in the way of a tap. */
+/* The day-complete burst, from the centre of the ring that just filled, never in the way of a
+   tap. It waits for the ring's fill; both fills keep a piece hidden before and after. */
 .confetti {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  overflow: hidden;
   pointer-events: none;
 }
 
 .confetti span {
   position: absolute;
-  top: -1rem;
-  left: var(--x);
+  top: calc(50% - 0.375rem);
+  left: calc(50% - 0.25rem);
   width: 0.5rem;
   height: 0.75rem;
   border-radius: 2px;
   background: var(--colour);
-  animation: confetti-fall var(--motion-celebrate) ease-in var(--delay) forwards;
+  animation: confetti-burst var(--motion-celebrate) var(--motion-ease-out) both;
+  animation-delay: calc(var(--motion-slow) + var(--delay));
 }
 
-@keyframes confetti-fall {
+@keyframes confetti-burst {
+  from {
+    transform: scale(0.4);
+  }
+  75% {
+    opacity: 1;
+  }
   to {
     opacity: 0;
-    transform: translateY(100vh) rotate(540deg);
+    transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)) rotate(540deg);
   }
 }
 
