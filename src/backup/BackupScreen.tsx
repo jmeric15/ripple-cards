@@ -34,39 +34,45 @@ export function BackupView(props: BackupViewProps) {
   const offerDownload = file && (failed || result?.status === 'cancelled');
   return (
     <section class="backup" aria-labelledby="backup-title">
-      <h2 id="backup-title" data-focus="screen" tabIndex={-1}>
+      <h2 id="backup-title" class="screen-title" data-focus="screen" tabIndex={-1}>
         Backup
       </h2>
-      <p class="muted">
-        {lastBackupAt === undefined ? 'No backup yet' : `Last backup: ${formatDay(lastBackupAt)}`}
-      </p>
-      {file ? (
-        <button type="button" class="btn" disabled={saving} onClick={props.onSave}>
-          Save a backup
-        </button>
-      ) : (
-        !failed && (
-          <p class="muted" role="status">
-            Preparing…
-          </p>
-        )
-      )}
-      <p role="status">{result?.status === 'saved' && RESULT_LINES[result.how]}</p>
-      {failed && (
-        <p class="card" role="alert">
-          {failed}
+      <section class="card backup-card">
+        <h3>Save a backup</h3>
+        <p class="muted">
+          {lastBackupAt === undefined ? 'No backup yet' : `Last backup: ${formatDay(lastBackupAt)}`}
         </p>
-      )}
-      {offerDownload && (
-        <button type="button" class="btn btn--secondary" onClick={props.onDownload}>
-          Download instead
-        </button>
-      )}
-      <RestoreSection {...props} />
+        {file ? (
+          <button type="button" class="btn btn--block" disabled={saving} onClick={props.onSave}>
+            Save a backup
+          </button>
+        ) : (
+          !failed && (
+            <p class="muted" role="status">
+              Preparing…
+            </p>
+          )
+        )}
+        <p role="status">{result?.status === 'saved' && RESULT_LINES[result.how]}</p>
+        {failed && (
+          <p class="inline-alert" role="alert">
+            {failed}
+          </p>
+        )}
+        {offerDownload && (
+          <button type="button" class="btn btn--secondary btn--block" onClick={props.onDownload}>
+            Download instead
+          </button>
+        )}
+      </section>
+      <section class="card backup-card">
+        <h3>Restore</h3>
+        <RestoreSection {...props} />
+      </section>
       {/* Disabled mid-restore: Today's reload could read the old data and a round write it back. */}
       <button
         type="button"
-        class="btn btn--ghost"
+        class="btn btn--ghost btn--block"
         disabled={props.restore.status === 'restoring'}
         onClick={props.onBack}
       >

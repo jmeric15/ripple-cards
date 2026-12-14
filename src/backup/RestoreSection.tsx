@@ -37,6 +37,7 @@ export function RestoreSection(props: RestoreSectionProps) {
       accept=".json,application/json"
       onPick={props.onPickBackup}
       secondary
+      block
       inBrowserTab={!installed}
     />
   );
@@ -47,13 +48,13 @@ export function RestoreSection(props: RestoreSectionProps) {
     case 'failed':
       return (
         <>
-          <p class="card" role="alert">
+          <p class="inline-alert" role="alert">
             {restore.message}
           </p>
           {restore.status === 'invalid' ? (
             picker('Choose another file')
           ) : (
-            <button type="button" class="btn btn--secondary" onClick={onCancelRestore}>
+            <button type="button" class="btn btn--secondary btn--block" onClick={onCancelRestore}>
               Choose another file
             </button>
           )}
@@ -81,17 +82,22 @@ function Confirm({
   onCancelRestore,
 }: RestoreSectionProps & { backup: Backup; busy: boolean }) {
   return (
-    <div class="card">
+    <>
       <p>{`Backup from ${formatDay(backup.exportedAt)}: ${contents(backup)}.`}</p>
       {snapshot && <p>{`This device has ${contents(snapshot)}.`}</p>}
       <p>Restoring replaces them; save a backup first if you might want them.</p>
-      <button type="button" class="btn btn--danger" disabled={busy} onClick={onReplace}>
+      <button type="button" class="btn btn--danger btn--block" disabled={busy} onClick={onReplace}>
         Replace everything
       </button>
-      <button type="button" class="btn btn--ghost" disabled={busy} onClick={onCancelRestore}>
+      <button
+        type="button"
+        class="btn btn--ghost btn--block"
+        disabled={busy}
+        onClick={onCancelRestore}
+      >
         Cancel
       </button>
       {busy && <p role="status">Restoring…</p>}
-    </div>
+    </>
   );
 }
