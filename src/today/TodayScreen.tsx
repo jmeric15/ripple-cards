@@ -25,7 +25,7 @@ import {
   keepGoingRounds,
   keepGoingOpen,
   keepGoingPick,
-  newWordsLearnt,
+  newWordsAnswered,
   openExtraRound,
   practiceAt,
   weakCards,
@@ -295,7 +295,7 @@ function TodayBody(props: TodayBodyProps) {
   const total = rounds.reduce((sum, round) => sum + round.total, 0);
   const complete = day !== undefined && roundsComplete(day, cards);
   const extras = day ? keepGoingRounds(day, cards) : [];
-  const learntToday = day ? newWordsLearnt(day) : 0;
+  const learntToday = day ? newWordsAnswered(day) : 0;
   // Offered once the day is done and no extra round is open; the same pick the button adds.
   const more = complete ? keepGoingPick(day, cards, roundSize) : [];
   const weak = complete && keepGoingOpen(day, cards) ? weakCards(cards, roundSize).length : 0;

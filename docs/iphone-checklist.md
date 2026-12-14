@@ -139,8 +139,8 @@ mode (Settings → Display & Brightness).
       the round. Leaving it shows a More new words row and no second celebration, glow or confetti;
       the ring still reads full and the streak is unchanged.
 - [ ] Next day, words learnt with Keep going come back as reviews when due.
-- [ ] Day complete shows "N new words learnt today" under the title, and counts Keep going's new
-      words once their round is done.
+- [ ] Day complete shows "N new words learnt today" under the title, and counts each Keep going
+      word once it's answered.
 - [ ] Practise: each weak word is asked as multiple choice, then typed (the keyboard opens for
       the typed pass); "Practice — nothing is saved" shows above the count, and Round done says
       answers. Back on Today the ring, the streak and the deck counts haven't moved.

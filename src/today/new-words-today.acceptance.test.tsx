@@ -10,8 +10,8 @@ import { TodayView } from './TodayScreen';
 // (today's new + extra cards answered today)"; C7 "keep the user's own wording "N new words learnt
 // today" (= new cards answered today, incl. extras)". Read through the module object so a missing
 // export fails its own test.
-const newWordsLearnt = (day: DayRecord) =>
-  (rounds as unknown as { newWordsLearnt: (d: DayRecord) => number }).newWordsLearnt(day);
+const newWordsAnswered = (day: DayRecord) =>
+  (rounds as unknown as { newWordsAnswered: (d: DayRecord) => number }).newWordsAnswered(day);
 
 const CARDS = deck(7);
 /** k0–k2 reviews, k3–k4 new, k5–k6 an extra round; `answered` keys answered right. */
@@ -26,18 +26,18 @@ const page = (d: DayRecord) => {
 };
 const note = (markup: string) => elements(markup, 'today-complete__note');
 
-describe('newWordsLearnt (D4)', () => {
+describe('newWordsAnswered (D4)', () => {
   // new + extra keys answered; reviews and the unanswered extra k6 ignored
   it('counts answered new and extra keys only', () => {
-    expect(newWordsLearnt(day(keys(6)))).toBe(3);
+    expect(newWordsAnswered(day(keys(6)))).toBe(3);
   });
 
   it('counts a key once when it is in more than one list', () => {
-    expect(newWordsLearnt(day(['k3'], { extraRounds: [['k3'], ['k3']] }))).toBe(1);
+    expect(newWordsAnswered(day(['k3'], { extraRounds: [['k3'], ['k3']] }))).toBe(1);
   });
 
   it('is 0 when only reviews were answered', () => {
-    expect(newWordsLearnt(day(keys(3)))).toBe(0);
+    expect(newWordsAnswered(day(keys(3)))).toBe(0);
   });
 });
 

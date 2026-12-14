@@ -140,8 +140,11 @@ export function nextExtraKeys(day: DayRecord, cards: StoredCard[], size: number)
 export const openExtraRound = (day: DayRecord, cards: StoredCard[]): number =>
   keepGoingRounds(day, cards).findIndex((round) => !round.complete);
 
-/** New words answered today, from the day's own list and Keep going's, each counted once. */
-export const newWordsLearnt = (day: DayRecord): number =>
+/**
+ * New words answered today, from the day's own list and Keep going's, each counted once. Day
+ * complete calls them "learnt today" (the user's words); in code, learnt means a 21-day gap.
+ */
+export const newWordsAnswered = (day: DayRecord): number =>
   new Set([...day.newCards, ...(day.extraRounds ?? []).flat()].filter((key) => key in day.answered))
     .size;
 
