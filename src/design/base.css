@@ -149,7 +149,9 @@ h3 {
 }
 
 .screen-enter {
-  animation: screen-enter var(--motion-base) var(--motion-spring) both;
+  /* No fill: a transform left in effect after the end would make this wrapper the containing
+     block of any position: fixed layer inside it. Nothing to fill before, as there's no delay. */
+  animation: screen-enter var(--motion-base) var(--motion-spring);
 }
 
 @keyframes screen-enter {

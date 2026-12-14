@@ -30,3 +30,39 @@ export const values = (rules: Rule[], selector: string, property: string): strin
   decls(rules, (s) => s === selector)
     .filter(([p]) => p === property)
     .map(([, v]) => v);
+
+const REDUCED_MOTION = /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)\s*\{/g;
+
+/** The index just past the `}` that closes the block whose `{` ends at `open`. */
+const blockEnd = (css: string, open: number): number => {
+  let depth = 1;
+  let i = open;
+  for (; depth > 0 && i < css.length; i++) depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
+  return i;
+};
+
+/** The bodies of every reduced-motion block, and the stylesheet with those blocks cut out. */
+export const splitReducedMotion = (css: string): { outside: string; reduced: string } => {
+  let outside = '';
+  let reduced = '';
+  let at = 0;
+  for (const match of css.matchAll(REDUCED_MOTION)) {
+    const open = match.index + match[0].length;
+    const end = blockEnd(css, open);
+    outside += css.slice(at, match.index);
+    reduced += css.slice(open, end - 1);
+    at = end;
+  }
+  return { outside: outside + css.slice(at), reduced };
+};
+
+/** Each @keyframes block's name and the property names its frames declare. */
+export const keyframes = (css: string): Map<string, string[]> =>
+  new Map(
+    [...css.matchAll(/@keyframes\s+([\w-]+)\s*\{/g)].map((match) => {
+      const open = match.index + match[0].length;
+      const body = css.slice(open, blockEnd(css, open) - 1);
+      const props = [...body.matchAll(/([\w-]+)\s*:/g)].map(([, p]) => p);
+      return [match[1], [...new Set(props)]];
+    }),
+  );

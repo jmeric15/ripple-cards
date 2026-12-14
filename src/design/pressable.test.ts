@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { luminance } from './contrast';
-import { decls, parse, values } from './testReading';
+import { decls, parse, splitReducedMotion, values } from './testReading';
 import { enablePressStates } from './pressable';
 import { palette } from './tokens';
 
@@ -16,25 +16,7 @@ const { readFileSync } = (await import('node:fs' as string)) as {
 const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-const REDUCED = '@media (prefers-reduced-motion: reduce)';
-// The bodies of every reduced-motion block, and the stylesheet with them cut out.
-const splitReduced = (css: string): { outside: string; reduced: string } => {
-  let outside = '';
-  let reduced = '';
-  let at = 0;
-  for (let start = css.indexOf(REDUCED); start !== -1; start = css.indexOf(REDUCED, at)) {
-    outside += css.slice(at, start);
-    const open = css.indexOf('{', start);
-    let depth = 1;
-    let i = open + 1;
-    for (; depth > 0; i++) depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
-    reduced += css.slice(open + 1, i - 1);
-    at = i;
-  }
-  return { outside: outside + css.slice(at), reduced };
-};
-
-const sheets = [read('./base.css'), read('../app.css')].map(splitReduced);
+const sheets = [read('./base.css'), read('../app.css')].map(splitReducedMotion);
 const outside = parse(sheets.map((s) => s.outside).join('\n'));
 const reduced = parse(sheets.map((s) => s.reduced).join('\n'));
 const everything = [...outside, ...reduced];

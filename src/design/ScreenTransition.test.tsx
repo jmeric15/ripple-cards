@@ -1,6 +1,7 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import { ScreenTransition } from './ScreenTransition';
+import { splitReducedMotion } from './testReading';
 
 // Vitest stubs .css imports to '', so base.css is read from disk (pattern from index-html.test.ts).
 const { readFileSync } = (await import('node:fs' as string)) as {
@@ -11,20 +12,7 @@ const css = readFileSync(new URL('./base.css', import.meta.url), 'utf8').replace
   '',
 );
 
-// The body of the `@media (prefers-reduced-motion: reduce)` block, by brace matching.
-const reducedMotionBlock = (): string => {
-  const at = /@media[^{]*prefers-reduced-motion\s*:\s*reduce[^{]*\{/.exec(css);
-  if (!at) return '';
-  let depth = 1;
-  let i = at.index + at[0].length;
-  const start = i;
-  for (; i < css.length && depth > 0; i++) depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
-  return css.slice(start, i - 1);
-};
-const outside = (): string => {
-  const block = reducedMotionBlock();
-  return block ? css.replace(block, '') : css;
-};
+const { outside, reduced } = splitReducedMotion(css);
 // Declarations of rules whose selector list names `selector` (or the universal selector).
 const bodiesFor = (source: string, selector: string): string =>
   [...source.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
@@ -47,7 +35,7 @@ describe('ScreenTransition', () => {
 
   // request.md:68 "smooth screen transitions".
   it('animates .screen-enter when motion is allowed', () => {
-    expect(bodiesFor(outside(), '.screen-enter')).toMatch(/animation(-name)?\s*:\s*(?!none)\S/);
+    expect(bodiesFor(outside, '.screen-enter')).toMatch(/animation(-name)?\s*:\s*(?!none)\S/);
   });
 });
 
@@ -55,16 +43,14 @@ describe('ScreenTransition', () => {
 // `prefers-reduced-motion: reduce` (Media Queries Level 5).
 describe('Reduce Motion', () => {
   it('has a prefers-reduced-motion: reduce block in base.css', () => {
-    expect(reducedMotionBlock()).not.toBe('');
+    expect(reduced).not.toBe('');
   });
 
   it('turns off the screen animation', () => {
-    expect(bodiesFor(reducedMotionBlock(), '.screen-enter')).toMatch(
-      /animation(-name)?\s*:\s*none/,
-    );
+    expect(bodiesFor(reduced, '.screen-enter')).toMatch(/animation(-name)?\s*:\s*none/);
   });
 
   it('turns off the button press transition', () => {
-    expect(bodiesFor(reducedMotionBlock(), '.btn')).toMatch(/transition(-property)?\s*:\s*none/);
+    expect(bodiesFor(reduced, '.btn')).toMatch(/transition(-property)?\s*:\s*none/);
   });
 });
