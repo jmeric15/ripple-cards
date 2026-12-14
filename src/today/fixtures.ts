@@ -4,7 +4,8 @@ import type { TodayView } from './TodayScreen';
 
 // Shared acceptance fixtures (pattern from TodayRows.test.tsx). Rounds hold at most 8 cards and
 // play, in turn, the deck's first game (choice with 4+ distinct backs, else flip), typing, matching.
-export const keys = (n: number, prefix = 'k') => Array.from({ length: n }, (_, i) => `${prefix}${i}`);
+export const keys = (n: number, prefix = 'k') =>
+  Array.from({ length: n }, (_, i) => `${prefix}${i}`);
 
 /** n live cards; `sameBack` gives them one back, so the deck plays flip instead of choice. */
 export const deck = (n: number, { sameBack = false, archived = false } = {}): StoredCard[] =>
@@ -28,7 +29,10 @@ export const props = (state: TodayState): Props => ({
 });
 
 export const shown = (markup: string) =>
-  markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  markup
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** The outer HTML of every element whose class list has `cls`, balanced on its tag name. */
 export const elements = (markup: string, cls: string): string[] => {

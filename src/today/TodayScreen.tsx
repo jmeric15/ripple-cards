@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Pip } from '../design/Pip';
 import { ProgressRing } from '../design/ProgressRing';
 import { Confetti } from '../design/Confetti';
-import { Icon } from '../design/Icon';
+import { Icon, type IconName } from '../design/Icon';
 import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { ImportScreen, plural } from '../import/ImportScreen';
@@ -169,6 +169,13 @@ const GAME_NAMES: Record<Game, string> = {
   matching: 'Matching pairs',
 };
 
+const GAME_ICONS: Record<Game, IconName> = {
+  choice: 'list-checks',
+  flip: 'cards',
+  typing: 'keyboard',
+  matching: 'link-simple',
+};
+
 interface TodayBodyProps {
   day: DayRecord | undefined;
   cards: StoredCard[];
@@ -212,27 +219,33 @@ function TodayBody(props: TodayBodyProps) {
       {complete && <h2>Day complete!</h2>}
       <ProgressRing value={done / total} size={120} stroke={12} label={`${done} of ${total}`} />
       <Streak days={streak} />
-      <ul class="checklist">
+      <ul class="round-list">
         {rounds.map((round, index) => {
           const name = `Round ${index + 1}`;
+          const meta = round.complete
+            ? `done · ${GAME_NAMES[round.game]}`
+            : `${round.total - round.done} left · ${GAME_NAMES[round.game]}`;
           return (
-            <li key={name} class="checklist__item">
-              {round.complete ? (
-                <>
-                  <span aria-hidden="true">✓</span> {`${name} — done · ${GAME_NAMES[round.game]}`}
-                </>
-              ) : (
-                <>
-                  {`${name} — ${round.total - round.done} left · ${GAME_NAMES[round.game]}`}
-                  <button
-                    type="button"
-                    class="btn"
-                    aria-label={`Start round ${index + 1}`}
-                    onClick={() => onStart(index)}
-                  >
-                    Start
-                  </button>
-                </>
+            <li key={name} class="round-row">
+              <span class={`round-row__badge round-row__badge--${round.game}`} aria-hidden="true">
+                {round.complete ? '✓' : <Icon name={GAME_ICONS[round.game]} />}
+              </span>
+              {/* Two lines on screen; the hidden dash keeps "Round 1 — 5 left · …" as one phrase
+                  for VoiceOver. */}
+              <span class="round-row__text">
+                <span class="round-row__name">{name}</span>
+                <span class="visually-hidden"> — </span>
+                <span class="round-row__meta">{meta}</span>
+              </span>
+              {!round.complete && (
+                <button
+                  type="button"
+                  class="btn btn--compact"
+                  aria-label={`Start round ${index + 1}`}
+                  onClick={() => onStart(index)}
+                >
+                  Start
+                </button>
               )}
             </li>
           );

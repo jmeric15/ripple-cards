@@ -56,6 +56,13 @@ h3 {
 }
 
 /* Pushed in: the face drops onto its edge at once. Under Reduce Motion the edge still goes. */
+/* A row's action: the same press and 20px label, with less side padding so the row's text keeps
+   the room. */
+.btn--compact {
+  flex: none;
+  padding: var(--space-2) var(--space-4);
+}
+
 .btn:active {
   transform: translateY(4px);
   box-shadow: none;
