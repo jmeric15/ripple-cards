@@ -41,7 +41,7 @@ describe('cardStates', () => {
       card('archivedNew', { archived: true }),
       sched('archivedMature', OLD, OLD + 40 * DAY, true),
     ];
-    expect(cardStates(deck)).toEqual({ new: 1, learning: 1, mature: 1 });
+    expect(cardStates(deck)).toEqual({ new: 1, learning: 1, learnt: 1 });
   });
 });
 

@@ -1,9 +1,7 @@
 import { addDays, nextLocalMidnight } from '../schedule/day';
+import { cardStage, type Stage } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
 
-const DAY_MS = 86_400_000;
-/** An interval of this many days or more makes a card mature, the usual spaced-repetition mark. */
-export const MATURE_DAYS = 21;
 // The forecast and heatmap grids in app.css are laid out for these two counts.
 export const FORECAST_DAYS = 7;
 export const ACCURACY_DAYS = 30;
@@ -11,17 +9,10 @@ export const ACCURACY_DAYS = 30;
 export const HEATMAP_WEEKS = 12;
 const HEAT_LEVELS = 3;
 
-export type CardState = 'new' | 'learning' | 'mature';
-
-/** How many active cards are new, learning (interval under MATURE_DAYS) or mature. */
-export function cardStates(cards: StoredCard[]): Record<CardState, number> {
-  const counts = { new: 0, learning: 0, mature: 0 };
-  for (const { archived, schedule } of cards) {
-    if (archived) continue;
-    if (!schedule) counts.new++;
-    else if (schedule.due - schedule.lastReview >= MATURE_DAYS * DAY_MS) counts.mature++;
-    else counts.learning++;
-  }
+/** How many active cards are new, learning or learnt (see cardStage). */
+export function cardStates(cards: StoredCard[]): Record<Stage, number> {
+  const counts = { new: 0, learning: 0, learnt: 0 };
+  for (const card of cards) if (!card.archived) counts[cardStage(card)]++;
   return counts;
 }
 
