@@ -121,6 +121,12 @@ describe('CUES (plan step 1)', () => {
 
   // plan step 1: done "follows the last answer's cue rather than clashing"; its test list:
   // "`done` starts after `right` ends"
+  // Code review 17a: a last re-ask graded wrong plays 'wrong' then 'done' straight after.
+  it("done's first note starts after wrong's last note ends", () => {
+    const wrongEnd = Math.max(...CUES.wrong.map((n) => n.at + n.seconds));
+    expect(Math.min(...CUES.done.map((n) => n.at))).toBeGreaterThanOrEqual(wrongEnd - 1e-9);
+  });
+
   it("done's first note starts after right's last note ends", () => {
     const rightEnd = Math.max(...CUES.right.map((n) => n.at + n.seconds));
     const doneStart = Math.min(...CUES.done.map((n) => n.at));

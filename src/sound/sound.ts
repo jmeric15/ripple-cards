@@ -18,11 +18,11 @@ export const CUES: Record<Cue, Note[]> = {
     { hz: 329.63, at: 0, seconds: 0.14 }, // E4
     { hz: 246.94, at: 0.12, seconds: 0.2 }, // B3
   ],
-  // Starts once a last answer's tone has ended, so the two follow rather than clash.
+  // Starts once either answer tone has ended (wrong is the longer), so the two follow, not clash.
   done: [
-    { hz: 523.25, at: 0.26, seconds: 0.12 }, // C5
-    { hz: 659.25, at: 0.36, seconds: 0.12 }, // E5
-    { hz: 783.99, at: 0.46, seconds: 0.26 }, // G5
+    { hz: 523.25, at: 0.34, seconds: 0.12 }, // C5
+    { hz: 659.25, at: 0.44, seconds: 0.12 }, // E5
+    { hz: 783.99, at: 0.54, seconds: 0.26 }, // G5
   ],
 };
 
