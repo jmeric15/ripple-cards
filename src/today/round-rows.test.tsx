@@ -27,8 +27,8 @@ const badge = (row: string) => {
   return { tag: m![0].slice(0, m![0].indexOf('>') + 1), game: m![1], inner: m![2] };
 };
 
-// 24 distinct cards → three rounds of 8: choice, typing and matching, in an order that shifts by
-// day (rounds.ts), so rows are matched to games by their own text, never by position. One back for
+// 24 distinct cards → three rounds of 8. The game order shifts by day (rounds.ts:56); on the
+// fixture's fixed day it is matching, choice, typing. One back for
 // all → flip takes multiple choice's place.
 const THREE = deck(24);
 const FLIP = deck(24, { sameBack: true });
@@ -43,7 +43,6 @@ const rowFor = (cards: typeof THREE, game: keyof typeof LABELS) => {
   expect(row, `a ${game} row`).toBeDefined();
   return row!;
 };
-const OPEN_ROW = /^Round (\d) — 8 left · (Multiple choice|Typing|Matching pairs) Start$/;
 
 describe('round rows (plan.md Step 2)', () => {
   it('renders each round as li.round-row inside ul.round-list', () => {
@@ -70,7 +69,7 @@ describe('round rows (plan.md Step 2)', () => {
     const button = row.indexOf('<button');
     expect(button).toBeGreaterThan(row.indexOf('Round 2'));
     expect(row.slice(button)).toMatch(/^<button\b[^>]*aria-label="Start round 2"/);
-    expect(shown(row)).toMatch(OPEN_ROW);
+    expect(shown(row)).toBe('Round 2 — 8 left · Multiple choice Start');
   });
 
   it('a done row has ✓ text in its badge, the done meta, and no button', () => {
@@ -86,19 +85,14 @@ describe('round rows (plan.md Step 2)', () => {
     expect(b.tag).toContain('aria-hidden="true"');
     expect(shown(b.inner)).toBe('✓');
     expect(row).not.toContain('<button');
-    expect(shown(row)).toMatch(/^✓ Round 1 — done · (Multiple choice|Typing|Matching pairs)$/);
+    expect(shown(row)).toBe('✓ Round 1 — done · Matching pairs');
   });
 
   it('keeps the stripped row text for every game', () => {
-    const texts = rowsOf(html(ready(THREE))).map(shown);
-    texts.forEach((text, i) => {
-      expect(text).toMatch(OPEN_ROW);
-      expect(text).toContain(`Round ${i + 1} —`);
-    });
-    expect(texts.map((t) => OPEN_ROW.exec(t)![2]).sort()).toEqual([
-      'Matching pairs',
-      'Multiple choice',
-      'Typing',
+    expect(rowsOf(html(ready(THREE))).map(shown)).toEqual([
+      'Round 1 — 8 left · Matching pairs Start',
+      'Round 2 — 8 left · Multiple choice Start',
+      'Round 3 — 8 left · Typing Start',
     ]);
     expect(shown(rowFor(FLIP, 'flip'))).toMatch(/^Round \d — 8 left · Flip cards Start$/);
   });
