@@ -1,5 +1,6 @@
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
+import type { Game } from './rounds';
 
 /**
  * The cards for `keys`, in that order. Skips a key with no card (re-keyed by an import since the
@@ -21,7 +22,8 @@ export function todayProgress(day: DayRecord, live: StoredCard[]) {
 
 /** The cards still to ask in a session; `reask` marks a missed card asked again at the end. */
 export interface Session {
-  pending: { card: StoredCard; reask: boolean }[];
+  /** `game` overrides the round's game for that question (a practice round's two passes). */
+  pending: { card: StoredCard; reask: boolean; game?: Game }[];
   /** Cards answered wrong the first time this session, for the round's summary. */
   missed: number;
 }
@@ -32,6 +34,15 @@ export function startSession(live: StoredCard[], answered: DayRecord['answered']
     pending: live.filter((c) => !(c.key in answered)).map((card) => ({ card, reask: false })),
     missed: 0,
   };
+}
+
+/**
+ * A practice round: every card as multiple choice, then every card typed. Today's answers don't
+ * matter, since practice saves nothing.
+ */
+export function practiceSession(live: StoredCard[]): Session {
+  const pass = (game: Game) => live.map((card) => ({ card, reask: false, game }));
+  return { pending: [...pass('choice'), ...pass('typing')], missed: 0 };
 }
 
 /**
@@ -49,7 +60,7 @@ export function answer(
   const item = session.pending[at];
   const rest = session.pending.filter((_, i) => i !== at);
   const firstMiss = !item.reask && outcome === 'wrong';
-  const again = firstMiss ? [{ card: item.card, reask: true }] : [];
+  const again = firstMiss ? [{ ...item, reask: true }] : [];
   return {
     session: {
       ...session,
