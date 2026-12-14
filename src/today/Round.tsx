@@ -73,23 +73,32 @@ const freshStep = (): Step => ({ revealed: false, shownAt: Date.now() });
 const target = (name: string) => `[data-focus="${name}"]`;
 
 /**
+ * What's on stage: the head question (a re-ask is its own) or the matching board in play. A pair
+ * matched mid-board keeps the key. Undefined once the round is done.
+ */
+export function questionKey(session: Session, match?: { step: MatchStep }): string | undefined {
+  const head = session.pending[0];
+  if (!head) return undefined;
+  if (match && match.step.board.length > 0) return `board|${match.step.board.join(' ')}`;
+  return `q|${head.card.key}|${head.reask}`;
+}
+
+/**
  * Where focus goes in a round, and the key that moves it there when it changes: each new
  * question's front, its answer once shown, Next once answered, a new board, a finished board's
- * button, and Round done. A pair matched mid-board keeps the key, so focus stays on the tiles.
+ * button, and Round done.
  */
 export function roundFocus(
   session: Session,
   step: Step,
   match: { step: MatchStep } | undefined,
 ): { key: string; selector: string } {
-  const head = session.pending[0];
-  if (!head) return { key: 'done', selector: target('done') };
+  const key = questionKey(session, match);
+  if (!key) return { key: 'done', selector: target('done') };
   if (match && match.step.board.length > 0) {
-    const key = `board|${match.step.board.join(' ')}`;
     if (boardDone(match.step)) return { key: `${key}|done`, selector: target('next') };
     return { key, selector: target('board') };
   }
-  const key = `q|${head.card.key}|${head.reask}`;
   if (step.typed || step.pick) return { key: `${key}|answered`, selector: target('next') };
   if (step.revealed) return { key: `${key}|revealed`, selector: target('answer') };
   return { key, selector: target('question') };
@@ -181,50 +190,54 @@ export function RoundView({
           <p>{error}</p>
         </div>
       )}
-      {matching && (
-        <MatchBoardView
-          fronts={matching.step.board.map(cardOf).filter((card) => card !== undefined)}
-          backs={backOrder(matching.step.board, dayKey)
-            .map(cardOf)
-            .filter((card) => card !== undefined)}
-          matched={matching.step.matched}
-          selected={matching.step.selected}
-          last={matching.step.last}
-          onTap={matching.onTap}
-          onNext={matching.onNext}
-          nextLabel={matching.nextLabel}
-        />
-      )}
-      {question.kind === 'typing' && (
-        // Keyed per question so each one, a re-ask too, starts with an empty box.
-        <TypeCardView
-          key={`${head.card.key}|${head.reask}`}
-          card={head.card}
-          typed={typed}
-          onSubmit={onSubmit}
-          onNext={() => typed && onAnswer(typed.result)}
-        />
-      )}
-      {question.kind === 'choice' && (
-        <ChoiceCardView
-          card={head.card}
-          options={question.options}
-          answer={question.answer}
-          picked={pick?.index}
-          onPick={onPick}
-          onNext={() =>
-            pick && onAnswer(choiceOutcome(pick.index === question.answer, pick.at - step.shownAt))
-          }
-        />
-      )}
-      {question.kind === 'flip' && (
-        <FlipCardView
-          card={head.card}
-          revealed={step.revealed}
-          onReveal={onReveal}
-          onAnswer={onAnswer}
-        />
-      )}
+      {/* Keyed per question, so each one slides in; a matched pair keeps the board in place. */}
+      <div key={questionKey(session, matching)} class="round-stage question-enter">
+        {matching && (
+          <MatchBoardView
+            fronts={matching.step.board.map(cardOf).filter((card) => card !== undefined)}
+            backs={backOrder(matching.step.board, dayKey)
+              .map(cardOf)
+              .filter((card) => card !== undefined)}
+            matched={matching.step.matched}
+            selected={matching.step.selected}
+            last={matching.step.last}
+            onTap={matching.onTap}
+            onNext={matching.onNext}
+            nextLabel={matching.nextLabel}
+          />
+        )}
+        {question.kind === 'typing' && (
+          // Keyed per question so each one, a re-ask too, starts with an empty box.
+          <TypeCardView
+            key={`${head.card.key}|${head.reask}`}
+            card={head.card}
+            typed={typed}
+            onSubmit={onSubmit}
+            onNext={() => typed && onAnswer(typed.result)}
+          />
+        )}
+        {question.kind === 'choice' && (
+          <ChoiceCardView
+            card={head.card}
+            options={question.options}
+            answer={question.answer}
+            picked={pick?.index}
+            onPick={onPick}
+            onNext={() =>
+              pick &&
+              onAnswer(choiceOutcome(pick.index === question.answer, pick.at - step.shownAt))
+            }
+          />
+        )}
+        {question.kind === 'flip' && (
+          <FlipCardView
+            card={head.card}
+            revealed={step.revealed}
+            onReveal={onReveal}
+            onAnswer={onAnswer}
+          />
+        )}
+      </div>
     </section>
   );
 }
@@ -365,5 +378,9 @@ export function Round({
       }
     />
   );
-  return <div ref={root}>{view}</div>;
+  return (
+    <div ref={root} class="round-root">
+      {view}
+    </div>
+  );
 }
