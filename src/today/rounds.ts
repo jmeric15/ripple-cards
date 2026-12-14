@@ -59,6 +59,25 @@ interface Group {
   count: (n: number) => number;
 }
 
+/** A New words round's game: matching, or the deck's `choice` game when too few for a board. */
+const newWordsGame =
+  (choice: Game) =>
+  (cards: number): Game =>
+    cards < MATCH_MIN ? choice : 'matching';
+
+/** One round per key list: its live cards (an empty round is dropped), its game and progress. */
+const liveRounds = (
+  day: DayRecord,
+  cards: StoredCard[],
+  kind: RoundKind,
+  lists: string[][],
+  game: (cards: number) => Game,
+): TodayRound[] =>
+  lists
+    .map((keys) => liveCards(keys, cards))
+    .filter((live) => live.length > 0)
+    .map((live) => ({ kind, cards: live, game: game(live.length), ...todayProgress(day, live) }));
+
 /**
  * Today's rounds, a learning path: reviews still on short gaps (multiple choice, or flip cards when
  * the deck has under 4 distinct backs), then reviews on long gaps (typing), then new words
@@ -87,16 +106,22 @@ export function todayRounds(day: DayRecord, cards: StoredCard[], size: number): 
     {
       kind: 'new',
       keys: day.newCards,
-      game: (n) => (n < MATCH_MIN ? choice : 'matching'),
+      game: newWordsGame(choice),
       count: (n) => newRoundCount(n, size),
     },
   ];
   return groups.flatMap(({ kind, keys, game, count }) =>
-    splitInto(keys, count(keys.length))
-      .map((round) => liveCards(round, cards))
-      .filter((live) => live.length > 0)
-      .map((live) => ({ kind, cards: live, game: game(live.length), ...todayProgress(day, live) })),
+    liveRounds(day, cards, kind, splitInto(keys, count(keys.length)), game),
   );
+}
+
+/**
+ * Keep going's extra rounds, one per stored list, played as New words rounds. Their own index
+ * space: they aren't today's rounds, so the ring, the streak and "Day complete!" never see them.
+ */
+export function keepGoingRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
+  const lists = day.extraRounds ?? [];
+  return liveRounds(day, cards, 'new', lists, newWordsGame(gameFor(backPool(cards))));
 }
 
 /**
@@ -111,12 +136,9 @@ export function nextExtraKeys(day: DayRecord, cards: StoredCard[], size: number)
     .map((card) => card.key);
 }
 
-/** The first extra round with a live card still to answer, or -1: Keep going's one open round. */
-export function openExtraRound(day: DayRecord, cards: StoredCard[]): number {
-  return (day.extraRounds ?? []).findIndex(
-    (keys) => !todayProgress(day, liveCards(keys, cards)).complete,
-  );
-}
+/** The index (in keepGoingRounds) of the first extra round still to finish, or -1. */
+export const openExtraRound = (day: DayRecord, cards: StoredCard[]): number =>
+  keepGoingRounds(day, cards).findIndex((round) => !round.complete);
 
 /**
  * Today has cards and every one is answered: the checklist's "Day complete!". Every round is then
@@ -135,5 +157,12 @@ export function roundsComplete(day: DayRecord, cards: StoredCard[]): boolean {
 export function roundAt(state: TodayState | undefined, index: number, size: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
   const round = todayRounds(state.day, state.cards, size)[index];
+  return round && { day: state.day, round, pool: backPool(state.cards) };
+}
+
+/** An extra round to run, as roundAt gives a day's round, or undefined (see roundAt). */
+export function extraRoundAt(state: TodayState | undefined, index: number) {
+  if (state?.status !== 'ready' || !state.day) return undefined;
+  const round = keepGoingRounds(state.day, state.cards)[index];
   return round && { day: state.day, round, pool: backPool(state.cards) };
 }
