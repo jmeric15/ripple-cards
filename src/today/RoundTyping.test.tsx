@@ -21,6 +21,7 @@ const POOL4 = ['back-a', 'back-b', 'back-c', 'back-d'];
 const POOL3 = POOL4.slice(0, 3);
 const session = (...items: [StoredCard, boolean][]): Session => ({
   pending: items.map(([c, reask]) => ({ card: c, reask })),
+  missed: 0,
 });
 
 type Props = Parameters<typeof RoundView>[0];

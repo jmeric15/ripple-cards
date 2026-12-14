@@ -17,6 +17,7 @@ const card = (key: string): StoredCard => ({
 const CARDS = 'abcde'.split('').map(card);
 const session = (list: string): Session => ({
   pending: list.split(' ').map((w) => ({ card: card(w[0]), reask: w.endsWith('*') })),
+  missed: 0,
 });
 // A 1 + 3 board: d scores; a, b and c are fillers (nothing pending).
 const BOARD: MatchStep = { board: ['d', 'a', 'b', 'c'], matched: [] };

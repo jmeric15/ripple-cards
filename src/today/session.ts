@@ -22,12 +22,15 @@ export function todayProgress(day: DayRecord, live: StoredCard[]) {
 /** The cards still to ask in a session; `reask` marks a missed card asked again at the end. */
 export interface Session {
   pending: { card: StoredCard; reask: boolean }[];
+  /** Cards answered wrong the first time this session, for the round's summary. */
+  missed: number;
 }
 
 /** A session over the live cards not yet answered today, so a half-done day resumes. */
 export function startSession(live: StoredCard[], answered: DayRecord['answered']): Session {
   return {
     pending: live.filter((c) => !(c.key in answered)).map((card) => ({ card, reask: false })),
+    missed: 0,
   };
 }
 
@@ -45,6 +48,14 @@ export function answer(
   if (at < 0) return { session, record: false };
   const item = session.pending[at];
   const rest = session.pending.filter((_, i) => i !== at);
-  const again = !item.reask && outcome === 'wrong' ? [{ card: item.card, reask: true }] : [];
-  return { session: { pending: [...rest, ...again] }, record: !item.reask };
+  const firstMiss = !item.reask && outcome === 'wrong';
+  const again = firstMiss ? [{ card: item.card, reask: true }] : [];
+  return {
+    session: {
+      ...session,
+      pending: [...rest, ...again],
+      missed: session.missed + (firstMiss ? 1 : 0),
+    },
+    record: !item.reask,
+  };
 }

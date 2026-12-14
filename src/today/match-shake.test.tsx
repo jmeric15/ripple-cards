@@ -82,7 +82,10 @@ describe('RoundView passes the missed tiles to the board (plan.md:33, 55-56)', (
     ...{ key, front: `front-${key}`, back: `back-${key}` },
     ...{ tags: [], archived: false, createdAt: 1 },
   });
-  const session: Session = { pending: ['d', 'e'].map((k) => ({ card: rcard(k), reask: false })) };
+  const session: Session = {
+    pending: ['d', 'e'].map((k) => ({ card: rcard(k), reask: false })),
+    missed: 0,
+  };
   const step: MatchStep = {
     ...{ board: ['d', 'a', 'b', 'c'], matched: [], last: 'miss' },
     missed: [

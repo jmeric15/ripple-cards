@@ -19,6 +19,7 @@ const card = (key: string): StoredCard => ({
 const CARDS = words('a b c d').map(card);
 const session = (list: string): Session => ({
   pending: words(list).map((w) => ({ card: card(w[0]), reask: w.endsWith('*') })),
+  missed: 0,
 });
 const board = (keys: string, matched = '') => ({
   step: { board: words(keys), matched: words(matched) },

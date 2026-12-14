@@ -16,6 +16,7 @@ const words = (list: string) => list.split(' ').filter(Boolean);
 const deck = (list: string) => words(list).map(card);
 const session = (list: string): Session => ({
   pending: words(list).map((w) => ({ card: card(w), reask: false })),
+  missed: 0,
 });
 // 'Fa' = a's front tile, 'Bb' = b's back tile.
 const tile = (t: string): Tile => ({ side: t[0] === 'F' ? 'front' : 'back', key: t[1] });
