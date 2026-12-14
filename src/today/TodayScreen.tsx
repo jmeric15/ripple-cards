@@ -21,14 +21,18 @@ import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
 import {
+  extraRoundAt,
+  keepGoingRounds,
+  nextExtraKeys,
+  openExtraRound,
   roundAt,
   roundsComplete,
   ROUND_SIZE_DEFAULT,
   todayRounds,
   type Game,
-  type RoundKind,
+  type TodayRound,
 } from './rounds';
-import { loadToday, type TodayState } from './todayActions';
+import { addExtraRound, loadToday, type TodayState } from './todayActions';
 
 interface TodayViewProps {
   /** Undefined while loading. */
@@ -46,6 +50,12 @@ interface TodayViewProps {
   newPerDay?: number;
   /** Cards per round: the rows are cut at this size, as is the round Start opens. */
   roundSize?: number;
+  /** Called with the index of the Keep going round to start. */
+  onStartExtra?: (index: number) => void;
+  /** Keep going's "Learn N new words": adds a round of new words and opens it. */
+  onLearnMore?: () => void;
+  /** Why the last "Learn N new words" failed, shown in the Keep going card. */
+  learnError?: string;
   /** Just back from the round that completed the day: Pip bounces. */
   celebrate?: boolean;
   /** While state reloads: the last day shown, kept on screen (inert) so nothing flashes. */
@@ -117,6 +127,7 @@ interface ReadyDayProps extends Omit<TodayViewProps, 'state' | 'onRetry' | 'prev
 function ReadyDay(props: ReadyDayProps) {
   const { state, onStart, onImport, onStats, backupDue, onBackup, onSettings, reloading } = props;
   const { newPerDay = NEW_PER_DAY_DEFAULT, roundSize = ROUND_SIZE_DEFAULT } = props;
+  const { onStartExtra = () => {}, onLearnMore = () => {}, learnError } = props;
   const active = state.cards.filter((card) => !card.archived).length;
   return (
     // The same wrapper loaded or reloading, so the ring animates to fresh values, never remounts.
@@ -131,6 +142,9 @@ function ReadyDay(props: ReadyDayProps) {
           roundSize={roundSize}
           celebrate={props.celebrate === true}
           onStart={onStart}
+          onStartExtra={onStartExtra}
+          onLearnMore={onLearnMore}
+          learnError={learnError}
         />
         {backupDue && (
           <div class="card" role="note">
@@ -220,7 +234,7 @@ const GAME_NAMES: Record<Game, string> = {
   matching: 'Matching pairs',
 };
 
-const KIND_NAMES: Record<RoundKind, string> = { review: 'Review', new: 'New words' };
+const KIND_NAMES = { review: 'Review', new: 'New words', extra: 'More new words' } as const;
 
 const GAME_ICONS: Record<Game, IconName> = {
   choice: 'list-checks',
@@ -238,11 +252,15 @@ interface TodayBodyProps {
   roundSize: number;
   celebrate: boolean;
   onStart: (index: number) => void;
+  onStartExtra: (index: number) => void;
+  onLearnMore: () => void;
+  learnError: string | undefined;
 }
 
 // Checked in order, so the ring only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
   const { day, cards, active, streak, newPerDay, roundSize, celebrate, onStart } = props;
+  const { onStartExtra, onLearnMore, learnError } = props;
   if (cards.length === 0) {
     return (
       <>
@@ -267,6 +285,10 @@ function TodayBody(props: TodayBodyProps) {
   const done = rounds.reduce((sum, round) => sum + round.done, 0);
   const total = rounds.reduce((sum, round) => sum + round.total, 0);
   const complete = day !== undefined && roundsComplete(day, cards);
+  const extras = day ? keepGoingRounds(day, cards) : [];
+  // Offered once the day is done and no extra round is open; the same pick the button adds.
+  const more =
+    complete && openExtraRound(day, cards) === -1 ? nextExtraKeys(day, cards, roundSize) : [];
   return (
     <>
       {complete && <h2 class="today-complete">Day complete!</h2>}
@@ -287,42 +309,88 @@ function TodayBody(props: TodayBodyProps) {
       </div>
       <Streak days={streak} ticks={complete && celebrate} />
       <ul class="round-list">
-        {rounds.map((round, index) => {
-          const name = KIND_NAMES[round.kind];
-          const meta = round.complete
-            ? `done · ${GAME_NAMES[round.game]}`
-            : `${round.total - round.done} left · ${GAME_NAMES[round.game]}`;
-          return (
-            // Keyed by place: names repeat ("Review", "Review").
-            <li
-              key={`round-${index}`}
-              class={round.complete ? 'round-row round-row--done' : 'round-row'}
-            >
-              <span class={`round-row__badge round-row__badge--${round.game}`} aria-hidden="true">
-                {round.complete ? '✓' : <Icon name={GAME_ICONS[round.game]} />}
-              </span>
-              {/* Two lines on screen; the hidden dash keeps "Review — 5 left · …" as one phrase
-                  for VoiceOver. */}
-              <span class="round-row__text">
-                <span class="round-row__name">{name}</span>
-                <span class="visually-hidden"> — </span>
-                <span class="round-row__meta">{meta}</span>
-              </span>
-              {!round.complete && (
-                <button
-                  type="button"
-                  class="btn btn--compact"
-                  aria-label={`Start round ${index + 1}`}
-                  onClick={() => onStart(index)}
-                >
-                  Start
-                </button>
-              )}
-            </li>
-          );
-        })}
+        {/* Keyed by place: names repeat ("Review", "Review"). */}
+        {rounds.map((round, index) =>
+          roundRow(
+            `round-${index}`,
+            round,
+            KIND_NAMES[round.kind],
+            `Start round ${index + 1}`,
+            () => onStart(index),
+          ),
+        )}
+        {extras.map((round, index) =>
+          roundRow(
+            `extra-${index}`,
+            round,
+            KIND_NAMES.extra,
+            `Start extra round ${index + 1}`,
+            () => onStartExtra(index),
+          ),
+        )}
       </ul>
+      {more.length > 0 && (
+        <KeepGoing words={more.length} error={learnError} onLearnMore={onLearnMore} />
+      )}
     </>
+  );
+}
+
+/**
+ * One row of the path: the game's badge (a tick once done), name, what's left, and Start. A plain
+ * function, not a component, so the list holds its keyed <li> directly.
+ */
+function roundRow(
+  key: string,
+  round: TodayRound,
+  name: string,
+  startLabel: string,
+  onStart: () => void,
+) {
+  const meta = round.complete
+    ? `done · ${GAME_NAMES[round.game]}`
+    : `${round.total - round.done} left · ${GAME_NAMES[round.game]}`;
+  return (
+    <li key={key} class={round.complete ? 'round-row round-row--done' : 'round-row'}>
+      <span class={`round-row__badge round-row__badge--${round.game}`} aria-hidden="true">
+        {round.complete ? '✓' : <Icon name={GAME_ICONS[round.game]} />}
+      </span>
+      {/* Two lines on screen; the hidden dash keeps "Review — 5 left · …" as one phrase for
+          VoiceOver. */}
+      <span class="round-row__text">
+        <span class="round-row__name">{name}</span>
+        <span class="visually-hidden"> — </span>
+        <span class="round-row__meta">{meta}</span>
+      </span>
+      {!round.complete && (
+        <button type="button" class="btn btn--compact" aria-label={startLabel} onClick={onStart}>
+          Start
+        </button>
+      )}
+    </li>
+  );
+}
+
+/** After Day complete: a round of new words beyond the daily cap; the day stays done. */
+function KeepGoing(props: { words: number; error: string | undefined; onLearnMore: () => void }) {
+  const { words, error, onLearnMore } = props;
+  const noun = words === 1 ? 'word' : 'words';
+  return (
+    <section class="card keep-going" aria-labelledby="keep-going-title">
+      <h3 id="keep-going-title" class="keep-going__title">
+        Keep going
+      </h3>
+      <p class="keep-going__note">{`Today stays done. Learn ${words} more new ${noun}, scheduled like any others.`}</p>
+      {error && (
+        <p class="keep-going__error" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="button" class="btn btn--block" onClick={onLearnMore}>
+        <Icon name="plus" />
+        {`Learn ${words} new ${noun}`}
+      </button>
+    </section>
   );
 }
 
@@ -424,7 +492,9 @@ type Mode =
   | { screen: 'settings' }
   // `size`: the round size the rows were cut at when Start was tapped, so a change elsewhere (another
   // tab's Settings) can't regroup a running round.
-  | { screen: 'round'; index: number; size: number };
+  | { screen: 'round'; index: number; size: number }
+  // A Keep going round, by its place among the extra rounds (their own index space).
+  | { screen: 'extra'; index: number };
 
 /**
  * What to show for `mode`. A round that no longer exists (a reload landed in the same render as
@@ -437,8 +507,13 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
     return { name: 'stats', cards: state.cards, streak: state.streak } as const;
   }
   if (mode.screen === 'backup' && state?.status === 'ready') return { name: 'backup' } as const;
-  const running = mode.screen === 'round' ? roundAt(state, mode.index, mode.size) : undefined;
-  if (mode.screen === 'round' && running) return { name: `round-${mode.index}`, running } as const;
+  if (mode.screen === 'round' || mode.screen === 'extra') {
+    const running =
+      mode.screen === 'round'
+        ? roundAt(state, mode.index, mode.size)
+        : extraRoundAt(state, mode.index);
+    if (running) return { name: `${mode.screen}-${mode.index}`, running } as const;
+  }
   const celebrate =
     mode.screen === 'today' &&
     mode.celebrate === true &&
@@ -457,11 +532,25 @@ export function celebrateFlagStale(mode: Mode, state: TodayState | undefined): b
   return !screenFor(mode, state).celebrate;
 }
 
+/** The loaded day replaced by `day` (Keep going's result); any other state stays as it is. */
+export const withDay = (state: TodayState | undefined, day: DayRecord): TodayState | undefined =>
+  state?.status === 'ready' ? { ...state, day } : state;
+
+/**
+ * Where Keep going's result leads from `mode`, the screen shown when it lands: from Today into the
+ * open extra round at `index` (-1: none). Anywhere else the user went meanwhile, they stay.
+ */
+export const learnMoreMode = (mode: Mode, index: number): Mode =>
+  mode.screen === 'today' && index >= 0 ? { screen: 'extra', index } : mode;
+
 /** Today's checklist, its rounds and the other screens, wired to the database. */
 export function TodayScreen() {
   const [mode, setMode] = useState<Mode>({ screen: 'today' });
   const [state, setState] = useState<TodayState>();
   const [attempt, setAttempt] = useState(0);
+  const [learnError, setLearnError] = useState<string>();
+  // Bumped when Keep going's card goes away under the finger (no word left), so focus has a home.
+  const [focusHeading, setFocusHeading] = useState(0);
   const shown = screenFor(mode, state);
   // Display only: decisions below still read `state`, which is cleared on every return so a Start
   // can't act on the day from before a round. An error clears it, so Retry shows no old day.
@@ -482,12 +571,29 @@ export function TodayScreen() {
   // Cleared so a Start tapped before the reload lands can't reuse answers from before the round.
   const backToToday = () => {
     setState(undefined);
+    setLearnError(undefined);
     setMode({ screen: 'today' });
   };
-  // Not a backToToday parameter: Import, Settings and Backup pass it the click event.
+  // Not a backToToday parameter: Import, Settings and Backup pass it the click event. A Keep going
+  // round comes back without the flag: the day was already complete and celebrated.
   const exitRound = () => {
+    if (mode.screen === 'extra') return backToToday();
     setState(undefined);
     setMode({ screen: 'today', celebrate: true });
+  };
+  useEffect(() => {
+    if (focusHeading > 0) document.querySelector<HTMLElement>('[data-focus="screen"]')?.focus();
+  }, [focusHeading]);
+  // Adds Keep going's round, then opens it. Applied to the state and mode current when the write
+  // lands, not this render's, so a screen opened meanwhile (Stats) is kept.
+  const learnMore = async (day: DayRecord, size: number) => {
+    setLearnError(undefined);
+    const result = await addExtraRound(day.day, size, Date.now());
+    if (!result.ok) return setLearnError(result.message);
+    const index = openExtraRound(result.day, state?.status === 'ready' ? state.cards : []);
+    setState((current) => withDay(current, result.day));
+    setMode((current) => learnMoreMode(current, index));
+    if (index < 0) setFocusHeading((n) => n + 1);
   };
   const celebrate = 'celebrate' in shown && shown.celebrate;
   const staleFlag = celebrateFlagStale(mode, state);
@@ -532,6 +638,7 @@ export function TodayScreen() {
   } else {
     // One read for the rows and for Start, so the round opened is the row tapped.
     const roundSize = readSettings().roundSize;
+    const day = state?.status === 'ready' ? state.day : undefined;
     screen = (
       <TodayView
         state={state}
@@ -539,6 +646,9 @@ export function TodayScreen() {
         newPerDay={readSettings().newPerDay}
         roundSize={roundSize}
         onStart={(index) => setMode({ screen: 'round', index, size: roundSize })}
+        onStartExtra={(index) => setMode({ screen: 'extra', index })}
+        onLearnMore={() => day && void learnMore(day, roundSize)}
+        learnError={learnError}
         onImport={() => setMode({ screen: 'import' })}
         onStats={() => setMode({ screen: 'stats' })}
         onBackup={() => setMode({ screen: 'backup' })}
