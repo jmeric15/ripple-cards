@@ -74,6 +74,8 @@ mode (Settings → Display & Brightness).
       pick.
 - [ ] Focus doesn't jump to the top of the page after a pick. (If it does, the options should
       switch to `aria-disabled`.)
+- [ ] Milestone 3: a right pick's next date (Stats, due next 7 days) is sooner than a right typed
+      answer's for a card at the same stage, and an 11-second pick still says "Correct!".
 
 ## Typing
 

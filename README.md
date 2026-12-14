@@ -69,16 +69,18 @@ Each card's game is fixed when the day's queue is built, so answering a card nev
 another row that day. Each row says whether it reviews or brings in new words, and names its game.
 
 - **Multiple choice** (when the deck has at least 4 different backs): pick the back from 4 options,
-  the other 3 taken from other cards. A wrong pick counts as "didn't know", and a right pick after
-  more than 10 seconds (time with the app in the background counts) as known but hard. With fewer
-  backs, these rounds are flip cards: "Knew it" and "Didn't know".
+  the other 3 taken from other cards. A right pick counts as known but hard (spotting an answer is
+  easier than recalling it, so the card comes back sooner than after a typed answer), and a wrong
+  pick as "didn't know". With fewer backs, these rounds are flip cards: "Knew it" and "Didn't
+  know".
 - **Typing**: type the back. Case, accents, punctuation and spaces are ignored ("x ray" matches
   "x-ray"), unless Settings says accents must match. й always counts as its own letter (as in
   Russian); ё matches е unless accents must match. In an answer of 5 or more letters, one slip (a missing, extra, wrong or swapped letter)
-  counts as known but hard; anything else that doesn't match counts as "didn't know".
+  counts as known but hard; anything else that doesn't match counts as "didn't know". A right
+  typed answer counts as known.
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
-  already done, which don't count). A card's first try counts and is saved at once; a missed card
-  comes back at the end as a flip card. The last card on a board that still counts could be found
+  already done, which don't count). A card's first try counts and is saved at once: a match as
+  known but hard, as for multiple choice; a missed card comes back at the end as a flip card. The last card on a board that still counts could be found
   by elimination, so it is asked as a flip card instead. A new-words round of fewer than 4 cards plays multiple choice (or flip cards) instead.
 
 Answers set each card's next review date; only the first answer of the day counts. A missed card is asked once
@@ -102,7 +104,7 @@ it's right, and an encouraging tilt and wave when it's wrong. With Reduce Motion
 pose without moving.
 
 **Stats** (from Today) shows the streak and how many answers were right over the last 30 days.
-Slow and one-slip answers count as right. It also counts cards by state: new, learning (an
+Hard answers (a right pick or match, a one-slip typed answer) count as right. It also counts cards by state: new, learning (an
 interval under 21 days) or mature (21 days or more). Below that are the reviews due on each of
 the next 7 days, and a heatmap of answers per day over the last 12 weeks, each group in its own
 card.
