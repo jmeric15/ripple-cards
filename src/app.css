@@ -110,9 +110,66 @@ main {
   text-align: left;
 }
 
-.today-count {
-  color: var(--color-text-muted);
+/* The deck's progress under the rounds: a bar of learnt and in-progress words, then the counts. */
+.deck-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.deck-progress__bar {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-track);
+  overflow: hidden;
+}
+
+/* Scaled, not resized, as the round's bar is; both start at the left edge, learnt on top. */
+.deck-progress__fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transition: transform var(--motion-slow) var(--motion-ease-out);
+}
+
+/* Both 3:1 or more on the track in light and dark. */
+.deck-progress__fill--learnt,
+.deck-progress__key--learnt {
+  background: var(--color-success);
+}
+
+.deck-progress__fill--learning,
+.deck-progress__key--learning {
+  background: var(--color-game-choice);
+}
+
+.deck-progress__counts {
   margin: 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* The bar's legend: a dot in each segment's colour before its count. */
+.deck-progress__key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--space-1);
+  border-radius: 50%;
+}
+
+/* "To learn" is the empty track: an edge keeps the dot visible on the page. */
+.deck-progress__key--new {
+  background: var(--color-track);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-progress__fill {
+    transition: none;
+  }
 }
 
 /* Pip beside the ring, so the day's progress reads at a glance without a tall column. */
