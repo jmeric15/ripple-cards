@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <!-- Full-bleed square: iOS rounds the corners itself and shows transparency as black.
        An SVG file can't read src/design/tokens.ts, so colours are spelled out: the background is
-       palette secondaryEdge (src/pwa/iconPreset.ts fills the generator's padding with the same);
+       palette secondaryEdge (src/pwa/iconPreset.ts fills any letterbox gap with the same);
        the pinks and ink are the brain mascot's own colours.
        The brain's box stays inside the maskable safe circle (radius 40%), so no launcher crops it. -->
   <rect width="512" height="512" fill="#0a6e65"/>
