@@ -260,7 +260,9 @@ function RoundHead({
       <div
         class="round-progress"
         role="progressbar"
-        aria-label={`${done} of ${total} done`}
+        aria-label="Round progress"
+        // Read as "1 of 6 done", not the percentage VoiceOver would make of valuenow alone.
+        aria-valuetext={`${done} of ${total} done`}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={done}

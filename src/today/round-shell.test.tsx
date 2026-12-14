@@ -105,7 +105,8 @@ describe('progress bar aria (plan.md:14, :16, :19)', () => {
   ])('%s', (_, s, total, now, max) => {
     const tag = progressbar(html({ session: s, total }));
     expect(attr(tag, 'role')).toBe('progressbar');
-    expect(attr(tag, 'aria-label')).toBe(`${now} of ${max} done`);
+    expect(attr(tag, 'aria-label')).toBe('Round progress');
+    expect(attr(tag, 'aria-valuetext')).toBe(`${now} of ${max} done`);
     expect(attr(tag, 'aria-valuemin')).toBe('0');
     expect(attr(tag, 'aria-valuemax')).toBe(max);
     expect(attr(tag, 'aria-valuenow')).toBe(now);
@@ -120,7 +121,7 @@ describe('progress bar aria (plan.md:14, :16, :19)', () => {
     const page = renderToString(
       <Round day={day} live={[A, B]} pool={POOL} game="choice" onExit={() => {}} />,
     );
-    expect(attr(progressbar(page), 'aria-label')).toBe('1 of 2 done');
+    expect(attr(progressbar(page), 'aria-valuetext')).toBe('1 of 2 done');
   });
 });
 
