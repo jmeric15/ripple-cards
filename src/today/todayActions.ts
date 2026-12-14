@@ -1,6 +1,7 @@
 import { describeError } from '../import/importActions';
 import { localDayKey } from '../schedule/day';
 import { buildDailyQueue } from '../schedule/queue';
+import { typingKeys } from '../schedule/stage';
 import { nextSchedule, type Outcome } from '../schedule/scheduler';
 import { readSettings } from '../settings/settings';
 import { getDb } from '../storage/connection';
@@ -22,7 +23,7 @@ export type AnswerResult = { ok: true; day: DayRecord } | { ok: false; message: 
 /**
  * Today's record, every stored card and the streak. The first open of a day with an active card
  * stores its queue, and later imports don't change it; with none there's no record yet, so a first
- * import still gets today's new cards. Building the record also back-fills idle days since the
+ * import still gets today's new cards. A record from before stages gets its `typing` list. Building the record also back-fills idle days since the
  * last one, and a day seen complete is stored as such. `newPerDay` caps a new queue's new cards and
  * also decides which idle days count as complete; a changed setting applies from the next queue
  * built, and the back-fill uses the current value, not the one in force during the gap. Never
@@ -44,6 +45,8 @@ export async function loadToday(
       writes.push(...(await idleGapDays(days, dayKey, cards, now, newPerDay)));
       day = { day: dayKey, ...buildDailyQueue(cards, now, newPerDay), answered: {} };
     }
+    // Built before stages: frozen from today's schedules once (cards answered today may move row).
+    if (day && day.typing === undefined) day = { ...day, typing: typingKeys(day.reviews, cards) };
     if (day && !day.complete && dayComplete(day, cards)) day = { ...day, complete: true };
     if (day && day !== stored) writes.push(day);
     // The puts are issued first and the streak read before the commit is awaited: the

@@ -19,7 +19,7 @@ import { SettingsScreen } from '../settings/SettingsScreen';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
-import { roundAt, roundsComplete, todayRounds, type Game } from './rounds';
+import { roundAt, roundsComplete, todayRounds, type Game, type RoundKind } from './rounds';
 import { loadToday, type TodayState } from './todayActions';
 
 interface TodayViewProps {
@@ -171,6 +171,8 @@ const GAME_NAMES: Record<Game, string> = {
   matching: 'Matching pairs',
 };
 
+const KIND_NAMES: Record<RoundKind, string> = { review: 'Review', new: 'New words' };
+
 const GAME_ICONS: Record<Game, IconName> = {
   choice: 'list-checks',
   flip: 'cards',
@@ -236,16 +238,17 @@ function TodayBody(props: TodayBodyProps) {
       <Streak days={streak} ticks={complete && celebrate} />
       <ul class="round-list">
         {rounds.map((round, index) => {
-          const name = `Round ${index + 1}`;
+          const name = KIND_NAMES[round.kind];
           const meta = round.complete
             ? `done · ${GAME_NAMES[round.game]}`
             : `${round.total - round.done} left · ${GAME_NAMES[round.game]}`;
           return (
-            <li key={name} class="round-row">
+            // Keyed by place: names repeat ("Review", "Review").
+            <li key={`round-${index}`} class="round-row">
               <span class={`round-row__badge round-row__badge--${round.game}`} aria-hidden="true">
                 {round.complete ? '✓' : <Icon name={GAME_ICONS[round.game]} />}
               </span>
-              {/* Two lines on screen; the hidden dash keeps "Round 1 — 5 left · …" as one phrase
+              {/* Two lines on screen; the hidden dash keeps "Review — 5 left · …" as one phrase
                   for VoiceOver. */}
               <span class="round-row__text">
                 <span class="round-row__name">{name}</span>

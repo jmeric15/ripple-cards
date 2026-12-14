@@ -53,9 +53,17 @@ in import order (none on a day with a big review backlog). Cards imported later 
 until tomorrow, so a finished checklist stays finished; the one exception is a first import into
 an empty app, which gets today's new cards.
 
-The checklist splits the queue into rounds of up to 8 cards (sizes within one of each other: 9
-cards make 5 + 4), started in any order. Rounds take turns between three games, and the first round's
-game changes from one day to the next; each row names its game.
+The checklist is a learning path: the game depends on how well each card is known. Reviews come
+first, new words last, each group split into rounds of up to 8 cards (sizes within one of each other:
+9 cards make 5 + 4), started in any order. A small group makes a small round, even of one card.
+
+- **Review, multiple choice**: cards whose last gap was under 7 days.
+- **Review, typing**: cards whose gap has grown to 7 days or more, including learnt cards (21 days or
+  more, the "Mature" count in Stats).
+- **New words, matching pairs**: cards seen for the first time.
+
+Each card's game is fixed when the day's queue is built, so answering a card never moves it to
+another row that day. Each row says whether it reviews or brings in new words, and names its game.
 
 - **Multiple choice** (when the deck has at least 4 different backs): pick the back from 4 options,
   the other 3 taken from other cards. A wrong pick counts as "didn't know", and a right pick after
@@ -68,11 +76,11 @@ game changes from one day to the next; each row names its game.
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once; a missed card
   comes back at the end as a flip card. The last card on a board that still counts could be found
-  by elimination, so it is asked as a flip card instead. A round of fewer than 4 cards plays the first game instead.
+  by elimination, so it is asked as a flip card instead. A new-words round of fewer than 4 cards plays multiple choice (or flip cards) instead.
 
 Answers set each card's next review date; only the first answer of the day counts. A missed card is asked once
 more at the end of its round, without changing its schedule. A round whose cards are all archived
-drops off the list, and the rounds after it are renumbered. Left open, the app moves to the new day at midnight, or when
+drops off the list. Left open, the app moves to the new day at midnight, or when
 it comes back to the foreground.
 
 A streak under the progress ring counts the days in a row with the checklist finished. Today

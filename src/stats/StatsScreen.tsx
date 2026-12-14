@@ -3,6 +3,7 @@ import { plural } from '../import/ImportScreen';
 import { Icon } from '../design/Icon';
 import { StatTile } from '../design/StatTile';
 import { nextLocalMidnight } from '../schedule/day';
+import { MATURE_DAYS } from '../schedule/stage';
 import type { StoredCard } from '../storage/db';
 import {
   ACCURACY_DAYS,
@@ -12,7 +13,6 @@ import {
   FORECAST_DAYS,
   heatmap,
   HEATMAP_WEEKS,
-  MATURE_DAYS,
 } from './stats';
 import { loadStats, type StatsState } from './statsActions';
 
@@ -86,7 +86,7 @@ function StatsContent({ state, cards, streak, now, onBack, onRetry }: StatsViewP
         <ul class="stat-tiles">
           <StatTile label="New" value={String(states.new)} />
           <StatTile label="Learning" value={String(states.learning)} />
-          <StatTile label="Mature" value={String(states.mature)} note={`${MATURE_DAYS}+ days`} />
+          <StatTile label="Mature" value={String(states.learnt)} note={`${MATURE_DAYS}+ days`} />
         </ul>
       </section>
       <section class="card stats-card">

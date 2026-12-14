@@ -9,7 +9,7 @@ import { TodayView } from './TodayScreen';
 // Acceptance, plan.md Step 2 (round rows). plan.md Design: "each round is a row card (ListRow): a
 // 44px rounded badge in the game's colour with a white game icon, two text lines ... and a compact
 // Start button on the right. A finished round: neutral badge with ✓, meta "done · Multiple
-// choice", no button." Assumptions: row text with tags stripped stays "Round 1 — 5 left ·
+// choice", no button." Assumptions: row text with tags stripped stays "Review — 5 left ·
 // Matching pairs"; Start keeps aria-label "Start round N". request.md: keep VoiceOver labels.
 
 const html = (state: TodayState) => renderToString(<TodayView {...props(state)} />);
@@ -27,11 +27,13 @@ const badge = (row: string) => {
   return { tag: m![0].slice(0, m![0].indexOf('>') + 1), game: m![1], inner: m![2] };
 };
 
-// 24 distinct cards → three rounds of 8. The game order shifts by day (rounds.ts:56); on the
-// fixture's fixed day it is matching, choice, typing. One back for
-// all → flip takes multiple choice's place.
+// 24 distinct cards → three rounds of 8: multiple-choice reviews, typed reviews, new words
+// (matching). One back for all → flip takes multiple choice's place.
 const THREE = deck(24);
 const FLIP = deck(24, { sameBack: true });
+const keysOf = (from: number) => THREE.slice(from, from + 8).map((c) => c.key);
+const GROUPS = { typing: keysOf(8), newCards: keysOf(16) };
+const day = (cards: typeof THREE, answered: string[] = []) => ready(cards, answered, GROUPS);
 const LABELS = {
   choice: 'Multiple choice',
   typing: 'Typing',
@@ -39,14 +41,14 @@ const LABELS = {
   flip: 'Flip cards',
 } as const;
 const rowFor = (cards: typeof THREE, game: keyof typeof LABELS) => {
-  const row = rowsOf(html(ready(cards))).find((r) => shown(r).includes(LABELS[game]));
+  const row = rowsOf(html(day(cards))).find((r) => shown(r).includes(LABELS[game]));
   expect(row, `a ${game} row`).toBeDefined();
   return row!;
 };
 
 describe('round rows (plan.md Step 2)', () => {
   it('renders each round as li.round-row inside ul.round-list', () => {
-    expect(rowsOf(html(ready(THREE)))).toHaveLength(3);
+    expect(rowsOf(html(day(THREE)))).toHaveLength(3);
   });
 
   it.each([
@@ -65,36 +67,29 @@ describe('round rows (plan.md Step 2)', () => {
   );
 
   it('an open row ends with a Start button labelled "Start round N" after its text', () => {
-    const row = rowsOf(html(ready(THREE)))[1];
+    const row = rowsOf(html(day(THREE)))[1];
     const button = row.indexOf('<button');
-    expect(button).toBeGreaterThan(row.indexOf('Round 2'));
+    expect(button).toBeGreaterThan(row.indexOf('Review'));
     expect(row.slice(button)).toMatch(/^<button\b[^>]*aria-label="Start round 2"/);
-    expect(shown(row)).toBe('Round 2 — 8 left · Multiple choice Start');
+    expect(shown(row)).toBe('Review — 8 left · Typing Start');
   });
 
   it('a done row has ✓ text in its badge, the done meta, and no button', () => {
-    const row = rowsOf(
-      html(
-        ready(
-          THREE,
-          THREE.slice(0, 8).map((c) => c.key),
-        ),
-      ),
-    )[0];
+    const row = rowsOf(html(day(THREE, keysOf(16))))[2];
     const b = badge(row);
     expect(b.tag).toContain('aria-hidden="true"');
     expect(shown(b.inner)).toBe('✓');
     expect(row).not.toContain('<button');
-    expect(shown(row)).toBe('✓ Round 1 — done · Matching pairs');
+    expect(shown(row)).toBe('✓ New words — done · Matching pairs');
   });
 
   it('keeps the stripped row text for every game', () => {
-    expect(rowsOf(html(ready(THREE))).map(shown)).toEqual([
-      'Round 1 — 8 left · Matching pairs Start',
-      'Round 2 — 8 left · Multiple choice Start',
-      'Round 3 — 8 left · Typing Start',
+    expect(rowsOf(html(day(THREE))).map(shown)).toEqual([
+      'Review — 8 left · Multiple choice Start',
+      'Review — 8 left · Typing Start',
+      'New words — 8 left · Matching pairs Start',
     ]);
-    expect(shown(rowFor(FLIP, 'flip'))).toMatch(/^Round \d — 8 left · Flip cards Start$/);
+    expect(shown(rowFor(FLIP, 'flip'))).toMatch(/^Review — 8 left · Flip cards Start$/);
   });
 });
 

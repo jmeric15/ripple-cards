@@ -1,4 +1,4 @@
-import { queueKeys, type DayRecord, type StoredCard } from '../storage/db';
+import type { DayRecord, StoredCard } from '../storage/db';
 import { backPool, gameFor } from './choice';
 import { MATCH_MIN } from './matching';
 import { liveCards, todayProgress } from './session';
@@ -24,20 +24,11 @@ export function cutRounds<T>(items: T[]): T[][] {
 
 export type Game = 'choice' | 'flip' | 'typing' | 'matching';
 
-/** The games a deck plays, in turn round by round; multiple choice needs 4 distinct backs. */
-export function deckGames(pool: string[]): Game[] {
-  return [gameFor(pool), 'typing', 'matching'];
-}
-
-/** The round's game: a round too small to make a board plays the deck's first game instead. */
-const gameOfRound = (games: Game[], i: number, cards: number): Game => {
-  const game = games[i % games.length];
-  return game === 'matching' && cards < MATCH_MIN ? games[0] : game;
-};
-
-const DAY_MS = 86_400_000;
+/** Whether a round reviews known cards or brings in new ones. */
+export type RoundKind = 'review' | 'new';
 
 export interface TodayRound {
+  kind: RoundKind;
   cards: StoredCard[];
   game: Game;
   done: number;
@@ -45,24 +36,36 @@ export interface TodayRound {
   complete: boolean;
 }
 
+/** One group of the day's queue, played as one kind of round. */
+interface Group {
+  kind: RoundKind;
+  keys: string[];
+  /** The game for a round of `cards` live cards. */
+  game: (cards: number) => Game;
+}
+
 /**
- * Today's rounds. Cut from the stored queue, not from the live cards, so each round keeps its
- * cards all day: a card archived or re-keyed since leaves only its own round, and a round left
- * with no cards is dropped. Each round's game comes from its place in the cut, so dropping a
- * round doesn't change the others'.
+ * Today's rounds, a learning path: reviews still on short gaps (multiple choice, or flip cards when
+ * the deck has under 4 distinct backs), then reviews on long gaps (typing), then new words
+ * (matching, or the multiple-choice game when a round has too few cards for a board). Each group is
+ * cut on its own from the stored queue, not from the live cards, so each round keeps its cards all
+ * day: a card archived or re-keyed since leaves only its own round, and an empty round is dropped.
+ * The typing list is fixed with the queue, so an answer can't move a card to another round.
  */
 export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
-  const games = deckGames(backPool(cards));
-  // Shifted by the day, so a one-round day doesn't always play the same game.
-  const dayNumber = Math.round(Date.parse(`${day.day}T00:00:00Z`) / DAY_MS);
-  return cutRounds(queueKeys(day))
-    .map((keys, i) => ({ live: liveCards(keys, cards), i: i + dayNumber }))
-    .filter(({ live }) => live.length > 0)
-    .map(({ live, i }) => ({
-      cards: live,
-      game: gameOfRound(games, i, live.length),
-      ...todayProgress(day, live),
-    }));
+  const choice = gameFor(backPool(cards));
+  const typing = new Set(day.typing ?? []);
+  const groups: Group[] = [
+    { kind: 'review', keys: day.reviews.filter((key) => !typing.has(key)), game: () => choice },
+    { kind: 'review', keys: day.reviews.filter((key) => typing.has(key)), game: () => 'typing' },
+    { kind: 'new', keys: day.newCards, game: (n) => (n < MATCH_MIN ? choice : 'matching') },
+  ];
+  return groups.flatMap(({ kind, keys, game }) =>
+    cutRounds(keys)
+      .map((round) => liveCards(round, cards))
+      .filter((live) => live.length > 0)
+      .map((live) => ({ kind, cards: live, game: game(live.length), ...todayProgress(day, live) })),
+  );
 }
 
 /** Today has rounds and every one is done: the checklist's "Day complete!". */

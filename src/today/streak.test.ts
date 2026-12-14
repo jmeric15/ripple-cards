@@ -167,7 +167,9 @@ describe('loadToday streak: storing complete', () => {
   it('stores complete: true on a finished today record', async () => {
     await seed([A_TODAY], [rec(TODAY, ['a'], ['a'])]);
     expect(await loadToday(NOW)).toMatchObject({ streak: 1 });
-    expect(await storedDays()).toEqual([{ ...rec(TODAY, ['a'], ['a']), complete: true }]);
+    expect(await storedDays()).toEqual([
+      { ...rec(TODAY, ['a'], ['a']), complete: true, typing: ['a'] },
+    ]);
   });
 
   // plan.md:44–45 "a new record is built with `complete: true` when its queue is empty";
@@ -175,7 +177,7 @@ describe('loadToday streak: storing complete', () => {
   it('builds an empty day as complete and counts it', async () => {
     await seed([due('a', Date.UTC(2026, 2, 12))]); // due in two days, none new
     expect(await loadToday(NOW)).toMatchObject({ status: 'ready', streak: 1 });
-    expect(await storedDays()).toEqual([idle(TODAY)]);
+    expect(await storedDays()).toEqual([{ ...idle(TODAY), typing: [] }]);
   });
 
   // plan.md:16–17 "Once observed it is stored … so later archiving, un-archiving or re-keying

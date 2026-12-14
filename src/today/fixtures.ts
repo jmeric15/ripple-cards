@@ -2,8 +2,9 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import type { TodayState } from './todayActions';
 import type { TodayView } from './TodayScreen';
 
-// Shared acceptance fixtures (pattern from TodayRows.test.tsx). Rounds hold at most 8 cards and
-// play, in turn, the deck's first game (choice with 4+ distinct backs, else flip), typing, matching.
+// Shared acceptance fixtures (pattern from TodayRows.test.tsx). Rounds hold at most 8 cards. Reviews
+// play multiple choice (flip with under 4 distinct backs) unless listed in `typing`; new cards play
+// matching (choice or flip in a round of under 4).
 export const keys = (n: number, prefix = 'k') =>
   Array.from({ length: n }, (_, i) => `${prefix}${i}`);
 
@@ -14,9 +15,16 @@ export const deck = (n: number, { sameBack = false, archived = false } = {}): St
     ...{ archived, createdAt: 1 },
   }));
 
-export const ready = (cards: StoredCard[], answered: string[] = []): TodayState => {
+/** A ready day over `cards`: each is a review unless in `newCards`; `typing` reviews are typed. */
+export const ready = (
+  cards: StoredCard[],
+  answered: string[] = [],
+  { typing = [], newCards = [] }: { typing?: string[]; newCards?: string[] } = {},
+): TodayState => {
   const day: DayRecord = {
-    ...{ day: '2026-03-10', reviews: cards.map((c) => c.key), newCards: [] },
+    day: '2026-03-10',
+    reviews: cards.map((c) => c.key).filter((key) => !newCards.includes(key)),
+    ...{ newCards, typing },
     answered: Object.fromEntries(answered.map((k) => [k, 'right' as const])),
   };
   return { status: 'ready', day, cards, streak: 0 };

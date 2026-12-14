@@ -152,6 +152,7 @@ function checkDay(day: Fields, path: string): void {
   check(isDayKey(day.day), `${path}.day`, 'a date (YYYY-MM-DD)');
   checkTextList(day.reviews, `${path}.reviews`);
   checkTextList(day.newCards, `${path}.newCards`);
+  if (day.typing !== undefined) checkTextList(day.typing, `${path}.typing`);
   check(isRecord(day.answered), `${path}.answered`, A_RECORD);
   for (const [key, outcome] of Object.entries(day.answered as Fields)) {
     check(isOutcome(outcome), `${path}.answered[${JSON.stringify(key)}]`, OUTCOME_LIST);

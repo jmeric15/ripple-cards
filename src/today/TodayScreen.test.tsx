@@ -133,7 +133,7 @@ describe('TodayView', () => {
   it('leaves an archived answered card out of the ring', () => {
     const page = html(ready('a! b c', day('a b c', { a: 'right' })));
     expect(page).toContain('aria-label="0 of 2"');
-    expect(shown(page)).toContain('Round 1 — 2 left');
+    expect(shown(page)).toContain('Review — 2 left');
   });
 
   // plan Step 2: the one "Import cards" button in every ready state, calling onImport

@@ -68,8 +68,7 @@ describe('TodayView reloading with the previous day (plan Step 1)', () => {
     expect(body?.tag).toMatch(INERT);
     expect(body?.tag).toMatch(BUSY);
     const text = (body?.inner ?? '').replace(/<[^>]+>/g, '');
-    expect(text).toContain('Round 1 —');
-    expect(text).toContain('Round 2 —');
+    expect(text.match(/Review —/g)).toHaveLength(2);
   });
 
   it('puts every Start button inside the inert wrapper', () => {

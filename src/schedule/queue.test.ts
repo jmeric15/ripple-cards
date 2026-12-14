@@ -46,7 +46,7 @@ describe('buildDailyQueue', () => {
 
   // plan Step 3 test: "empty input"
   it('builds an empty queue from no cards', () => {
-    expect(buildDailyQueue([], NOW, 10)).toEqual({ reviews: [], newCards: [] });
+    expect(buildDailyQueue([], NOW, 10)).toEqual({ reviews: [], newCards: [], typing: [] });
   });
 
   // plan Step 3 tests: "reviews due earlier today, later today (before midnight) and tomorrow;
@@ -74,7 +74,11 @@ describe('buildDailyQueue', () => {
       review('review', OLD),
       fresh('new'),
     ];
-    expect(buildDailyQueue(cards, NOW, 10)).toEqual({ reviews: ['review'], newCards: ['new'] });
+    expect(buildDailyQueue(cards, NOW, 10)).toEqual({
+      reviews: ['review'],
+      newCards: ['new'],
+      typing: [],
+    });
   });
 
   // plan Step 3 test: "cap 10 of 15 new"; rule: oldest createdAt first
@@ -108,6 +112,7 @@ describe('buildDailyQueue', () => {
     expect(buildDailyQueue([...reviews(2), ...news(3)], NOW, 0)).toEqual({
       reviews: ['r00', 'r01'],
       newCards: [],
+      typing: [],
     });
   });
 
