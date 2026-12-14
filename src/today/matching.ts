@@ -19,6 +19,8 @@ export interface MatchStep {
   matched: string[];
   selected?: Tile;
   last?: 'match' | 'miss';
+  /** The two tiles of the last attempt, if it missed: they shake until the next tap. */
+  missed?: Tile[];
 }
 
 /** A tap's effect: the new step, plus a first try to save, or a card to ask at the end instead. */
@@ -91,13 +93,18 @@ export function tapTile(
   const { selected } = step;
   if (!selected || selected.side === tile.side) {
     const again = selected?.key === tile.key;
-    return { step: { ...step, selected: again ? undefined : tile } };
+    return { step: { ...step, selected: again ? undefined : tile, missed: undefined } };
   }
   const [front, back] = tile.side === 'front' ? [tile.key, selected.key] : [selected.key, tile.key];
   const backOf = (key: string) => sameKey(cards.find((card) => card.key === key)?.back ?? '');
   const scores = firstPass(session, front);
   if (backOf(back) !== backOf(front)) {
-    const missed: MatchStep = { ...step, selected: undefined, last: 'miss' };
+    const missed: MatchStep = {
+      ...step,
+      selected: undefined,
+      last: 'miss',
+      missed: [selected, tile],
+    };
     return scores ? { step: missed, answer: { key: front, outcome: 'wrong' } } : { step: missed };
   }
   const open = step.board.filter((key) => !step.matched.includes(key));
@@ -110,6 +117,7 @@ export function tapTile(
     ...step,
     selected: undefined,
     last: 'match',
+    missed: undefined,
     matched: [...step.matched, front],
   };
   if (!scores) return { step: matched };
