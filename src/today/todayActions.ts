@@ -23,8 +23,9 @@ export type AnswerResult = { ok: true; day: DayRecord } | { ok: false; message: 
 /**
  * Today's record, every stored card and the streak. The first open of a day with an active card
  * stores its queue, and later imports don't change it; with none there's no record yet, so a first
- * import still gets today's new cards. A record from before stages gets its `typing` list. Building the record also back-fills idle days since the
- * last one, and a day seen complete is stored as such. `newPerDay` caps a new queue's new cards and
+ * import still gets today's new cards. A record from before stages gets its `typing` list.
+ * Building the record also back-fills idle days since the last one, and a day seen complete is
+ * stored as such. `newPerDay` caps a new queue's new cards and
  * also decides which idle days count as complete; a changed setting applies from the next queue
  * built, and the back-fill uses the current value, not the one in force during the gap. Never
  * throws: failures become the error state.

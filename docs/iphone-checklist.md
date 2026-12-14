@@ -1,8 +1,8 @@
 # iPhone checklist
 
 Everything to check on a real iPhone that can't be checked in a desktop browser: milestone 1's
-checks still owed, plus milestone 2's look-and-feel checks. Tick items off as you go. Use your own
-cards; no card file ever goes in this repo.
+checks still owed, milestone 2's look-and-feel checks, and milestone 3's learning checks. Tick items
+off as you go. Use your own cards; no card file ever goes in this repo.
 
 Unless an item says otherwise, check it in the installed app (Home Screen), in both light and dark
 mode (Settings → Display & Brightness).
@@ -38,8 +38,14 @@ mode (Settings → Display & Brightness).
 - [ ] Today looks right in light and dark: ring, streak, and round rows with their game colours and
       icons.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
-- [ ] VoiceOver reads a round row as one phrase ("Round 1 — 6 left · Matching pairs"), then "Start
+- [ ] The rows read as a path: Review rows first (Multiple choice, then Typing), New words last,
+      each naming its game.
+- [ ] VoiceOver reads a round row as one phrase ("Review — 3 left · Multiple choice"), then "Start
       round 1".
+- [ ] After answering a review, it stays in its row (that row's count goes down; no card moves to
+      Typing the same day).
+- [ ] The first open after updating to milestone 3 may regroup today's rows once; they don't change
+      again that day.
 - [ ] Pip shows happy on a normal day and sleepy when nothing is due.
 
 ## Buttons and icons
@@ -50,6 +56,10 @@ mode (Settings → Display & Brightness).
 
 ## A round
 
+- [ ] A New words round first shows each word with its answer, one at a time; "Got it" moves on,
+      and the matching board (or multiple choice) comes after the last. VoiceOver lands on each new
+      word, then on the board.
+- [ ] Each intro card slides in like a question; with Reduce Motion it appears without moving.
 - [ ] The round header and progress bar look right; the bar eases forward after a right answer.
 - [ ] VoiceOver reads "Round progress, 1 of 6 done" and "Stop, button".
 - [ ] The page doesn't scroll during a round, and nothing sits under the notch or Home indicator.
