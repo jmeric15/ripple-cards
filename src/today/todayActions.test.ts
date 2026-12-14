@@ -73,7 +73,10 @@ describe('loadToday', () => {
   it("builds and stores today's queue once, even for two concurrent first opens", async () => {
     await seed(DECK);
     const states = await Promise.all([loadToday(NOW), loadToday(NOW)]);
-    const want = { day: TODAY, reviews: ['due1'], newCards: ['new1'], answered: {} };
+    const want = {
+      ...{ day: TODAY, reviews: ['due1'], newCards: ['new1'] },
+      ...{ answered: {}, typing: ['due1'] },
+    };
     expect(states.map((state) => state.status === 'ready' && state.day)).toEqual([want, want]);
     expect((await stored()).days).toEqual([want]);
   });

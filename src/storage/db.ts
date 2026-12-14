@@ -28,6 +28,9 @@ export interface DayRecord {
   day: string; // localDayKey: YYYY-MM-DD
   reviews: string[];
   newCards: string[];
+  /** The reviews that play typing, fixed with the queue so an answer can't move a card's round.
+   * Absent on a record built before stages: loadToday fills it in. */
+  typing?: string[];
   /** Card key → the first outcome that day; later answers don't change it. */
   answered: Record<string, Outcome>;
   /** Set once the day is seen complete, so later archiving or re-keying can't reopen it. */
