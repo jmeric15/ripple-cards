@@ -206,6 +206,12 @@ main {
   text-align: center;
 }
 
+.today-complete__note {
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}
+
 /* The glow and the burst centre on the ring. */
 .today-hero__ring {
   position: relative;

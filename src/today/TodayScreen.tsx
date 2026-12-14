@@ -25,6 +25,7 @@ import {
   keepGoingRounds,
   keepGoingOpen,
   keepGoingPick,
+  newWordsLearnt,
   openExtraRound,
   practiceAt,
   weakCards,
@@ -294,12 +295,18 @@ function TodayBody(props: TodayBodyProps) {
   const total = rounds.reduce((sum, round) => sum + round.total, 0);
   const complete = day !== undefined && roundsComplete(day, cards);
   const extras = day ? keepGoingRounds(day, cards) : [];
+  const learntToday = day ? newWordsLearnt(day) : 0;
   // Offered once the day is done and no extra round is open; the same pick the button adds.
   const more = complete ? keepGoingPick(day, cards, roundSize) : [];
   const weak = complete && keepGoingOpen(day, cards) ? weakCards(cards, roundSize).length : 0;
   return (
     <>
       {complete && <h2 class="today-complete">Day complete!</h2>}
+      {complete && learntToday > 0 && (
+        <p class="today-complete__note">
+          {`${learntToday} new ${learntToday === 1 ? 'word' : 'words'} learnt today`}
+        </p>
+      )}
       <div class="today-hero">
         <Pip pose={complete ? 'cheering' : 'happy'} size={96} animate={complete && celebrate} />
         {/* Always here, so the ring never remounts and its arc eases to the new value. */}
