@@ -86,7 +86,12 @@ pose without moving.
 **Stats** (from Today) shows the streak and how many answers were right over the last 30 days.
 Slow and one-slip answers count as right. It also counts cards by state: new, learning (an
 interval under 21 days) or mature (21 days or more). Below that are the reviews due on each of
-the next 7 days, and a heatmap of answers per day over the last 12 weeks.
+the next 7 days, and a heatmap of answers per day over the last 12 weeks, each group in its own
+card.
+
+**Import cards** (from Today) reads a .csv, .tsv or .txt file, then shows how many cards it added,
+updated and left unchanged. Cards on this phone that aren't in the file are folded behind
+**Show N cards**, with **Archive these N cards** below for a file that replaced them.
 
 ## Settings
 
