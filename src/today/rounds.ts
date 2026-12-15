@@ -6,10 +6,10 @@ import { liveCards, todayProgress, type Stage } from './session';
 import { dayComplete } from './streak';
 import type { TodayState } from './todayActions';
 
-/** Cards per round: the Settings stepper's range and its default. */
-export const ROUND_SIZE_MIN = 5;
-export const ROUND_SIZE_DEFAULT = 8;
-export const ROUND_SIZE_MAX = 12;
+/** Cards per row on Today, fixed now Settings has no Cards per round; goes when rows become mixed. */
+export const ROUND_SIZE = 8;
+/** Words in a Keep going round (Learn new words, Practise weak words); stays when ROUND_SIZE goes. */
+export const KEEP_GOING_SIZE = 8;
 
 /** Splits `items` into `count` rounds, sizes within one, larger first. */
 function splitInto<T>(items: T[], count: number): T[][] {

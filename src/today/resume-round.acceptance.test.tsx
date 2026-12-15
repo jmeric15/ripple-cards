@@ -381,7 +381,7 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
 
   beforeEach(() => {
     hooks.slots = [];
-    vi.stubGlobal('localStorage', undefined); // default settings: 8 cards per round
+    vi.stubGlobal('localStorage', undefined); // default settings
     vi.stubGlobal('document', {
       ...{ visibilityState: 'visible', addEventListener() {}, removeEventListener() {} },
     });

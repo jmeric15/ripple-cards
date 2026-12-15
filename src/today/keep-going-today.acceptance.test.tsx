@@ -89,7 +89,7 @@ const learnButton = (tree: ComponentChildren) =>
   buttons(tree).find((b) => /^\s*Learn \d+ new words?\s*$/.test(text(b)));
 
 beforeEach(() => {
-  vi.stubGlobal('localStorage', undefined); // default settings: 8 cards per round
+  vi.stubGlobal('localStorage', undefined); // default settings
   vi.stubGlobal('document', {
     visibilityState: 'visible',
     addEventListener() {},
@@ -105,15 +105,15 @@ afterEach(() => {
 
 describe('Keep going card (D3, C2)', () => {
   it.each([
-    ['4 words left at size 8', today(4), 8, 'Learn 4 new words'],
-    ['12 left at size 8 (capped)', today(12), 8, 'Learn 8 new words'],
-    ['3 left at size 5', today(3), 5, 'Learn 3 new words'],
-    ['1 left (singular)', today(1), 8, 'Learn 1 new word'],
-    ['an extra row finished and 2 left', today(3, dayOf([['k2']], ['k2'])), 8, 'Learn 2 new words'],
-  ])('shows on a complete day with %s', (_, state, roundSize, button) => {
-    const tree = TodayView(props(state, { roundSize }));
+    ['4 words left', today(4), 'Learn 4 new words'],
+    ['12 left (capped at 8)', today(12), 'Learn 8 new words'],
+    ['3 left', today(3), 'Learn 3 new words'],
+    ['1 left (singular)', today(1), 'Learn 1 new word'],
+    ['an extra row finished and 2 left', today(3, dayOf([['k2']], ['k2'])), 'Learn 2 new words'],
+  ])('shows on a complete day with %s', (_, state, button) => {
+    const tree = TodayView(props(state));
     expect(text(learnButton(tree)).trim()).toBe(button);
-    expect(shown(html(state, { roundSize }))).toContain('Keep going');
+    expect(shown(html(state))).toContain('Keep going');
   });
 
   // Gate 1 answer 2: singular in the line as well as the button
@@ -232,7 +232,7 @@ describe('TodayScreen Keep going flow (B1, C3, D7)', () => {
     vi.mocked(addExtraRound).mockResolvedValue({ ok: true, day: added });
     click((await settle()).screen, (b) => text(b).trim() === 'Learn 4 new words');
     const round = await settle();
-    expect(addExtraRound).toHaveBeenCalledWith('2026-03-10', 8, expect.any(Number));
+    expect(addExtraRound).toHaveBeenCalledWith('2026-03-10', expect.any(Number));
     expect(round.key).toBe('extra-0');
     const live = round.screen.props.live as StoredCard[];
     expect([round.screen.props.intro, live.map((c) => c.key)]).toEqual([true, keys(6).slice(2)]);

@@ -1,0 +1,154 @@
+import type { VNode } from 'preact';
+import { renderToString } from 'preact-render-to-string';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { StoredCard } from '../storage/db';
+import { deck, elements, keys, ready, shown } from './fixtures';
+import { buttons, text } from './testVnodes';
+import type { TodayState } from './todayActions';
+import { TodayScreen, TodayView } from './TodayScreen';
+
+// Acceptance, plan steps 1–2 (ROUND_SIZE / KEEP_GOING_SIZE = 8; TodayScreen drops roundSize).
+// request.md:25 "The 'Cards per round' setting goes." Plan Behaviour: "Today's rows: cut at a fixed
+// 8 cards per round"; "Practise N weak words: up to KEEP_GOING_SIZE = 8 words ... no longer from the
+// setting". Every test stores roundSize 12 (the old maximum) to show it is ignored.
+//
+// No DOM: TodayScreen is called as a function under a stand-in for preact/hooks that keeps state
+// and runs effects between renders (pattern from practice-today.acceptance.test.tsx).
+const hooks = vi.hoisted(() => ({
+  slots: [] as { v: unknown }[],
+  i: 0,
+  owned: false,
+  effects: [] as (() => void)[],
+  cleanups: [] as (() => void)[],
+}));
+vi.mock('preact/hooks', async (importOriginal) => {
+  const real = await importOriginal<typeof import('preact/hooks')>();
+  const slot = <T,>(make: () => T): { v: T } => {
+    if (!hooks.owned) return { v: make() };
+    const i = hooks.i++;
+    if (!hooks.slots[i]) hooks.slots[i] = { v: make() };
+    return hooks.slots[i] as { v: T };
+  };
+  const effect = (fn: () => void | (() => void), deps?: unknown[]) => {
+    const s = slot(() => ({ deps: undefined as unknown[] | undefined, stop: () => {} }));
+    if (!hooks.owned || (deps && s.v.deps?.every((d, i) => Object.is(d, deps[i])))) return;
+    s.v.deps = deps;
+    hooks.effects.push(() => {
+      s.v.stop();
+      const stop = fn();
+      s.v.stop = typeof stop === 'function' ? stop : () => {};
+      hooks.cleanups.push(() => s.v.stop());
+    });
+  };
+  return {
+    ...real,
+    useState: (init: unknown) => {
+      const s = slot(() => (typeof init === 'function' ? (init as () => unknown)() : init));
+      const set = (next: unknown) => {
+        s.v = typeof next === 'function' ? (next as (v: unknown) => unknown)(s.v) : next;
+      };
+      return [s.v, set];
+    },
+    useRef: (init: unknown) => slot(() => ({ current: init })).v,
+    useMemo: (fn: () => unknown) => slot(fn).v,
+    useCallback: (fn: unknown) => fn,
+    useEffect: effect,
+    useLayoutEffect: effect,
+  };
+});
+let loaded: TodayState;
+vi.mock('./todayActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./todayActions')>()),
+  loadToday: vi.fn(async () => loaded),
+  addExtraRound: vi.fn(),
+  recordAnswer: vi.fn(),
+}));
+vi.mock('../design/haptics', () => ({ celebrateHaptic: vi.fn() }));
+
+const STORED = { newPerDay: 10, accentsMustMatch: false, sound: false, roundSize: 12 };
+type Shown = VNode<Record<string, unknown>>;
+const render = () => {
+  hooks.i = 0;
+  hooks.owned = true;
+  let tree: Shown;
+  try {
+    tree = (TodayScreen as () => Shown)();
+  } finally {
+    hooks.owned = false;
+  }
+  hooks.effects.splice(0).forEach((run) => run());
+  return { key: tree.props.screenKey, screen: tree.props.children as Shown };
+};
+const settle = async () => {
+  for (let n = 0; n < 3; n++) {
+    render();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  return render();
+};
+const lefts = async () =>
+  elements(renderToString((await settle()).screen), 'round-row').map(
+    (row) => /\d+ left/.exec(shown(row))?.[0],
+  );
+
+beforeEach(() => {
+  hooks.slots = [];
+  const raw = JSON.stringify(STORED);
+  vi.stubGlobal('localStorage', { getItem: () => raw, setItem: () => {} });
+  vi.stubGlobal('document', {
+    visibilityState: 'visible',
+    addEventListener() {},
+    removeEventListener() {},
+  });
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+});
+afterEach(() => {
+  hooks.cleanups.splice(0).forEach((stop) => stop());
+  vi.clearAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe('Today rows cut at 8 whatever is stored (plan steps 1–2)', () => {
+  it('12 reviews make two rows of 6 (not one of 12)', async () => {
+    loaded = ready(deck(12));
+    expect(await lefts()).toEqual(['6 left', '6 left']);
+  });
+
+  it('10 new words make two rows of 5 (not one of 10)', async () => {
+    loaded = ready(deck(10), [], { newCards: keys(10) });
+    expect(await lefts()).toEqual(['5 left', '5 left']);
+  });
+});
+
+describe('Practise offers up to 8 weak words whatever is stored (plan step 2)', () => {
+  // A complete day (k0, k1 answered) over 10 reviewed words (k0 weakest), no new word left.
+  const DAY = Date.UTC(2026, 2, 10);
+  const reviewed = (c: StoredCard, i: number): StoredCard => ({
+    ...c,
+    schedule: {
+      due: DAY,
+      lastReview: DAY - 86_400_000,
+      difficulty: 5,
+      reps: 3,
+      lapses: 0,
+      stability: i + 1,
+    },
+  });
+  const day = {
+    ...{ day: '2026-03-10', reviews: ['k0', 'k1'], newCards: [] },
+    answered: { k0: 'right' as const, k1: 'right' as const },
+  };
+
+  it('10 reviewed words: the button says "Practise 8 weak words" and the round has 8', async () => {
+    loaded = { status: 'ready', day, cards: deck(10).map(reviewed), streak: 3 };
+    const view = (await settle()).screen;
+    const practise = buttons(TodayView(view.props as never)).find((b) =>
+      /^\s*Practise \d+ weak words?\s*$/.test(text(b)),
+    );
+    expect(text(practise).trim()).toBe('Practise 8 weak words');
+    practise!.props.onClick?.();
+    const round = render();
+    expect(round.key).toBe('practice');
+    expect((round.screen.props.live as StoredCard[]).map((c) => c.key)).toEqual(keys(8));
+  });
+});

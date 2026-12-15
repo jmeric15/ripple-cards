@@ -6,9 +6,7 @@ import {
   newRoundCount,
   roundAt,
   roundsComplete,
-  ROUND_SIZE_DEFAULT,
-  ROUND_SIZE_MAX,
-  ROUND_SIZE_MIN,
+  ROUND_SIZE,
   todayRounds,
   type TodayRound,
 } from './rounds';
@@ -27,10 +25,9 @@ const sizes = (rounds: { length: number }[]) => rounds.map((r) => r.length);
 const cardKeys = (round: TodayRound) => round.cards.map((c) => c.key);
 const SIZES = [5, 6, 7, 8, 9, 10, 11, 12]; // plan.md:19 "sizes 5–12"; plan.md:37 "sizes 5–12"
 
-describe('round size bounds (plan.md:13)', () => {
-  // plan.md:13 "ROUND_SIZE_MIN 5 / ROUND_SIZE_DEFAULT 8 / ROUND_SIZE_MAX 12"
-  it('are 5, 8 and 12', () => {
-    expect([ROUND_SIZE_MIN, ROUND_SIZE_DEFAULT, ROUND_SIZE_MAX]).toEqual([5, 8, 12]);
+describe('round size (M4: the setting went; rows cut at a fixed 8)', () => {
+  it('is 8', () => {
+    expect(ROUND_SIZE).toBe(8);
   });
 });
 
