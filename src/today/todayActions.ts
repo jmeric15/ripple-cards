@@ -1,6 +1,6 @@
 import { describeError } from '../import/importActions';
 import { localDayKey } from '../schedule/day';
-import { buildDailyQueue } from '../schedule/queue';
+import { assertNewPerDay, buildDailyQueue } from '../schedule/queue';
 import { typingKeys } from '../schedule/stage';
 import { nextSchedule, type Outcome } from '../schedule/scheduler';
 import { readSettings } from '../settings/settings';
@@ -12,7 +12,7 @@ import {
   type DayRecord,
   type StoredCard,
 } from '../storage/db';
-import { keepGoingPick, ROUND_SIZE_MAX, ROUND_SIZE_MIN } from './rounds';
+import { keepGoingPick, ROUND_SIZE_MAX, ROUND_SIZE_MIN, withNewCap } from './rounds';
 import { dayComplete, idleGapDays, readStreak } from './streak';
 
 export type TodayState =
@@ -27,9 +27,10 @@ export type AnswerResult = { ok: true; day: DayRecord } | { ok: false; message: 
  * import still gets today's new cards. A record from before stages gets its `typing` list.
  * Building the record also back-fills idle days since the last one, and a day seen complete is
  * stored as such. `newPerDay` caps a new queue's new cards and
- * also decides which idle days count as complete; a changed setting applies from the next queue
- * built, and the back-fill uses the current value, not the one in force during the gap. Never
- * throws: failures become the error state.
+ * also decides which idle days count as complete; the back-fill uses the current value, not the
+ * one in force during the gap. A raised setting reaches today through addNewToday, never here, so
+ * an import later in the day doesn't change today's words. Never throws: failures become the
+ * error state.
  */
 export async function loadToday(
   now: number,
@@ -132,5 +133,30 @@ export async function addExtraRound(
     return { ok: true, day: next };
   } catch (error) {
     return { ok: false, message: describeError('add more new words', error) };
+  }
+}
+
+/**
+ * New cards per day raised to `newPerDay`: today's record gets the extra new words (withNewCap).
+ * With no record yet, nothing: the day's first open builds its queue at the new cap. Refuses a
+ * value outside the setting's range. Never throws.
+ */
+export async function addNewToday(
+  newPerDay: number,
+  now: number,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    assertNewPerDay(newPerDay);
+    const tx = writeTransaction(await getDb(), ['cards', 'days']);
+    const days = tx.objectStore('days');
+    const [day, cards] = await Promise.all([
+      days.get(localDayKey(now)),
+      tx.objectStore('cards').getAll(),
+    ]);
+    const next = day && withNewCap(day, cards, newPerDay);
+    await commitWrites(tx, next && next !== day ? [() => days.put(next)] : []);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, message: describeError('add new words to today', error) };
   }
 }

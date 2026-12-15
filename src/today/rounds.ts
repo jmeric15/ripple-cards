@@ -1,8 +1,9 @@
-import { byKey, newInImportOrder } from '../schedule/queue';
+import { backlogged, byKey, newInImportOrder } from '../schedule/queue';
 import { dayKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { backPool, gameFor } from './choice';
 import { MATCH_MIN } from './matching';
 import { liveCards, todayProgress } from './session';
+import { dayComplete } from './streak';
 import type { TodayState } from './todayActions';
 
 /** Cards per round: the Settings stepper's range and its default. */
@@ -134,6 +135,22 @@ export function nextExtraKeys(day: DayRecord, cards: StoredCard[], size: number)
     .filter((card) => !taken.has(card.key))
     .slice(0, size)
     .map((card) => card.key);
+}
+
+/**
+ * Today after New cards per day is raised to `newPerDay`: the next new words in import order, up
+ * to the cap counting Keep going's, join today's new words, or come as one more extra round on a
+ * finished day, so the day stays ticked. Lowering, a backlogged day (by its stored reviews, as
+ * when it was built) or no word left returns `day` itself.
+ */
+export function withNewCap(day: DayRecord, cards: StoredCard[], newPerDay: number): DayRecord {
+  const taken = day.newCards.length + (day.extraRounds ?? []).flat().length;
+  if (newPerDay <= taken || backlogged(day.reviews.length, newPerDay)) return day;
+  const keys = nextExtraKeys(day, cards, newPerDay - taken);
+  if (keys.length === 0) return day;
+  return dayComplete(day, cards)
+    ? { ...day, extraRounds: [...(day.extraRounds ?? []), keys] }
+    : { ...day, newCards: [...day.newCards, ...keys] };
 }
 
 /** The index (in keepGoingRounds) of the first extra round still to finish, or -1. */
