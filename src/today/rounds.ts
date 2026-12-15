@@ -1,5 +1,5 @@
 import { backlogged, byKey, newInImportOrder } from '../schedule/queue';
-import { dayKeys, type DayRecord, type StoredCard } from '../storage/db';
+import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { backPool, gameFor } from './choice';
 import { MATCH_MIN } from './matching';
 import { liveCards, todayProgress } from './session';
@@ -140,7 +140,8 @@ export function nextExtraKeys(day: DayRecord, cards: StoredCard[], size: number)
 /**
  * Today after New cards per day is raised to `newPerDay`: the next new words in import order, up
  * to the cap counting Keep going's, join today's new words, or come as one more extra round on a
- * finished day, so the day stays ticked. Lowering, a backlogged day (by its stored reviews, as
+ * finished day, so the day stays ticked (a day with nothing in its queue isn't finished: it
+ * takes them as its New words). Lowering, a backlogged day (by its stored reviews, as
  * when it was built) or no word left returns `day` itself.
  */
 export function withNewCap(day: DayRecord, cards: StoredCard[], newPerDay: number): DayRecord {
@@ -148,9 +149,14 @@ export function withNewCap(day: DayRecord, cards: StoredCard[], newPerDay: numbe
   if (newPerDay <= taken || backlogged(day.reviews.length, newPerDay)) return day;
   const keys = nextExtraKeys(day, cards, newPerDay - taken);
   if (keys.length === 0) return day;
-  return dayComplete(day, cards)
-    ? { ...day, extraRounds: [...(day.extraRounds ?? []), keys] }
-    : { ...day, newCards: [...day.newCards, ...keys] };
+  // Today shows rows, and so extra rows, only when its queue has a live card.
+  if (dayComplete(day, cards) && liveCards(queueKeys(day), cards).length > 0) {
+    return { ...day, extraRounds: [...(day.extraRounds ?? []), keys] };
+  }
+  // A day with nothing to do was ticked for that; the words it takes now are its to do.
+  const open = { ...day, newCards: [...day.newCards, ...keys] };
+  delete open.complete;
+  return open;
 }
 
 /** The index (in keepGoingRounds) of the first extra round still to finish, or -1. */

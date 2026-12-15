@@ -189,7 +189,8 @@ mode (Settings → Display & Brightness).
       keeps focus.
 - [ ] Milestone 4: raising New cards per day (say 10 → 12) and going Back shows 2 more new words
       on Today at once; the New words rows may regroup, and nothing answered is lost. Lowering it
-      keeps today's words.
+      keeps today's words. On a day with nothing due (say New cards per day was 0), raising it
+      shows a New words row instead of "Nothing due today".
 - [ ] Milestone 4: on a finished day, raising New cards per day adds a **More new words** row; the
       ring stays full and the streak doesn't change.
 - [ ] Milestone 3: VoiceOver reads "Cards per round, group" with its hint; at 5 and 12 the end

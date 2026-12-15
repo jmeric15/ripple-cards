@@ -4,7 +4,7 @@ import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDb } from '../storage/connection';
 import { openRippleDb, type DayRecord, type StoredCard } from '../storage/db';
-import { withNewCap } from './rounds';
+import { todayRounds, withNewCap } from './rounds';
 import { addNewToday, loadToday } from './todayActions';
 
 // Acceptance, plan.md step 2 (withNewCap, addNewToday) and plan.md:6 "## Rule".
@@ -206,6 +206,7 @@ describe('addNewToday (plan step 2), fake-indexeddb', () => {
     const result = await addNewToday(bad, NOW);
     expect(result.ok).toBe(false);
     expect(result.ok === false && result.message).toContain(String(bad));
+    expect(result.ok === false && result.message).toMatch(/^Couldn't add new words to today: /);
     expect(await storedDays()).toEqual([OPEN]);
   });
 });
@@ -240,5 +241,21 @@ describe('end to end: loadToday, raise, loadToday (request.md:30)', () => {
     const day = readyDay(state);
     expect([day.complete, day.newCards, day.extraRounds]).toEqual([true, ['c', 'a'], [['b']]]);
     expect(state.status === 'ready' && state.streak).toBe(1);
+  });
+
+  // Review fix (round 1): a day built with nothing to do (cap 0) is stored complete; a raise must
+  // give it rows Today shows, not an extra round hidden behind "Nothing due today".
+  it('an empty day raised from 0 to 2 loads with c and a as its new words, no longer ticked', async () => {
+    const newOnly = DECK.filter((c) => c.key !== 'r');
+    await seed(newOnly);
+    expect(readyDay(await loadToday(NOW, 0))).toMatchObject({ newCards: [], complete: true });
+    expect(await addNewToday(2, NOW)).toEqual({ ok: true });
+    const day = readyDay(await loadToday(NOW, 2));
+    expect([day.newCards, day.extraRounds, day.complete]).toEqual([
+      ['c', 'a'],
+      undefined,
+      undefined,
+    ]);
+    expect(todayRounds(day, newOnly, 8).map((round) => round.cards.length)).toEqual([2]);
   });
 });
