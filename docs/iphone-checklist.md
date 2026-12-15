@@ -187,7 +187,12 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads "New cards per day, group" with its hint, "Decrease, button" and "Increase,
       button", and announces the new value after a tap. At 0 and 50 the end button reads dimmed and
       keeps focus.
-- [ ] A changed new-cards count applies from the next day, not today.
+- [ ] Milestone 4: raising New cards per day (say 10 → 12) and going Back shows 2 more new words
+      on Today at once; the New words rows may regroup, and nothing answered is lost. Lowering it
+      keeps today's words. On a day with nothing due (say New cards per day was 0), raising it
+      shows a New words row instead of "Nothing due today".
+- [ ] Milestone 4: on a finished day, raising New cards per day adds a **More new words** row; the
+      ring stays full and the streak doesn't change.
 - [ ] Milestone 3: VoiceOver reads "Cards per round, group" with its hint; at 5 and 12 the end
       button reads dimmed. Back on Today, the rows regroup at once after a Cards per round change
       (e.g. 12 puts 10 new words in one row), and nothing answered is lost.

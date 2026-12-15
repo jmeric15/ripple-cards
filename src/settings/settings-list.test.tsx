@@ -15,7 +15,7 @@ const { readFileSync } = (await import('node:fs' as string)) as {
 const APP = parse(
   readFileSync(new URL('../app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''),
 );
-const HINT_NEW = "Applies when the next day's cards are set.";
+const HINT_NEW = 'Raising it adds new words to today straight away.';
 const HINT_ACCENTS = 'Off: cafe counts as café.';
 
 const attr = (el: { props: unknown }, name: string) => (el.props as Record<string, unknown>)[name];

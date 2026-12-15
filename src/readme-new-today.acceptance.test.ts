@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+
+// Acceptance, plan.md step 4 (README Settings paragraph, docs/iphone-checklist.md Settings).
+// request.md:30 "raising 'New cards per day' in Settings adds the extra new words to today
+// straight away (lowering it never removes any). Today it waits until tomorrow".
+const { readFileSync } = (await import('node:fs' as string)) as {
+  readFileSync: (path: URL, encoding: 'utf8') => string;
+};
+const flat = (s: string) => s.replace(/\s+/g, ' ');
+const readme = flat(readFileSync(new URL('../README.md', import.meta.url), 'utf8'));
+const checklist = readFileSync(new URL('../docs/iphone-checklist.md', import.meta.url), 'utf8');
+const section = (doc: string, heading: string) =>
+  flat(doc.split(/^## /m).find((s) => s.startsWith(heading)) ?? '');
+
+describe('README Settings paragraph (plan step 4)', () => {
+  // request.md:30 "Today it waits until tomorrow" is what changes; plan.md step 4 names the sentence.
+  it('no longer says a new daily count waits for the next day', () => {
+    const old =
+      "A new daily count applies when the next day's queue is set; today's stays as it is.";
+    expect(readme.includes(old)).toBe(false);
+  });
+
+  // request.md:30 raising adds to today at once; plan.md step 4 "or as a More new words row".
+  it('says raising adds new words to today, and a finished day gets a More new words row', () => {
+    const settings = readme.slice(readme.indexOf('**Settings**'), readme.indexOf('## Backup'));
+    expect(settings).toMatch(/rais\w*[^.]*today/i);
+    expect(settings).toMatch(/More new words/);
+  });
+
+  // request.md:30 "(lowering it never removes any)"
+  it("says lowering it keeps today's new words", () => {
+    const settings = readme.slice(readme.indexOf('**Settings**'), readme.indexOf('## Backup'));
+    expect(settings).toMatch(/lower\w*[^.]*(keeps|never removes|doesn't remove)/i);
+  });
+});
+
+describe('iPhone checklist Settings section (plan step 4)', () => {
+  // plan.md step 4 "add checks (Settings section)" for the raise reaching Today.
+  it('has a check that raising New cards per day adds new words to Today', () => {
+    const settings = section(checklist, 'Settings');
+    // Flattened, so one check runs from its "- [ ]" to the next "[".
+    expect(settings).toMatch(
+      /- \[ \][^[]*(rais[^[]*New cards per day|New cards per day[^[]*rais)/i,
+    );
+  });
+});
