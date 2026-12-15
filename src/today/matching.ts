@@ -60,8 +60,10 @@ export function nextBoard(
   roundCards: StoredCard[],
   deferred: string[],
 ): string[] {
+  // A staged round's earlier stages aren't on the board; a one-stage round's items carry no game.
   const scoring = session.pending
-    .filter((item) => !item.reask && !deferred.includes(item.card.key))
+    .filter((item) => !item.reask && (item.game ?? 'matching') === 'matching')
+    .filter((item) => !deferred.includes(item.card.key))
     .map((item) => item.card.key)
     .slice(0, BOARD_MAX);
   if (scoring.length === 0 || scoring.length >= MATCH_MIN) return scoring;

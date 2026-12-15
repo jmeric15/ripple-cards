@@ -204,14 +204,15 @@ describe('answer() keeps a re-ask in its pass (plan step 1, D4, r1 c-C1)', () =>
     expect(after.missed).toBe(1);
   });
 
-  // D4 same line: a pass-1 miss's re-ask stays multiple choice, after the typed pass
-  it('a multiple-choice miss is asked again as multiple choice, after the typed pass', () => {
+  // D4 same line: a pass-1 miss's re-ask stays multiple choice. M4 PR 2 (C3): it's asked at the
+  // end of the multiple-choice pass, before the typed pass, so the passes stay in one piece.
+  it('a multiple-choice miss is asked again as multiple choice, before the typed pass', () => {
     const after = answerAll(practiceSession(TWO), ['wrong']);
     expect(items(after)).toEqual([
       ['k1', 'choice', false],
+      ['k0', 'choice', true],
       ['k0', 'typing', false],
       ['k1', 'typing', false],
-      ['k0', 'choice', true],
     ]);
   });
 
@@ -340,7 +341,8 @@ describe('a practice round (plan step 1, D4)', () => {
   // step 1 'Round done "4 answers" for 2 words, and with one word missed in both passes "50%"'
   it.each([
     ['all right', [true, true, true, true], '100% right first time'],
-    ['k0 missed in both passes', [false, true, false, true, true, true], '50% right first time'],
+    // M4 PR 2: k0's choice re-ask now comes before the typed pass.
+    ['k0 missed in both passes', [false, true, true, false, true, true], '50% right first time'],
   ])('ends on Round done, %s: 4 answers', async (_, answers, accuracy) => {
     const end = await play(mount(TWO, {}), answers);
     expect(onStage(end)).toBe('done');
