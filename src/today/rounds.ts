@@ -62,15 +62,19 @@ export interface TodayRound {
 const newWordsGame = (choice: Game, cards: number): Game =>
   cards < MATCH_MIN ? choice : 'matching';
 
-/** A round from its stages' key lists: their live cards, empty stages dropped. */
-function liveRound(day: DayRecord, cards: StoredCard[], lists: Stage[]): TodayRound {
+/** A stage's seconds a card (SECONDS). */
+const secondsFor = (stage: Stage): number => {
+  if (stage.intro) return SECONDS.new;
+  return stage.game === 'typing' ? SECONDS.typing : SECONDS.review;
+};
+
+/** A round of these stages over live cards, empty stages dropped, with its progress and estimate. */
+function liveRound(day: DayRecord, lists: Stage[]): TodayRound {
   const stages = lists.filter((stage) => stage.cards.length > 0);
   const live = stages.flatMap((stage) => stage.cards);
-  const seconds = (stage: Stage) =>
-    stage.intro ? SECONDS.new : stage.game === 'typing' ? SECONDS.typing : SECONDS.review;
   const estimate = stages.reduce(
     (sum, stage) =>
-      sum + seconds(stage) * stage.cards.filter((card) => !(card.key in day.answered)).length,
+      sum + secondsFor(stage) * stage.cards.filter((card) => !(card.key in day.answered)).length,
     0,
   );
   return { stages, cards: live, ...todayProgress(day, live), estimate };
@@ -113,7 +117,7 @@ export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
   return rounds
     .map((r) => {
       const fresh = liveCards(r.fresh, cards);
-      return liveRound(day, cards, [
+      return liveRound(day, [
         { game: choice, cards: liveCards(r.choice, cards) },
         { game: 'typing', cards: liveCards(r.typing, cards) },
         { game: newWordsGame(choice, fresh.length), cards: fresh, intro: true },
@@ -131,9 +135,7 @@ export function keepGoingRounds(day: DayRecord, cards: StoredCard[]): TodayRound
   return (day.extraRounds ?? [])
     .map((keys) => liveCards(keys, cards))
     .map((live) =>
-      liveRound(day, cards, [
-        { game: newWordsGame(choice, live.length), cards: live, intro: true },
-      ]),
+      liveRound(day, [{ game: newWordsGame(choice, live.length), cards: live, intro: true }]),
     )
     .filter((round) => round.cards.length > 0);
 }
