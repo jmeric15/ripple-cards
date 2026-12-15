@@ -128,8 +128,8 @@ describe('roundAt pool and Round', () => {
   // pool is the active deck, so an archived card's back is left out
   it('gives a later round the backs of the whole active deck', () => {
     const cards = [...deck('abcdefghijkl'), card('m', true)];
-    const found = roundAt(ready('abcdefghij', cards), 1, 8);
-    expect(found?.round.cards.map((c) => c.key).join('')).toBe('fghij');
+    const found = roundAt(ready('abcdefghij', cards), 1);
+    expect(found?.round.cards.map((c) => c.key).join('')).toBe('bdfhj'); // M4: reviews dealt in turn;
     expect([...(found?.pool ?? [])].sort()).toEqual(
       'abcdefghijkl'.split('').map((k) => `back-${k}`),
     );
@@ -140,7 +140,7 @@ describe('roundAt pool and Round', () => {
     ['a 5-back deck plays choice', 'abcde', true],
     ['a 3-back deck flips', 'abc', false],
   ])('a 3-card round in %s', (_, keys, isChoice) => {
-    const found = roundAt(ready('abc', deck(keys)), 0, 8);
+    const found = roundAt(ready('abc', deck(keys)), 0);
     if (!found) throw new Error('expected round 1');
     const { day, round, pool } = found;
     const page = renderToString(

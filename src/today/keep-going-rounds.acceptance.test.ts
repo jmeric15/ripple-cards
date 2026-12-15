@@ -12,7 +12,13 @@ const day = (extraRounds: string[][] | undefined, answered: string[] = []): DayR
   answered: Object.fromEntries(['k0', 'k1', ...answered].map((k) => [k, 'right' as const])),
 });
 const shape = (rounds: ReturnType<typeof keepGoingRounds>) =>
-  rounds.map((r) => ({ ...r, cards: r.cards.map((c) => c.key) }));
+  rounds.map(({ stages, cards, done, total, complete }) => ({
+    ...{
+      stages: stages.map(({ game, intro }) => ({ game, intro })),
+      cards: cards.map((c) => c.key),
+    },
+    ...{ done, total, complete },
+  }));
 const ready = (record: DayRecord, cards: StoredCard[]): TodayState => ({
   ...{ status: 'ready', day: record, cards, streak: 1 },
 });
@@ -21,15 +27,17 @@ describe('keepGoingRounds', () => {
   it('makes one new-words round per stored list, in order, with its progress', () => {
     const record = day([keys(6).slice(2), ['k6', 'k7']], ['k2']);
     expect(shape(keepGoingRounds(record, deck(8)))).toEqual([
+      // M4: one new-words stage (introduced first) instead of kind 'new' and a game
       {
-        kind: 'new',
+        stages: [{ game: 'matching', intro: true }],
         cards: ['k2', 'k3', 'k4', 'k5'],
-        game: 'matching',
-        done: 1,
-        total: 4,
-        complete: false,
+        ...{ done: 1, total: 4, complete: false },
       },
-      { kind: 'new', cards: ['k6', 'k7'], game: 'choice', done: 0, total: 2, complete: false },
+      {
+        stages: [{ game: 'choice', intro: true }],
+        cards: ['k6', 'k7'],
+        ...{ done: 0, total: 2, complete: false },
+      },
     ]);
   });
 
@@ -43,7 +51,7 @@ describe('keepGoingRounds', () => {
     [12, false, 'matching'],
   ] as const)('a list of %i (same backs: %s) plays %s', (n, sameBack, game) => {
     const list = keys(n + 2).slice(2);
-    expect(keepGoingRounds(day([list]), deck(n + 4, { sameBack }))[0].game).toBe(game);
+    expect(keepGoingRounds(day([list]), deck(n + 4, { sameBack }))[0].stages[0].game).toBe(game);
   });
 
   it('drops an archived card from its round, and a round left empty', () => {
@@ -66,7 +74,7 @@ describe('keepGoingRounds', () => {
     const cards = deck(6);
     const record = day([['k2', 'k3', 'k4', 'k5']]);
     expect(roundsComplete(record, cards)).toBe(true);
-    expect(todayRounds(record, cards, 8)).toEqual(todayRounds(day(undefined), cards, 8));
+    expect(todayRounds(record, cards)).toEqual(todayRounds(day(undefined), cards));
   });
 });
 

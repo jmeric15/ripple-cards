@@ -6,10 +6,15 @@ import { liveCards, todayProgress, type Stage } from './session';
 import { dayComplete } from './streak';
 import type { TodayState } from './todayActions';
 
-/** Cards per row on Today, fixed now Settings has no Cards per round; goes when rows become mixed. */
-export const ROUND_SIZE = 8;
-/** Words in a Keep going round (Learn new words, Practise weak words); stays when ROUND_SIZE goes. */
+/** Words in a Keep going round: Learn new words, and Practise weak words. */
 export const KEEP_GOING_SIZE = 8;
+/** Today is shared over at most this many rounds, ... */
+const MAX_ROUNDS = 3;
+/** ... each of about this many cards or more. */
+const ROUND_MIN = 5;
+/** A cheap guess at a card's seconds, by stage: rows show it only from ESTIMATE_MIN_SECONDS. */
+const SECONDS = { review: 8, typing: 15, new: 20 } as const;
+export const ESTIMATE_MIN_SECONDS = 300;
 
 /** Splits `items` into `count` rounds, sizes within one, larger first. */
 function splitInto<T>(items: T[], count: number): T[][] {
@@ -25,17 +30,6 @@ function splitInto<T>(items: T[], count: number): T[][] {
   return rounds;
 }
 
-/** Splits `items` into the fewest rounds of at most `size`, sizes within one, larger first. */
-export const cutRounds = <T>(items: T[], size: number): T[][] =>
-  splitInto(items, Math.ceil(items.length / size));
-
-/**
- * How many rounds `n` new words make: as for cutRounds, but never so many that a round drops
- * under a matching board's MATCH_MIN, so at small sizes a round can run up to 7.
- */
-export const newRoundCount = (n: number, size: number) =>
-  Math.max(1, Math.min(Math.ceil(n / size), Math.floor(n / MATCH_MIN)));
-
 export type Game = 'choice' | 'flip' | 'typing' | 'matching';
 
 /** Each game's name, as rows and the round's Next cards show it. */
@@ -46,89 +40,86 @@ export const GAME_NAMES: Record<Game, string> = {
   matching: 'Matching pairs',
 };
 
-/** Each kind of row's name: today's reviews and new words, and Keep going's new words. */
-export const KIND_NAMES = { review: 'Review', new: 'New words', extra: 'More new words' } as const;
+/** The names of new words' stage and of Keep going's rows. */
+export const KIND_NAMES = { new: 'New words', extra: 'More new words' } as const;
 
 /** A stage's name: its game's, or New words for new words shown before their game. */
 export const stageName = (stage: Stage): string =>
   stage.intro ? KIND_NAMES.new : GAME_NAMES[stage.game];
 
-/** Whether a round reviews known cards or brings in new ones. */
-export type RoundKind = 'review' | 'new';
-
+/** A round of the day: its stages in play order, their live cards (in that order) and progress. */
 export interface TodayRound {
-  kind: RoundKind;
+  stages: Stage[];
   cards: StoredCard[];
-  game: Game;
   done: number;
   total: number;
   complete: boolean;
+  /** Seconds the cards not yet answered might take (SECONDS). */
+  estimate: number;
 }
 
-/** One group of the day's queue, played as one kind of round. */
-interface Group {
-  kind: RoundKind;
-  keys: string[];
-  /** The game for a round of `cards` live cards. */
-  game: (cards: number) => Game;
-  /** How many rounds the group's `n` keys make. */
-  count: (n: number) => number;
+/** A new-words stage's game: matching, or the deck's `choice` game when too few for a board. */
+const newWordsGame = (choice: Game, cards: number): Game =>
+  cards < MATCH_MIN ? choice : 'matching';
+
+/** A round from its stages' key lists: their live cards, empty stages dropped. */
+function liveRound(day: DayRecord, cards: StoredCard[], lists: Stage[]): TodayRound {
+  const stages = lists.filter((stage) => stage.cards.length > 0);
+  const live = stages.flatMap((stage) => stage.cards);
+  const seconds = (stage: Stage) =>
+    stage.intro ? SECONDS.new : stage.game === 'typing' ? SECONDS.typing : SECONDS.review;
+  const estimate = stages.reduce(
+    (sum, stage) =>
+      sum + seconds(stage) * stage.cards.filter((card) => !(card.key in day.answered)).length,
+    0,
+  );
+  return { stages, cards: live, ...todayProgress(day, live), estimate };
 }
-
-/** A New words round's game: matching, or the deck's `choice` game when too few for a board. */
-const newWordsGame =
-  (choice: Game) =>
-  (cards: number): Game =>
-    cards < MATCH_MIN ? choice : 'matching';
-
-/** One round per key list: its live cards (an empty round is dropped), its game and progress. */
-const liveRounds = (
-  day: DayRecord,
-  cards: StoredCard[],
-  kind: RoundKind,
-  lists: string[][],
-  game: (cards: number) => Game,
-): TodayRound[] =>
-  lists
-    .map((keys) => liveCards(keys, cards))
-    .filter((live) => live.length > 0)
-    .map((live) => ({ kind, cards: live, game: game(live.length), ...todayProgress(day, live) }));
 
 /**
- * Today's rounds, a learning path: reviews still on short gaps (multiple choice, or flip cards when
- * the deck has under 4 distinct backs), then reviews on long gaps (typing), then new words
- * (matching, or the multiple-choice game when a round has too few cards for a board). Each group is
- * cut on its own from the stored queue, not from the live cards, so each round keeps its cards all
- * day: a card archived or re-keyed since leaves only its own round, and an empty round is dropped.
- * The typing list is fixed with the queue, so an answer can't move a card to another round.
+ * Today's rounds: the stored queue shared over up to MAX_ROUNDS rounds of about ROUND_MIN cards or
+ * more. New words go in blocks of at least MATCH_MIN (a matching board) to the last rounds, then
+ * reviews, multiple choice before typing, go one at a time to the round with the fewest cards so
+ * far (ties: the earliest). Each round plays multiple choice (flip cards under 4 distinct backs),
+ * then typing, then its new words, introduced first. Cut from the stored queue, not the live
+ * cards, so a round keeps its cards all day: a card archived or re-keyed since leaves only its own
+ * stage, and an empty round is dropped. Raising New cards per day changes the queue, so the rows
+ * can regroup; answers and kept misses are by card, so nothing is lost.
  */
-export function todayRounds(day: DayRecord, cards: StoredCard[], size: number): TodayRound[] {
+export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
   const choice = gameFor(backPool(cards));
   const typing = new Set(day.typing ?? []);
-  const reviewCount = (n: number) => Math.ceil(n / size);
-  const groups: Group[] = [
-    {
-      kind: 'review',
-      keys: day.reviews.filter((key) => !typing.has(key)),
-      game: () => choice,
-      count: reviewCount,
-    },
-    {
-      kind: 'review',
-      keys: day.reviews.filter((key) => typing.has(key)),
-      game: () => 'typing',
-      count: reviewCount,
-    },
-    {
-      kind: 'new',
-      keys: day.newCards,
-      game: newWordsGame(choice),
-      count: (n) => newRoundCount(n, size),
-    },
-  ];
-  return groups.flatMap(({ kind, keys, game, count }) =>
-    liveRounds(day, cards, kind, splitInto(keys, count(keys.length)), game),
+  const count = Math.min(
+    MAX_ROUNDS,
+    Math.max(1, Math.floor((day.reviews.length + day.newCards.length) / ROUND_MIN)),
   );
+  const n = day.newCards.length;
+  const blocks = n === 0 ? 0 : n < 2 * MATCH_MIN ? 1 : Math.min(count, Math.floor(n / MATCH_MIN));
+  const rounds = Array.from({ length: count }, () => ({
+    choice: [] as string[],
+    typing: [] as string[],
+    fresh: [] as string[],
+  }));
+  splitInto(day.newCards, blocks).forEach((keys, i) => (rounds[count - blocks + i].fresh = keys));
+  const size = (r: (typeof rounds)[number]) => r.choice.length + r.typing.length + r.fresh.length;
+  const reviews = [
+    ...day.reviews.filter((key) => !typing.has(key)),
+    ...day.reviews.filter((key) => typing.has(key)),
+  ];
+  for (const key of reviews) {
+    const smallest = rounds.reduce((min, r) => (size(r) < size(min) ? r : min));
+    smallest[typing.has(key) ? 'typing' : 'choice'].push(key);
+  }
+  return rounds
+    .map((r) => {
+      const fresh = liveCards(r.fresh, cards);
+      return liveRound(day, cards, [
+        { game: choice, cards: liveCards(r.choice, cards) },
+        { game: 'typing', cards: liveCards(r.typing, cards) },
+        { game: newWordsGame(choice, fresh.length), cards: fresh, intro: true },
+      ]);
+    })
+    .filter((round) => round.cards.length > 0);
 }
 
 /**
@@ -136,8 +127,15 @@ export function todayRounds(day: DayRecord, cards: StoredCard[], size: number): 
  * space: they aren't today's rounds, so the ring, the streak and "Day complete!" never see them.
  */
 export function keepGoingRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
-  const lists = day.extraRounds ?? [];
-  return liveRounds(day, cards, 'new', lists, newWordsGame(gameFor(backPool(cards))));
+  const choice = gameFor(backPool(cards));
+  return (day.extraRounds ?? [])
+    .map((keys) => liveCards(keys, cards))
+    .map((live) =>
+      liveRound(day, cards, [
+        { game: newWordsGame(choice, live.length), cards: live, intro: true },
+      ]),
+    )
+    .filter((round) => round.cards.length > 0);
 }
 
 /**
@@ -200,7 +198,7 @@ export const keepGoingPick = (day: DayRecord, cards: StoredCard[], size: number)
 
 /**
  * Today has cards and every one is answered: the checklist's "Day complete!". Every round is then
- * done whatever the round size, so this doesn't need one.
+ * done too.
  */
 export function roundsComplete(day: DayRecord, cards: StoredCard[]): boolean {
   const live = liveCards([...day.reviews, ...day.newCards], cards);
@@ -212,9 +210,9 @@ export function roundsComplete(day: DayRecord, cards: StoredCard[]): boolean {
  * so a short round still has distractors), or undefined when the state isn't ready, has no day, or `index`
  * is out of range (a reload landing just after Start can leave fewer rounds).
  */
-export function roundAt(state: TodayState | undefined, index: number, size: number) {
+export function roundAt(state: TodayState | undefined, index: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
-  const round = todayRounds(state.day, state.cards, size)[index];
+  const round = todayRounds(state.day, state.cards)[index];
   return round && { day: state.day, round, pool: backPool(state.cards) };
 }
 

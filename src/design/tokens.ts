@@ -36,6 +36,8 @@ export const palette = {
     surface: WHITE,
     text: INK,
     textMuted: '#5f6678',
+    // Today's round-number badge: neutral, white numbers 4.5:1, the badge 3:1 on the surface.
+    roundBadge: '#5f6678',
     primary: CORAL,
     onPrimary: WHITE,
     secondary: TEAL,
@@ -77,6 +79,7 @@ export const palette = {
     surface: '#1d2331',
     text: '#f2f4f8',
     textMuted: '#a0a8ba',
+    roundBadge: '#6b7386',
     primary: CORAL,
     onPrimary: WHITE,
     secondary: TEAL,

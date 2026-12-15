@@ -2,7 +2,8 @@ import type { ComponentChildren, VNode } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { celebrateHaptic } from '../design/haptics';
-import type { DayRecord, StoredCard } from '../storage/db';
+import type { DayRecord } from '../storage/db';
+import type { Stage } from './session';
 import { deck, elements, keys, shown } from './fixtures';
 import { buttons, text, type ButtonNode } from './testVnodes';
 import { addExtraRound, type TodayState } from './todayActions';
@@ -154,7 +155,7 @@ describe('extra rows (D6)', () => {
     const markup = html(state);
     const [list] = elements(markup, 'round-list');
     expect(shown(list)).toMatch(
-      /Review — done · Multiple choice .*More new words — done · Matching pairs .*More new words — 2 left · Multiple choice Start$/,
+      /Round 1 — done , Multiple choice .*More new words — done · Matching pairs .*More new words — 2 left · Multiple choice Start$/,
     );
     expect(markup.match(/aria-label="Start[^"]*"/g)).toEqual(['aria-label="Start extra round 2"']);
     expect(markup).toContain('aria-label="2 of 2"');
@@ -234,8 +235,9 @@ describe('TodayScreen Keep going flow (B1, C3, D7)', () => {
     const round = await settle();
     expect(addExtraRound).toHaveBeenCalledWith('2026-03-10', expect.any(Number));
     expect(round.key).toBe('extra-0');
-    const live = round.screen.props.live as StoredCard[];
-    expect([round.screen.props.intro, live.map((c) => c.key)]).toEqual([true, keys(6).slice(2)]);
+    // M4: Round gets the extra round's one stage, new words introduced first
+    const [stage] = round.screen.props.stages as Stage[];
+    expect([stage.intro, stage.cards.map((c) => c.key)]).toEqual([true, keys(6).slice(2)]);
 
     loaded = today(4, dayOf([keys(6).slice(2)], keys(6).slice(2)));
     (round.screen.props.onExit as () => void)();
@@ -249,7 +251,7 @@ describe('TodayScreen Keep going flow (B1, C3, D7)', () => {
     click((await settle()).screen, (b) => b.props['aria-label' as never] === 'Start extra round 1');
     const round = render();
     expect(round.key).toBe('extra-0');
-    expect((round.screen.props.live as StoredCard[]).map((c) => c.key)).toEqual(['k2', 'k3']);
+    expect((round.screen.props.stages as Stage[])[0].cards.map((c) => c.key)).toEqual(['k2', 'k3']);
   });
 
   it('keeps Today and shows the message when adding words fails', async () => {

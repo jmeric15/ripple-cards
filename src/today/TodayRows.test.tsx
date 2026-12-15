@@ -7,8 +7,8 @@ import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
 // Sources: plan.md Step 2 (one checklist row per round, its labels, Start's aria-label and
-// onStart(index), the day-level ring, renumbering) and Step 1 (rounds: 9 cards → 5 + 4,
-// 17 → 6 + 6 + 5); request.md "a small celebration when the day is complete".
+// onStart(index), the day-level ring, renumbering) and M4 PR 3b (rounds dealt in turn: 10 cards →
+// a c e g i / b d f h j; 17 → three); request.md "a small celebration when the day is complete".
 // Notation: 'a b' = cards a, b; 'x!' = archived.
 const words = (list: string) => list.split(' ').filter(Boolean);
 const cards = (list: string): StoredCard[] =>
@@ -57,26 +57,33 @@ const click = (state: TodayState, label: string, onStart: Props['onStart']) => {
   found[0].props.onClick?.();
 };
 
-const D9 = letters(9);
+const D10 = letters(10);
 const DONE = 'Day complete!';
 const CHEERING = 'aria-label="Pip the brain, cheering"';
 const rows = (markup: string) =>
   shown(markup)
-    .match(/(✓ )?(Review|New words) — (\d+ (of \d+ )?left|done)/g)
+    .match(/(✓ )?Round \d+ — (\d+ cards?|\d+ of \d+ left|done)/g)
     ?.join(' · ');
 // M3 PR 8: a part-done round's button is Continue; both open the round.
 const starts = (markup: string) =>
   markup.match(/aria-label="(Start|Continue) round \d+"/g)?.length ?? 0;
 
 describe('TodayView rounds', () => {
-  // Step 1 sizes, Step 2 labels; the ring sums over rounds; "Day complete!" (and Pip cheering)
-  // only when every round is. 9 cards → 5 + 4: with a and all of f–i answered → round 1
-  // "4 left", round 2 done with no Start, ring 5 of 9
+  // The ring sums over rounds; "Day complete!" (and Pip cheering) only when every round is.
+  // 10 cards → a c e g i / b d f h j: with a and all of round 2 answered → round 1 "4 of 5 left",
+  // round 2 done with no Start, ring 6 of 10
   it.each([
-    ['a fresh day', D9, '', 'Review — 5 left · Review — 4 left', '0 of 9', 2],
-    ['one round done', D9, 'a f g h i', 'Review — 4 of 5 left · ✓ Review — done', '5 of 9', 1],
-    ['a single round', 'a b c', 'a', 'Review — 2 of 3 left', '1 of 3', 1],
-    ['every round done', D9, D9, '✓ Review — done · ✓ Review — done', '9 of 9', 0],
+    ['a fresh day', D10, '', 'Round 1 — 5 cards · Round 2 — 5 cards', '0 of 10', 2],
+    [
+      'one round done',
+      D10,
+      'a b d f h j',
+      'Round 1 — 4 of 5 left · ✓ Round 2 — done',
+      '6 of 10',
+      1,
+    ],
+    ['a single round', 'a b c', 'a', 'Round 1 — 2 of 3 left', '1 of 3', 1],
+    ['every round done', D10, D10, '✓ Round 1 — done · ✓ Round 2 — done', '10 of 10', 0],
   ])('%s', (_, queue, answered, want, ring, startCount) => {
     const page = html(ready(queue, day(queue, answeredAll(answered))));
     expect(rows(page)).toBe(want);
@@ -90,22 +97,23 @@ describe('TodayView rounds', () => {
   // can be started, in any order
   it.each([
     ['round 1 of a fresh day', '', 'Start round 1', 0],
-    ['round 2 after round 1 is done', 'a b c d e', 'Start round 2', 1],
+    ['round 2 after round 1 is done', 'a c e g i', 'Start round 2', 1],
   ])('%s', (_, answered, label, index) => {
     const onStart = vi.fn();
-    click(ready(D9, day(D9, answeredAll(answered))), label, onStart);
+    click(ready(D10, day(D10, answeredAll(answered))), label, onStart);
     expect(onStart.mock.calls).toEqual([[index]]);
   });
 
-  // plan Step 2: "a round emptied by archiving drops out and later rows renumber". 17 cards cut
-  // 6 + 6 + 5; g–l archived → rows a–f, m–q as rounds 1 and 2; the ring counts 11 live cards
+  // plan Step 2: "a round emptied by archiving drops out and later rows renumber". 17 cards dealt
+  // a d g j m p / b e h k n q / c f i l o; round 2 archived → the third becomes Round 2; the
+  // ring counts 11 live cards
   it('drops an archived middle round and renumbers the rows after it', () => {
     const state = ready(
-      'a b c d e f g! h! i! j! k! l! m n o p q',
-      day(letters(17), answeredAll('m')),
+      'a b! c d e! f g h! i j k! l m n! o p q!',
+      day(letters(17), answeredAll('c')),
     );
     const page = html(state);
-    expect(rows(page)).toBe('Review — 6 left · Review — 4 of 5 left');
+    expect(rows(page)).toBe('Round 1 — 6 cards · Round 2 — 4 of 5 left');
     expect(page).toContain('aria-label="1 of 11"');
     expect(starts(page)).toBe(2);
     const onStart = vi.fn();

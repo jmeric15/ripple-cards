@@ -256,7 +256,7 @@ describe('end to end: loadToday, raise, loadToday (request.md:30)', () => {
       undefined,
       undefined,
     ]);
-    expect(todayRounds(day, newOnly, 8).map((round) => round.cards.length)).toEqual([2]);
+    expect(todayRounds(day, newOnly).map((round) => round.cards.length)).toEqual([2]);
   });
 
   // Review fix (round 2): a day the user finished keeps its tick when a raise gives it rows

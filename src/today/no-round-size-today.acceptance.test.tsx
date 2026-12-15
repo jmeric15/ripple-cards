@@ -88,7 +88,7 @@ const settle = async () => {
 };
 const lefts = async () =>
   elements(renderToString((await settle()).screen), 'round-row').map(
-    (row) => /\d+ left/.exec(shown(row))?.[0],
+    (row) => /\d+ cards/.exec(shown(row))?.[0], // M4: rows say "6 cards" before they start
   );
 
 beforeEach(() => {
@@ -111,12 +111,12 @@ afterEach(() => {
 describe('Today rows cut at 8 whatever is stored (plan steps 1–2)', () => {
   it('12 reviews make two rows of 6 (not one of 12)', async () => {
     loaded = ready(deck(12));
-    expect(await lefts()).toEqual(['6 left', '6 left']);
+    expect(await lefts()).toEqual(['6 cards', '6 cards']);
   });
 
   it('10 new words make two rows of 5 (not one of 10)', async () => {
     loaded = ready(deck(10), [], { newCards: keys(10) });
-    expect(await lefts()).toEqual(['5 left', '5 left']);
+    expect(await lefts()).toEqual(['5 cards', '5 cards']);
   });
 });
 
