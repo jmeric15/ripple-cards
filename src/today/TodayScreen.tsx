@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import { Pip } from '../design/Pip';
 import { ProgressRing } from '../design/ProgressRing';
 import { Confetti } from '../design/Confetti';
@@ -35,7 +36,8 @@ import {
   roundAt,
   roundsComplete,
   KEEP_GOING_SIZE,
-  ROUND_SIZE,
+  ESTIMATE_MIN_SECONDS,
+  stageName,
   todayRounds,
   type Game,
   type TodayRound,
@@ -272,7 +274,7 @@ function TodayBody(props: TodayBodyProps) {
   if (active === 0) {
     return <Message pose="happy" text="All your cards are archived. Import a file to add more." />;
   }
-  const rounds = day ? todayRounds(day, cards, ROUND_SIZE) : [];
+  const rounds = day ? todayRounds(day, cards) : [];
   if (rounds.length === 0) {
     return (
       <>
@@ -317,14 +319,10 @@ function TodayBody(props: TodayBodyProps) {
       <ul class="round-list">
         {/* Keyed by place: names repeat ("Review", "Review"). */}
         {rounds.map((round, index) =>
-          roundRow(`round-${index}`, round, KIND_NAMES[round.kind], `round ${index + 1}`, () =>
-            onStart(index),
-          ),
+          roundRow(`round-${index}`, round, todayRow(round, index + 1), () => onStart(index)),
         )}
         {extras.map((round, index) =>
-          roundRow(`extra-${index}`, round, KIND_NAMES.extra, `extra round ${index + 1}`, () =>
-            onStartExtra(index),
-          ),
+          roundRow(`extra-${index}`, round, extraRow(round, index + 1), () => onStartExtra(index)),
         )}
       </ul>
       {(more.length > 0 || weak > 0) && (
@@ -340,41 +338,79 @@ function TodayBody(props: TodayBodyProps) {
   );
 }
 
+/** What a row shows: its name, what Start says it opens, its badge and the line under the name. */
+interface RowLook {
+  name: string;
+  which: string;
+  /** The badge's colour: a game's, or `number` for a round of the day. */
+  badge: string;
+  mark: ComponentChildren;
+  meta: ComponentChildren;
+}
+
+/** How much of a round is left: `fresh` before it starts, then "N of M left", then "done". */
+function roundLeft(round: TodayRound, fresh: string): string {
+  if (round.complete) return 'done';
+  const left = round.total - round.done;
+  return round.done > 0 ? `${left} of ${round.total} left` : fresh;
+}
+
+/** A round of the day: "Round 2", "14 cards", a time on a heavy day, and its games. */
+function todayRow(round: TodayRound, n: number): RowLook {
+  const cards = `${round.total} ${round.total === 1 ? 'card' : 'cards'}`;
+  const heavy = !round.complete && round.estimate >= ESTIMATE_MIN_SECONDS;
+  const time = heavy ? ` · about ${Math.round(round.estimate / 60)} min` : '';
+  const meta = (
+    <>
+      {roundLeft(round, cards) + time}
+      <span class="round-row__games" aria-hidden="true">
+        {round.stages.map((stage, i) => (
+          <Icon key={i} name={stage.intro ? 'plus' : GAME_ICONS[stage.game]} />
+        ))}
+      </span>
+      <span class="visually-hidden">, {round.stages.map(stageName).join(', ')}</span>
+    </>
+  );
+  return { name: `Round ${n}`, which: `round ${n}`, badge: 'number', mark: n, meta };
+}
+
+/** A Keep going round: "More new words", its game's badge, "5 left · Matching pairs". */
+function extraRow(round: TodayRound, n: number): RowLook {
+  const { game } = round.stages[0];
+  const left = roundLeft(round, `${round.total} left`);
+  return {
+    name: KIND_NAMES.extra,
+    which: `extra round ${n}`,
+    badge: game,
+    mark: <Icon name={GAME_ICONS[game]} />,
+    meta: `${left} · ${GAME_NAMES[game]}`,
+  };
+}
+
 /**
- * One row of the path: the game's badge (a tick once done), name, what's left, and Start. A plain
+ * One row of the path: its badge (a tick once done), name, what's left, and Start. A plain
  * function, not a component, so the list holds its keyed <li> directly.
  */
-function roundRow(
-  key: string,
-  round: TodayRound,
-  name: string,
-  which: string,
-  onStart: () => void,
-) {
+function roundRow(key: string, round: TodayRound, row: RowLook, onStart: () => void) {
   // Part-done: some cards answered, so the round picks up where it was left.
-  const resume = !round.complete && round.done > 0;
-  const action = resume ? 'Continue' : 'Start';
-  let left = `${round.total - round.done} left`;
-  if (round.complete) left = 'done';
-  else if (resume) left = `${round.total - round.done} of ${round.total} left`;
-  const meta = `${left} · ${GAME_NAMES[round.game]}`;
+  const action = !round.complete && round.done > 0 ? 'Continue' : 'Start';
   return (
     <li key={key} class={round.complete ? 'round-row round-row--done' : 'round-row'}>
-      <span class={`round-row__badge round-row__badge--${round.game}`} aria-hidden="true">
-        {round.complete ? '✓' : <Icon name={GAME_ICONS[round.game]} />}
+      <span class={`round-row__badge round-row__badge--${row.badge}`} aria-hidden="true">
+        {round.complete ? '✓' : row.mark}
       </span>
-      {/* Two lines on screen; the hidden dash keeps "Review — 5 left · …" as one phrase for
+      {/* Two lines on screen; the hidden dash keeps "Round 1 — 14 cards, …" as one phrase for
           VoiceOver. */}
       <span class="round-row__text">
-        <span class="round-row__name">{name}</span>
+        <span class="round-row__name">{row.name}</span>
         <span class="visually-hidden"> — </span>
-        <span class="round-row__meta">{meta}</span>
+        <span class="round-row__meta">{row.meta}</span>
       </span>
       {!round.complete && (
         <button
           type="button"
           class="btn btn--compact"
-          aria-label={`${action} ${which}`}
+          aria-label={`${action} ${row.which}`}
           onClick={onStart}
         >
           {action}
@@ -544,9 +580,7 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   if (mode.screen === 'backup' && state?.status === 'ready') return { name: 'backup' } as const;
   if (mode.screen === 'round' || mode.screen === 'extra') {
     const running =
-      mode.screen === 'round'
-        ? roundAt(state, mode.index, ROUND_SIZE)
-        : extraRoundAt(state, mode.index);
+      mode.screen === 'round' ? roundAt(state, mode.index) : extraRoundAt(state, mode.index);
     if (running) return { name: `${mode.screen}-${mode.index}`, running } as const;
   }
   if (mode.screen === 'practice') {
@@ -661,10 +695,8 @@ export function TodayScreen() {
     screen = (
       <Round
         day={running.day}
-        live={running.round.cards}
+        stages={running.round.stages}
         pool={running.pool}
-        game={running.round.game}
-        intro={running.round.kind === 'new'}
         reasks={kept.day === running.day.day ? kept.keys : []}
         onExit={exitRound}
         accentsMustMatch={settings.accentsMustMatch}

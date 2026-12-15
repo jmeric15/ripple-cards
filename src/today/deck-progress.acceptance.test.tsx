@@ -75,9 +75,12 @@ describe('Deck progress counts on Today (plan.md Step 1)', () => {
   });
 
   // request.md:39–41 "in place of the 'N cards' line"
+  // M4: rows now say "Round 1 · 4 cards", so the check skips the round list
   it('replaces the "N cards" line', () => {
     const page = html(ready(MIXED));
-    expect(shown(page)).not.toMatch(/\b\d+ cards?\b/);
+    expect(shown(page.replace(/<ul class="round-list">.*?<\/ul>/s, ''))).not.toMatch(
+      /\b\d+ cards?\b/,
+    );
     expect(page).not.toContain('today-count');
   });
 

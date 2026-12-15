@@ -888,6 +888,10 @@ main {
   background: var(--color-game-flip);
 }
 
+.round-row__badge--number {
+  background: var(--color-round-badge);
+}
+
 .round-row__text {
   display: flex;
   flex-direction: column;
@@ -902,6 +906,19 @@ main {
 
 .round-row__meta {
   color: var(--color-text-muted);
+}
+
+/* The round's games, small and in line after what's left. */
+.round-row__games {
+  display: inline-flex;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+  vertical-align: -2px;
+}
+
+.round-row__games .icon {
+  width: 16px;
+  height: 16px;
 }
 
 /* Stats: tiles, the 7-day forecast and the 12-week heatmap, on card surfaces. */

@@ -448,38 +448,35 @@ function RoundHead({
   );
 }
 
+/** A round's games: its stages, or one game over `live` (practice's words, a one-game round). */
+type RoundGames = { stages: Stage[] } | { live: StoredCard[]; game: Game; intro?: boolean };
+
 /** Today's round over its cards not yet answered today; answers are saved as they go. */
-export function Round({
-  day,
-  live,
-  pool,
-  game,
-  onExit,
-  intro = false,
-  accentsMustMatch = false,
-  sound = false,
-  practice = false,
-  reasks = [],
-}: {
-  day: DayRecord;
-  live: StoredCard[];
-  pool: string[];
-  game: Game;
-  /** Leaving: Stop or Round done's Back, with the keys of the misses still to be asked again. */
-  onExit: (reasks: string[]) => void;
-  /** A New words round: each unanswered card is shown, word and answer, before the game. */
-  intro?: boolean;
-  /** The setting: a typed answer's accents must match the card's. */
-  accentsMustMatch?: boolean;
-  /** The setting: play a tone with each result. */
-  sound?: boolean;
-  /** Keep going's practice: each card as multiple choice then typed, and nothing is saved. */
-  practice?: boolean;
-  /** Misses kept from an earlier visit today, asked again at the end (keys outside the round are ignored). */
-  reasks?: string[];
-}) {
-  // Practice asks every word as multiple choice, then typed; any other round is one game.
-  const stages: Stage[] = practice ? practiceStages(live) : [{ game, cards: live, intro }];
+export function Round(
+  props: RoundGames & {
+    day: DayRecord;
+    pool: string[];
+    /** Leaving: Stop or Round done's Back, with the keys of the misses still to be asked again. */
+    onExit: (reasks: string[]) => void;
+    /** The setting: a typed answer's accents must match the card's. */
+    accentsMustMatch?: boolean;
+    /** The setting: play a tone with each result. */
+    sound?: boolean;
+    /** Keep going's practice: each card as multiple choice then typed, and nothing is saved. */
+    practice?: boolean;
+    /** Misses kept from an earlier visit today, asked again at the end (keys outside the round are ignored). */
+    reasks?: string[];
+  },
+) {
+  const { day, pool, onExit, accentsMustMatch = false, sound = false } = props;
+  const { practice = false, reasks = [] } = props;
+  // Practice asks every word as multiple choice, then typed; `intro`: new words, shown first.
+  let stages: Stage[];
+  if ('stages' in props) stages = props.stages;
+  else if (practice) stages = practiceStages(props.live);
+  else stages = [{ game: props.game, cards: props.live, intro: props.intro ?? false }];
+  const game = stages[0].game;
+  const cardCount = stages.reduce((sum, stage) => sum + stage.cards.length, 0);
   const stageOf = (item: Session['pending'][number]) => stages[item.stage ?? 0];
   const [session, setSession] = useState(() =>
     stagedSession(stages, practice ? {} : day.answered, practice ? [] : reasks),
@@ -578,7 +575,7 @@ export function Round({
   const view = (
     <RoundView
       session={session}
-      total={practice ? started.cards : live.length}
+      total={practice ? started.cards : cardCount}
       started={started}
       dayKey={day.day}
       pool={pool}

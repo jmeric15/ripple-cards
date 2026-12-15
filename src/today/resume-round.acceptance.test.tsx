@@ -288,12 +288,12 @@ describe('Today rows: Start, Continue or done (plan step 1, D1)', () => {
   const MC = 'Multiple choice';
   it.each([
     // D1 "a round with done 0 keeps 'N left' and Start"
-    ['a queue round not begun', ready(deck(4)), `Review — 4 left · ${MC} Start`, 'Start round 1'],
+    ['a queue round not begun', ready(deck(4)), `Round 1 — 4 cards , ${MC} Start`, 'Start round 1'],
     // D1 "${total − done} of ${total} left · Game"; "Continue round N"
     [
       'a part-done queue round',
       ready(deck(4), ['k1']),
-      `Review — 3 of 4 left · ${MC} Continue`,
+      `Round 1 — 3 of 4 left , ${MC} Continue`,
       'Continue round 1',
     ],
     [
@@ -318,7 +318,7 @@ describe('Today rows: Start, Continue or done (plan step 1, D1)', () => {
   // D1 "complete unchanged"
   it('a complete round has no button', () => {
     const markup = html(ready(deck(4), ['k0', 'k1', 'k2', 'k3']));
-    expect(shown(markup)).toContain(`Review — done · ${MC}`);
+    expect(shown(markup)).toContain(`Round 1 — done , ${MC}`);
     expect(rowButtons(markup)).toEqual([]);
   });
 });
@@ -397,7 +397,7 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
   it('Continue reopens the round with the re-asks kept at Stop', async () => {
     const back = await stopRound(['k0'], today(['k0', 'k3']));
     expect(back.key).toBe('today');
-    expect(shown(todayHtml(back.screen))).toContain('Review — 2 of 4 left · Multiple choice');
+    expect(shown(todayHtml(back.screen))).toContain('Round 1 — 2 of 4 left , Multiple choice');
     click(back.screen, ariaIs('Continue round 1'));
     const again = render();
     expect(again.key).toBe('round-0');
@@ -417,7 +417,7 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
   it('a round with every card answered is done, with no Continue, despite kept re-asks', async () => {
     const back = await stopRound(['k0'], today(['k0', 'k1', 'k2', 'k3']));
     const markup = todayHtml(back.screen);
-    expect(shown(markup)).toContain('Review — done · Multiple choice');
+    expect(shown(markup)).toContain('Round 1 — done , Multiple choice');
     expect(rowButtons(markup)).toEqual([]);
   });
 

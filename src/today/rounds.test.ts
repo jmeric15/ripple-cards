@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import type { TodayState } from './todayActions';
-import { cutRounds, roundAt, ROUND_SIZE, todayRounds, type TodayRound } from './rounds';
+import { roundAt, todayRounds, type TodayRound } from './rounds';
 import { liveCards } from './session';
 
-// Sources: plan.md Step 1 (liveCards, ROUND_MAX, cutRounds and its literal cases, todayRounds,
-// roundAt and the test list); request.md "each round about 5–8 cards".
+// Sources: plan.md Step 1 (liveCards, todayRounds and roundAt; M4 PR 3b: three mixed rounds,
+// up to three rounds of about 5 cards or more).
 // Notation: 'a b' = cards a, b in order; 'x!' = archived.
 const words = (list: string) => list.split(' ').filter(Boolean);
 const cards = (list: string): StoredCard[] =>
@@ -37,73 +37,62 @@ describe('liveCards', () => {
   });
 });
 
-describe('cutRounds', () => {
-  // plan Step 1: the literal cases "0 → [], 8 → [8], 9 → [5,4], 16 → [8,8], 17 → [6,6,5],
-  // 25 → [7,6,6,6]" with "ROUND_MAX = 8" (M3 PR 3: the default round size); 1 → [1] is the smallest non-empty day
-  const SIZES = { 0: [], 1: [1], 8: [8], 9: [5, 4], 16: [8, 8], 17: [6, 6, 5], 25: [7, 6, 6, 6] };
-  it.each(Object.entries(SIZES))('%s items → sizes %j', (n, sizes) => {
-    expect(ROUND_SIZE).toBe(8);
-    expect(cutRounds(words(letters(Number(n))), 8).map((r) => r.length)).toEqual(sizes);
-  });
-
-  // plan Step 1: invariants stated independently of the algorithm (order kept: the rounds
-  // concatenate back to the input), swept over n = 0..40
-  it.each(Array.from({ length: 41 }, (_, n) => n))('n = %i keeps the round invariants', (n) => {
-    const items = Array.from({ length: n }, (_, i) => i);
-    const sizes = cutRounds(items, 8).map((r) => r.length);
-    expect(sizes.length).toBe(Math.ceil(n / 8));
-    expect(cutRounds(items, 8).flat()).toEqual(items);
-    expect(sizes.filter((s) => s < 1 || s > 8)).toEqual([]);
-    // non-increasing and differing by at most one: every size is the first or one less
-    expect(sizes.filter((s, i) => i > 0 && s > sizes[i - 1])).toEqual([]);
-    expect(sizes.filter((s) => sizes[0] - s > 1)).toEqual([]);
-  });
-});
-
 describe('todayRounds', () => {
-  const Q17 = letters(17); // rounds a–f, g–l, m–q (sizes 6, 6, 5)
+  // M4: 17 reviews make three rounds, dealt one at a time to the smallest (ties: the earliest)
+  const Q17 = letters(17);
 
-  // plan Step 1: cuts the raw queueKeys (reviews, then new cards)
   it.each([
     ['an empty day', day(''), '', []],
-    ['reviews, then new', day('a b c d e', {}, 'f g h i'), letters(9), ['a b c d e', 'f g h i']],
+    [
+      '9 cards make one round, reviews then new',
+      day('a b c d e', {}, 'f g h i'),
+      letters(9),
+      ['a b c d e f g h i'],
+    ],
+    ['17 reviews make three', day(Q17), Q17, ['a d g j m p', 'b e h k n q', 'c f i l o']],
   ])('%s', (_, record, stored, want) => {
-    expect(roundKeys(todayRounds(record, cards(stored), 8))).toEqual(want);
+    expect(roundKeys(todayRounds(record, cards(stored)))).toEqual(want);
   });
 
-  // plan Step 1: "drops rounds left empty … A key archived or re-keyed later leaves only its own
-  // round; other rounds' membership never moves"
+  // Cut from the stored queue: a key archived or re-keyed later leaves only its own round, and a
+  // round left empty drops out; other rounds' membership never moves.
   it.each([
-    ['a middle round all archived drops out', 'g! h! i! j! k! l!', ['a b c d e f', 'm n o p q']],
-    ['a middle round all re-keyed drops out', '', ['a b c d e f', 'm n o p q']],
-    ['one archived card', 'g! h i j k l', ['a b c d e f', 'h i j k l', 'm n o p q']],
-  ])('%s', (_, middle, want) => {
-    const stored = `a b c d e f ${middle} m n o p q`;
-    expect(roundKeys(todayRounds(day(Q17), cards(stored), 8))).toEqual(want);
+    [
+      'a round all archived drops out',
+      'a b c! d e f! g h i! j k l! m n o! p q',
+      ['a d g j m p', 'b e h k n q'],
+    ],
+    ['a round all re-keyed drops out', 'a b d e g h j k m n p q', ['a d g j m p', 'b e h k n q']],
+    [
+      'one archived card',
+      'a b c! d e f g h i j k l m n o p q',
+      ['a d g j m p', 'b e h k n q', 'f i l o'],
+    ],
+  ])('%s', (_, stored, want) => {
+    expect(roundKeys(todayRounds(day(Q17), cards(stored)))).toEqual(want);
   });
 
-  // plan Step 1: each round counted with todayProgress. 9 cards → a–e, f–i; a, b and all of f–i
-  // answered → 2 of 5 open, 4 of 4 complete
+  // Each round counted with todayProgress. 10 cards → a c e g i, b d f h j; a and all of the
+  // second answered → 1 of 5 open, 5 of 5 complete
   it('counts done, total and complete per round', () => {
-    const answered = Object.fromEntries(words('a b f g h i').map((k) => [k, 'right' as Outcome]));
-    const rounds = todayRounds(day(letters(9), answered), cards(letters(9)), 8);
+    const answered = Object.fromEntries(words('a b d f h j').map((k) => [k, 'right' as Outcome]));
+    const rounds = todayRounds(day(letters(10), answered), cards(letters(10)));
     const counts = rounds.map((r) => `${r.done}/${r.total} ${r.complete}`);
-    expect(counts).toEqual(['2/5 false', '4/4 true']);
+    expect(counts).toEqual(['1/5 false', '5/5 true']);
   });
 });
 
 describe('roundAt', () => {
-  const NINE = day(letters(9));
-  const READY: TodayState = { status: 'ready', day: NINE, cards: cards(letters(9)), streak: 0 };
+  const TEN = day(letters(10));
+  const READY: TodayState = { status: 'ready', day: TEN, cards: cards(letters(10)), streak: 0 };
 
-  // plan Step 1: "the round to run" with its day
   it('returns the day and the round at the index', () => {
-    const found = roundAt(READY, 1, 8);
-    expect(found?.day).toEqual(NINE);
-    expect(found && keys(found.round.cards)).toBe('f g h i');
+    const found = roundAt(READY, 1);
+    expect(found?.day).toEqual(TEN);
+    expect(found && keys(found.round.cards)).toBe('b d f h j');
   });
 
-  // plan Step 1: undefined when "the state isn't ready, has no day, or the index is out of range"
+  // undefined when the state isn't ready, has no day, or the index is out of range
   it.each([
     ['still loading', undefined, 0],
     ['an error', { status: 'error', message: 'boom' } as TodayState, 0],
@@ -111,6 +100,6 @@ describe('roundAt', () => {
     ['past the last round', READY, 2],
     ['a negative index', READY, -1],
   ])('%s → undefined', (_, state, index) => {
-    expect(roundAt(state, index, 8)).toBeUndefined();
+    expect(roundAt(state, index)).toBeUndefined();
   });
 });

@@ -11,7 +11,7 @@ import { TodayView } from './TodayScreen';
 // Fixtures are local: TodayScreen.test.tsx exports none, and importing it would re-run its tests.
 type ReadyState = Extract<TodayState, { status: 'ready' }>;
 
-const KEYS = 'a b c d e f g h i j k l'.split(' '); // 12 cards → 2 rounds of the default 8 or fewer
+const KEYS = 'a b c d e f g h i j k l'.split(' '); // 12 cards → 2 rounds
 const stored: StoredCard[] = KEYS.map((key) => ({
   ...{ key, front: key, back: `${key}-back`, tags: [], archived: false, createdAt: 1 },
 }));
@@ -68,7 +68,7 @@ describe('TodayView reloading with the previous day (plan Step 1)', () => {
     expect(body?.tag).toMatch(INERT);
     expect(body?.tag).toMatch(BUSY);
     const text = (body?.inner ?? '').replace(/<[^>]+>/g, '');
-    expect(text.match(/Review —/g)).toHaveLength(2);
+    expect(text.match(/Round \d —/g)).toHaveLength(2); // M4: rows are Round 1, Round 2
   });
 
   it('puts every Start button inside the inert wrapper', () => {

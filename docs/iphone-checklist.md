@@ -38,10 +38,13 @@ mode (Settings → Display & Brightness).
 - [ ] Today looks right in light and dark: ring, streak, and round rows with their game colours and
       icons.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
-- [ ] The rows read as a path: Review rows first (Multiple choice, then Typing), New words last,
-      each naming its game.
-- [ ] VoiceOver reads a round row as one phrase ("Review — 3 left · Multiple choice"), then "Start
-      round 1".
+- [ ] Milestone 4: up to three rows, **Round 1**, **Round 2**, **Round 3**, each with its number in a
+      grey badge, "14 cards" and a small icon per game, in light and dark.
+- [ ] Milestone 4: VoiceOver reads a row as one phrase ("Round 1 — 6 cards, Multiple choice,
+      Typing"), then "Start round 1"; it doesn't read the icons.
+- [ ] Milestone 4: on a heavy day a row adds "about N min"; it goes once the round is done.
+- [ ] Milestone 4: raising New cards per day can regroup the Round rows (or reopen a finished one);
+      nothing answered is lost.
 - [ ] Stop a round part-way after missing a card: its row says "N of M left" and **Continue** (in
       light and dark); VoiceOver reads "Continue round N". Continue asks the cards left, then the
       missed one again, and Round done counts only the cards answered this time.
@@ -90,6 +93,11 @@ mode (Settings → Display & Brightness).
       skip the card.
 - [ ] Milestone 4: the Next: Typing card slides in like a question; with Reduce Motion it appears
       without moving.
+- [ ] Milestone 4: in a Round with new words, after its reviews a **Next: New words** card shows,
+      then the intro, then the board. VoiceOver lands on "Next: New words", then the first new word.
+- [ ] Milestone 4: Next: New words slides in too; with Reduce Motion it appears without moving.
+- [ ] Milestone 4: Stop a Round after its multiple choice, then Continue: it opens on the first
+      typed word, with no Next card.
 
 ## Multiple choice
 
@@ -196,9 +204,9 @@ mode (Settings → Display & Brightness).
       button", and announces the new value after a tap. At 0 and 50 the end button reads dimmed and
       keeps focus.
 - [ ] Milestone 4: raising New cards per day (say 10 → 12) and going Back shows 2 more new words
-      on Today at once; the New words rows may regroup, and nothing answered is lost. Lowering it
+      on Today at once; the Round rows may regroup, and nothing answered is lost. Lowering it
       keeps today's words. On a day with nothing due (say New cards per day was 0), raising it
-      shows a New words row instead of "Nothing due today".
+      shows a Round row of new words instead of "Nothing due today".
 - [ ] Milestone 4: on a finished day, raising New cards per day adds a **More new words** row; the
       ring stays full and the streak doesn't change.
 - [ ] Milestone 4: Settings shows three rows (New cards per day, Accents must match, Sounds);

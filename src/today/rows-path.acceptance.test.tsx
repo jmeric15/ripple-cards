@@ -11,9 +11,9 @@ import { TodayView } from './TodayScreen';
 const rows = (markup: string) => elements(markup, 'round-row').filter((r) => r.startsWith('<li'));
 const rowClass = (row: string) => /^<li\b[^>]*class="([^"]*)"/.exec(row)?.[1].split(/\s+/) ?? [];
 
-// 12 cards, rows cut at 8 → two Review rows: a–h (k0–k7) and i–l (k8–k11)
+// 12 cards → two rounds, reviews dealt in turn: k0, k2 … k10 and k1, k3 … k11 (M4)
 const CARDS = deck(12);
-const FIRST_ROUND = ['k0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'];
+const FIRST_ROUND = ['k0', 'k2', 'k4', 'k6', 'k8', 'k10'];
 
 describe('Today rows as a path: done rows (plan.md Step 2)', () => {
   it('marks a complete row round-row--done and leaves an incomplete one plain', () => {

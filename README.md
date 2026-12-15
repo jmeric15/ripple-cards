@@ -53,10 +53,13 @@ in import order (none on a day with a big review backlog). Cards imported later 
 until tomorrow, so a finished checklist stays finished; the one exception is a first import into
 an empty app, which gets today's new cards.
 
-The checklist is a learning path: the game depends on how well each card is known. Reviews come
-first, new words last, each group split into rounds of up to 8 cards, sizes within one of each
-other (9 cards make 5 + 4), started in any order. A small group makes a small round, even of one
-card. Every card due today stays in the day.
+The checklist is a learning path: the game depends on how well each card is known. Today's cards
+are shared over up to three mixed rounds of about 5 cards or more (under 10 cards make one round,
+15 or more make three), started in any order. Inside a round each game is a stage: multiple
+choice, then typing, then new words, and a **Next: Typing** or **Next: New words** card marks each
+change. New words go to the last rounds in groups of at least 4, enough for a matching board, so
+10 new words make 5 + 5 in the last two rounds; the reviews then even out the rounds' sizes.
+Every card due today stays in the day.
 
 - **Review, multiple choice**: cards whose last gap was under 7 days.
 - **Review, typing**: cards whose gap has grown to 7 days or more, including learnt cards (21 days or
@@ -66,9 +69,12 @@ card. Every card due today stays in the day.
   the last. The intro isn't scored. A round reopened after Stop introduces only the words not yet
   answered.
 
-Each card's game is fixed when the day's queue is built, so answering a card never moves it to
-another row that day. Each row says whether it reviews or brings in new words, and names its game.
-The rows are joined by a line, like steps on a path; it turns green below each finished round.
+Each card's game is fixed when the day's queue is built, and the rounds come from that queue, so
+answering a card never moves it to another row that day (raising New cards per day can regroup
+them; nothing answered is lost). Each row reads like **Round 2 · 14 cards**, with a small icon for
+each of its games (VoiceOver reads their names), and on a heavy day a guess at its time ("about 6
+min", from 5 minutes up). The rows are joined by a line, like steps on a path; it turns green below
+each finished round.
 
 A round with some cards answered says "3 of 8 left" and its button reads **Continue**. Continue asks the cards
 you haven't answered, then the ones you missed that were still waiting to be asked again when you
@@ -159,8 +165,8 @@ by default) plays a short tone with each right or wrong answer and at the end of
 sample as it's turned on; every result is still shown on screen. Tones are meant to follow the
 iPhone's silent switch on iOS 17 and later. Each change is saved as it's made. Raising the new-cards
 count adds the extra new words to today straight away, up to the new count (Keep going's words
-count towards it): they join today's New words rows, which regroup (a day with nothing due gets
-them as its New words), or come as a **More new words** row once the day is done, so the day
+count towards it): they join today's new words and the rounds regroup (a day with nothing due gets
+them as its round), or come as a **More new words** row once the day is done, so the day
 stays ticked. Lowering it keeps today's new words; the lower count applies from the next day.
 Cards imported later in the day still wait for the next day. Settings are kept on this phone only: a
 backup doesn't include them, and a restore keeps the phone's own.

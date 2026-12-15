@@ -121,7 +121,7 @@ describe('TodayView', () => {
   it('leaves an archived answered card out of the ring', () => {
     const page = html(ready('a! b c', day('a b c', { a: 'right' })));
     expect(page).toContain('aria-label="0 of 2"');
-    expect(shown(page)).toContain('Review — 2 left');
+    expect(shown(page)).toContain('Round 1 — 2 cards');
   });
 
   // plan Step 2: the one "Import cards" button in every ready state, calling onImport
@@ -210,9 +210,10 @@ describe('screenFor', () => {
   it.each([
     ['the checklist', { screen: 'today' } as const, NINE, 'today'],
     ['import', { screen: 'import' } as const, NINE, 'import'],
-    ['round 2 of 2', { screen: 'round', index: 1, size: 8 } as const, NINE, 'round-1'],
-    ['a round past the last', { screen: 'round', index: 2, size: 8 } as const, NINE, 'today'],
-    ['a round while loading', { screen: 'round', index: 0, size: 8 } as const, undefined, 'today'],
+    // M4: nine cards make one round
+    ['round 1 of 1', { screen: 'round', index: 0 } as const, NINE, 'round-0'],
+    ['a round past the last', { screen: 'round', index: 1 } as const, NINE, 'today'],
+    ['a round while loading', { screen: 'round', index: 0 } as const, undefined, 'today'],
   ])('%s → %s', (_, mode, state, name) => {
     expect(screenFor(mode, state).name).toBe(name);
   });

@@ -22,8 +22,8 @@ describe("Today passes this phone's settings to a round", () => {
     expect(source).toContain('const settings = readSettings();');
   });
 
-  // M3 PR 1b: a New words round opens with the intro; review rounds don't.
-  it('intro for New words rounds', () => {
-    expect(round).toContain("intro={running.round.kind === 'new'}");
+  // M4: a round's stages carry the intro (new words, shown first) and each stage's game.
+  it("the round's stages", () => {
+    expect(round).toContain('stages={running.round.stages}');
   });
 });
