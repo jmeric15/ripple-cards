@@ -128,8 +128,9 @@ offers no Keep going.
 
 The same card offers **Practise N weak words** once you've reviewed some words: up to Cards per
 round of the words you find hardest, least stable first (ties: the most missed), words from today
-included. Each is asked as multiple choice, then typed, and a miss is asked once more, in the same
-way, at the end. Nothing is saved: no schedule, log entry or answer, so the ring, the streak,
+included. Each is asked as multiple choice, then a **Next: Typing** card marks the change and
+each is typed. A miss is asked once more, in the same way, at the end of its pass: a
+multiple-choice miss comes back before the typed pass. Nothing is saved: no schedule, log entry or answer, so the ring, the streak,
 Stats and the counts stay as they were, and Round done counts answers rather than cards. The card
 hides only once there's no new word left and no word has been reviewed yet.
 
