@@ -56,7 +56,7 @@ an empty app, which gets today's new cards.
 The checklist is a learning path: the game depends on how well each card is known. Reviews come
 first, new words last, each group split into rounds of up to 8 cards, sizes within one of each
 other (9 cards make 5 + 4), started in any order. A small group makes a small round, even of one
-card. New-word rounds keep at least 4 words for a matching board, so 7 new words make one round of 7. Every card due today stays in the day.
+card. Every card due today stays in the day.
 
 - **Review, multiple choice**: cards whose last gap was under 7 days.
 - **Review, typing**: cards whose gap has grown to 7 days or more, including learnt cards (21 days or
