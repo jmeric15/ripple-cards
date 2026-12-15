@@ -54,11 +54,9 @@ until tomorrow, so a finished checklist stays finished; the one exception is a f
 an empty app, which gets today's new cards.
 
 The checklist is a learning path: the game depends on how well each card is known. Reviews come
-first, new words last, each group split into rounds of up to **Cards per round** (Settings, 5–12,
-default 8), sizes within one of each other (at 8, 9 cards make 5 + 4), started in any order. A small
-group makes a small round, even of one card. New-word rounds keep at least 4 words for a matching
-board, so at a small size one can run up to 7 (6 new words at 5 make one round of 6). The size
-changes only how the day is split: every card due today stays in the day.
+first, new words last, each group split into rounds of up to 8 cards, sizes within one of each
+other (9 cards make 5 + 4), started in any order. A small group makes a small round, even of one
+card. New-word rounds keep at least 4 words for a matching board, so 7 new words make one round of 7. Every card due today stays in the day.
 
 - **Review, multiple choice**: cards whose last gap was under 7 days.
 - **Review, typing**: cards whose gap has grown to 7 days or more, including learnt cards (21 days or
@@ -118,7 +116,7 @@ words learnt today". That "learnt" means met and answered; the Today counts and 
 learnt once its gap reaches 21 days.
 
 **Keep going**: once the day is complete, a card under the rows offers more new words beyond the
-day's cap: **Learn N new words** (up to Cards per round, or as many as are left) opens a round of
+day's cap: **Learn N new words** (up to 8, or as many as are left) opens a round of
 them at once, introduced and played like any New words round. It stays on Today as a **More new
 words** row; leave it with some words answered and its Continue picks it up again, and the card comes back once it's
 finished. The day stays done: the ring, the streak and "Day complete!" don't change, and leaving
@@ -126,8 +124,8 @@ the round doesn't celebrate again. Each word you learn this way comes back for l
 any other, so it adds to the days ahead. A day with nothing due has no checklist to finish, so it
 offers no Keep going.
 
-The same card offers **Practise N weak words** once you've reviewed some words: up to Cards per
-round of the words you find hardest, least stable first (ties: the most missed), words from today
+The same card offers **Practise N weak words** once you've reviewed some words: up to 8 of the
+words you find hardest, least stable first (ties: the most missed), words from today
 included. Each is asked as multiple choice, then a **Next: Typing** card marks the change and
 each is typed. A miss is asked once more, in the same way, at the end of its pass: a
 multiple-choice miss comes back before the typed pass. Nothing is saved: no schedule, log entry
@@ -156,8 +154,7 @@ updated and left unchanged. Cards on this phone that aren't in the file are fold
 ## Settings
 
 **Settings** on Today sets how many new cards join each day's queue (0–50, default 10, with − and
-+), how many cards make a round (**Cards per round**, 5–12, default 8; today's rows regroup at once)
-and whether accents must match in typed answers (an on/off switch, default off). **Sounds** (off
++) and whether accents must match in typed answers (an on/off switch, default off). **Sounds** (off
 by default) plays a short tone with each right or wrong answer and at the end of a round, and a
 sample as it's turned on; every result is still shown on screen. Tones are meant to follow the
 iPhone's silent switch on iOS 17 and later. Each change is saved as it's made. Raising the new-cards

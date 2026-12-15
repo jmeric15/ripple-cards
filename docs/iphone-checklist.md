@@ -201,11 +201,9 @@ mode (Settings → Display & Brightness).
       shows a New words row instead of "Nothing due today".
 - [ ] Milestone 4: on a finished day, raising New cards per day adds a **More new words** row; the
       ring stays full and the streak doesn't change.
-- [ ] Milestone 3: VoiceOver reads "Cards per round, group" with its hint; at 5 and 12 the end
-      button reads dimmed. Back on Today, the rows regroup at once after a Cards per round change
-      (e.g. 12 puts 10 new words in one row), and nothing answered is lost.
-- [ ] At Cards per round 5 with 6 new words, Today shows one New words row of 6 (a matching board
-      needs at least 4).
+- [ ] Milestone 4: Settings shows three rows (New cards per day, Accents must match, Sounds);
+      Cards per round is gone. If you'd set it to something other than 8, Today's rows regroup
+      once at 8 and nothing answered is lost.
 - [ ] VoiceOver reads "Accents must match, switch, off" with its hint; a double-tap turns it on and
       announces it.
 - [ ] The switch knob slides smoothly, and its off state (the knob's edge) is visible in light and
