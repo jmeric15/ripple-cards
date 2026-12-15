@@ -153,9 +153,10 @@ export function withNewCap(day: DayRecord, cards: StoredCard[], newPerDay: numbe
   if (dayComplete(day, cards) && liveCards(queueKeys(day), cards).length > 0) {
     return { ...day, extraRounds: [...(day.extraRounds ?? []), keys] };
   }
-  // A day with nothing to do was ticked for that; the words it takes now are its to do.
   const open = { ...day, newCards: [...day.newCards, ...keys] };
-  delete open.complete;
+  // A day ticked with nothing answered was ticked for having nothing to do: these words are its
+  // to do. One the user finished (its cards since archived) keeps the tick it earned.
+  if (Object.keys(day.answered).length === 0) delete open.complete;
   return open;
 }
 

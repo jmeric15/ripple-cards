@@ -258,4 +258,22 @@ describe('end to end: loadToday, raise, loadToday (request.md:30)', () => {
     ]);
     expect(todayRounds(day, newOnly, 8).map((round) => round.cards.length)).toEqual([2]);
   });
+
+  // Review fix (round 2): a day the user finished keeps its tick when a raise gives it rows
+  // because its cards were archived since.
+  it('a finished day whose cards were archived since takes the words and stays complete', async () => {
+    const archived = DECK.map((c) =>
+      ['r', 'c', 'a'].includes(c.key) ? { ...c, archived: true } : c,
+    );
+    await seed(archived, [DONE]);
+    expect(await addNewToday(3, NOW)).toEqual({ ok: true });
+    const state = await loadToday(NOW, 3);
+    const day = readyDay(state);
+    expect([day.newCards, day.extraRounds, day.complete]).toEqual([
+      ['c', 'a', 'b'],
+      undefined,
+      true,
+    ]);
+    expect(state.status === 'ready' && state.streak).toBe(1);
+  });
 });
