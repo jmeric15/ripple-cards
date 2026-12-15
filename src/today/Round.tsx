@@ -23,10 +23,17 @@ import {
   type Tile,
 } from './matching';
 import { MatchBoardView } from './MatchBoardView';
-import type { Game } from './rounds';
+import { stageName, type Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
 import { checkTyped, type TypedAnswer } from './typing';
-import { answer, pendingReasks, practiceSession, startSession, type Session } from './session';
+import {
+  answer,
+  pendingReasks,
+  practiceStages,
+  stagedSession,
+  type Session,
+  type Stage,
+} from './session';
 import { recordAnswer } from './todayActions';
 
 /**
@@ -97,7 +104,8 @@ const freshStep = (): Step => ({ revealed: false });
 const target = (name: string) => `[data-focus="${name}"]`;
 
 /**
- * What's on stage: the new word being introduced, else the head question (a re-ask is its own) or
+ * What's on stage: the Next card before a stage (`nextStage`, its index), the new word being
+ * introduced, else the head question (a re-ask is its own) or
  * the matching board in play. A pair matched mid-board keeps the key. Undefined once the round is
  * done.
  */
@@ -105,7 +113,9 @@ export function questionKey(
   session: Session,
   match?: { step: MatchStep },
   intro?: StoredCard,
+  nextStage?: number,
 ): string | undefined {
+  if (nextStage !== undefined) return `stage|${nextStage}`;
   if (intro) return `intro|${intro.key}`;
   const head = session.pending[0];
   if (!head) return undefined;
@@ -117,8 +127,8 @@ export function questionKey(
 }
 
 /**
- * Where focus goes in a round, and the key that moves it there when it changes: each new word's
- * front during the intro, each new question's front, its answer once shown, Next once answered, a
+ * Where focus goes in a round, and the key that moves it there when it changes: a Next card's
+ * title, each new word's front during the intro, each new question's front, its answer once shown, Next once answered, a
  * new board, a finished board's button, and Round done.
  */
 export function roundFocus(
@@ -126,10 +136,11 @@ export function roundFocus(
   step: Step,
   match: { step: MatchStep } | undefined,
   intro?: StoredCard,
+  nextStage?: number,
 ): { key: string; selector: string } {
-  const key = questionKey(session, match, intro);
+  const key = questionKey(session, match, intro, nextStage);
   if (!key) return { key: 'done', selector: target('done') };
-  if (intro) return { key, selector: target('question') };
+  if (intro || nextStage !== undefined) return { key, selector: target('question') };
   if (match && match.step.board.length > 0) {
     if (boardDone(match.step)) return { key: `${key}|done`, selector: target('next') };
     return { key, selector: target('board') };
@@ -173,6 +184,8 @@ interface RoundViewProps {
   /** A flip card graded; its tone plays with the answer, once per grade. */
   onGrade: (outcome: Outcome) => void;
   onExit: () => void;
+  /** The Next card shown before a stage; its game waits for Start. */
+  nextStage?: NextStage;
   /** The new word being introduced, with the action that moves on; the game waits until none. */
   intro?: { card: StoredCard; onNext: () => void };
   /** The board in play in a matching round; without one, what's left plays as flip cards. */
@@ -183,6 +196,47 @@ interface RoundViewProps {
     onNext: () => void;
     nextLabel: string;
   };
+}
+
+/** A Next card: which stage comes, what it asks and how many words, and the way into it. */
+interface NextStage {
+  index: number;
+  stage: Stage;
+  words: number;
+  onStart: () => void;
+}
+
+const STAGE_LINES: Record<Game, string> = {
+  choice: 'Pick the answer for each word.',
+  flip: 'Turn each card, then say how well you knew it.',
+  typing: 'Type the answer for each word.',
+  matching: 'Match each word to its answer.',
+};
+
+/** What a stage asks, in one line: new words are met first, then played. */
+const stageLine = ({ game, intro }: Stage) =>
+  intro
+    ? `Meet each new word, then ${game === 'matching' ? 'match them' : 'pick its answer'}.`
+    : STAGE_LINES[game];
+
+/** The card between two stages: "Next: Typing", what it asks, how many words, and Start. */
+function NextStageCard({ stage, words, onStart }: NextStage) {
+  return (
+    <div class="card stage-card">
+      <h3 class="stage-card__title" data-focus="question" tabIndex={-1}>
+        Next: {stageName(stage)}
+      </h3>
+      <p>{stageLine(stage)}</p>
+      <p class="muted">
+        {words} {words === 1 ? 'word' : 'words'}
+      </p>
+      <div class="round-actions">
+        <button type="button" class="btn btn--block" onClick={onStart}>
+          Start
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /** "45 s" or "2 min 5 s": whole seconds, never below zero. */
@@ -256,6 +310,7 @@ export function RoundView({
   onAnswer,
   onGrade,
   onExit,
+  nextStage,
   intro,
   matching,
 }: RoundViewProps) {
@@ -273,12 +328,13 @@ export function RoundView({
   }
   const game = head.game ?? roundGame;
   const question = (() => {
+    if (nextStage) return { kind: 'stage' } as const;
     if (intro) return { kind: 'intro' } as const;
     if (matching) return { kind: 'matching' } as const;
     if (game === 'typing') return { kind: 'typing' } as const;
     if (game === 'matching') return { kind: 'flip' } as const;
-    // A practice item salts the seed, so its options aren't laid out as in today's own round.
-    const seed = head.game
+    // Practice salts the seed, so its options aren't laid out as in today's own round.
+    const seed = practice
       ? `${dayKey}|${head.card.key}|${head.game}`
       : `${dayKey}|${head.card.key}`;
     return questionFor(head.card, pool, seed, head.reask);
@@ -303,7 +359,11 @@ export function RoundView({
         </div>
       )}
       {/* Keyed per question, so each one slides in; a matched pair keeps the board in place. */}
-      <div key={questionKey(session, matching, intro?.card)} class="round-stage question-enter">
+      <div
+        key={questionKey(session, matching, intro?.card, nextStage?.index)}
+        class="round-stage question-enter"
+      >
+        {question.kind === 'stage' && nextStage && <NextStageCard {...nextStage} />}
         {question.kind === 'intro' && intro && (
           <IntroCardView card={intro.card} onNext={intro.onNext} />
         )}
@@ -419,8 +479,11 @@ export function Round({
   /** Misses kept from an earlier visit today, asked again at the end (keys outside the round are ignored). */
   reasks?: string[];
 }) {
+  // Practice asks every word as multiple choice, then typed; any other round is one game.
+  const stages: Stage[] = practice ? practiceStages(live) : [{ game, cards: live, intro }];
+  const stageOf = (item: Session['pending'][number]) => stages[item.stage ?? 0];
   const [session, setSession] = useState(() =>
-    practice ? practiceSession(live) : startSession(live, day.answered, reasks),
+    stagedSession(stages, practice ? {} : day.answered, practice ? [] : reasks),
   );
   // Kept re-asks aren't new answers: Round done counts, and the intro shows, only first answers.
   const [firstPass] = useState(() => session.pending.filter((item) => !item.reask));
@@ -428,19 +491,32 @@ export function Round({
   const [step, setStep] = useState(freshStep);
   // Fixed at the start, so the intro shows the cards the session will ask, nothing answered.
   const [introLeft, setIntroLeft] = useState(() => ({
-    cards: intro ? firstPass.map((item) => item.card) : [],
+    cards: firstPass.filter((item) => stageOf(item).intro).map((item) => item.card),
     shownAt: Date.now(),
   }));
+  // The stage last begun, and when the head last moved to another one: a Next card shows until
+  // its Start, which waits out a double tap on the Next that brought it.
+  const [stageSeen, setStageSeen] = useState(() => session.pending[0]?.stage ?? 0);
+  const [stageShownAt, setStageShownAt] = useState(0);
   const [error, setError] = useState<string>();
+  // The matching stage's cards: its board's pairs and fillers, never an earlier stage's words.
+  const matchCards = stages.find((stage) => stage.game === 'matching')?.cards ?? [];
   // A matching round's board and the cards it put off to the flip-card end.
   const [match, setMatch] = useState(() =>
-    game === 'matching'
+    matchCards.length > 0
       ? {
-          step: { board: nextBoard(session, live, []), matched: [] } as MatchStep,
+          step: { board: nextBoard(session, matchCards, []), matched: [] } as MatchStep,
           deferred: [] as string[],
         }
       : undefined,
   );
+  /** The session after an answer; a head in another stage brings its Next card from now. */
+  const moveOn = (before: Session, next: Session) => {
+    if (next.pending[0] && next.pending[0].stage !== before.pending[0]?.stage) {
+      setStageShownAt(Date.now());
+    }
+    setSession(next);
+  };
   // Practice leaves the day, the schedule and the log as they are.
   const save: typeof recordAnswer = practice ? async () => ({ ok: true, day }) : recordAnswer;
   // Played inside the tap's own handler, before any save, so iOS lets the audio start.
@@ -471,7 +547,7 @@ export function Round({
         }
         const next = applyTapResult(state, result, saved);
         if (next.session.pending.length === 0) play('done');
-        setSession(next.session);
+        moveOn(state.session, next.session);
         setMatch({ step: next.step, deferred: next.deferred });
       }),
     [day.day, sound],
@@ -484,15 +560,21 @@ export function Round({
         play(cue);
         const result = await submitAnswer(current, outcome, day.day, Date.now(), save);
         if (!result.error && result.session.pending.length === 0) play('done');
-        setSession(result.session);
+        moveOn(current, result.session);
         setError(result.error);
         if (!result.error) setStep(freshStep());
       }),
     [day.day, sound],
   );
   const root = useRef<HTMLDivElement>(null);
-  const introCard = introLeft.cards[0];
-  const focus = roundFocus(session, step, match, introCard);
+  const head = session.pending[0];
+  const headStage = head?.stage ?? 0;
+  const nextStage = head && headStage !== stageSeen ? headStage : undefined;
+  const inStage = head && nextStage === undefined;
+  const introCard = inStage && stageOf(head).intro ? introLeft.cards[0] : undefined;
+  const onBoard = inStage && !introCard && (head.game ?? game) === 'matching';
+  const board = onBoard && match && match.step.board.length > 0 ? match : undefined;
+  const focus = roundFocus(session, step, board, introCard, nextStage);
   useFocusOnChange(root, focus.key, focus.selector);
   const view = (
     <RoundView
@@ -521,6 +603,21 @@ export function Round({
       onAnswer={(outcome) => void answerOnce(session, outcome)}
       onGrade={(outcome) => void answerOnce(session, outcome, answerCue(outcome))}
       onExit={() => onExit(pendingReasks(session))}
+      nextStage={
+        nextStage !== undefined
+          ? {
+              index: nextStage,
+              stage: stages[nextStage],
+              words: firstPass.filter((item) => (item.stage ?? 0) === nextStage).length,
+              onStart: () => {
+                const now = Date.now();
+                if (!introReady(stageShownAt, now)) return;
+                setStageSeen(nextStage);
+                setIntroLeft((left) => ({ ...left, shownAt: now }));
+              },
+            }
+          : undefined
+      }
       intro={
         introCard && {
           card: introCard,
@@ -532,19 +629,17 @@ export function Round({
         }
       }
       matching={
-        match && match.step.board.length > 0
-          ? {
-              step: match.step,
-              cards: live,
-              onTap: (tile) => void tapOnce({ session, ...match }, tile, live),
-              nextLabel: hasNextBoard(session, live, match.deferred) ? 'Next board' : 'Continue',
-              onNext: () =>
-                setMatch({
-                  ...match,
-                  step: { board: nextBoard(session, live, match.deferred), matched: [] },
-                }),
-            }
-          : undefined
+        board && {
+          step: board.step,
+          cards: matchCards,
+          onTap: (tile) => void tapOnce({ session, ...board }, tile, matchCards),
+          nextLabel: hasNextBoard(session, matchCards, board.deferred) ? 'Next board' : 'Continue',
+          onNext: () =>
+            setMatch({
+              ...board,
+              step: { board: nextBoard(session, matchCards, board.deferred), matched: [] },
+            }),
+        }
       }
     />
   );

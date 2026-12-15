@@ -152,6 +152,16 @@ const answerOnStage = async (render: () => ComponentChildren, right: boolean) =>
   expect(next, 'Next after answering').toBeDefined();
   next!.props.onClick?.();
   await flush();
+  return pastNextCard(render);
+};
+/** M4 PR 2: taps Start on a Next card between the passes (after its 240 ms guard), if one shows. */
+const pastNextCard = (render: () => ComponentChildren) => {
+  const start = ofClass(render(), 'stage-card').flatMap((card) => buttons(card))[0];
+  if (!start) return render();
+  const later = Date.now() + 1000;
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(later);
+  start.props.onClick?.();
+  clock.mockRestore();
   return render();
 };
 const play = async (render: () => ComponentChildren, answers: boolean[]) => {

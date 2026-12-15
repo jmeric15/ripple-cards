@@ -104,13 +104,13 @@ export function stagedSession(
  * matter, since practice saves nothing.
  */
 export const practiceSession = (live: StoredCard[]): Session =>
-  stagedSession(
-    [
-      { game: 'choice', cards: live },
-      { game: 'typing', cards: live },
-    ],
-    {},
-  );
+  stagedSession(practiceStages(live), {});
+
+/** A practice round's stages: every word as multiple choice, then every word typed. */
+export const practiceStages = (live: StoredCard[]): Stage[] => [
+  { game: 'choice', cards: live },
+  { game: 'typing', cards: live },
+];
 
 /**
  * Answers a pending card: the current one unless `key` names another (matching answers cards in
