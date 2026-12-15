@@ -15,7 +15,8 @@ const section = (doc: string, heading: string) =>
 describe('README Settings paragraph (plan step 4)', () => {
   // request.md:30 "Today it waits until tomorrow" is what changes; plan.md step 4 names the sentence.
   it('no longer says a new daily count waits for the next day', () => {
-    const old = "A new daily count applies when the next day's queue is set; today's stays as it is.";
+    const old =
+      "A new daily count applies when the next day's queue is set; today's stays as it is.";
     expect(readme.includes(old)).toBe(false);
   });
 
@@ -27,7 +28,7 @@ describe('README Settings paragraph (plan step 4)', () => {
   });
 
   // request.md:30 "(lowering it never removes any)"
-  it('says lowering it keeps today\'s new words', () => {
+  it("says lowering it keeps today's new words", () => {
     const settings = readme.slice(readme.indexOf('**Settings**'), readme.indexOf('## Backup'));
     expect(settings).toMatch(/lower\w*[^.]*(keeps|never removes|doesn't remove)/i);
   });
@@ -38,6 +39,8 @@ describe('iPhone checklist Settings section (plan step 4)', () => {
   it('has a check that raising New cards per day adds new words to Today', () => {
     const settings = section(checklist, 'Settings');
     // Flattened, so one check runs from its "- [ ]" to the next "[".
-    expect(settings).toMatch(/- \[ \][^[]*(rais[^[]*New cards per day|New cards per day[^[]*rais)/i);
+    expect(settings).toMatch(
+      /- \[ \][^[]*(rais[^[]*New cards per day|New cards per day[^[]*rais)/i,
+    );
   });
 });
