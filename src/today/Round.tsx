@@ -105,9 +105,8 @@ const target = (name: string) => `[data-focus="${name}"]`;
 
 /**
  * What's on stage: the Next card before a stage (`nextStage`, its index), the new word being
- * introduced, else the head question (a re-ask is its own) or
- * the matching board in play. A pair matched mid-board keeps the key. Undefined once the round is
- * done.
+ * introduced, else the head question (a re-ask is its own) or the matching board in play. A pair
+ * matched mid-board keeps the key. Undefined once the round is done.
  */
 export function questionKey(
   session: Session,
@@ -128,8 +127,8 @@ export function questionKey(
 
 /**
  * Where focus goes in a round, and the key that moves it there when it changes: a Next card's
- * title, each new word's front during the intro, each new question's front, its answer once shown, Next once answered, a
- * new board, a finished board's button, and Round done.
+ * title, each new word's front during the intro, each new question's front, its answer once
+ * shown, Next once answered, a new board, a finished board's button, and Round done.
  */
 export function roundFocus(
   session: Session,
