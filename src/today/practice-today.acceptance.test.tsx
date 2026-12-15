@@ -150,7 +150,7 @@ const PRACTISE_ONLY_LINE =
 const OR_PRACTISE = ' Or practise the words you find hardest; nothing is saved.';
 
 beforeEach(() => {
-  vi.stubGlobal('localStorage', undefined); // default settings: 8 cards per round
+  vi.stubGlobal('localStorage', undefined); // default settings
   vi.stubGlobal('document', {
     visibilityState: 'visible',
     addEventListener() {},
@@ -188,7 +188,7 @@ describe('weakCards (plan step 2, D1)', () => {
     expect(keysOf(weakCards(cards, 8))).toEqual(['a']);
   });
 
-  // D1 "at most Cards per round"
+  // D1 "at most Cards per round" (now KEEP_GOING_SIZE, 8)
   it.each([
     [8, 10, 8],
     [5, 10, 5],
@@ -298,20 +298,19 @@ describe('Keep going card with Practise (plan step 2, D2)', () => {
     );
   });
 
-  // request.md:30–31 "a practice round of the weakest reviewed words"; D1 "at most Cards per
-  // round ... N = its length"; button "Practise 1 weak word" singular (brief)
+  // request.md:30–31 "a practice round of the weakest reviewed words"; D1 "at most 8 (was Cards per
+  // round) ... N = its length"; button "Practise 1 weak word" singular (brief)
   it.each([
-    ['1 reviewed word (singular)', { k0: [3] }, 8, 'Practise 1 weak word'],
-    ['2 reviewed words', REVIEWED, 8, 'Practise 2 weak words'],
-    ['10 reviewed at size 8 (capped)', 'all', 8, 'Practise 8 weak words'],
-    ['10 reviewed at size 5 (capped)', 'all', 5, 'Practise 5 weak words'],
-  ] as const)('counts %s', (_, reviewed, roundSize, want) => {
+    ['1 reviewed word (singular)', { k0: [3] }, 'Practise 1 weak word'],
+    ['2 reviewed words', REVIEWED, 'Practise 2 weak words'],
+    ['10 reviewed (capped at 8)', 'all', 'Practise 8 weak words'],
+  ] as const)('counts %s', (_, reviewed, want) => {
     const schedules =
       reviewed === 'all'
         ? Object.fromEntries(deck(10).map((c, i) => [c.key, [i + 1] as [number]]))
         : (reviewed as Record<string, [number]>);
     const state = today(8, schedules);
-    expect(text(practiseButton(state, { roundSize })).trim()).toBe(want);
+    expect(text(practiseButton(state)).trim()).toBe(want);
   });
 
   // D2 "the Keep going card shows on a complete day when no extra round is open and EITHER ..."

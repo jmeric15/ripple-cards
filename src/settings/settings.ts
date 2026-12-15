@@ -1,6 +1,5 @@
 import type { KeyValueStore } from '../backup/lastBackup';
 import { NEW_PER_DAY_DEFAULT, NEW_PER_DAY_MAX } from '../schedule/queue';
-import { ROUND_SIZE_DEFAULT, ROUND_SIZE_MAX, ROUND_SIZE_MIN } from '../today/rounds';
 
 /** This phone's preferences. Kept out of the backup file: a restore keeps the phone's own. */
 export interface Settings {
@@ -10,15 +9,12 @@ export interface Settings {
   accentsMustMatch: boolean;
   /** When true, short tones play with each answer's result; off by default. */
   sound: boolean;
-  /** Cards per round, ROUND_SIZE_MIN…ROUND_SIZE_MAX. */
-  roundSize: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   newPerDay: NEW_PER_DAY_DEFAULT,
   accentsMustMatch: false,
   sound: false,
-  roundSize: ROUND_SIZE_DEFAULT,
 };
 
 // One JSON object in localStorage rather than an IndexedDB store: a database version can only go
@@ -37,16 +33,14 @@ export function readSettings(store?: KeyValueStore): Settings {
     return DEFAULT_SETTINGS; // unreadable storage or corrupt JSON
   }
   if (typeof stored !== 'object' || stored === null) return DEFAULT_SETTINGS;
-  const { newPerDay, accentsMustMatch, sound, roundSize } = stored as Record<string, unknown>;
+  // A roundSize left from the removed Cards per round setting is dropped here and on the next save.
+  const { newPerDay, accentsMustMatch, sound } = stored as Record<string, unknown>;
   return {
     // buildDailyQueue throws outside this range, so a bad stored value must not reach it.
     newPerDay: isIntIn(newPerDay, 0, NEW_PER_DAY_MAX) ? newPerDay : DEFAULT_SETTINGS.newPerDay,
     accentsMustMatch:
       typeof accentsMustMatch === 'boolean' ? accentsMustMatch : DEFAULT_SETTINGS.accentsMustMatch,
     sound: typeof sound === 'boolean' ? sound : DEFAULT_SETTINGS.sound,
-    roundSize: isIntIn(roundSize, ROUND_SIZE_MIN, ROUND_SIZE_MAX)
-      ? roundSize
-      : DEFAULT_SETTINGS.roundSize,
   };
 }
 

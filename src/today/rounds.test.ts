@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import type { TodayState } from './todayActions';
-import { cutRounds, roundAt, ROUND_SIZE_DEFAULT, todayRounds, type TodayRound } from './rounds';
+import { cutRounds, roundAt, ROUND_SIZE, todayRounds, type TodayRound } from './rounds';
 import { liveCards } from './session';
 
 // Sources: plan.md Step 1 (liveCards, ROUND_MAX, cutRounds and its literal cases, todayRounds,
@@ -42,7 +42,7 @@ describe('cutRounds', () => {
   // 25 → [7,6,6,6]" with "ROUND_MAX = 8" (M3 PR 3: the default round size); 1 → [1] is the smallest non-empty day
   const SIZES = { 0: [], 1: [1], 8: [8], 9: [5, 4], 16: [8, 8], 17: [6, 6, 5], 25: [7, 6, 6, 6] };
   it.each(Object.entries(SIZES))('%s items → sizes %j', (n, sizes) => {
-    expect(ROUND_SIZE_DEFAULT).toBe(8);
+    expect(ROUND_SIZE).toBe(8);
     expect(cutRounds(words(letters(Number(n))), 8).map((r) => r.length)).toEqual(sizes);
   });
 

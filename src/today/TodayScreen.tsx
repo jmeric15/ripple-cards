@@ -34,7 +34,8 @@ import {
   weakCards,
   roundAt,
   roundsComplete,
-  ROUND_SIZE_DEFAULT,
+  KEEP_GOING_SIZE,
+  ROUND_SIZE,
   todayRounds,
   type Game,
   type TodayRound,
@@ -55,13 +56,11 @@ interface TodayViewProps {
   onSettings: () => void;
   /** The new-cards-per-day setting, for the empty-day note. */
   newPerDay?: number;
-  /** Cards per round: the rows are cut at this size, as is the round Start opens. */
-  roundSize?: number;
   /** Called with the index of the Keep going round to start. */
   onStartExtra?: (index: number) => void;
   /** Keep going's "Learn N new words": adds a round of new words and opens it. */
   onLearnMore?: () => void;
-  /** Keep going's practice round, at the round size. */
+  /** Keep going's practice round, over up to KEEP_GOING_SIZE weak words. */
   onPractise?: () => void;
   /** Why the last "Learn N new words" failed, shown in the Keep going card. */
   learnError?: string;
@@ -135,7 +134,7 @@ interface ReadyDayProps extends Omit<TodayViewProps, 'state' | 'onRetry' | 'prev
 
 function ReadyDay(props: ReadyDayProps) {
   const { state, onStart, onImport, onStats, backupDue, onBackup, onSettings, reloading } = props;
-  const { newPerDay = NEW_PER_DAY_DEFAULT, roundSize = ROUND_SIZE_DEFAULT } = props;
+  const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
   const { learnError } = props;
   const active = state.cards.filter((card) => !card.archived).length;
@@ -149,7 +148,6 @@ function ReadyDay(props: ReadyDayProps) {
           active={active}
           streak={state.streak}
           newPerDay={newPerDay}
-          roundSize={roundSize}
           celebrate={props.celebrate === true}
           onStart={onStart}
           onStartExtra={onStartExtra}
@@ -251,7 +249,6 @@ interface TodayBodyProps {
   active: number;
   streak: number;
   newPerDay: number;
-  roundSize: number;
   celebrate: boolean;
   onStart: (index: number) => void;
   onStartExtra: (index: number) => void;
@@ -262,7 +259,7 @@ interface TodayBodyProps {
 
 // Checked in order, so the ring only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
-  const { day, cards, active, streak, newPerDay, roundSize, celebrate, onStart } = props;
+  const { day, cards, active, streak, newPerDay, celebrate, onStart } = props;
   const { onStartExtra, onLearnMore, onPractise, learnError } = props;
   if (cards.length === 0) {
     return (
@@ -275,7 +272,7 @@ function TodayBody(props: TodayBodyProps) {
   if (active === 0) {
     return <Message pose="happy" text="All your cards are archived. Import a file to add more." />;
   }
-  const rounds = day ? todayRounds(day, cards, roundSize) : [];
+  const rounds = day ? todayRounds(day, cards, ROUND_SIZE) : [];
   if (rounds.length === 0) {
     return (
       <>
@@ -291,8 +288,8 @@ function TodayBody(props: TodayBodyProps) {
   const extras = day ? keepGoingRounds(day, cards) : [];
   const learntToday = day ? newWordsAnswered(day) : 0;
   // Offered once the day is done and no extra round is open; the same pick the button adds.
-  const more = complete ? keepGoingPick(day, cards, roundSize) : [];
-  const weak = complete && keepGoingOpen(day, cards) ? weakCards(cards, roundSize).length : 0;
+  const more = complete ? keepGoingPick(day, cards, KEEP_GOING_SIZE) : [];
+  const weak = complete && keepGoingOpen(day, cards) ? weakCards(cards, KEEP_GOING_SIZE).length : 0;
   return (
     <>
       {complete && <h2 class="today-complete">Day complete!</h2>}
@@ -528,13 +525,11 @@ type Mode =
   | { screen: 'stats' }
   | { screen: 'backup' }
   | { screen: 'settings' }
-  // `size`: the round size the rows were cut at when Start was tapped, so a change elsewhere (another
-  // tab's Settings) can't regroup a running round.
-  | { screen: 'round'; index: number; size: number }
+  | { screen: 'round'; index: number }
   // A Keep going round, by its place among the extra rounds (their own index space).
   | { screen: 'extra'; index: number }
-  // Keep going's practice, over the weakest words at the round size tapped.
-  | { screen: 'practice'; size: number };
+  // Keep going's practice, over the weakest words.
+  | { screen: 'practice' };
 
 /**
  * What to show for `mode`. A round that no longer exists (a reload landed in the same render as
@@ -550,12 +545,12 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   if (mode.screen === 'round' || mode.screen === 'extra') {
     const running =
       mode.screen === 'round'
-        ? roundAt(state, mode.index, mode.size)
+        ? roundAt(state, mode.index, ROUND_SIZE)
         : extraRoundAt(state, mode.index);
     if (running) return { name: `${mode.screen}-${mode.index}`, running } as const;
   }
   if (mode.screen === 'practice') {
-    const practice = practiceAt(state, mode.size);
+    const practice = practiceAt(state, KEEP_GOING_SIZE);
     if (practice) return { name: 'practice', practice } as const;
   }
   const celebrate =
@@ -640,9 +635,9 @@ export function TodayScreen() {
   }, [focusHeading]);
   // Adds Keep going's round, then opens it. Applied to the state and mode current when the write
   // lands, not this render's, so a screen opened meanwhile (Stats) is kept.
-  const learnMore = async (day: DayRecord, size: number) => {
+  const learnMore = async (day: DayRecord) => {
     setLearnError(undefined);
-    const result = await addExtraRound(day.day, size, Date.now());
+    const result = await addExtraRound(day.day, Date.now());
     if (!result.ok) return setLearnError(result.message);
     const index = openExtraRound(result.day, state?.status === 'ready' ? state.cards : []);
     setState((current) => withDay(current, result.day));
@@ -705,19 +700,16 @@ export function TodayScreen() {
       />
     );
   } else {
-    // One read for the rows and for Start, so the round opened is the row tapped.
-    const roundSize = readSettings().roundSize;
     const day = state?.status === 'ready' ? state.day : undefined;
     screen = (
       <TodayView
         state={state}
         celebrate={celebrate}
         newPerDay={readSettings().newPerDay}
-        roundSize={roundSize}
-        onStart={(index) => setMode({ screen: 'round', index, size: roundSize })}
+        onStart={(index) => setMode({ screen: 'round', index })}
         onStartExtra={(index) => setMode({ screen: 'extra', index })}
-        onLearnMore={() => day && void learnMore(day, roundSize)}
-        onPractise={() => setMode({ screen: 'practice', size: roundSize })}
+        onLearnMore={() => day && void learnMore(day)}
+        onPractise={() => setMode({ screen: 'practice' })}
         learnError={learnError}
         onImport={() => setMode({ screen: 'import' })}
         onStats={() => setMode({ screen: 'stats' })}

@@ -12,7 +12,7 @@ import {
   type DayRecord,
   type StoredCard,
 } from '../storage/db';
-import { keepGoingPick, ROUND_SIZE_MAX, ROUND_SIZE_MIN, withNewCap } from './rounds';
+import { KEEP_GOING_SIZE, keepGoingPick, withNewCap } from './rounds';
 import { dayComplete, idleGapDays, readStreak } from './streak';
 
 export type TodayState =
@@ -104,26 +104,19 @@ export async function recordAnswer(
 }
 
 /**
- * Keep going: adds an extra round of up to `size` new words (nextExtraKeys) to today's record, or
+ * Keep going: adds an extra round of up to KEEP_GOING_SIZE new words (nextExtraKeys) to today's record, or
  * leaves it as it is while an extra round is still open (a double tap or a second tab can't stack
  * a second one) or when no new word is left. Refuses a day that isn't today (a tab left open past
- * midnight), a day with no record, and a size outside the setting's range. Never throws.
+ * midnight) and a day with no record. Never throws.
  */
-export async function addExtraRound(
-  dayKey: string,
-  size: number,
-  now: number,
-): Promise<AnswerResult> {
+export async function addExtraRound(dayKey: string, now: number): Promise<AnswerResult> {
   try {
-    if (!Number.isInteger(size) || size < ROUND_SIZE_MIN || size > ROUND_SIZE_MAX) {
-      throw new RangeError(`size must be ${ROUND_SIZE_MIN}–${ROUND_SIZE_MAX}, got ${size}`);
-    }
     if (dayKey !== localDayKey(now)) throw new Error(`${dayKey} is no longer today`);
     const tx = writeTransaction(await getDb(), ['cards', 'days']);
     const days = tx.objectStore('days');
     const [day, cards] = await Promise.all([days.get(dayKey), tx.objectStore('cards').getAll()]);
     if (!day) throw new Error(`there's no record for ${dayKey}`);
-    const keys = keepGoingPick(day, cards, size);
+    const keys = keepGoingPick(day, cards, KEEP_GOING_SIZE);
     if (keys.length === 0) {
       await commitWrites(tx, []);
       return { ok: true, day };
