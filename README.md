@@ -58,8 +58,8 @@ are shared over up to three mixed rounds of about 5 cards or more (under 10 card
 15 or more make three), started in any order. Inside a round each game is a stage: multiple
 choice, then typing, then new words, and a **Next: Typing** or **Next: New words** card marks each
 change. New words go to the last rounds in groups of at least 4, enough for a matching board, so
-10 new words make 5 + 5 in the last two rounds; the reviews then even out the rounds' sizes. Every card
-due today stays in the day.
+10 new words make 5 + 5 in the last two rounds; the reviews then even out the rounds' sizes.
+Every card due today stays in the day.
 
 - **Review, multiple choice**: cards whose last gap was under 7 days.
 - **Review, typing**: cards whose gap has grown to 7 days or more, including learnt cards (21 days or
