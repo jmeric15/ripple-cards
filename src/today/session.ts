@@ -20,10 +20,18 @@ export function todayProgress(day: DayRecord, live: StoredCard[]) {
   return { done, total, complete: done === total };
 }
 
+/** One game of a round, over its cards; `intro`: new words, each shown with its answer first. */
+export interface Stage {
+  game: Game;
+  cards: StoredCard[];
+  intro?: boolean;
+}
+
 /** The cards still to ask in a session; `reask` marks a missed card asked again at the end. */
 export interface Session {
-  /** `game` overrides the round's game for that question (a practice round's two passes). */
-  pending: { card: StoredCard; reask: boolean; game?: Game }[];
+  /** `game` overrides the round's game for that question, and `stage` is its index among the
+   * round's stages; both are absent in a one-stage round. */
+  pending: { card: StoredCard; reask: boolean; game?: Game; stage?: number }[];
   /** Cards answered wrong the first time this session, for the round's summary. */
   missed: number;
 }
@@ -74,18 +82,41 @@ export function keepReasks(
 }
 
 /**
+ * A session over a round's stages in order, each as startSession gives it (its kept re-asks at its
+ * own end), every item tagged with its stage's game and index. One stage is startSession as it is.
+ */
+export function stagedSession(
+  stages: Stage[],
+  answered: DayRecord['answered'],
+  reasks: string[] = [],
+): Session {
+  if (stages.length === 1) return startSession(stages[0].cards, answered, reasks);
+  return {
+    pending: stages.flatMap(({ game, cards }, stage) =>
+      startSession(cards, answered, reasks).pending.map((item) => ({ ...item, game, stage })),
+    ),
+    missed: 0,
+  };
+}
+
+/**
  * A practice round: every card as multiple choice, then every card typed. Today's answers don't
  * matter, since practice saves nothing.
  */
-export function practiceSession(live: StoredCard[]): Session {
-  const pass = (game: Game) => live.map((card) => ({ card, reask: false, game }));
-  return { pending: [...pass('choice'), ...pass('typing')], missed: 0 };
-}
+export const practiceSession = (live: StoredCard[]): Session =>
+  stagedSession(practiceStages(live), {});
+
+/** A practice round's stages: every word as multiple choice, then every word typed. */
+export const practiceStages = (live: StoredCard[]): Stage[] => [
+  { game: 'choice', cards: live },
+  { game: 'typing', cards: live },
+];
 
 /**
  * Answers a pending card: the current one unless `key` names another (matching answers cards in
  * the order they're tapped). `record` says whether the answer feeds the scheduler: a re-ask
- * doesn't, so a card is rated once a day. A first-pass miss is asked once more at the end.
+ * doesn't, so a card is rated once a day. A first-pass miss is asked once more at the end of its
+ * stage.
  */
 export function answer(
   session: Session,
@@ -98,10 +129,13 @@ export function answer(
   const rest = session.pending.filter((_, i) => i !== at);
   const firstMiss = !item.reask && outcome === 'wrong';
   const again = firstMiss ? [{ ...item, reask: true }] : [];
+  // Asked again at the end of its own stage, so the stages stay in one piece.
+  const later = rest.findIndex((other) => (other.stage ?? 0) > (item.stage ?? 0));
+  const end = later < 0 ? rest.length : later;
   return {
     session: {
       ...session,
-      pending: [...rest, ...again],
+      pending: [...rest.slice(0, end), ...again, ...rest.slice(end)],
       missed: session.missed + (firstMiss ? 1 : 0),
     },
     record: !item.reask,

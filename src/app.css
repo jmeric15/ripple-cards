@@ -385,6 +385,17 @@ main {
   border-top: 1px solid var(--color-divider);
 }
 
+/* Between two stages of a round: what comes next, large, and what it asks. */
+.stage-card {
+  text-align: center;
+}
+
+.stage-card__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flip__inner {
     transition: none;

@@ -22,6 +22,8 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
 import { keepReasks, type KeptReasks } from './session';
 import {
+  GAME_NAMES,
+  KIND_NAMES,
   extraRoundAt,
   keepGoingRounds,
   keepGoingOpen,
@@ -235,15 +237,6 @@ function DeckProgress({ cards }: { cards: StoredCard[] }) {
     </div>
   );
 }
-
-const GAME_NAMES: Record<Game, string> = {
-  choice: 'Multiple choice',
-  flip: 'Flip cards',
-  typing: 'Typing',
-  matching: 'Matching pairs',
-};
-
-const KIND_NAMES = { review: 'Review', new: 'New words', extra: 'More new words' } as const;
 
 const GAME_ICONS: Record<Game, IconName> = {
   choice: 'list-checks',

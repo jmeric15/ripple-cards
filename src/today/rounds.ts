@@ -2,7 +2,7 @@ import { backlogged, byKey, newInImportOrder } from '../schedule/queue';
 import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { backPool, gameFor } from './choice';
 import { MATCH_MIN } from './matching';
-import { liveCards, todayProgress } from './session';
+import { liveCards, todayProgress, type Stage } from './session';
 import { dayComplete } from './streak';
 import type { TodayState } from './todayActions';
 
@@ -37,6 +37,21 @@ export const newRoundCount = (n: number, size: number) =>
   Math.max(1, Math.min(Math.ceil(n / size), Math.floor(n / MATCH_MIN)));
 
 export type Game = 'choice' | 'flip' | 'typing' | 'matching';
+
+/** Each game's name, as rows and the round's Next cards show it. */
+export const GAME_NAMES: Record<Game, string> = {
+  choice: 'Multiple choice',
+  flip: 'Flip cards',
+  typing: 'Typing',
+  matching: 'Matching pairs',
+};
+
+/** Each kind of row's name: today's reviews and new words, and Keep going's new words. */
+export const KIND_NAMES = { review: 'Review', new: 'New words', extra: 'More new words' } as const;
+
+/** A stage's name: its game's, or New words for new words shown before their game. */
+export const stageName = (stage: Stage): string =>
+  stage.intro ? KIND_NAMES.new : GAME_NAMES[stage.game];
 
 /** Whether a round reviews known cards or brings in new ones. */
 export type RoundKind = 'review' | 'new';
