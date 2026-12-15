@@ -158,8 +158,11 @@ updated and left unchanged. Cards on this phone that aren't in the file are fold
 and whether accents must match in typed answers (an on/off switch, default off). **Sounds** (off
 by default) plays a short tone with each right or wrong answer and at the end of a round, and a
 sample as it's turned on; every result is still shown on screen. Tones are meant to follow the
-iPhone's silent switch on iOS 17 and later. Each change is saved as it's made. A new daily count applies
-when the next day's queue is set; today's stays as it is. Settings are kept on this phone only: a
+iPhone's silent switch on iOS 17 and later. Each change is saved as it's made. Raising the new-cards count adds
+the extra new words to today straight away, up to the new count (Keep going's words count
+towards it): they join today's New words rows, which regroup, or come as a **More new words** row
+once the day is done, so the day stays ticked. Lowering it keeps today's new words; the lower
+count applies from the next day. Cards imported later in the day still wait for the next day. Settings are kept on this phone only: a
 backup doesn't include them, and a restore keeps the phone's own.
 
 ## Backup
