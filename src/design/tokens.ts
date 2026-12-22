@@ -6,6 +6,7 @@ const CORAL = '#f0563f';
 const TEAL = '#0e9488';
 const GOLD = '#ffc233';
 const WHITE = '#ffffff';
+const SLATE = '#5f6678';
 // Game badges on Today: one colour per game, the same in both themes (white icons, 3:1 or more).
 const GAMES = {
   gameChoice: '#2f80ed',
@@ -19,6 +20,16 @@ const LEVELS = {
   levelRecognise: GAMES.gameChoice,
   levelBuild: GAMES.gameTyping,
   levelRecall: TEAL,
+} as const;
+// Today's tiles: one colour per tile, the same in both themes, each holding a white icon (3:1 or more).
+const TILES = {
+  onTile: WHITE,
+  tileAdd: CORAL,
+  tileWords: GAMES.gameChoice,
+  tileStats: GAMES.gameTyping,
+  tileBackup: TEAL,
+  tileImport: '#d97a00',
+  tileSettings: SLATE,
 } as const;
 // Gold deep enough for 3:1 on white: Pip's sparkles and the light Master level.
 const SPARKLE_LIGHT = '#b07d00';
@@ -44,9 +55,9 @@ export const palette = {
     background: WHITE,
     surface: WHITE,
     text: INK,
-    textMuted: '#5f6678',
+    textMuted: SLATE,
     // Today's round-number badge: neutral, white numbers 4.5:1, the badge 3:1 on the surface.
-    roundBadge: '#5f6678',
+    roundBadge: SLATE,
     primary: CORAL,
     onPrimary: WHITE,
     secondary: TEAL,
@@ -83,6 +94,7 @@ export const palette = {
     ...PIP,
     ...GAMES,
     ...LEVELS,
+    ...TILES,
     levelMaster: SPARKLE_LIGHT,
   },
   // Designed, not inverted: a lighter surface and a divider edge show depth; shadows are black,
@@ -121,6 +133,7 @@ export const palette = {
     ...PIP,
     ...GAMES,
     ...LEVELS,
+    ...TILES,
     levelMaster: GOLD,
   },
 } as const;

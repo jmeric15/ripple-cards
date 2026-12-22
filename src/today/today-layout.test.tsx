@@ -58,27 +58,16 @@ describe('secondary tiles (plan.md Step 3)', () => {
 
 describe('tile grid CSS (plan.md Step 3)', () => {
   const rules = parse(stylesheets());
-  it('.today-nav is a two-column grid', () => {
+  // 6.6b: three to a row (flex-wrap), the short last row centred; home-tiles.acceptance pins it.
+  it('.today-nav wraps its tiles', () => {
     const d = new Map(decls(rules, (s) => s === '.today-nav'));
-    expect(d.get('display')).toBe('grid');
-    expect(d.get('grid-template-columns')).toMatch(/^(1fr 1fr|repeat\(2,\s*[^)]*\))$/);
+    expect(d.get('display')).toBe('flex');
+    expect(d.get('flex-wrap')).toBe('wrap');
   });
 
-  it('an odd last tile spans both columns', () => {
-    const odd = (s: string) =>
-      s.startsWith('.today-nav') &&
-      /:last-child:nth-child\(odd\)|:nth-child\(odd\):last-child/.test(s);
-    const span = decls(rules, odd).find(([p]) => p === 'grid-column');
-    expect(span?.[1]).toMatch(/^(1\s*\/\s*-1|span 2|1\s*\/\s*span 2)$/);
-  });
-
-  it('.btn--tile stacks icon above label and keeps the 20px/800 label', () => {
-    const d = decls(rules, (s) => s === '.btn--tile');
-    expect(d.length).toBeGreaterThan(0);
-    expect(new Map(d).get('flex-direction')).toBe('column');
-    for (const [p, v] of d) {
-      if (p === 'font-size') expect(v).toMatch(/^(20px|1\.25rem|var\(--text-[\w-]+\))$/);
-      if (p === 'font-weight') expect(v).toBe('800');
-    }
+  // 6.6b: the label is ink on the surface now, so the 20px/800 white-on-colour rule no longer
+  // applies; the --text-sm/700 label is pinned in home-tiles.acceptance.
+  it('.btn--tile stacks icon above label', () => {
+    expect(new Map(decls(rules, (s) => s === '.btn--tile')).get('flex-direction')).toBe('column');
   });
 });

@@ -193,43 +193,22 @@ function ReadyDay(props: ReadyDayProps) {
         )}
         {active > 0 && <DeckProgress cards={state.cards} day={state.day} />}
         <div class="today-nav">
-          <button type="button" class="btn btn--secondary btn--tile" onClick={onAddWord}>
-            <Icon name="plus" />
-            Add a word
-          </button>
+          <Tile icon="plus" colour="add" label="Add a word" onClick={onAddWord} />
           {/* Also with every card archived: the list is the only way to bring them back. */}
           {state.cards.length > 0 && (
-            <button type="button" class="btn btn--secondary btn--tile" onClick={onWords}>
-              <Icon name="cards" />
-              Word list
-            </button>
+            <Tile icon="cards" colour="words" label="Word list" onClick={onWords} />
           )}
           {active > 0 && (
             <>
-              <button type="button" class="btn btn--secondary btn--tile" onClick={onStats}>
-                <Icon name="chart-bar" />
-                Stats
-              </button>
-              <button type="button" class="btn btn--secondary btn--tile" onClick={onBackup}>
-                <Icon name="floppy-disk" />
-                Backup
-              </button>
+              <Tile icon="chart-bar" colour="stats" label="Stats" onClick={onStats} />
+              <Tile icon="floppy-disk" colour="backup" label="Backup" onClick={onBackup} />
             </>
           )}
           {active === 0 && (
-            <button type="button" class="btn btn--secondary btn--tile" onClick={onBackup}>
-              <Icon name="floppy-disk" />
-              Restore a backup
-            </button>
+            <Tile icon="floppy-disk" colour="backup" label="Restore a backup" onClick={onBackup} />
           )}
-          <button type="button" class="btn btn--secondary btn--tile" onClick={onImport}>
-            <Icon name="upload-simple" />
-            Import cards
-          </button>
-          <button type="button" class="btn btn--ghost btn--tile" onClick={onSettings}>
-            <Icon name="gear-six" />
-            Settings
-          </button>
+          <Tile icon="upload-simple" colour="import" label="Import cards" onClick={onImport} />
+          <Tile icon="gear-six" colour="settings" label="Settings" onClick={onSettings} />
         </div>
       </section>
     </div>
@@ -587,6 +566,25 @@ function Streak({ days, ticks = false }: { days: number; ticks?: boolean }) {
       <span aria-hidden="true">🔥</span>{' '}
       {ticks ? <span class="today-streak__count motion-pop">{days}</span> : days}-day streak
     </p>
+  );
+}
+
+/** The tile colours, each a `tile*` token in both themes (tokens.ts). */
+type TileColour = 'add' | 'words' | 'stats' | 'backup' | 'import' | 'settings';
+
+/** A Today tile: its icon white on a square of its own colour, the label under it. */
+function Tile(props: { icon: IconName; colour: TileColour; label: string; onClick: () => void }) {
+  return (
+    <button type="button" class="btn btn--tile" onClick={props.onClick}>
+      <span
+        class="today-tile__icon"
+        style={{ '--tile-colour': `var(--color-tile-${props.colour})` }}
+        aria-hidden="true"
+      >
+        <Icon name={props.icon} />
+      </span>
+      {props.label}
+    </button>
   );
 }
 

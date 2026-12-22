@@ -130,7 +130,7 @@ describe('Today', () => {
         />,
       );
       const restore = new RegExp(
-        String.raw`<button\b[^>]*class="[^"]*\bbtn--secondary\b[^"]*"[^>]*>\s*${OPTIONAL_ICON}\s*Restore a backup\s*</button>`,
+        String.raw`<button\b[^>]*class="[^"]*\bbtn--tile\b[^"]*"[^>]*>\s*${OPTIONAL_ICON}\s*Restore a backup\s*</button>`,
         'g',
       );
       expect(page.match(restore)?.length ?? 0).toBe(count);

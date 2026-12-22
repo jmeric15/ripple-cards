@@ -1,7 +1,6 @@
-import type { VNode } from 'preact';
 import { describe, expect, it, vi } from 'vitest';
 import type { StoredCard } from '../storage/db';
-import { buttons, byClass, classes, text, type ButtonNode } from './testVnodes';
+import { buttons, iconOf, byClass, classes, text } from './testVnodes';
 import type { TodayState } from './todayActions';
 import { screenFor, TodayView } from './TodayScreen';
 
@@ -22,11 +21,6 @@ const props = (state: TodayState, over: Partial<Props> = {}): Props => ({
 });
 const ONE = { key: 'a', front: 'a', back: 'b', tags: [], archived: false, createdAt: 1 };
 const navButtons = (state: TodayState) => buttons(byClass(TodayView(props(state)), 'today-nav'));
-const iconOf = (button: ButtonNode) =>
-  [button.props.children]
-    .flat(Infinity as 1)
-    .find((c): c is VNode<{ name: string }> => typeof c === 'object' && c !== null && 'props' in c)
-    ?.props.name;
 
 describe('Add a word on Today', () => {
   // plan.md:53 "a tile with the `plus` icon, first in `.today-nav`, shown with and without cards"
@@ -37,7 +31,7 @@ describe('Add a word on Today', () => {
     const [first] = navButtons(state);
     expect(text(first).trim()).toBe('Add a word');
     expect(classes(first as never)).toContain('btn--tile');
-    expect(iconOf(first)).toBe('plus');
+    expect(iconOf(first.props.children)).toBe('plus');
   });
 
   // request.md:239 (Gate 1, answer 1) "The Add tile calls `onAddWord`"

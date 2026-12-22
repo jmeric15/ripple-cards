@@ -4,7 +4,9 @@
 
 /** An optional decorative <Icon> before a button's label, so a regex on the label still finds the
  * button (the icon is aria-hidden; the label stays its accessible name). */
-export const OPTIONAL_ICON = String.raw`(?:<svg\b[^>]*aria-hidden="true"[^>]*>.*?</svg>)?`;
+// A Today tile wraps its icon in an aria-hidden colour square (span); other buttons hold it bare.
+const ICON_SVG = String.raw`<svg\b[^>]*aria-hidden="true"[^>]*>.*?</svg>`;
+export const OPTIONAL_ICON = String.raw`(?:<span\b[^>]*aria-hidden="true"[^>]*>${ICON_SVG}</span>|${ICON_SVG})?`;
 
 export type Rule = { selectors: string[]; body: string };
 
