@@ -67,7 +67,7 @@ describe('Settings.sound (plan step 2)', () => {
   // plan step 2: settings saved before this PR have no `sound`, and read as off
   it('reads settings saved before this PR as off, keeping their other fields', () => {
     const old = readSettings(fakeStore('{"newPerDay":3,"accentsMustMatch":true}'));
-    expect(old).toEqual({ newPerDay: 3, accentsMustMatch: true, sound: false });
+    expect(old).toEqual({ newPerDay: 3, accentsMustMatch: true, sound: false, welcomed: false });
   });
 
   // plan step 2: "anything else (… wrong type) → false"
@@ -77,7 +77,7 @@ describe('Settings.sound (plan step 2)', () => {
 
   it.each([true, false])('reads back a saved sound of %s', (sound) => {
     const store = fakeStore();
-    const settings: Settings = { newPerDay: 7, accentsMustMatch: false, sound };
+    const settings: Settings = { newPerDay: 7, accentsMustMatch: false, sound, welcomed: false };
     saveSettings(settings, store);
     expect(readSettings(store)).toEqual(settings);
     expect(JSON.parse(store.map.get(KEY) ?? '')).toEqual(settings);
@@ -123,7 +123,7 @@ describe('the Sounds row (plan step 2)', () => {
 
   // plan step 2: the switch is "bound to settings.sound"; onChange sets only `sound`
   it.each([false, true])('a tap from %s flips only sound', (sound) => {
-    const settings: Settings = { newPerDay: 12, accentsMustMatch: true, sound };
+    const settings: Settings = { newPerDay: 12, accentsMustMatch: true, sound, welcomed: false };
     const { tree, onChange } = view(settings);
     const sw = buttons(tree).find((b) => attr(b, 'aria-labelledby') === 'sound-label')!;
     sw.props.onClick?.();
@@ -132,7 +132,7 @@ describe('the Sounds row (plan step 2)', () => {
 
   // The other switch still changes only its own field.
   it('the accents switch leaves sound alone', () => {
-    const settings: Settings = { ...DEFAULT_SETTINGS, sound: true };
+    const settings: Settings = { ...DEFAULT_SETTINGS, sound: true, welcomed: false };
     const { tree, onChange } = view(settings);
     buttons(tree)
       .find((b) => attr(b, 'aria-labelledby') === 'accents-label')
@@ -172,16 +172,16 @@ describe("SettingsScreen's sample tone (plan step 2)", () => {
   it("plays 'right' once when Sounds is turned on, and saves it", () => {
     const { settings, onChange, store } = screen();
     expect(settings.sound).toBe(false);
-    onChange({ ...settings, sound: true });
+    onChange({ ...settings, sound: true, welcomed: false });
     expect(played).toEqual(hz('right'));
     expect(JSON.parse(store.map.get(KEY) ?? '{}').sound).toBe(true);
   });
 
   // plan step 2: "nothing for on→off"
   it('plays nothing when Sounds is turned off', () => {
-    const { settings, onChange } = screen({ sound: true });
+    const { settings, onChange } = screen({ sound: true, welcomed: false });
     expect(settings.sound).toBe(true);
-    onChange({ ...settings, sound: false });
+    onChange({ ...settings, sound: false, welcomed: false });
     expect(played).toEqual([]);
   });
 

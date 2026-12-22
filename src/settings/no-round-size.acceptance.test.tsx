@@ -18,14 +18,15 @@ const fakeStore = (stored?: object) => {
   };
 };
 const OLD = { newPerDay: 7, accentsMustMatch: true, sound: true, roundSize: 12 };
-const KEPT = { newPerDay: 7, accentsMustMatch: true, sound: true };
+const KEPT = { newPerDay: 7, accentsMustMatch: true, sound: true, welcomed: false };
 
 describe('Settings without roundSize (plan step 2)', () => {
-  it('DEFAULT_SETTINGS holds exactly newPerDay, accentsMustMatch and sound', () => {
+  it('DEFAULT_SETTINGS holds exactly newPerDay, accentsMustMatch, sound and welcomed', () => {
     expect(Object.keys(DEFAULT_SETTINGS).sort()).toEqual([
       'accentsMustMatch',
       'newPerDay',
       'sound',
+      'welcomed',
     ]);
   });
 
