@@ -183,6 +183,8 @@ interface RoundViewProps {
   onPick: (index: number, right: boolean) => void;
   onSubmit: (text: string) => void;
   onAnswer: (outcome: Outcome) => void;
+  /** Edit word in the answer panel, with the outcome its Next would record. */
+  onEdit?: (outcome: Outcome) => void;
   /** A flip card graded; its tone plays with the answer, once per grade. */
   onGrade: (outcome: Outcome) => void;
   onExit: () => void;
@@ -310,6 +312,7 @@ export function RoundView({
   onPick,
   onSubmit,
   onAnswer,
+  onEdit,
   onGrade,
   onExit,
   nextStage,
@@ -343,6 +346,13 @@ export function RoundView({
   })();
   const cardOf = (key: string) => matching?.cards.find((card) => card.key === key);
   const { pick, typed } = step;
+  // What Next records for an answered typing or choice question; Edit word fixes that same outcome.
+  let answered: Outcome | undefined;
+  if (question.kind === 'typing') answered = typed?.result;
+  else if (question.kind === 'choice' && pick) {
+    answered = choiceOutcome(pick.index === question.answer);
+  }
+  const onAnswered = (then: (outcome: Outcome) => void) => () => answered && then(answered);
   return (
     <section class="round">
       <RoundHead session={session} total={total} game={game} onExit={onExit} />
@@ -391,7 +401,8 @@ export function RoundView({
             card={head.card}
             typed={typed}
             onSubmit={onSubmit}
-            onNext={() => typed && onAnswer(typed.result)}
+            onNext={onAnswered(onAnswer)}
+            onEdit={onEdit && onAnswered(onEdit)}
           />
         )}
         {question.kind === 'choice' && (
@@ -401,7 +412,8 @@ export function RoundView({
             answer={question.answer}
             picked={pick?.index}
             onPick={(index) => onPick(index, index === question.answer)}
-            onNext={() => pick && onAnswer(choiceOutcome(pick.index === question.answer))}
+            onNext={onAnswered(onAnswer)}
+            onEdit={onEdit && onAnswered(onEdit)}
           />
         )}
         {question.kind === 'flip' && (

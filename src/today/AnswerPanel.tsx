@@ -17,6 +17,8 @@ interface AnswerPanelProps {
   /** None yet means the question is still open. */
   result?: AnswerResult;
   onNext: () => void;
+  /** Opens the card form for this card; given, an Edit word button sits under Next. */
+  onEdit?: () => void;
   /** What else to show with the result: the example, notes, what was typed. */
   children?: ComponentChildren;
 }
@@ -25,7 +27,7 @@ interface AnswerPanelProps {
  * The result of an answer, tinted right or wrong and pinned to the bottom of the round, with
  * Next. Always rendered, so iOS announces the status line when it fills in.
  */
-export function AnswerPanel({ result, onNext, children }: AnswerPanelProps) {
+export function AnswerPanel({ result, onNext, onEdit, children }: AnswerPanelProps) {
   const tone = result?.tone;
   return (
     // The shared enter animation, so Reduce Motion turns it off too.
@@ -58,6 +60,11 @@ export function AnswerPanel({ result, onNext, children }: AnswerPanelProps) {
           >
             Next
           </button>
+          {onEdit && (
+            <button type="button" class="btn btn--ghost btn--block" onClick={onEdit}>
+              Edit word
+            </button>
+          )}
         </div>
       )}
     </div>

@@ -10,6 +10,7 @@ interface TypeCardViewProps {
   typed?: TypedAnswer;
   onSubmit: (text: string) => void;
   onNext: () => void;
+  onEdit?: () => void;
 }
 
 /**
@@ -31,7 +32,7 @@ const STATUS = {
 };
 
 /** A type-the-answer card: the front and a text box, then the result panel with Next. */
-export function TypeCardView({ card, typed, onSubmit, onNext }: TypeCardViewProps) {
+export function TypeCardView({ card, typed, onSubmit, onNext, onEdit }: TypeCardViewProps) {
   return (
     <>
       <div class="card flip-card">
@@ -68,6 +69,7 @@ export function TypeCardView({ card, typed, onSubmit, onNext }: TypeCardViewProp
           }
         }
         onNext={onNext}
+        onEdit={onEdit}
       >
         {typed && typed.result !== 'right' && <p class="muted">You typed: {typed.text}</p>}
         {card.example && <p>{card.example}</p>}
