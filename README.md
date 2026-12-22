@@ -99,6 +99,14 @@ count over each level's name. A word's level comes from the gap its last answer 
 count in Stats). Build words play as Recognise words do, for now. Master stays at 0 for your first
 three weeks.
 
+Under the levels, one line tracks your journey in steps. A word earns one step for each level it
+reaches above Meet, each level once and only by a right answer (a wrong one never takes a step back),
+and archived words still count. The steps lead past named stops: Drop (20 steps), Puddle (60), Stream
+(120), Brook (200), Pond (300), Lake (420), River (560), Bay (720), Sea (880) and Ocean (1,050), then
+Ocean 2, Ocean 3 and on, every 150 steps. At 10 new words a day the first stop comes on about day 3
+and the next every few days. The line reads like **Stream reached · 21 steps to Brook · +14 today**;
+"+N today" counts the steps gained since the day began, and shows once there are some.
+
 - **Multiple choice** (when the deck has at least 4 different backs): pick the back from 4 options,
   the other 3 taken from other cards. A right pick counts as known but hard (spotting an answer is
   easier than recalling it, so the card comes back sooner than after a typed answer), and a wrong
