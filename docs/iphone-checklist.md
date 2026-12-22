@@ -55,11 +55,11 @@ mode (Settings → Display & Brightness).
 - [ ] The first open after updating to milestone 3 may regroup today's rows once; they don't change
       again that day.
 - [ ] Pip shows happy on a normal day and sleepy when nothing is due.
-- [ ] Under the rows, the deck bar (green learnt, blue in progress, grey to learn) and the line
-      "N learnt · N in progress · N to learn" look right in light and dark; the numbers add up to
-      your active cards.
-- [ ] VoiceOver reads the line as one phrase ("10 learnt · 18 in progress · 14 to learn") and skips
-      the bar.
+- [ ] Under the rows, the **Your words** card (a grey Meet, blue Recognise, purple Build, teal
+      Recall and gold Master bar, then a count over each level's name) looks right in light and
+      dark; no name is cut off, and the counts add up to the "N words" beside the title.
+- [ ] VoiceOver reads the title, "N words", then one phrase ("14 Meet, 3 Recognise, 13 Build, 2
+      Recall, 10 Master") and skips the bar and the columns.
 - [ ] Back from a round, the bar slides to its new width; with Reduce Motion on, it jumps there.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
       VoiceOver reads its title, the line and "Learn N new words".
