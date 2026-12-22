@@ -351,8 +351,10 @@ main {
     text-align: center;
   }
 
-  .today-hero__text {
+  .today-hero__text,
+  .today-complete {
     align-items: center;
+    text-align: center;
   }
 }
 
