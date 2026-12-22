@@ -1,7 +1,8 @@
 # Ripple
 
 A personal flashcard app for iPhone: an installable, offline web app with spaced repetition and
-short daily games. Card files are imported on the phone and stored only there, never in this repo.
+short daily games. Cards are pasted or imported on the phone and stored only there, never in this
+repo.
 
 Live: https://jmeric15.github.io/ripple-cards/
 
@@ -156,6 +157,15 @@ keep the old key), answers restored from an older backup, or a phone clock that 
 **Import cards** (from Today) reads a .csv, .tsv or .txt file, then shows how many cards it added,
 updated and left unchanged. Cards on this phone that aren't in the file are folded behind
 **Show N cards**, with **Archive these N cards** below for a file that replaced them.
+
+**Paste a list** (on Import, and on an empty Today) adds cards from pasted text, one per line: the
+word, then ` - `, ` – `, ` — `, ` = ` or `:`, then its meaning (`perro – dog`). A line splits at
+the earliest dash or `=`, and at `:` only when there's none, so `10:30 – half past ten` keeps its
+time. A line with tabs, copied from a spreadsheet, is front, back and notes; a `Front⇥Back` first
+line is skipped. A paste only adds: a pasted front that's already on the phone (archived or not)
+updates that card's back and brings it back, and nothing is offered for archiving. Pasted cards get
+an id of their own (`app-…`), so a later file import never offers to archive them, and a file row
+with the same front updates them without cutting them off from their history.
 
 ## Settings
 
