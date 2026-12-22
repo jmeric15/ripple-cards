@@ -31,12 +31,16 @@ describe('hero (plan.md Step 3)', () => {
 
 describe('secondary tiles (plan.md Step 3)', () => {
   it.each([
-    ['a ready day', deck(9), ['Add a word', 'Stats', 'Backup', 'Import cards', 'Settings']],
+    [
+      'a ready day',
+      deck(9),
+      ['Add a word', 'Word list', 'Stats', 'Backup', 'Import cards', 'Settings'],
+    ],
     ['no cards', [], ['Add a word', 'Restore a backup', 'Import cards', 'Settings']],
     [
       'all archived',
       deck(3, { archived: true }),
-      ['Add a word', 'Restore a backup', 'Import cards', 'Settings'],
+      ['Add a word', 'Word list', 'Restore a backup', 'Import cards', 'Settings'],
     ],
   ] as const)('%s: div.today-nav holds the tiles in order', (_, cards, want) => {
     const found = tiles(html(ready([...cards])));

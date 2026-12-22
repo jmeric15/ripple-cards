@@ -25,7 +25,8 @@ const page = (list: string, newPerDay?: number) => {
 };
 const [NO_CARDS, NOTHING] = ['Add some words to start', 'Nothing due today'];
 const FORMATS = 'Paste a list of words, pick a starter deck, or import a card file.';
-const ARCHIVED = 'All your cards are archived. Paste a list or import a file to add more.';
+const ARCHIVED =
+  'All your cards are archived. Bring some back from the Word list, or paste a list or import a file.';
 const CAP_0 = 'New cards per day is 0. Change it in Settings.';
 const JOIN = "New cards join tomorrow's queue.";
 
