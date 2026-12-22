@@ -13,6 +13,15 @@ const GAMES = {
   gameMatching: TEAL,
   gameFlip: CORAL,
 } as const;
+// Word levels on Today (Meet is the grey border): the same in both themes but Master, whose gold is
+// 1.6:1 on white, so light mode takes the deeper sparkle gold. All 3:1 or more on page and card.
+const LEVELS = {
+  levelRecognise: GAMES.gameChoice,
+  levelBuild: GAMES.gameTyping,
+  levelRecall: TEAL,
+} as const;
+// Gold deep enough for 3:1 on white: Pip's sparkles and the light Master level.
+const SPARKLE_LIGHT = '#b07d00';
 // The darker ledge under a button, so it reads as a key you can press.
 const CORAL_EDGE = '#c8432f';
 const TEAL_EDGE = '#0a6e65';
@@ -62,7 +71,7 @@ export const palette = {
     successSoft: '#e6f6ec',
     dangerSoft: '#fdeaea',
     // Gold is 1.6:1 on white; Pip's sparkles sit on the page, so they need a deeper gold.
-    sparkle: '#b07d00',
+    sparkle: SPARKLE_LIGHT,
     // Stats heatmap: heat0 marks an empty day; heat1–3 are one teal hue, light to dark, checked
     // with an ordinal palette validator against the page; also tested on the card surface. heat3 is also the forecast bar colour.
     heat0: '#cdd2de',
@@ -71,6 +80,8 @@ export const palette = {
     heat3: '#125a52',
     ...PIP,
     ...GAMES,
+    ...LEVELS,
+    levelMaster: SPARKLE_LIGHT,
   },
   // Designed, not inverted: a lighter surface and a divider edge show depth; shadows are black,
   // so nothing glows.
@@ -106,6 +117,8 @@ export const palette = {
     heat3: '#86e3d6',
     ...PIP,
     ...GAMES,
+    ...LEVELS,
+    levelMaster: GOLD,
   },
 } as const;
 

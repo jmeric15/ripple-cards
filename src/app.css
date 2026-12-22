@@ -115,59 +115,100 @@ main {
   text-align: left;
 }
 
-/* The deck's progress under the rounds: a bar of learnt and in-progress words, then the counts. */
+/* The deck's words by level under the rounds: a title row, the bar, then a count over each level. */
 .deck-progress {
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
+  align-self: stretch;
+  /* Narrower sides than a card's, so each of the five columns gets about 60px at 390px wide. */
+  padding-inline: var(--space-4);
+}
+
+.deck-progress__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: var(--space-2);
-  width: 100%;
+}
+
+.deck-progress__total {
+  color: var(--color-text-muted);
 }
 
 .deck-progress__bar {
   position: relative;
 }
 
-/* Both fills start at the left edge, learnt on top; the track and easing are the round bar's. */
+/* Every fill starts at the left edge; later ones sit on top. The track and easing are the round bar's. */
 .deck-progress__fill {
   position: absolute;
   inset: 0;
 }
 
-/* Both 3:1 or more on the track in light and dark. */
-.deck-progress__fill--learnt,
-.deck-progress__key--learnt {
-  background: var(--color-success);
+/* Each 3:1 or more on the page and card in light and dark. Neighbours differ mostly by hue, which is
+   fine: the bar only repeats the counts under it. */
+.deck-progress__fill--meet,
+.deck-progress__key--meet {
+  background: var(--color-border);
 }
 
-.deck-progress__fill--learning,
-.deck-progress__key--learning {
-  background: var(--color-game-choice);
+.deck-progress__fill--recognise,
+.deck-progress__key--recognise {
+  background: var(--color-level-recognise);
 }
 
-.deck-progress__counts {
-  margin: 0;
-  color: var(--color-text-muted);
+.deck-progress__fill--build,
+.deck-progress__key--build {
+  background: var(--color-level-build);
+}
+
+.deck-progress__fill--recall,
+.deck-progress__key--recall {
+  background: var(--color-level-recall);
+}
+
+.deck-progress__fill--master,
+.deck-progress__key--master {
+  background: var(--color-level-master);
+}
+
+.deck-progress__grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   text-align: center;
 }
 
-/* A dot and its count never part at a line break. */
+/* At a large text size a long name hyphenates (or breaks) rather than clips. */
+.deck-progress__level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
 .deck-progress__count {
+  font-size: var(--text-lg);
+  font-weight: 800;
   white-space: nowrap;
 }
 
-/* The bar's legend: a dot in each segment's colour before its count. */
+.deck-progress__name {
+  max-width: 100%;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* The level's colour beside its count, matching its stretch of the bar. */
 .deck-progress__key {
   display: inline-block;
   width: 10px;
   height: 10px;
   margin-right: var(--space-1);
   border-radius: 50%;
-}
-
-/* "To learn" is the empty track: an edge keeps the dot visible on the page. */
-.deck-progress__key--new {
-  background: var(--color-track);
-  box-shadow: inset 0 0 0 1px var(--color-border);
+  vertical-align: middle;
 }
 
 /* Pip beside the ring, so the day's progress reads at a glance without a tall column. */
@@ -836,7 +877,8 @@ textarea.field-input {
   text-align: left;
 }
 
-.keep-going__title {
+.keep-going__title,
+.deck-progress__title {
   margin: 0;
   font-size: var(--text-lg);
   font-weight: 800;

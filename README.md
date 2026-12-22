@@ -92,10 +92,12 @@ pressed Stop; those are kept for today only, and only while the app stays open. 
 never changes its schedule, so once every card in a round is answered the row is done and any miss
 still waiting is dropped.
 
-Under the rows, a bar and the line **N learnt · N in progress · N to learn** show the whole deck
-(archived cards left out): learnt words have a gap of 21 days or more (the "Mature" count in
-Stats), words in progress have been answered but aren't learnt yet ("Learning" in Stats), and words
-to learn have never been answered. Learnt stays at 0 for your first three weeks.
+Under the rows, **Your words** shows the whole deck (archived cards left out) by level, as a bar and a
+count over each level's name. A word's level comes from the gap its last answer gave it:
+**Meet** (never answered), **Recognise** (a gap under 3 days), **Build** (3 days or more), **Recall**
+(7 days or more: the words reviewed by typing) and **Master** (21 days or more: learnt, the "Mature"
+count in Stats). Build words play as Recognise words do, for now. Master stays at 0 for your first
+three weeks.
 
 - **Multiple choice** (when the deck has at least 4 different backs): pick the back from 4 options,
   the other 3 taken from other cards. A right pick counts as known but hard (spotting an answer is

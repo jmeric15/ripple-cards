@@ -1,5 +1,5 @@
 import { addDays, nextLocalMidnight } from '../schedule/day';
-import { cardStage, learntGap, type Stage } from '../schedule/stage';
+import { cardStage, learntGap, LEVEL_NAMES, levelOf, type Stage } from '../schedule/stage';
 import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
 
 // The forecast and heatmap grids in app.css are laid out for these two counts.
@@ -15,6 +15,13 @@ export const LEARNT_POINTS = 31;
 export function cardStates(cards: StoredCard[]): Record<Stage, number> {
   const counts = { new: 0, learning: 0, learnt: 0 };
   for (const card of cards) if (!card.archived) counts[cardStage(card)]++;
+  return counts;
+}
+
+/** How many active cards are at each level, Meet first (index = level − 1; see levelOf). */
+export function levelCounts(cards: StoredCard[]): number[] {
+  const counts = LEVEL_NAMES.map(() => 0);
+  for (const card of cards) if (!card.archived) counts[levelOf(card) - 1]++;
   return counts;
 }
 

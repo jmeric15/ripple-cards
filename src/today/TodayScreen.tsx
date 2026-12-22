@@ -21,9 +21,10 @@ import {
 } from '../backup/lastBackup';
 import { nextLocalMidnight } from '../schedule/day';
 import { NEW_PER_DAY_DEFAULT } from '../schedule/queue';
+import { LEVEL_NAMES } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
-import { cardStates } from '../stats/stats';
+import { levelCounts } from '../stats/stats';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
@@ -233,40 +234,55 @@ function ReadyDay(props: ReadyDayProps) {
 }
 
 /**
- * The whole deck's progress: a bar and "N learnt · N in progress · N to learn" (archived cards left
- * out). The bar repeats the line, so VoiceOver skips it.
+ * The whole deck's words by level (archived cards left out): a bar from Meet on the left to Master on
+ * the right, and each level's count over its name. VoiceOver skips both and reads one phrase instead.
  */
 function DeckProgress({ cards }: { cards: StoredCard[] }) {
-  const { new: toLearn, learning, learnt } = cardStates(cards);
-  const total = toLearn + learning + learnt;
-  // Two fills from the left edge, in progress under learnt: each moves by one scaleX.
-  const fill = (stage: 'learning' | 'learnt', count: number) => (
-    <span
-      class={`deck-progress__fill deck-progress__fill--${stage}`}
-      style={{ transform: `scaleX(${count / total})` }}
-    />
-  );
-  // Each count with its legend dot, kept on one line together.
-  const count = (stage: string, text: string) => (
-    <span class="deck-progress__count">
-      <span class={`deck-progress__key deck-progress__key--${stage}`} aria-hidden="true" />
-      {text}
-    </span>
-  );
+  const counts = levelCounts(cards);
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  const levels = LEVEL_NAMES.map((name, i) => ({
+    name,
+    count: counts[i],
+    css: name.toLowerCase(),
+  }));
+  // Each fill reaches from the left edge to the end of its level, Meet on top: one scaleX apiece.
+  let reach = 0;
+  const fills = levels.map(({ css, count }) => {
+    reach += count;
+    return (
+      <span
+        key={css}
+        class={`deck-progress__fill deck-progress__fill--${css}`}
+        style={{ transform: `scaleX(${reach / total})` }}
+      />
+    );
+  });
   return (
-    <div class="deck-progress">
-      <div class="deck-progress__bar" aria-hidden="true">
-        {fill('learning', learnt + learning)}
-        {fill('learnt', learnt)}
+    <section class="card deck-progress" aria-labelledby="deck-progress-title">
+      <div class="deck-progress__head">
+        <h2 id="deck-progress-title" class="deck-progress__title">
+          Your words
+        </h2>
+        <span class="deck-progress__total">{`${total} ${total === 1 ? 'word' : 'words'}`}</span>
       </div>
-      <p class="deck-progress__counts">
-        {count('learnt', `${learnt} learnt`)}
-        {' · '}
-        {count('learning', `${learning} in progress`)}
-        {' · '}
-        {count('new', `${toLearn} to learn`)}
+      <div class="deck-progress__bar" aria-hidden="true">
+        {fills.reverse()}
+      </div>
+      <div class="deck-progress__grid" aria-hidden="true">
+        {levels.map(({ name, count, css }) => (
+          <span key={css} class="deck-progress__level">
+            <span class="deck-progress__count">
+              <span class={`deck-progress__key deck-progress__key--${css}`} />
+              {count}
+            </span>
+            <span class="deck-progress__name">{name}</span>
+          </span>
+        ))}
+      </div>
+      <p class="visually-hidden">
+        {levels.map(({ name, count }) => `${count} ${name}`).join(', ')}
       </p>
-    </div>
+    </section>
   );
 }
 
