@@ -9,7 +9,7 @@ import { ScreenTransition } from '../design/ScreenTransition';
 import { CardFormScreen } from '../cards/CardForm';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
-import { journeyLine } from '../progress/journey';
+import { journeyLine, stopReached } from '../progress/journey';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
@@ -355,6 +355,7 @@ function TodayBody(props: TodayBodyProps) {
         <Message pose="sleepy" text="Nothing due today" />
         <p class="muted">{nothingDueNote(cards, newPerDay, Date.now())}</p>
         <Streak days={streak} />
+        <StopToday day={day} cards={cards} />
       </>
     );
   }
@@ -390,6 +391,7 @@ function TodayBody(props: TodayBodyProps) {
         </div>
       </div>
       <Streak days={streak} ticks={complete && celebrate} />
+      <StopToday day={day} cards={cards} />
       <ul class="round-list">
         {/* Keyed by place: names repeat ("Review", "Review"). */}
         {rounds.map((round, index) =>
@@ -548,6 +550,13 @@ function Streak({ days, ticks = false }: { days: number; ticks?: boolean }) {
       {ticks ? <span class="today-streak__count motion-pop">{days}</span> : days}-day streak
     </p>
   );
+}
+
+/** The highest stop today's answers reached, from the steps the day started with; else nothing. */
+function StopToday({ day, cards }: { day: DayRecord | undefined; cards: StoredCard[] }) {
+  if (day?.stepsAtStart === undefined) return null;
+  const stop = stopReached(day.stepsAtStart, stepsOf(cards));
+  return stop ? <p class="today-stop">You reached {stop.name} today</p> : null;
 }
 
 /** When cards come next on a day with none: new cards waiting, or the next review's date. */

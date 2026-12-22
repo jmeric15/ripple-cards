@@ -164,7 +164,8 @@ describe('recordAnswer', () => {
   ])('records $key answered $outcome', async ({ key, outcome }) => {
     const before = await cardIn(key);
     const result = await recordAnswer(TODAY, key, outcome, NOW);
-    expect(result).toEqual({ ok: true, day: { ...RECORD, answered: { [key]: outcome } } });
+    // The rise it may return is covered by round-rises.acceptance.
+    expect(result).toMatchObject({ ok: true, day: { ...RECORD, answered: { [key]: outcome } } });
     const { days, log } = await stored();
     const schedule = nextSchedule(before?.schedule, outcome, NOW);
     expect((await cardIn(key))?.schedule).toEqual(schedule);

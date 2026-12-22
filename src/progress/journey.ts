@@ -31,6 +31,12 @@ export const OCEAN_EVERY = 150;
 
 const OCEAN = STOPS[STOPS.length - 1];
 
+/** The stop number reached at `steps` (0: none yet). */
+const reachedNumber = (steps: number) =>
+  steps < OCEAN.steps
+    ? STOPS.filter((stop) => stop.steps <= steps).length
+    : OCEAN.number + Math.floor((steps - OCEAN.steps) / OCEAN_EVERY);
+
 /** Stop `number` (from 1): a named one, or past Ocean, "Ocean 2" and on. Throws below 1. */
 export function stopAt(number: number): Stop {
   if (!Number.isInteger(number) || number < 1) {
@@ -43,16 +49,23 @@ export function stopAt(number: number): Stop {
 
 /** Where `steps` puts the learner: the last stop reached (if any), the next, and steps to it. */
 export function journey(steps: number) {
-  const number =
-    steps < OCEAN.steps
-      ? STOPS.filter((stop) => stop.steps <= steps).length
-      : OCEAN.number + Math.floor((steps - OCEAN.steps) / OCEAN_EVERY);
+  const number = reachedNumber(steps);
   const reached = number === 0 ? undefined : stopAt(number);
   const next = stopAt(number + 1);
   return { steps, reached, next, toNext: next.steps - steps };
 }
 
-const stepCount = (n: number) => `${n} ${n === 1 ? 'step' : 'steps'}`;
+/**
+ * The highest stop reached going from `from` steps to `to` (from < stop ≤ to), or undefined: Round
+ * done's moment (round start → now) and Today's line (day start → now) both ask this.
+ */
+export function stopReached(from: number, to: number): Stop | undefined {
+  const number = reachedNumber(to);
+  return number > reachedNumber(from) ? stopAt(number) : undefined;
+}
+
+/** "1 step", "N steps". */
+export const stepCount = (n: number) => `${n} ${n === 1 ? 'step' : 'steps'}`;
 
 /**
  * Today's journey line: "Stream reached · 21 steps to Brook · +14 today". `today` is the steps

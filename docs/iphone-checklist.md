@@ -67,6 +67,8 @@ mode (Settings → Display & Brightness).
       the number grows after each round.
 - [ ] On a day when nothing is due, the Your words card still shows the line with steps to the
       next stop.
+- [ ] After a round that passes a stop, Today shows "You reached Drop today" (or the stop passed)
+      under the streak, in light and dark, and VoiceOver reads it; it's gone the next day.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
       VoiceOver reads its title, the line and "Learn N new words".
 - [ ] With reviewed words, the card also shows a teal **Practise N weak words** under Learn (or on
