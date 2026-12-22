@@ -146,30 +146,36 @@ main {
   inset: 0;
 }
 
-/* Each 3:1 or more on the page and card in light and dark. Neighbours differ mostly by hue, which is
+/* Each 3:1 or more on the page and card in light and dark (on the answer panel's green tint, Meet and
+   dark Build fall under it: the level's name beside the dot carries it). Neighbours differ mostly by hue, which is
    fine: the bar only repeats the counts under it. */
 .deck-progress__fill--meet,
-.deck-progress__key--meet {
+.deck-progress__key--meet,
+.level-chip--meet .level-chip__dot {
   background: var(--color-border);
 }
 
 .deck-progress__fill--recognise,
-.deck-progress__key--recognise {
+.deck-progress__key--recognise,
+.level-chip--recognise .level-chip__dot {
   background: var(--color-level-recognise);
 }
 
 .deck-progress__fill--build,
-.deck-progress__key--build {
+.deck-progress__key--build,
+.level-chip--build .level-chip__dot {
   background: var(--color-level-build);
 }
 
 .deck-progress__fill--recall,
-.deck-progress__key--recall {
+.deck-progress__key--recall,
+.level-chip--recall .level-chip__dot {
   background: var(--color-level-recall);
 }
 
 .deck-progress__fill--master,
-.deck-progress__key--master {
+.deck-progress__key--master,
+.level-chip--master .level-chip__dot {
   background: var(--color-level-master);
 }
 
@@ -215,6 +221,26 @@ main {
   margin-right: var(--space-1);
   border-radius: 50%;
   vertical-align: middle;
+}
+
+/* A level as a dot in its colour and its name in body text: white text on the level colours would
+   fall under 4.5:1. */
+.level-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.level-chip__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
 
 /* Pip beside the ring, so the day's progress reads at a glance without a tall column. */
@@ -1235,8 +1261,15 @@ textarea.field-input {
 
 .word-row__next {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1;
+  justify-self: end;
   color: var(--color-text-muted);
+}
+
+.word-row .level-chip {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
 }
 
 .word-row--archived .btn {

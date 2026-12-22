@@ -22,7 +22,7 @@ import {
 } from '../backup/lastBackup';
 import { nextLocalMidnight } from '../schedule/day';
 import { NEW_PER_DAY_DEFAULT } from '../schedule/queue';
-import { LEVEL_NAMES, stepsOf } from '../schedule/stage';
+import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
 import { levelCounts } from '../stats/stats';
@@ -247,7 +247,7 @@ function DeckProgress({ cards, day }: { cards: StoredCard[]; day: DayRecord | un
   const levels = LEVEL_NAMES.map((name, i) => ({
     name,
     count: counts[i],
-    css: name.toLowerCase(),
+    css: levelCss((i + 1) as Level),
   }));
   // Each fill reaches from the left edge to the end of its level, Meet on top: one scaleX apiece.
   let reach = 0;

@@ -3,6 +3,8 @@ import { archiveWord } from '../cards/cardActions';
 import { CardFormScreen } from '../cards/CardForm';
 import { useFocusOnChange } from '../design/focus';
 import { Icon } from '../design/Icon';
+import { LevelChip } from '../progress/LevelChip';
+import { levelOf } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { rekeyDay } from '../storage/rekey';
 import {
@@ -77,6 +79,8 @@ export function WordListView(props: WordListViewProps) {
                 <span class="word-row__front">{card.front}</span>
                 <span class="word-row__back">{card.back}</span>
                 <span class="word-row__next">{nextReview(card, day, now)}</span>
+                <span class="visually-hidden">Level </span>
+                <LevelChip level={levelOf(card)} />
               </button>
             </li>
           ))}
