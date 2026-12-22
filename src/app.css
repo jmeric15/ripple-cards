@@ -803,6 +803,7 @@ textarea.field-input {
 /* The words the round levelled up: a gold-tinted box, its chips wrapping. */
 .round-levels {
   width: 100%;
+  box-sizing: border-box;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--color-gold-soft);
@@ -817,6 +818,8 @@ textarea.field-input {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  /* Centred like the rest of Round done. */
+  justify-content: center;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -828,6 +831,7 @@ textarea.field-input {
   justify-items: center;
   gap: var(--space-1);
   width: 100%;
+  box-sizing: border-box;
   padding: var(--space-5) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--color-secondary-edge);
