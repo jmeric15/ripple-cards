@@ -8,6 +8,7 @@ import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { CardFormScreen } from '../cards/CardForm';
 import { WordListScreen } from '../words/WordList';
+import { WelcomeScreen } from '../welcome/Welcome';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
@@ -20,7 +21,7 @@ import {
 } from '../backup/lastBackup';
 import { nextLocalMidnight } from '../schedule/day';
 import { NEW_PER_DAY_DEFAULT } from '../schedule/queue';
-import { readSettings } from '../settings/settings';
+import { readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
 import { cardStates } from '../stats/stats';
 import { StatsScreen } from '../stats/StatsScreen';
@@ -684,6 +685,10 @@ export const keptAfterEdit = (
   to: string,
 ): KeptReasks => (roundKeys.includes(from) ? kept : rekeyKept(kept, from, to));
 
+/** The first run's welcome replaces the empty Today: no cards at all, not yet welcomed. */
+export const showsWelcome = (onScreen: TodayState | undefined, welcomed: boolean): boolean =>
+  !welcomed && onScreen?.status === 'ready' && onScreen.cards.length === 0;
+
 /** Today's checklist, its rounds and the other screens, wired to the database. */
 export function TodayScreen() {
   const [mode, setMode] = useState<Mode>({ screen: 'today' });
@@ -696,6 +701,7 @@ export function TodayScreen() {
   const [kept, setKept] = useState<KeptReasks>({ day: '', keys: [] });
   // Bumped when Keep going's card goes away under the finger (no word left), so focus has a home.
   const [focusHeading, setFocusHeading] = useState(0);
+  const [welcomed, setWelcomed] = useState(() => readSettings().welcomed);
   const shown = screenFor(mode, state);
   // Display only: decisions below still read `state`, which is cleared on every return so a Start
   // can't act on the day from before a round. An error clears it, so Retry shows no old day.
@@ -829,6 +835,17 @@ export function TodayScreen() {
         cards={shown.cards}
         streak={shown.streak}
         onBack={() => setMode({ screen: 'today' })}
+      />
+    );
+  } else if (showsWelcome(onScreen, welcomed)) {
+    // Inside the today screen key, so the welcome doesn't slide in on launch or out on Skip.
+    screen = (
+      <WelcomeScreen
+        onDone={() => {
+          saveSettings({ ...readSettings(), welcomed: true });
+          setWelcomed(true);
+          setFocusHeading((n) => n + 1);
+        }}
       />
     );
   } else {

@@ -22,7 +22,7 @@ const attr = (el: { props: unknown }, name: string) => (el.props as Record<strin
 const render = (newPerDay = 10, accentsMustMatch = false) => {
   const [onChange, onBack] = [vi.fn(), vi.fn()];
   const tree = SettingsView({
-    settings: { newPerDay, accentsMustMatch, sound: false },
+    settings: { newPerDay, accentsMustMatch, sound: false, welcomed: false },
     onChange,
     onBack,
   });
@@ -78,9 +78,9 @@ describe('Settings as a grouped list', () => {
     tap((b) => attr(b, 'aria-label') === 'Decrease');
     tap((b) => attr(b, 'aria-labelledby') === 'accents-label');
     expect(onChange.mock.calls).toEqual([
-      [{ newPerDay: 11, accentsMustMatch: false, sound: false }],
-      [{ newPerDay: 9, accentsMustMatch: false, sound: false }],
-      [{ newPerDay: 10, accentsMustMatch: true, sound: false }],
+      [{ newPerDay: 11, accentsMustMatch: false, sound: false, welcomed: false }],
+      [{ newPerDay: 9, accentsMustMatch: false, sound: false, welcomed: false }],
+      [{ newPerDay: 10, accentsMustMatch: true, sound: false, welcomed: false }],
     ]);
     const back = buttons(tree).find((b) => text(b).trim() === 'Back')!;
     expect(classes(back)).toEqual(expect.arrayContaining(['btn', 'btn--ghost', 'btn--block']));
@@ -98,7 +98,7 @@ describe('screen titles', () => {
       () =>
         renderToString(
           SettingsView({
-            settings: { newPerDay: 10, accentsMustMatch: false, sound: false },
+            settings: { newPerDay: 10, accentsMustMatch: false, sound: false, welcomed: false },
             onChange: () => {},
             onBack: () => {},
           }),
