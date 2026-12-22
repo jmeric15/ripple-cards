@@ -10,7 +10,14 @@ const render = (props: Partial<Props> = {}) =>
   renderToString(
     <ImportView
       {...{ installed: true, state: { status: 'idle' } as const }}
-      {...{ onPick: noop, onPaste: noop, onArchive: noop, onRetry: noop, onDone: noop }}
+      {...{
+        onPick: noop,
+        onPaste: noop,
+        onAddDeck: noop,
+        onArchive: noop,
+        onRetry: noop,
+        onDone: noop,
+      }}
       {...props}
     />,
   );

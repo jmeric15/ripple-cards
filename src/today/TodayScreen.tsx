@@ -6,6 +6,9 @@ import { Confetti } from '../design/Confetti';
 import { Icon, type IconName } from '../design/Icon';
 import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
+import { StarterDecksCard } from '../decks/StarterDecksCard';
+import type { StarterDeck } from '../decks/starterDecks';
+import { addStarterDeck } from '../import/importActions';
 import { ImportScreen } from '../import/ImportScreen';
 import { BackupScreen } from '../backup/BackupScreen';
 import {
@@ -66,6 +69,12 @@ interface TodayViewProps {
   onPractise?: () => void;
   /** Why the last "Learn N new words" failed, shown in the Keep going card. */
   learnError?: string;
+  /** No cards yet: adds a starter deck (see StarterDecksCard). */
+  onAddDeck?: (deck: StarterDeck) => void;
+  /** A starter deck is being added: its buttons are disabled. */
+  deckBusy?: boolean;
+  /** Why the last starter deck couldn't be added, shown under the decks. */
+  deckError?: string;
   /** Just back from the round that completed the day: Pip bounces. */
   celebrate?: boolean;
   /** While state reloads: the last day shown, kept on screen (inert) so nothing flashes. */
@@ -138,7 +147,7 @@ function ReadyDay(props: ReadyDayProps) {
   const { state, onStart, onImport, onStats, backupDue, onBackup, onSettings, reloading } = props;
   const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
-  const { learnError } = props;
+  const { learnError, onAddDeck = () => {}, deckBusy, deckError } = props;
   const active = state.cards.filter((card) => !card.archived).length;
   return (
     // The same wrapper loaded or reloading, so the ring animates to fresh values, never remounts.
@@ -156,6 +165,9 @@ function ReadyDay(props: ReadyDayProps) {
           onLearnMore={onLearnMore}
           onPractise={onPractise}
           onImport={onImport}
+          onAddDeck={onAddDeck}
+          deckBusy={deckBusy}
+          deckError={deckError}
           learnError={learnError}
         />
         {backupDue && (
@@ -258,6 +270,9 @@ interface TodayBodyProps {
   onLearnMore: () => void;
   onPractise: () => void;
   onImport: () => void;
+  onAddDeck: (deck: StarterDeck) => void;
+  deckBusy: boolean | undefined;
+  deckError: string | undefined;
   learnError: string | undefined;
 }
 
@@ -269,11 +284,17 @@ function TodayBody(props: TodayBodyProps) {
     return (
       <>
         <Message pose="happy" text="Add some words to start" />
-        <p class="muted">Paste a list of words, or import a card file.</p>
+        <p class="muted">Paste a list of words, pick a starter deck, or import a card file.</p>
         {/* The Import screen holds the paste box, above the file picker's card. */}
         <button type="button" class="btn btn--block" onClick={onImport}>
           Paste a list
         </button>
+        <StarterDecksCard busy={props.deckBusy} onAdd={props.onAddDeck} />
+        {props.deckError && (
+          <p class="inline-alert" role="alert">
+            {props.deckError}
+          </p>
+        )}
       </>
     );
   }
@@ -633,6 +654,8 @@ export function TodayScreen() {
   const [state, setState] = useState<TodayState>();
   const [attempt, setAttempt] = useState(0);
   const [learnError, setLearnError] = useState<string>();
+  const [deckBusy, setDeckBusy] = useState(false);
+  const [deckError, setDeckError] = useState<string>();
   // Misses whose re-ask was pending when a round was left; asked when it's continued (memory only).
   const [kept, setKept] = useState<KeptReasks>({ day: '', keys: [] });
   // Bumped when Keep going's card goes away under the finger (no word left), so focus has a home.
@@ -688,6 +711,17 @@ export function TodayScreen() {
     setState((current) => withDay(current, result.day));
     setMode((current) => learnMoreMode(current, index));
     if (index < 0) setFocusHeading((n) => n + 1);
+  };
+  // A starter deck on an empty Today, then a reload as Retry does, so its first round shows. The
+  // storage request's answer has nowhere to go here: the 14-day backup reminder covers a denial.
+  const addDeck = async (deck: StarterDeck) => {
+    setDeckBusy(true);
+    setDeckError(undefined);
+    const { state: added } = await addStarterDeck(deck, Date.now(), false);
+    setDeckBusy(false);
+    if (added.status === 'error') return setDeckError(added.message);
+    setState(undefined);
+    setAttempt((n) => n + 1);
   };
   const celebrate = 'celebrate' in shown && shown.celebrate;
   const staleFlag = celebrateFlagStale(mode, state);
@@ -754,6 +788,9 @@ export function TodayScreen() {
         onLearnMore={() => day && void learnMore(day)}
         onPractise={() => setMode({ screen: 'practice' })}
         learnError={learnError}
+        onAddDeck={(deck) => void addDeck(deck)}
+        deckBusy={deckBusy}
+        deckError={deckError}
         onImport={() => setMode({ screen: 'import' })}
         onStats={() => setMode({ screen: 'stats' })}
         onBackup={() => setMode({ screen: 'backup' })}

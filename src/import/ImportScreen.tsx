@@ -1,9 +1,12 @@
 import { useState } from 'preact/hooks';
+import { StarterDecksCard } from '../decks/StarterDecksCard';
+import type { StarterDeck } from '../decks/starterDecks';
 import type { Persistence } from '../storage/cards';
 import { isInstalledApp } from '../pwa/isInstalledApp';
 import { FilePicker } from '../design/FilePicker';
 import { StatTile } from '../design/StatTile';
 import {
+  addStarterDeck,
   archiveMissing,
   describeError,
   importFile,
@@ -25,6 +28,7 @@ interface ImportViewProps {
   persistence?: Persistence;
   onPick: (file: File) => void;
   onPaste: (text: string) => void;
+  onAddDeck: (deck: StarterDeck) => void;
   /** The paste card's text; ImportScreen keeps it so this view stays a plain function. */
   pasteText?: string;
   onPasteInput?: (text: string) => void;
@@ -45,6 +49,7 @@ export function ImportView(props: ImportViewProps) {
         <>
           {/* First: Today's Paste a list button leads here, and it needs no file. */}
           <PasteCard {...props} />
+          <StarterDecksCard busy={props.busy} onAdd={props.onAddDeck} />
           <Picker {...props} />
         </>
       )}
@@ -250,6 +255,7 @@ export function ImportScreen({ onDone }: { onDone: () => void }) {
       persistence={persistence}
       onPick={(file) => void run((asked) => importFile(file, Date.now(), asked))}
       onPaste={(text) => void run((asked) => pasteCards(text, Date.now(), asked))}
+      onAddDeck={(deck) => void run((asked) => addStarterDeck(deck, Date.now(), asked))}
       pasteText={pasteText}
       onPasteInput={setPasteText}
       onArchive={() => void archive()}

@@ -22,6 +22,7 @@ const view = (overrides: Partial<Props> = {}): ComponentChildren =>
     ...{
       onPick: () => {},
       onPaste: () => {},
+      onAddDeck: () => {},
       onArchive: () => {},
       onRetry: () => {},
       onDone: () => {},
