@@ -13,7 +13,7 @@ const STEPS: Step[] = ['goal', 'rounds', 'stages', 'done'];
 const WALKTHROUGH: Record<Exclude<Step, 'goal'>, { title: string; text: string }> = {
   rounds: {
     title: 'Your day in rounds',
-    text: 'Each day Ripple puts the words due today, and a few new ones, into up to three short rounds. Start them in any order; Stop keeps your place.',
+    text: 'Each day Ripple puts the words due today, and a few new ones, into up to three rounds. Start them in any order; Stop keeps your place.',
   },
   stages: {
     title: 'Words grow in stages',
@@ -48,7 +48,7 @@ export function WelcomeView({ step, newPerDay, onGoal, onNext, onSkip }: Welcome
         <>
           <Pip pose="happy" size={96} />
           <p>
-            A few minutes a day of short rounds. It works offline, and your words stay on this
+            A few minutes a day, a round at a time. It works offline, and your words stay on this
             phone.
           </p>
           <div class="settings-row">

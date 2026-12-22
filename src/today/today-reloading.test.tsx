@@ -11,7 +11,7 @@ import { TodayView } from './TodayScreen';
 // Fixtures are local: TodayScreen.test.tsx exports none, and importing it would re-run its tests.
 type ReadyState = Extract<TodayState, { status: 'ready' }>;
 
-const KEYS = 'a b c d e f g h i j k l'.split(' '); // 12 cards → 2 rounds
+const KEYS = 'a b c d e f g h i j k l m n o p q r s t'.split(' '); // 20 cards → 2 rounds
 const stored: StoredCard[] = KEYS.map((key) => ({
   ...{ key, front: key, back: `${key}-back`, tags: [], archived: false, createdAt: 1 },
 }));

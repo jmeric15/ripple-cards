@@ -11,7 +11,7 @@ export const KEEP_GOING_SIZE = 8;
 /** Today is shared over at most this many rounds, ... */
 const MAX_ROUNDS = 3;
 /** ... each of about this many cards or more. */
-const ROUND_MIN = 5;
+const ROUND_MIN = 10;
 /** A cheap guess at a card's seconds, by stage: rows show it only from ESTIMATE_MIN_SECONDS. */
 const SECONDS = { review: 8, typing: 15, new: 20 } as const;
 export const ESTIMATE_MIN_SECONDS = 300;

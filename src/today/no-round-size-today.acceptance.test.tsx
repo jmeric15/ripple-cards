@@ -108,15 +108,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Today rows cut at 8 whatever is stored (plan steps 1–2)', () => {
-  it('12 reviews make two rows of 6 (not one of 12)', async () => {
-    loaded = ready(deck(12));
-    expect(await lefts()).toEqual(['6 cards', '6 cards']);
+describe('Today rows follow the floor whatever is stored (plan steps 1–2, M6)', () => {
+  // M6: rows follow the floor of about 10 a round, never the stored size of 12
+  it('20 reviews make two rows of 10 (not 12 + 8)', async () => {
+    loaded = ready(deck(20));
+    expect(await lefts()).toEqual(['10 cards', '10 cards']);
   });
 
-  it('10 new words make two rows of 5 (not one of 10)', async () => {
-    loaded = ready(deck(10), [], { newCards: keys(10) });
-    expect(await lefts()).toEqual(['5 cards', '5 cards']);
+  it('30 new words make three rows of 10 (not 12 + 12 + 6)', async () => {
+    loaded = ready(deck(30), [], { newCards: keys(30) });
+    expect(await lefts()).toEqual(['10 cards', '10 cards', '10 cards']);
   });
 });
 

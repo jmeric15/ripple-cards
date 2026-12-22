@@ -19,6 +19,12 @@ describe('README (plan step 4)', () => {
     expect(readme).not.toMatch(/Cards per round/i);
   });
 
+  // M6 PR 6.1: the floor of about 10 a round, as the code cuts it (rounds.ts ROUND_MIN)
+  it('says rounds hold about 10 cards or more: under 20 one round, 30 or more three', () => {
+    expect(readme).toMatch(/up to three mixed rounds of about 10 cards or more/);
+    expect(readme).toMatch(/under 20 cards make one round, 30 or more make three/);
+  });
+
   it('says Learn N new words and Practise N weak words take up to 8', () => {
     expect(readme).toMatch(/Learn N new words\*\*[^.]*up to 8/);
     expect(readme).toMatch(/Practise N weak words\*\*[^.]*up to 8/);
