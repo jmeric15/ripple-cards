@@ -14,6 +14,10 @@ const gapAtLeast = (from: number, due: number, days: number) => due - from >= da
 const intervalAtLeast = (schedule: Schedule, days: number) =>
   gapAtLeast(schedule.lastReview, schedule.due, days);
 
+/** Whether a review of this schedule is typed (an interval of TYPING_DAYS or more) rather than picked. */
+export const isTypedReview = (schedule: Schedule): boolean =>
+  intervalAtLeast(schedule, TYPING_DAYS);
+
 /** An answer at `from` that set the card due at `due` left it learnt: a gap of MATURE_DAYS or more. */
 export const learntGap = (from: number, due: number): boolean => gapAtLeast(from, due, MATURE_DAYS);
 
@@ -31,6 +35,6 @@ export function typingKeys(keys: string[], cards: StoredCard[]): string[] {
   const byKey = new Map(cards.map((card) => [card.key, card]));
   return keys.filter((key) => {
     const schedule = byKey.get(key)?.schedule;
-    return schedule !== undefined && intervalAtLeast(schedule, TYPING_DAYS);
+    return schedule !== undefined && isTypedReview(schedule);
   });
 }
