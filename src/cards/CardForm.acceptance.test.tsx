@@ -133,7 +133,9 @@ describe('card form saving', () => {
   // plan.md:34 onCancel
   it('Cancel calls onCancel', () => {
     const onCancel = vi.fn();
-    const cancel = buttons(CardFormView(props({ onCancel }))).find((b) => text(b).trim() === 'Cancel');
+    const cancel = buttons(CardFormView(props({ onCancel }))).find(
+      (b) => text(b).trim() === 'Cancel',
+    );
     cancel?.props.onClick?.();
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
@@ -150,7 +152,9 @@ describe('card form saving', () => {
   // plan.md:22
   it('shows an error in an alert above Save', () => {
     const page = html({ error: 'Type the word.' });
-    const alert = /<(\w+)\b[^>]*class="[^"]*\binline-alert\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/.exec(page);
+    const alert = /<(\w+)\b[^>]*class="[^"]*\binline-alert\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/.exec(
+      page,
+    );
     expect(alert?.[0]).toMatch(/role="alert"/);
     expect(strip(alert?.[2] ?? '').trim()).toBe('Type the word.');
     expect(page.indexOf(alert?.[0] ?? '\0')).toBeLessThan(page.search(/>\s*Save\s*<\/button>/));
