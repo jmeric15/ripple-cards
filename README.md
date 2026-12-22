@@ -172,6 +172,11 @@ nothing is offered for archiving. Pasted cards get
 an id of their own (`app-…`), so a later file import never offers to archive them, and a file row
 with the same front updates them without cutting them off from their history.
 
+**Add a word** (a tile on Today) opens a form with Word, Meaning, Example and Notes; Word and
+Meaning are needed. A word that's already on the phone is refused with its name, and an archived
+one says to paste it with its meaning to bring it back. A word added once today's queue exists
+joins from tomorrow; on a Today with no queue yet, it joins straight away.
+
 **Starter decks** (on an empty Today, and on Import): Spanish basics, French basics and World
 capitals, 40 cards each, shipped in the app so they work offline. One tap on an empty Today adds a
 deck and shows its first round. A word you already have only gets the deck's name as a tag; its
