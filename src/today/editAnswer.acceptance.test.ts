@@ -115,7 +115,7 @@ describe('afterEditCancel (plan step 3, testing strategy "the saved/cancel rule"
     ['a pick', PICKED],
     ['a typed answer', TYPED],
   ])('keeps the same step after %s when nothing was saved', (_, step) => {
-    const editing = { card: HOLA, outcome: 'recognised' as Outcome };
+    const editing = { card: HOLA, outcome: 'recognised' as Outcome, at: 0 };
     expect(afterEditCancel(editing, step)).toEqual({ step });
     expect(afterEditCancel(editing, step).step).toBe(step);
   });
@@ -129,6 +129,7 @@ describe('afterEditCancel (plan step 3, testing strategy "the saved/cancel rule"
     const editing = {
       card: { ...HOLA, back: 'hi' },
       outcome: 'wrong' as Outcome,
+      at: 0,
       saved: true as const,
     };
     expect(afterEditCancel(editing, step)).toEqual({ step: { revealed: false } });

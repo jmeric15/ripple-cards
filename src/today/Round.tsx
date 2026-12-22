@@ -4,6 +4,7 @@ import { motion } from '../design/tokens';
 import { Icon } from '../design/Icon';
 import { Pip } from '../design/Pip';
 import type { Outcome } from '../schedule/scheduler';
+import { levelRise } from '../schedule/stage';
 import { appAudio, playCue, type Cue } from '../sound/sound';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { CardFormScreen } from '../cards/CardForm';
@@ -80,6 +81,11 @@ export interface Step {
   typed?: TypedAnswer;
   /** When a flip card was turned over, so a grade can wait for the turn to end. */
   revealedAt?: number;
+  /**
+   * When the pick or typed answer was given: the answer panel's level chip and the save both use
+   * it, since the scheduler counts days on UTC dates and Next may come after midnight.
+   */
+  answeredAt?: number;
 }
 
 const FLIP_MS = parseInt(motion.flip, 10);
@@ -108,6 +114,8 @@ const freshStep = (): Step => ({ revealed: false });
 export interface Editing {
   card: StoredCard;
   outcome: Outcome;
+  /** When the answer was given, so the edited answer saves at that time, as Next would. */
+  at: number;
   saved?: true;
 }
 
@@ -180,7 +188,8 @@ export function withTyped(
   accentsMustMatch = false,
 ): Step {
   if (step.typed) return step;
-  return { ...step, typed: { text, result: checkTyped(text, card.back, accentsMustMatch) } };
+  const typed = { text, result: checkTyped(text, card.back, accentsMustMatch) };
+  return { ...step, typed, answeredAt: Date.now() };
 }
 
 interface RoundViewProps {
@@ -373,6 +382,11 @@ export function RoundView({
     answered = choiceOutcome(pick.index === question.answer);
   }
   const onAnswered = (then: (outcome: Outcome) => void) => () => answered && then(answered);
+  // Re-asks and practice save nothing, so they raise nothing.
+  const levelUp =
+    answered && step.answeredAt !== undefined && !practice && !head.reask
+      ? levelRise(head.card, answered, step.answeredAt)
+      : undefined;
   return (
     <section class="round">
       <RoundHead session={session} total={total} game={game} onExit={onExit} />
@@ -417,6 +431,7 @@ export function RoundView({
             card={head.card}
             typed={typed}
             onSubmit={onSubmit}
+            levelUp={levelUp}
             onNext={onAnswered(onAnswer)}
             onEdit={onEdit && onAnswered(onEdit)}
           />
@@ -428,6 +443,7 @@ export function RoundView({
             answer={question.answer}
             picked={pick?.index}
             onPick={(index) => onPick(index, index === question.answer)}
+            levelUp={levelUp}
             onNext={onAnswered(onAnswer)}
             onEdit={onEdit && onAnswered(onEdit)}
           />
@@ -597,15 +613,17 @@ export function Round(
   const answerOnce = useMemo(
     () =>
       // A flip grade brings its tone, played inside this guard so a double tap plays one.
-      oneAtATime(async (current: Session, outcome: Outcome, cue?: Cue, key?: string) => {
-        play(cue);
-        const result = await submitAnswer(current, outcome, day.day, Date.now(), save, key);
-        if (!result.error && result.session.pending.length === 0) play('done');
-        moveOn(current, result.session);
-        setError(result.error);
-        if (!result.error) setStep(freshStep());
-        return result;
-      }),
+      oneAtATime(
+        async (current: Session, outcome: Outcome, cue?: Cue, key?: string, at?: number) => {
+          play(cue);
+          const result = await submitAnswer(current, outcome, day.day, at ?? Date.now(), save, key);
+          if (!result.error && result.session.pending.length === 0) play('done');
+          moveOn(current, result.session);
+          setError(result.error);
+          if (!result.error) setStep(freshStep());
+          return result;
+        },
+      ),
     [day.day, sound],
   );
   const root = useRef<HTMLDivElement>(null);
@@ -633,7 +651,7 @@ export function Round(
       onPick={(index, right) => {
         if (step.pick) return; // only the first pick counts
         play(answerCue(choiceOutcome(right)));
-        setStep({ ...step, pick: { index } });
+        setStep({ ...step, pick: { index }, answeredAt: Date.now() });
       }}
       onSubmit={(text) => {
         const head = session.pending[0];
@@ -642,12 +660,14 @@ export function Round(
         play(next.typed && answerCue(next.typed.result));
         setStep(next);
       }}
-      onAnswer={(outcome) => void answerOnce(session, outcome)}
+      onAnswer={(outcome) =>
+        void answerOnce(session, outcome, undefined, undefined, step.answeredAt)
+      }
       onEdit={(outcome) => {
         // An answer still saving would move the head on under the form.
         if (answerOnce.busy() || !head) return;
         setError(undefined); // an earlier answer's error isn't about the edit
-        setEditing({ card: head.card, outcome });
+        setEditing({ card: head.card, outcome, at: step.answeredAt ?? Date.now() });
       }}
       onGrade={(outcome) => void answerOnce(session, outcome, answerCue(outcome))}
       onExit={() => onExit(pendingReasks(session))}
@@ -698,13 +718,13 @@ export function Round(
     setPool((backs) => editedPool(backs, edit.card.back, card.back));
     if (key !== card.key) props.onEdited?.(key, card.key);
     setSession(next); // first, so even a dropped answer leaves the session on the new key
-    const result = await answerOnce(next, edit.outcome, undefined, card.key);
+    const result = await answerOnce(next, edit.outcome, undefined, card.key, edit.at);
     if (result && !result.error) {
       setEditing(undefined);
       return;
     }
     // Save again re-saves the card under its current key, then retries this outcome.
-    setEditing({ card, outcome: edit.outcome, saved: true });
+    setEditing({ ...edit, card, saved: true });
     if (!result) setError(STILL_SAVING);
   };
   return (

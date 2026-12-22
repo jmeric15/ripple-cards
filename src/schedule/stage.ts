@@ -65,12 +65,18 @@ export function bestFrom(card: LevelFields, outcome: Outcome, next: Schedule): L
   return reached > kept ? reached : kept;
 }
 
+/** A word's best level before and after an answer that raised it. */
+export interface LevelRise {
+  from: Level;
+  to: Level;
+}
+
 /**
  * The answer's rise in best level, for the answer panel's chip: before and after an answer of
  * `outcome` at `at`, or undefined when it doesn't rise. `at` must be the time the answer is saved
  * with: the scheduler counts days on UTC dates, so seconds either side of midnight can differ.
  */
-export function levelRise(card: LevelFields, outcome: Outcome, at: number) {
+export function levelRise(card: LevelFields, outcome: Outcome, at: number): LevelRise | undefined {
   const from = bestLevel(card);
   const to = bestAfter(card, outcome, at);
   return to > from ? { from, to } : undefined;

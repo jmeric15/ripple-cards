@@ -1,6 +1,8 @@
 import type { ComponentChildren } from 'preact';
 import { Icon } from '../design/Icon';
 import { Pip } from '../design/Pip';
+import { LevelChip } from '../progress/LevelChip';
+import type { LevelRise } from '../schedule/stage';
 
 const ICONS = { right: 'check-circle', wrong: 'x-circle' } as const;
 // Pip's reaction to each tone: a proud nod, or an encouraging tilt.
@@ -19,6 +21,8 @@ interface AnswerPanelProps {
   onNext: () => void;
   /** Opens the card form for this card; given, an Edit word button sits under Next. */
   onEdit?: () => void;
+  /** The word's best level before and after this answer, when the answer raises it. */
+  levelUp?: LevelRise;
   /** What else to show with the result: the example, notes, what was typed. */
   children?: ComponentChildren;
 }
@@ -27,7 +31,7 @@ interface AnswerPanelProps {
  * The result of an answer, tinted right or wrong and pinned to the bottom of the round, with
  * Next. Always rendered, so iOS announces the status line when it fills in.
  */
-export function AnswerPanel({ result, onNext, onEdit, children }: AnswerPanelProps) {
+export function AnswerPanel({ result, levelUp, onNext, onEdit, children }: AnswerPanelProps) {
   const tone = result?.tone;
   return (
     // The shared enter animation, so Reduce Motion turns it off too.
@@ -50,12 +54,14 @@ export function AnswerPanel({ result, onNext, onEdit, children }: AnswerPanelPro
       </div>
       {result && (
         <div class="answer-panel__body">
+          {levelUp && <LevelUp {...levelUp} />}
           {children}
           <button
             type="button"
             class="btn btn--block"
             data-focus="next"
-            aria-describedby="answer-status"
+            // Focus lands here, so the level-up is read with the result.
+            aria-describedby={levelUp ? 'answer-status answer-level' : 'answer-status'}
             onClick={onNext}
           >
             Next
@@ -68,5 +74,21 @@ export function AnswerPanel({ result, onNext, onEdit, children }: AnswerPanelPro
         </div>
       )}
     </div>
+  );
+}
+
+/** "Build → Recall · +1 step", read as "Build to Recall, +1 step". */
+function LevelUp({ from, to }: LevelRise) {
+  const steps = to - from;
+  return (
+    <p id="answer-level" class="answer-level">
+      <LevelChip level={from} />
+      <span aria-hidden="true">→</span>
+      <span class="visually-hidden"> to </span>
+      <LevelChip level={to} />
+      <span aria-hidden="true">·</span>
+      <span class="visually-hidden">, </span>
+      <span class="answer-level__steps">{`+${steps} ${steps === 1 ? 'step' : 'steps'}`}</span>
+    </p>
   );
 }
