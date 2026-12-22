@@ -201,6 +201,12 @@ main {
   hyphens: auto;
 }
 
+.deck-progress__journey {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
 /* The level's colour beside its count, matching its stretch of the bar. */
 .deck-progress__key {
   display: inline-block;
