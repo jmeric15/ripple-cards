@@ -304,7 +304,7 @@ export function RoundDone({
   onExit,
   unit = ['card', 'cards'],
   rises = [],
-  stepsAtStart = 0,
+  stepsAtStart,
 }: {
   /** Cards this session answered; none (a round opened already done) shows no summary. */
   cards: number;
@@ -315,13 +315,14 @@ export function RoundDone({
   onExit: () => void;
   /** The words this round's saved answers levelled up, in answer order. */
   rises?: Rise[];
-  /** Steps when the round began: with the rises, they say which stop the round reached. */
+  /** Steps when the round began: with the rises, they say which stop the round reached; none, no moment. */
   stepsAtStart?: number;
 }) {
   // Nothing on Round done changes state, so this renders once, as the round ends.
   const elapsed = Date.now() - startedAt;
   const gained = rises.reduce((sum, rise) => sum + rise.to - rise.from, 0);
-  const stop = stopReached(stepsAtStart, stepsAtStart + gained);
+  const stop =
+    stepsAtStart === undefined ? undefined : stopReached(stepsAtStart, stepsAtStart + gained);
   const tiles: [string, string][] = [
     [String(cards), cards === 1 ? unit[0] : unit[1]],
     [`${Math.round(((cards - missed) / cards) * 100)}%`, 'right first time'],
@@ -347,8 +348,9 @@ export function RoundDone({
           <p>
             <b>
               {rises.length} {rises.length === 1 ? 'word' : 'words'} levelled up
-            </b>{' '}
-            · +{stepCount(gained)}
+            </b>
+            <span aria-hidden="true"> · </span>
+            <span class="visually-hidden">, </span>+{stepCount(gained)}
           </p>
           <ul>
             {rises.map((rise, i) => (
@@ -378,7 +380,10 @@ function StopReached({ stop }: { stop: Stop }) {
         <Pip pose="cheering" size={96} animate />
       </div>
       <p>
-        Stop {stop.number} · {stepCount(stop.steps)}
+        Stop {stop.number}
+        <span aria-hidden="true"> · </span>
+        <span class="visually-hidden">, </span>
+        {stepCount(stop.steps)}
       </p>
       <h2 data-focus="done" tabIndex={-1}>
         You reached {stop.name}
