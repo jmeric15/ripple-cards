@@ -1,8 +1,17 @@
 import type { ParsedCard } from '../cards/parseCards';
 import { commitWrites, writeTransaction, type RippleDb, type StoredCard } from './db';
-import { mergeAdd, mergeDeck, mergeImport, type ImportPlan } from './merge';
+import { cardKey, newAppId } from '../cards/cardKey';
+import {
+  frontKey,
+  mergeAdd,
+  mergeDeck,
+  mergeImport,
+  withoutUndefined,
+  type ImportPlan,
+} from './merge';
+import { moveHistory } from './rekey';
 
-export type ImportSummary = Omit<ImportPlan, 'put' | 'delete'>;
+export type ImportSummary = Omit<ImportPlan, 'put' | 'rekeyed'>;
 
 /**
  * Merges a parsed file into the database, all or nothing. The read, the merge and the writes share
@@ -28,15 +37,92 @@ async function writePlan(
   db: RippleDb,
   merge: (existing: StoredCard[]) => ImportPlan,
 ): Promise<ImportSummary> {
-  const tx = writeTransaction(db, ['cards']);
+  const tx = writeTransaction(db, ['cards', 'days', 'reviewLog']);
   const store = tx.objectStore('cards');
   const plan = merge(await store.getAll());
+  const moves = new Map(plan.rekeyed.map(({ from, to }) => [from, to]));
+  const history = await moveHistory(tx, moves);
   await commitWrites(tx, [
-    ...plan.delete.map((key) => () => store.delete(key)),
+    ...plan.rekeyed.map(
+      ({ from }) =>
+        () =>
+          store.delete(from),
+    ),
     ...plan.put.map((card) => () => store.put(card)),
+    ...history,
   ]);
   const { added, updated, unchanged, missing } = plan;
   return { added, updated, unchanged, missing };
+}
+
+/** What the card form sends. An example or notes left out keeps the stored one; a blank one is
+ * removed. */
+export interface CardFields {
+  front: string;
+  back: string;
+  example?: string;
+  notes?: string;
+}
+
+export type SaveResult =
+  /** `from` is the card's old key when the edit moved it. */
+  | { status: 'saved'; card: StoredCard; from?: string }
+  | { status: 'empty'; field: 'front' | 'back' }
+  /** The edited card isn't stored any more (e.g. re-keyed or restored away in another tab). */
+  | { status: 'missing' }
+  /** Another card, active or archived, already has this front. */
+  | { status: 'duplicate'; card: StoredCard };
+
+/**
+ * Adds a card (no `key`) or edits the card with `key`, all or nothing, refusing what the form must
+ * show. An edit keeps the card's key, tags, progress and archived state, except that a card with no
+ * id whose front changes gets an app id: its key moves, once, with its day records and review log,
+ * so the edit never cuts it off from its history. Throws only if the database fails.
+ */
+export async function saveCard(
+  db: RippleDb,
+  fields: CardFields,
+  now: number,
+  key?: string,
+  newId = newAppId,
+): Promise<SaveResult> {
+  const front = fields.front.trim();
+  const back = fields.back.trim();
+  if (!front) return { status: 'empty', field: 'front' };
+  if (!back) return { status: 'empty', field: 'back' };
+
+  const tx = writeTransaction(db, ['cards', 'days', 'reviewLog']);
+  const store = tx.objectStore('cards');
+  const cards = await store.getAll();
+  const stored = key === undefined ? undefined : cards.find((card) => card.key === key);
+  if (key !== undefined && !stored) return { status: 'missing' };
+
+  const sameFront = (card: StoredCard) => frontKey(card) === frontKey({ front });
+  const frontChanged = !stored || !sameFront(stored);
+  const duplicate = cards.find((card) => card !== stored && sameFront(card));
+  if (frontChanged && duplicate) return { status: 'duplicate', card: duplicate };
+
+  const id = stored?.id ?? (frontChanged ? newId() : undefined);
+  const base = stored ?? { tags: [], archived: false, createdAt: now };
+  const optional = (value: string | undefined, kept: string | undefined) =>
+    value === undefined ? kept : value.trim() || undefined;
+  const card = withoutUndefined({
+    ...base,
+    key: cardKey({ id, front }),
+    front,
+    back,
+    example: optional(fields.example, stored?.example),
+    notes: optional(fields.notes, stored?.notes),
+    id,
+  });
+  const from = stored && stored.key !== card.key ? stored.key : undefined;
+  const history = from ? await moveHistory(tx, new Map([[from, card.key]])) : [];
+  await commitWrites(tx, [
+    ...(from ? [() => store.delete(from)] : []),
+    () => store.put(card),
+    ...history,
+  ]);
+  return from ? { status: 'saved', card, from } : { status: 'saved', card };
 }
 
 /** Marks cards archived (kept, but out of practice). Unknown keys are ignored. */

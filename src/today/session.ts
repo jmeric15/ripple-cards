@@ -3,8 +3,8 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import type { Game } from './rounds';
 
 /**
- * The cards for `keys`, in that order. Skips a key with no card (re-keyed by an import since the
- * day's queue was built) and an archived card.
+ * The cards for `keys`, in that order. Skips a key with no card (re-keyed while this round was
+ * open, e.g. by an import in another tab) and an archived card.
  */
 export function liveCards(keys: string[], cards: StoredCard[]): StoredCard[] {
   const byKey = new Map(cards.map((card) => [card.key, card]));

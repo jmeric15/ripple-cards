@@ -48,7 +48,7 @@ it('prefers an active card over an archived one when matching by front', () => {
   const archived = stored('id:7', { id: '7', archived: true });
   const active = stored('id:9', { id: '9', createdAt: 9 });
   const plan = mergeImport([archived, active], [row('hola')], 2);
-  expect(plan.delete).toEqual(['id:9']);
+  expect(plan.rekeyed).toEqual([{ from: 'id:9', to: 'front:hola' }]);
   expect(plan.missing).toEqual([]);
 });
 

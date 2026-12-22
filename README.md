@@ -151,12 +151,15 @@ the next 7 days, and a heatmap of answers per day over the last 12 weeks, each g
 card. Between the counts and the forecast, **Words learnt** charts how many words were learnt (a
 gap of 21 days or more) at the end of each day over the last 30 days, with how much that changed;
 until a word gets there it says the chart starts flat. It's rebuilt from the answers saved since
-milestone 3, so it can fall short of the Mature count for a card re-keyed by an import (its answers
-keep the old key), answers restored from an older backup, or a phone clock that went back.
+milestone 3, so it can fall short of the Mature count for a card re-keyed by an import before
+milestone 5 (its earlier answers keep the old key), answers restored from an older backup, or a
+phone clock that went back.
 
 **Import cards** (from Today) reads a .csv, .tsv or .txt file, then shows how many cards it added,
 updated and left unchanged. Cards on this phone that aren't in the file are folded behind
-**Show N cards**, with **Archive these N cards** below for a file that replaced them.
+**Show N cards**, with **Archive these N cards** below for a file that replaced them. A file that
+adds or drops an id column moves each matching card to its new key, and its progress, today's
+answers and its answer history move with it.
 
 **Paste a list** (on Import, and on an empty Today) adds cards from pasted text, one per line: the
 word, a dash (-, – or —) or = with a space each side, or a colon, then its meaning (`perro – dog`). A line splits at

@@ -15,7 +15,7 @@ const row = (front: string, back: string, extra: Partial<ParsedCard> = {}): Pars
 const stored = (key: string, front: string, back: string, extra: Partial<StoredCard> = {}) =>
   ({ key, front, back, tags: [], archived: false, createdAt: OLD, ...extra }) as StoredCard;
 const plan = (p: Partial<ImportPlan>): ImportPlan => ({
-  ...{ put: [], delete: [], added: 0, updated: 0, unchanged: 0, missing: [] },
+  ...{ put: [], rekeyed: [], added: 0, updated: 0, unchanged: 0, missing: [] },
   ...p,
 });
 // plan.md:31 the test seam: mergeAdd's newId parameter
@@ -73,7 +73,7 @@ describe('mergeAdd', () => {
     const archived = stored('front:perro', 'perro', 'dog', { archived: true });
     const active = stored('id:anki-1', 'Perro', 'dog', { id: 'anki-1' });
     const result = mergeAdd([archived, active], [row('perro', 'hound')], NOW, ids());
-    expect(result).toMatchObject({ added: 0, updated: 1, delete: [], missing: [] });
+    expect(result).toMatchObject({ added: 0, updated: 1, rekeyed: [], missing: [] });
     expect(result.put).toHaveLength(1);
     expect(result.put[0]).toMatchObject({ key: 'id:anki-1', id: 'anki-1', back: 'hound' });
   });
@@ -125,7 +125,7 @@ describe('mergeAdd', () => {
   it('never deletes and never lists missing cards', () => {
     const gato = stored('front:gato', 'gato', 'cat');
     const result = mergeAdd([RICH, gato], [row('sol', 'sun')], NOW, ids());
-    expect(result).toMatchObject({ added: 1, delete: [], missing: [] });
+    expect(result).toMatchObject({ added: 1, rekeyed: [], missing: [] });
   });
 });
 

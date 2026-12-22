@@ -5,8 +5,8 @@ import type { StoredCard } from './db';
 /** What an import will write, and what it found. */
 export interface ImportPlan {
   put: StoredCard[];
-  /** Keys of cards re-keyed under a new key (an id column added or removed). */
-  delete: string[];
+  /** Cards moved to a new key (an id column added or removed); their history moves with them. */
+  rekeyed: { from: string; to: string }[];
   added: number;
   updated: number;
   unchanged: number;
@@ -15,11 +15,11 @@ export interface ImportPlan {
 }
 
 const COMPARED_FIELDS = ['front', 'back', 'example', 'notes', 'id'] as const;
-const frontKey = (card: { front: string }) => cardKey({ front: card.front });
+export const frontKey = (card: { front: string }) => cardKey({ front: card.front });
 
 const emptyPlan = (): ImportPlan => ({
   put: [],
-  delete: [],
+  rekeyed: [],
   added: 0,
   updated: 0,
   unchanged: 0,
@@ -49,7 +49,7 @@ export function mergeImport(existing: StoredCard[], parsed: ParsedCard[], now: n
       plan.added++;
       continue;
     }
-    if (stored.key !== key) plan.delete.push(stored.key);
+    if (stored.key !== key) plan.rekeyed.push({ from: stored.key, to: key });
     else if (!stored.archived && sameContent(stored, fileValues)) {
       plan.unchanged++;
       continue;
@@ -187,5 +187,5 @@ function sameContent(stored: StoredCard, row: Omit<StoredCard, 'createdAt'>): bo
 }
 
 // IndexedDB keeps `undefined` properties; dropping them keeps stored cards tidy and comparable.
-const withoutUndefined = <T extends object>(card: T): T =>
+export const withoutUndefined = <T extends object>(card: T): T =>
   Object.fromEntries(Object.entries(card).filter(([, value]) => value !== undefined)) as T;
