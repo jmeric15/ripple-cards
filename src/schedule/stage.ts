@@ -49,10 +49,14 @@ export const bestLevel = (card: Pick<StoredCard, 'schedule' | 'best'>): Level =>
  * The card's best level after this answer at `now`. Only a right answer (anything but wrong) can
  * raise it; a wrong one keeps it, so a missed word earns nothing and best never goes down.
  */
-export function bestAfter(card: StoredCard, outcome: Outcome, now: number): Level {
+export const bestAfter = (card: StoredCard, outcome: Outcome, now: number): Level =>
+  bestFrom(card, outcome, nextSchedule(card.schedule, outcome, now));
+
+/** bestAfter for an answer whose next schedule is already worked out, so the two can't differ. */
+export function bestFrom(card: StoredCard, outcome: Outcome, next: Schedule): Level {
   const kept = bestLevel(card);
   if (outcome === 'wrong') return kept;
-  const reached = levelOf({ schedule: nextSchedule(card.schedule, outcome, now) });
+  const reached = levelOf({ schedule: next });
   return reached > kept ? reached : kept;
 }
 

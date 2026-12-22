@@ -82,6 +82,9 @@ const isRecord = (value: unknown): value is Fields =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const isText = (value: unknown): value is string => typeof value === 'string';
 const isNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
+const isLevel = (value: unknown) =>
+  Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 5;
+const isCount = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 0;
 const isTime = (value: unknown) =>
   isNumber(value) && (value as number) >= 0 && (value as number) <= MAX_TIME;
 // A real calendar day only: engines reject or roll over 2025-02-30, which breaks addDays.
@@ -146,17 +149,10 @@ function checkCard(card: Fields, path: string): void {
       check(isNumber(value) && ok(value as number), `${path}.schedule.${field}`, expected);
     }
   }
-  if (card.best !== undefined) {
-    const { best } = card;
-    check(
-      Number.isInteger(best) && (best as number) >= 1 && (best as number) <= 5,
-      `${path}.best`,
-      'a level from 1 to 5',
-    );
-  }
   // Import merges by this key, so a card stored under another key would be duplicated later.
   const key = cardKey(card as { id?: string; front: string });
   check(card.key === key, `${path}.key`, JSON.stringify(key));
+  check(card.best === undefined || isLevel(card.best), `${path}.best`, 'a level from 1 to 5');
 }
 
 function checkDay(day: Fields, path: string): void {
@@ -169,14 +165,8 @@ function checkDay(day: Fields, path: string): void {
     check(isOutcome(outcome), `${path}.answered[${JSON.stringify(key)}]`, OUTCOME_LIST);
   }
   check(day.complete === undefined || day.complete === true, `${path}.complete`, 'true or nothing');
-  if (day.stepsAtStart !== undefined) {
-    const steps = day.stepsAtStart;
-    check(
-      Number.isSafeInteger(steps) && (steps as number) >= 0,
-      `${path}.stepsAtStart`,
-      'a whole number, 0 or more',
-    );
-  }
+  const steps = day.stepsAtStart;
+  check(steps === undefined || isCount(steps), `${path}.stepsAtStart`, 'a whole number, 0 or more');
   if (day.extraRounds !== undefined) {
     check(Array.isArray(day.extraRounds), `${path}.extraRounds`, 'a list of lists of text');
     (day.extraRounds as unknown[]).forEach((round, i) =>

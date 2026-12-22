@@ -1,7 +1,7 @@
 import { describeError } from '../import/importActions';
 import { localDayKey } from '../schedule/day';
 import { assertNewPerDay, buildDailyQueue } from '../schedule/queue';
-import { bestAfter, stepsOf, typingKeys } from '../schedule/stage';
+import { bestFrom, stepsOf, typingKeys } from '../schedule/stage';
 import { nextSchedule, type Outcome } from '../schedule/scheduler';
 import { readSettings } from '../settings/settings';
 import { getDb } from '../storage/connection';
@@ -97,7 +97,8 @@ export async function recordAnswer(
     const next = { ...day, answered: { ...day.answered, [key]: outcome } };
     const schedule = nextSchedule(card.schedule, outcome, now);
     await commitWrites(tx, [
-      () => tx.objectStore('cards').put({ ...card, schedule, best: bestAfter(card, outcome, now) }),
+      () =>
+        tx.objectStore('cards').put({ ...card, schedule, best: bestFrom(card, outcome, schedule) }),
       () =>
         tx
           .objectStore('reviewLog')
