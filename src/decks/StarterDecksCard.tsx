@@ -10,7 +10,7 @@ export function StarterDecksCard({
   onAdd: (deck: StarterDeck) => void;
 }) {
   return (
-    <section class="card import-card" aria-labelledby="decks-title">
+    <section class="card import-card deck-card" aria-labelledby="decks-title">
       <h3 id="decks-title">Start with a deck</h3>
       {STARTER_DECKS.map((deck) => {
         const count = `${deck.cards.length} cards`;
