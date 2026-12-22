@@ -657,7 +657,6 @@ export const withDay = (state: TodayState | undefined, day: DayRecord): TodaySta
 export const learnMoreMode = (mode: Mode, index: number): Mode =>
   mode.screen === 'today' && index >= 0 ? { screen: 'extra', index } : mode;
 
-/** Today's checklist, its rounds and the other screens, wired to the database. */
 /**
  * The kept re-asks after a card in a round moved key `from` → `to`. The running round's own keys
  * are left alone: its re-asks come back on exit under the new key, and keepReasks drops the old
@@ -670,6 +669,7 @@ export const keptAfterEdit = (
   to: string,
 ): KeptReasks => (roundKeys.includes(from) ? kept : rekeyKept(kept, from, to));
 
+/** Today's checklist, its rounds and the other screens, wired to the database. */
 export function TodayScreen() {
   const [mode, setMode] = useState<Mode>({ screen: 'today' });
   const [state, setState] = useState<TodayState>();
@@ -704,13 +704,13 @@ export function TodayScreen() {
     setLearnError(undefined);
     setMode({ screen: 'today' });
   };
-  // Not a backToToday parameter: Import, Settings and Backup pass it the click event. A Keep going
-  // round comes back without the flag: the day was already complete and celebrated.
   // A card edited in a round moved key: its kept re-ask follows it (see keptAfterEdit).
   const editedInRound = (from: string, to: string) => {
     const roundKeys = running?.round.cards.map((card) => card.key) ?? [];
     setKept((current) => keptAfterEdit(current, roundKeys, from, to));
   };
+  // Not a backToToday parameter: Import, Settings and Backup pass it the click event. A Keep going
+  // round comes back without the flag: the day was already complete and celebrated.
   const exitRound = (reasks: string[] = []) => {
     if (running) {
       const roundKeys = running.round.cards.map((card) => card.key);

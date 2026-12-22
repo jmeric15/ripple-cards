@@ -385,11 +385,7 @@ export function RoundView({
       <p class="muted" data-focus={practice ? undefined : 'screen'} tabIndex={-1}>
         {session.pending.length} left
       </p>
-      {error && (
-        <div class="card" role="alert">
-          <p>{error}</p>
-        </div>
-      )}
+      <RoundError error={error} />
       {/* Keyed per question, so each one slides in; a matched pair keeps the board in place. */}
       <div
         key={questionKey(session, matching, intro?.card, nextStage?.index)}
@@ -447,6 +443,15 @@ export function RoundView({
       </div>
     </section>
   );
+}
+
+/** A failed answer save, above the question or the card form. */
+function RoundError({ error }: { error?: string }) {
+  return error ? (
+    <div class="card" role="alert">
+      <p>{error}</p>
+    </div>
+  ) : null;
 }
 
 /** The close button and a bar of how many of the round's cards are done, in the game's colour. */
@@ -592,9 +597,9 @@ export function Round(
   const answerOnce = useMemo(
     () =>
       // A flip grade brings its tone, played inside this guard so a double tap plays one.
-      oneAtATime(async (current: Session, outcome: Outcome, cue?: Cue) => {
+      oneAtATime(async (current: Session, outcome: Outcome, cue?: Cue, key?: string) => {
         play(cue);
-        const result = await submitAnswer(current, outcome, day.day, Date.now(), save);
+        const result = await submitAnswer(current, outcome, day.day, Date.now(), save, key);
         if (!result.error && result.session.pending.length === 0) play('done');
         moveOn(current, result.session);
         setError(result.error);
@@ -640,7 +645,9 @@ export function Round(
       onAnswer={(outcome) => void answerOnce(session, outcome)}
       onEdit={(outcome) => {
         // An answer still saving would move the head on under the form.
-        if (!answerOnce.busy() && head) setEditing({ card: head.card, outcome });
+        if (answerOnce.busy() || !head) return;
+        setError(undefined); // an earlier answer's error isn't about the edit
+        setEditing({ card: head.card, outcome });
       }}
       onGrade={(outcome) => void answerOnce(session, outcome, answerCue(outcome))}
       onExit={() => onExit(pendingReasks(session))}
@@ -691,7 +698,7 @@ export function Round(
     setPool((backs) => editedPool(backs, edit.card.back, card.back));
     if (key !== card.key) props.onEdited?.(key, card.key);
     setSession(next); // first, so even a dropped answer leaves the session on the new key
-    const result = await answerOnce(next, edit.outcome);
+    const result = await answerOnce(next, edit.outcome, undefined, card.key);
     if (result && !result.error) {
       setEditing(undefined);
       return;
@@ -704,11 +711,7 @@ export function Round(
     <div ref={root} class="round-root">
       {editing ? (
         <>
-          {error && (
-            <div class="card" role="alert">
-              <p>{error}</p>
-            </div>
-          )}
+          <RoundError error={error} />
           <CardFormScreen
             card={editing.card}
             onSaved={(card, from) => saveEdit(editing, card, from)}

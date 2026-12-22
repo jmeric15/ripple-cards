@@ -113,10 +113,13 @@ export function CardFormScreen({
   const save = async () => {
     if (busy) return; // a second Return while saving
     setBusy(true);
-    const result = await saveWord(fields, Date.now(), card?.key);
-    if (result.ok) await onSaved(result.card, result.from);
-    else setError(result.message);
-    setBusy(false);
+    try {
+      const result = await saveWord(fields, Date.now(), card?.key);
+      if (result.ok) await onSaved(result.card, result.from);
+      else setError(result.message);
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <CardFormView
