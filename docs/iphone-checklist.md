@@ -164,6 +164,8 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 5: with VoiceOver, Archive word lands on "Undo archiving …, button"; Unarchive and
       Undo read "Brought back …".
 - [ ] Milestone 5: with the "Update available" bar showing, the archive toast doesn't overlap the update bar (the toast sits under the search field).
+- [ ] Each Word list row shows its level chip (coloured dot and name) under the next review, in
+      light and dark; a long word doesn't push the chip off the row, and VoiceOver reads "Level …".
 
 ## Answer panel and Pip
 
@@ -182,6 +184,10 @@ mode (Settings → Display & Brightness).
       isn't left scrolled; tapping Word brings the keyboard back without zooming.
 - [ ] Milestone 5: with VoiceOver, Edit word lands on the "Edit word" heading; Cancel lands back on
       Next. If saving the answer failed, Cancel asks the edited word again, on its question.
+- [ ] An answer that raises a word's level shows the chip "Meet → Recognise · +1 step" (or similar) in the
+      answer panel, in light and dark; VoiceOver on Next reads "… to …, +1 step" after the result.
+- [ ] No level chip after a wrong answer, on a word asked again after a miss, or in a Keep going
+      practice round.
 
 ## Round done and Day complete
 
