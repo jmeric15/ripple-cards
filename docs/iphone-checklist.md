@@ -190,6 +190,13 @@ mode (Settings → Display & Brightness).
       the report shows them Added, and Today then has new words. (iOS may turn `-` into `–`
       as you type; both work.)
 - [ ] Milestone 5: VoiceOver reads the box as "One word per line, text field".
+- [ ] Milestone 5: on an empty Today, **Start with a deck** shows three teal buttons, each with
+      its name and "40 cards", readable in light and dark.
+- [ ] Milestone 5: one tap on **Spanish basics** shows Today with its first round (10 new words)
+      within a second or two.
+- [ ] Milestone 5: in airplane mode, a starter deck still adds (it's in the app, not downloaded).
+- [ ] Milestone 5: VoiceOver reads a deck button as "Spanish basics, 40 cards, button".
+- [ ] Milestone 5: after a few days, typing a deck word's meaning ("eat", "house") is marked right.
 
 ## Backup and restore
 

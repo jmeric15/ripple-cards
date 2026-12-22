@@ -169,6 +169,12 @@ nothing is offered for archiving. Pasted cards get
 an id of their own (`app-…`), so a later file import never offers to archive them, and a file row
 with the same front updates them without cutting them off from their history.
 
+**Starter decks** (on an empty Today, and on Import): Spanish basics, French basics and World
+capitals, 40 cards each, shipped in the app so they work offline. One tap on an empty Today adds a
+deck and shows its first round. A word you already have only gets the deck's name as a tag; its
+wording, progress and archived state don't change. Sources, licence and the answer convention are
+in [docs/starter-decks.md](docs/starter-decks.md).
+
 ## Settings
 
 **Settings** on Today sets how many new cards join each day's queue (0–50, default 10, with − and
