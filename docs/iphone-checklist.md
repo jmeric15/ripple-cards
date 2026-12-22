@@ -46,6 +46,12 @@ mode (Settings → Display & Brightness).
 - [ ] On a 320pt-wide phone (an SE, or Display Zoom) the band's card stacks the ring above the text, and
       nothing runs off the card.
 - [ ] After a long break, a 3-digit count like "120 of 150" fits the card at 375pt and 320pt.
+- [ ] Today's tiles sit 3 columns wide in light and dark, each tile's coloured icon square clear in
+      dark too (Settings' grey is the faintest), and every tile is easy to tap.
+- [ ] On a 320pt-wide phone, a long label like "Restore a backup" wraps inside its tile; a wrapped row
+      may be a little taller than the one above.
+- [ ] With 4 or 5 tiles (no words yet, or all archived) the short last row is centred, with no hole.
+- [ ] VoiceOver reads only the label of each tile ("Import cards, button"), not its icon.
 - [ ] VoiceOver reads the day's count once (as the ring, "14 of 30"), not twice, and doesn't read Pip
       or the visible "Today" in the band.
 - [ ] Milestone 4: up to three rows, **Round 1**, **Round 2**, **Round 3**, each with its number in a

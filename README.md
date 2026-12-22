@@ -68,7 +68,10 @@ some, **+14 steps today** (and **You reached Drop today** when they passed a sto
 one big button opens the round to do next: **Continue Round 2** for a round already begun, else
 **Start Round N** for the first not done. On Day complete the card says **Day complete!**, the
 glow and confetti play round the ring, and the button goes. On a narrow phone the ring sits above
-the text. The round rows below keep their own Start buttons.
+the text. The round rows below keep their own Start buttons. At the bottom are six tiles in a 3×2
+grid: Add a word, Word list, Stats, Backup, Import cards, Settings, each with its own colour behind
+a white icon. With no words yet, or every word archived, Restore a backup takes Backup's place and
+the short last row is centred.
 
 The checklist is a learning path: the game depends on how well each card is known. Today's cards
 are shared over up to three mixed rounds of about 10 cards or more (under 20 cards make one round,
