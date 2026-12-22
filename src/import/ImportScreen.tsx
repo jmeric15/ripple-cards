@@ -43,8 +43,9 @@ export function ImportView(props: ImportViewProps) {
       </h2>
       {state.status === 'idle' && (
         <>
-          <Picker {...props} />
+          {/* First: Today's Paste a list button leads here, and it needs no file. */}
           <PasteCard {...props} />
+          <Picker {...props} />
         </>
       )}
       {state.status === 'done' && <Report {...props} result={state.result} source={state.source} />}

@@ -25,12 +25,13 @@ const buttonTagFor = (html: string, label: string) =>
   )?.[1];
 
 describe('Import screen: Paste a list', () => {
-  // plan.md:67-68 a second card after the file picker, headed by an h3 "Paste a list"
-  it('shows a Paste a list card after the file picker card', () => {
+  // plan.md:67-68 a card headed by an h3 "Paste a list"; first, before the file picker
+  // (decisions.md: Today's Paste a list button leads here)
+  it('shows a Paste a list card before the file picker card', () => {
     const html = render();
     const heading = html.search(/<h3\b[^>]*>\s*Paste a list\s*<\/h3>/);
     expect(heading).toBeGreaterThan(-1);
-    expect(html.search(/type="file"/)).toBeLessThan(heading);
+    expect(html.search(/type="file"/)).toBeGreaterThan(heading);
   });
 
   // plan.md:69 a textarea with the visible label "One word per line" and two example lines
