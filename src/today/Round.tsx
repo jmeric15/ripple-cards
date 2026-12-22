@@ -6,7 +6,8 @@ import { Pip } from '../design/Pip';
 import type { Outcome } from '../schedule/scheduler';
 import { appAudio, playCue, type Cue } from '../sound/sound';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { choiceOutcome, questionFor } from './choice';
+import { CardFormScreen } from '../cards/CardForm';
+import { choiceOutcome, editedPool, questionFor } from './choice';
 import { ChoiceCardView } from './ChoiceCardView';
 import { FlipCardView } from './FlipCardView';
 import { IntroCardView } from './IntroCardView';
@@ -31,6 +32,7 @@ import {
   pendingReasks,
   practiceStages,
   stagedSession,
+  withEditedCard,
   type Session,
   type Stage,
 } from './session';
@@ -59,7 +61,7 @@ export async function submitAnswer(
 /** Wraps `fn` so a call made while one is still running is ignored: a double tap answers once. */
 export function oneAtATime<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
   let running = false;
-  return async (...args: A): Promise<R | undefined> => {
+  const guarded = async (...args: A): Promise<R | undefined> => {
     if (running) return undefined;
     running = true;
     try {
@@ -68,6 +70,7 @@ export function oneAtATime<A extends unknown[], R>(fn: (...args: A) => Promise<R
       running = false;
     }
   };
+  return Object.assign(guarded, { busy: () => running });
 }
 
 /** What has happened on the current question; reset when the round moves on. */
@@ -101,6 +104,23 @@ export const answerCue = (outcome: Outcome): Cue => (outcome === 'wrong' ? 'wron
 
 const freshStep = (): Step => ({ revealed: false });
 
+/** The card being edited from the answer panel, the outcome Next would have recorded, and whether the card has saved. */
+export interface Editing {
+  card: StoredCard;
+  outcome: Outcome;
+  saved?: true;
+}
+
+/**
+ * The step after Cancel in the card form. Once the card has saved, the panel's pick or typed answer
+ * belongs to the old question (its options may have reshuffled), so the edited card is asked again.
+ */
+export const afterEditCancel = (editing: Editing, step: Step): { step: Step } => ({
+  step: editing.saved ? freshStep() : step,
+});
+
+const STILL_SAVING = 'Still saving your last answer. Try again.';
+
 const target = (name: string) => `[data-focus="${name}"]`;
 
 /**
@@ -128,7 +148,8 @@ export function questionKey(
 /**
  * Where focus goes in a round, and the key that moves it there when it changes: a Next card's
  * title, each new word's front during the intro, each new question's front, its answer once
- * shown, Next once answered, a new board, a finished board's button, and Round done.
+ * shown, Next once answered, a new board, a finished board's button, and Round done; while a card
+ * is being edited, the form's heading.
  */
 export function roundFocus(
   session: Session,
@@ -136,7 +157,9 @@ export function roundFocus(
   match: { step: MatchStep } | undefined,
   intro?: StoredCard,
   nextStage?: number,
+  editing = false,
 ): { key: string; selector: string } {
+  if (editing) return { key: 'edit', selector: target('screen') };
   const key = questionKey(session, match, intro, nextStage);
   if (!key) return { key: 'done', selector: target('done') };
   if (intro || nextStage !== undefined) return { key, selector: target('question') };
@@ -180,6 +203,8 @@ interface RoundViewProps {
   onPick: (index: number, right: boolean) => void;
   onSubmit: (text: string) => void;
   onAnswer: (outcome: Outcome) => void;
+  /** Edit word in the answer panel, with the outcome its Next would record. */
+  onEdit?: (outcome: Outcome) => void;
   /** A flip card graded; its tone plays with the answer, once per grade. */
   onGrade: (outcome: Outcome) => void;
   onExit: () => void;
@@ -307,6 +332,7 @@ export function RoundView({
   onPick,
   onSubmit,
   onAnswer,
+  onEdit,
   onGrade,
   onExit,
   nextStage,
@@ -340,6 +366,13 @@ export function RoundView({
   })();
   const cardOf = (key: string) => matching?.cards.find((card) => card.key === key);
   const { pick, typed } = step;
+  // What Next records for an answered typing or choice question; Edit word fixes that same outcome.
+  let answered: Outcome | undefined;
+  if (question.kind === 'typing') answered = typed?.result;
+  else if (question.kind === 'choice' && pick) {
+    answered = choiceOutcome(pick.index === question.answer);
+  }
+  const onAnswered = (then: (outcome: Outcome) => void) => () => answered && then(answered);
   return (
     <section class="round">
       <RoundHead session={session} total={total} game={game} onExit={onExit} />
@@ -352,11 +385,7 @@ export function RoundView({
       <p class="muted" data-focus={practice ? undefined : 'screen'} tabIndex={-1}>
         {session.pending.length} left
       </p>
-      {error && (
-        <div class="card" role="alert">
-          <p>{error}</p>
-        </div>
-      )}
+      <RoundError error={error} />
       {/* Keyed per question, so each one slides in; a matched pair keeps the board in place. */}
       <div
         key={questionKey(session, matching, intro?.card, nextStage?.index)}
@@ -388,7 +417,8 @@ export function RoundView({
             card={head.card}
             typed={typed}
             onSubmit={onSubmit}
-            onNext={() => typed && onAnswer(typed.result)}
+            onNext={onAnswered(onAnswer)}
+            onEdit={onEdit && onAnswered(onEdit)}
           />
         )}
         {question.kind === 'choice' && (
@@ -398,7 +428,8 @@ export function RoundView({
             answer={question.answer}
             picked={pick?.index}
             onPick={(index) => onPick(index, index === question.answer)}
-            onNext={() => pick && onAnswer(choiceOutcome(pick.index === question.answer))}
+            onNext={onAnswered(onAnswer)}
+            onEdit={onEdit && onAnswered(onEdit)}
           />
         )}
         {question.kind === 'flip' && (
@@ -412,6 +443,15 @@ export function RoundView({
       </div>
     </section>
   );
+}
+
+/** A failed answer save, above the question or the card form. */
+function RoundError({ error }: { error?: string }) {
+  return error ? (
+    <div class="card" role="alert">
+      <p>{error}</p>
+    </div>
+  ) : null;
 }
 
 /** The close button and a bar of how many of the round's cards are done, in the game's colour. */
@@ -458,6 +498,8 @@ export function Round(
     pool: string[];
     /** Leaving: Stop or Round done's Back, with the keys of the misses still to be asked again. */
     onExit: (reasks: string[]) => void;
+    /** A card edited in the round moved from key `from` to `to`. */
+    onEdited?: (from: string, to: string) => void;
     /** The setting: a typed answer's accents must match the card's. */
     accentsMustMatch?: boolean;
     /** The setting: play a tone with each result. */
@@ -468,7 +510,10 @@ export function Round(
     reasks?: string[];
   },
 ) {
-  const { day, pool, onExit, accentsMustMatch = false, sound = false } = props;
+  const { day, onExit, accentsMustMatch = false, sound = false } = props;
+  // The backs for choice options; an edited back replaces the old one.
+  const [pool, setPool] = useState(props.pool);
+  const [editing, setEditing] = useState<Editing>();
   const { practice = false, reasks = [] } = props;
   // Practice asks every word as multiple choice, then typed; `intro`: new words, shown first.
   let stages: Stage[];
@@ -552,13 +597,14 @@ export function Round(
   const answerOnce = useMemo(
     () =>
       // A flip grade brings its tone, played inside this guard so a double tap plays one.
-      oneAtATime(async (current: Session, outcome: Outcome, cue?: Cue) => {
+      oneAtATime(async (current: Session, outcome: Outcome, cue?: Cue, key?: string) => {
         play(cue);
-        const result = await submitAnswer(current, outcome, day.day, Date.now(), save);
+        const result = await submitAnswer(current, outcome, day.day, Date.now(), save, key);
         if (!result.error && result.session.pending.length === 0) play('done');
         moveOn(current, result.session);
         setError(result.error);
         if (!result.error) setStep(freshStep());
+        return result;
       }),
     [day.day, sound],
   );
@@ -570,7 +616,7 @@ export function Round(
   const introCard = inStage && stageOf(head).intro ? introLeft.cards[0] : undefined;
   const onBoard = inStage && !introCard && (head.game ?? game) === 'matching';
   const board = onBoard && match && match.step.board.length > 0 ? match : undefined;
-  const focus = roundFocus(session, step, board, introCard, nextStage);
+  const focus = roundFocus(session, step, board, introCard, nextStage, editing !== undefined);
   useFocusOnChange(root, focus.key, focus.selector);
   const view = (
     <RoundView
@@ -597,6 +643,12 @@ export function Round(
         setStep(next);
       }}
       onAnswer={(outcome) => void answerOnce(session, outcome)}
+      onEdit={(outcome) => {
+        // An answer still saving would move the head on under the form.
+        if (answerOnce.busy() || !head) return;
+        setError(undefined); // an earlier answer's error isn't about the edit
+        setEditing({ card: head.card, outcome });
+      }}
       onGrade={(outcome) => void answerOnce(session, outcome, answerCue(outcome))}
       onExit={() => onExit(pendingReasks(session))}
       nextStage={
@@ -639,9 +691,39 @@ export function Round(
       }
     />
   );
+  /** The card saved: answer as Next would have, with the edited card in the session. */
+  const saveEdit = async (edit: Editing, card: StoredCard, from?: string) => {
+    const key = from ?? edit.card.key;
+    const next = withEditedCard(session, key, card);
+    setPool((backs) => editedPool(backs, edit.card.back, card.back));
+    if (key !== card.key) props.onEdited?.(key, card.key);
+    setSession(next); // first, so even a dropped answer leaves the session on the new key
+    const result = await answerOnce(next, edit.outcome, undefined, card.key);
+    if (result && !result.error) {
+      setEditing(undefined);
+      return;
+    }
+    // Save again re-saves the card under its current key, then retries this outcome.
+    setEditing({ card, outcome: edit.outcome, saved: true });
+    if (!result) setError(STILL_SAVING);
+  };
   return (
     <div ref={root} class="round-root">
-      {view}
+      {editing ? (
+        <>
+          <RoundError error={error} />
+          <CardFormScreen
+            card={editing.card}
+            onSaved={(card, from) => saveEdit(editing, card, from)}
+            onCancel={() => {
+              setStep(afterEditCancel(editing, step).step);
+              setEditing(undefined);
+            }}
+          />
+        </>
+      ) : (
+        view
+      )}
     </div>
   );
 }

@@ -177,6 +177,12 @@ Meaning are needed. A word that's already on the phone is refused with its name,
 one says to paste it with its meaning to bring it back. A word added once today's queue exists
 joins from tomorrow; on a Today with no queue yet, it joins straight away.
 
+**Edit word** sits under Next in the answer panel of a multiple-choice or typing question. It opens
+the same form for that card. Save keeps the answer you gave (it counts as given, right or wrong; in Keep going's practice nothing is recorded, as usual) and
+the next card follows; Cancel goes back to the answer panel. If you missed the word, it's asked again
+later as you edited it. Editing a word keeps its history. A word from a file whose front you change
+gets an id of its own, so re-importing the old file brings the old front back as a new card.
+
 **Starter decks** (on an empty Today, and on Import): Spanish basics, French basics and World
 capitals, 40 cards each, shipped in the app so they work offline. One tap on an empty Today adds a
 deck and shows its first round. A word you already have only gets the deck's name as a tag; its

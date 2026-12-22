@@ -19,6 +19,15 @@ export function backPool(cards: StoredCard[]): string[] {
   return [...byKey.values()];
 }
 
+/**
+ * The pool after a card's back changes from `oldBack` to `newBack`. It never shrinks, so a round's
+ * game (choice or flip) can't switch partway: when the new back is already there, the old one stays.
+ */
+export function editedPool(pool: string[], oldBack: string, newBack: string): string[] {
+  if (pool.some((back) => sameKey(back) === sameKey(newBack))) return pool;
+  return [...pool.filter((back) => sameKey(back) !== sameKey(oldBack)), newBack];
+}
+
 /** Multiple choice needs a deck with CHOICE_COUNT distinct backs; with fewer, every card flips. */
 export function gameFor(pool: string[]): 'choice' | 'flip' {
   return pool.length >= CHOICE_COUNT ? 'choice' : 'flip';

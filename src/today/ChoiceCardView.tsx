@@ -10,6 +10,7 @@ interface ChoiceCardViewProps {
   picked?: number;
   onPick: (index: number) => void;
   onNext: () => void;
+  onEdit?: () => void;
 }
 
 /** A multiple-choice card: the front and its options, then the result panel with Next. */
@@ -20,6 +21,7 @@ export function ChoiceCardView({
   picked,
   onPick,
   onNext,
+  onEdit,
 }: ChoiceCardViewProps) {
   const done = picked !== undefined;
   return (
@@ -47,6 +49,7 @@ export function ChoiceCardView({
       <AnswerPanel
         result={done ? choiceResult(picked === answer, card.back) : undefined}
         onNext={onNext}
+        onEdit={onEdit}
       >
         {card.example && <p>{card.example}</p>}
         {card.notes && <p class="muted">{card.notes}</p>}

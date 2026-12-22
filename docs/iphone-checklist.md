@@ -142,6 +142,15 @@ mode (Settings → Display & Brightness).
 - [ ] **Next** is reachable on an iPhone SE.
 - [ ] Pip reads well at 96 pt (Today) and 64 pt (the panel), in light and dark.
 - [ ] Pip's nod (right) and tilt (wrong) are smooth and pivot at Pip's feet.
+- [ ] Milestone 5: **Edit word** shows under Next after a multiple-choice pick and after a typed
+      answer, in light and dark, and not on flip cards or matching.
+- [ ] Milestone 5: Edit word, change the meaning, Save: the next card follows, and Stats counts the
+      answer as given. Cancel instead goes back to the same panel (its slide-in plays again, and a
+      typed answer's box is empty; that's expected).
+- [ ] Milestone 5: Edit word after a typed answer: the keyboard doesn't cover Save, and the form
+      isn't left scrolled; tapping Word brings the keyboard back without zooming.
+- [ ] Milestone 5: with VoiceOver, Edit word lands on the "Edit word" heading; Cancel lands back on
+      Next. If saving the answer failed, Cancel asks the edited word again, on its question.
 
 ## Round done and Day complete
 
