@@ -64,7 +64,8 @@ const DONE = 'Day complete!';
 const CHEERING = 'aria-label="Pip the brain, cheering"';
 const rows = (markup: string) =>
   shown(markup)
-    .match(/(✓ )?Round \d+ — (\d+ cards?|\d+ of \d+ left|done)/g)
+    // 6.7a: a done row's ✓ node follows its text.
+    .match(/Round \d+ — (\d+ cards?|\d+ of \d+ left|done)/g)
     ?.join(' · ');
 // M3 PR 8: a part-done round's button is Continue; both open the round.
 const starts = (markup: string) =>
@@ -80,12 +81,12 @@ describe('TodayView rounds', () => {
       'one round done',
       D20,
       `a ${ROUND_2}`,
-      'Round 1 — 9 of 10 left · ✓ Round 2 — done',
+      'Round 1 — 9 of 10 left · Round 2 — done',
       '11 of 20',
       1,
     ],
     ['a single round', 'a b c', 'a', 'Round 1 — 2 of 3 left', '1 of 3', 1],
-    ['every round done', D20, D20, '✓ Round 1 — done · ✓ Round 2 — done', '20 of 20', 0],
+    ['every round done', D20, D20, 'Round 1 — done · Round 2 — done', '20 of 20', 0],
   ])('%s', (_, queue, answered, want, ring, startCount) => {
     const page = html(ready(queue, day(queue, answeredAll(answered))));
     expect(rows(page)).toBe(want);

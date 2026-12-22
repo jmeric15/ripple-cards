@@ -1,6 +1,6 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import { decls, parse, splitReducedMotion, type Rule } from '../design/testReading';
+import { decls, parse } from '../design/testReading';
 import { deck, elements, props, ready, stylesheets } from './fixtures';
 import { TodayView } from './TodayScreen';
 
@@ -38,44 +38,16 @@ describe('Today rows as a path: done rows (plan.md Step 2)', () => {
 });
 
 describe('Today rows as a path: the connector (plan.md Step 2)', () => {
-  const css = stylesheets();
-  const { outside, reduced } = splitReducedMotion(css);
-  const rules = parse(outside);
-  const connector = (r: string) => r.includes('.round-row') && r.endsWith('::after');
-  const all = (match: (s: string) => boolean) => decls(rules, match);
+  const rules = parse(stylesheets());
   const declsOn = (match: (s: string) => boolean, prop: string) =>
-    all(match)
+    decls(rules, match)
       .filter(([p]) => p === prop)
       .map(([, v]) => v);
-  const plain = (s: string) =>
-    connector(s) && !s.includes('--done') && s.includes(':not(:last-child)');
-  const done = (s: string) => connector(s) && s.includes('.round-row--done');
 
   it('positions each row so its connector can hang below it', () => {
     expect(declsOn((s) => s === '.round-row', 'position')).toContain('relative');
   });
 
-  // Every row but the last draws a line to the next, in the border colour before it is walked
-  it('draws a connector under every row but the last, in --color-border', () => {
-    expect(declsOn(plain, 'position')).toContain('absolute');
-    // From the badge's centre down; the next row's ::before runs up from its badge to meet it.
-    expect(declsOn(plain, 'top')).toContain('50%');
-    const upper = (sel: string) => sel === '.round-row + .round-row::before';
-    expect(declsOn(upper, 'bottom')).toContain('50%');
-    const paint = [...declsOn(plain, 'background'), ...declsOn(plain, 'background-color')];
-    expect(paint.join(' ')).toContain('var(--color-border)');
-  });
-
-  // The walked part of the path turns green after a done row
-  it('colours the connector after a done row with --color-success', () => {
-    const paint = [...declsOn(done, 'background'), ...declsOn(done, 'background-color')];
-    expect(paint.join(' ')).toContain('var(--color-success)');
-  });
-
-  // request.md:10: static, so nothing moves and nothing needs a Reduce Motion alternative
-  it('does not animate the connector', () => {
-    const moving = all(connector).filter(([p]) => /^(transition|animation)/.test(p));
-    expect(moving).toEqual([]);
-    expect(parse(reduced).some((r: Rule) => r.selectors.some(connector))).toBe(false);
-  });
+  // 6.7a: the CSS connector became the svg path; round-path.acceptance pins its stroke colours,
+  // dashes and that it doesn't move.
 });

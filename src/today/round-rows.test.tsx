@@ -17,12 +17,13 @@ const rowsOf = (markup: string) => {
   expect(lists[0]).toMatch(/^<ul\b/);
   return elements(lists[0], 'round-row').filter((r) => r.startsWith('<li'));
 };
-const badge = (row: string) => {
-  const m = /<span\b[^>]*class="[^"]*\bround-row__badge--(\w+)\b[^"]*"[^>]*>(.*?)<\/span>/.exec(
-    row,
-  );
-  expect(m, `badge in ${row}`).not.toBeNull();
-  return { tag: m![0].slice(0, m![0].indexOf('>') + 1), kind: m![1], inner: m![2] };
+// 6.7a: the round's mark (number, game icon or ✓) is its node: a button with an aria-hidden disc
+// while open, an aria-hidden span once done.
+const node = (row: string) => {
+  const m =
+    /<(button|span)\b[^>]*class="[^"]*\bround-row__node--(\w+)\b[^"]*"[^>]*>(.*?)<\/\1>/.exec(row);
+  expect(m, `node in ${row}`).not.toBeNull();
+  return { tag: m![0].slice(0, m![0].indexOf('>') + 1), kind: m![2], inner: m![3] };
 };
 
 // 32 distinct cards: 16 multiple-choice reviews, 8 typed, 8 new → three rounds of 11, 11 and 10
@@ -40,11 +41,11 @@ describe('round rows (plan.md Step 2, M4)', () => {
     expect(rowsOf(html(day(THREE)))).toHaveLength(3);
   });
 
-  it('an open row has its number in a neutral badge and one icon per game, aria-hidden', () => {
+  it('an open row has its number in its node, and one icon per game, aria-hidden', () => {
     const row = rowsOf(html(day(THREE)))[1];
-    const b = badge(row);
-    expect([b.kind, shown(b.inner), b.tag.includes('aria-hidden="true"')]).toEqual([
-      'number',
+    const n = node(row);
+    expect([n.kind, shown(n.inner), n.inner.includes('aria-hidden="true"')]).toEqual([
+      'open',
       '2',
       true,
     ]);
@@ -60,40 +61,31 @@ describe('round rows (plan.md Step 2, M4)', () => {
     expect(row.slice(button)).toMatch(/^<button\b[^>]*aria-label="Start round 2"/);
   });
 
-  it('a done row has ✓ text in its badge, the done meta, and no button', () => {
+  it('a done row has a ✓ node after the done meta, and no button', () => {
     const row = rowsOf(html(day(THREE, ROUND_3)))[2];
-    expect(shown(badge(row).inner)).toBe('✓');
+    expect([node(row).kind, shown(node(row).inner)]).toEqual(['done', '✓']);
     expect(row).not.toContain('<button');
-    expect(shown(row)).toBe('✓ Round 3 — done , Multiple choice, Typing, New words');
+    expect(shown(row)).toBe('Round 3 — done , Multiple choice, Typing, New words ✓');
   });
 
   it('keeps the stripped row text, the games named for VoiceOver', () => {
     expect(rowsOf(html(day(THREE))).map(shown)).toEqual([
-      '1 Round 1 — 11 cards , Multiple choice, Typing Start',
-      '2 Round 2 — 11 cards , Multiple choice, Typing, New words Start',
-      '3 Round 3 — 10 cards , Multiple choice, Typing, New words Start',
+      'Round 1 — 11 cards , Multiple choice, Typing 1',
+      'Round 2 — 11 cards , Multiple choice, Typing, New words 2',
+      'Round 3 — 10 cards , Multiple choice, Typing, New words 3',
     ]);
-    expect(shown(rowsOf(html(day(FLIP)))[0])).toBe(
-      '1 Round 1 — 11 cards , Flip cards, Typing Start',
-    );
+    expect(shown(rowsOf(html(day(FLIP)))[0])).toBe('Round 1 — 11 cards , Flip cards, Typing 1');
   });
 });
 
-describe('badge colours come from the game tokens (plan.md Step 1-2)', () => {
+// 6.7a: a Keep going round's node takes its game's colour (the number badges are gone).
+describe('node colours come from the game tokens (plan.md Step 1-2)', () => {
   const rules = parse(stylesheets());
-  it.each(['choice', 'typing', 'matching', 'flip'])('.round-row__badge--%s', (game) => {
+  it.each(['choice', 'typing', 'matching', 'flip'])('.round-row__node--%s', (game) => {
     // tokensToCss kebab-cases gameChoice → --color-game-choice.
     expect(tokensToCss()).toContain(`--color-game-${game}:`);
-    const sel = `.round-row__badge--${game}`;
+    const sel = `.round-row__node--${game}`;
     const bg = [...values(rules, sel, 'background'), ...values(rules, sel, 'background-color')];
     expect(bg.join(' ')).toContain(`var(--color-game-${game})`);
-  });
-});
-
-describe("a round's number badge (M4)", () => {
-  it('takes the neutral round-badge token', () => {
-    expect(tokensToCss()).toContain('--color-round-badge:');
-    const bg = values(parse(stylesheets()), '.round-row__badge--number', 'background');
-    expect(bg.join(' ')).toContain('var(--color-round-badge)');
   });
 });

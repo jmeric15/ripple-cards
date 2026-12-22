@@ -62,12 +62,3 @@ describe('game icons (plan.md Step 1)', () => {
     expect(html).toMatch(/<path d="M[^"]+"/);
   });
 });
-
-// M4 PR 3b: Today's round-number badge is neutral; its white number is text (4.5:1).
-describe('round-number badge token', () => {
-  it.each(THEMES)('%s: white numbers at 4.5:1, the badge at 3:1 on the surface', (theme) => {
-    const colour = token(theme, 'roundBadge') as string;
-    expect(contrast(WHITE, colour)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(colour, palette[theme].surface)).toBeGreaterThanOrEqual(NON_TEXT_MIN);
-  });
-});
