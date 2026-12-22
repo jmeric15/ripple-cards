@@ -79,6 +79,8 @@ describe('loadToday typing', () => {
     const want = {
       ...{ day: TODAY, reviews: ['long', 'short'], newCards: ['new1'] },
       ...{ answered: {}, typing: ['long'] },
+      // M6: steps at the day's start, by hand: long Master (4) + short Recognise (1) + new1 Meet (0).
+      stepsAtStart: 5,
     };
     expect(day).toEqual(want);
     expect(await storedDays()).toEqual([want]);
@@ -97,6 +99,7 @@ describe('loadToday typing', () => {
     const record: DayRecord & { typing: string[] } = {
       ...{ day: TODAY, reviews: ['r1', 'r2', 'r3', 'r4'], newCards: [] },
       ...{ answered: { r1: 'right' }, typing: [] },
+      stepsAtStart: 0, // M6: a record that already has it, so nothing needs writing back
     };
     await seed(cards, [record]);
     const dayPuts = watchDayPuts();
@@ -122,7 +125,8 @@ describe('loadToday typing', () => {
     };
     await seed(cards, [old]);
     const dayPuts = watchDayPuts();
-    const want = { ...old, typing: ['a', 'c'] };
+    // M6: the same single write also fills stepsAtStart (its value is tested in stepsAtStart.acceptance).
+    const want = { ...old, typing: ['a', 'c'], stepsAtStart: expect.any(Number) };
     expect(readyDay(await loadToday(NOW)).day).toEqual(want);
     expect(await storedDays()).toEqual([want]);
     expect(readyDay(await loadToday(NOW)).day).toEqual(want);
