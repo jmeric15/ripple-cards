@@ -76,6 +76,7 @@ describe('loadToday', () => {
     const want = {
       ...{ day: TODAY, reviews: ['due1'], newCards: ['new1'] },
       ...{ answered: {}, typing: ['due1'] },
+      stepsAtStart: expect.any(Number), // M6: its value is tested in stepsAtStart.acceptance
     };
     expect(states.map((state) => state.status === 'ready' && state.day)).toEqual([want, want]);
     expect((await stored()).days).toEqual([want]);

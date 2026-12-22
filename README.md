@@ -226,11 +226,14 @@ backup doesn't include them, and a restore keeps the phone's own.
 iOS can clear a web app's data, so save a backup now and then: **Backup** on Today, then
 **Save a backup**. On iPhone this opens the share sheet (choose Save to Files); browsers that
 can't share the file download it instead. The file (`ripple-backup-<date>.ripple.json`) holds
-every card, day and answer. After 14 days without a backup, Today shows a reminder.
+every card (with each word's best level so far), day and answer. After 14 days without a backup,
+Today shows a reminder.
 
 To restore, open **Backup** (or **Restore a backup** on an empty Today) in the installed app and
 choose **Restore from a backup**. Ripple checks the file, shows what it holds next to what the
-phone holds now, and replaces everything only after you tap **Replace everything**.
+phone holds now, and replaces everything only after you tap **Replace everything**. A backup saved by an
+older version of Ripple still restores; restoring any older backup puts your progress back to
+what it was then.
 
 ## Install, offline and updates
 

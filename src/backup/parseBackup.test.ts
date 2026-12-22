@@ -44,7 +44,7 @@ describe('parseBackup', () => {
     ['version 1.5', edited(['version'], 1.5), NOT_RIPPLE],
     ['version "1"', edited(['version'], '1'), NOT_RIPPLE],
     ['no version', edited(['version'], undefined), NOT_RIPPLE],
-    ['version 3', edited(['version'], 3), NEWER],
+    ['version 4', edited(['version'], 4), NEWER], // M6 PR 6.3a: 3 is now current
     // plan.md:28 exportedAt a finite number ≥ 0; cards, days, reviewLog arrays (text unsettled)
     ['exportedAt -1', edited(['exportedAt'], -1), /./],
     ['exportedAt "today"', edited(['exportedAt'], 'today'), /./],

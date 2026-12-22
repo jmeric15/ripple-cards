@@ -6,8 +6,9 @@ import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
 // The backup file's shape is frozen once a real backup exists: change it only by a new version
 // that readers of every older one still accept (src/backup/fixtures/v1-backup.json pins v1).
 // v2 (milestone 3): answers may be 'recognised', and log entries may carry `due`.
+// v3 (milestone 6): cards may carry `best` (1–5), and days `stepsAtStart`.
 export const BACKUP_FORMAT = 'ripple-backup';
-export const BACKUP_VERSION = 2;
+export const BACKUP_VERSION = 3;
 
 /** Everything Ripple stores, each record exactly as stored; the log in the order it was added. */
 export interface Backup {
@@ -38,7 +39,8 @@ export type ParsedBackup = { ok: true; backup: Backup } | { ok: false; message: 
 /**
  * Checks a backup file's text field by field. Never throws: a bad file gives a message naming the
  * first bad field, e.g. `cards[3].front: expected text`. Fields this version doesn't know are kept:
- * only Ripple writes the file, and a later version that adds fields also raises `version`.
+ * only Ripple writes the file, and a later version that adds fields also raises `version`. Fields
+ * a version added are checked in files of every version, since no older file holds them.
  */
 export function parseBackup(text: string): ParsedBackup {
   try {
@@ -80,6 +82,9 @@ const isRecord = (value: unknown): value is Fields =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const isText = (value: unknown): value is string => typeof value === 'string';
 const isNumber = (value: unknown) => typeof value === 'number' && Number.isFinite(value);
+const isLevel = (value: unknown) =>
+  Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 5;
+const isCount = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 0;
 const isTime = (value: unknown) =>
   isNumber(value) && (value as number) >= 0 && (value as number) <= MAX_TIME;
 // A real calendar day only: engines reject or roll over 2025-02-30, which breaks addDays.
@@ -147,6 +152,7 @@ function checkCard(card: Fields, path: string): void {
   // Import merges by this key, so a card stored under another key would be duplicated later.
   const key = cardKey(card as { id?: string; front: string });
   check(card.key === key, `${path}.key`, JSON.stringify(key));
+  check(card.best === undefined || isLevel(card.best), `${path}.best`, 'a level from 1 to 5');
 }
 
 function checkDay(day: Fields, path: string): void {
@@ -159,6 +165,8 @@ function checkDay(day: Fields, path: string): void {
     check(isOutcome(outcome), `${path}.answered[${JSON.stringify(key)}]`, OUTCOME_LIST);
   }
   check(day.complete === undefined || day.complete === true, `${path}.complete`, 'true or nothing');
+  const steps = day.stepsAtStart;
+  check(steps === undefined || isCount(steps), `${path}.stepsAtStart`, 'a whole number, 0 or more');
   if (day.extraRounds !== undefined) {
     check(Array.isArray(day.extraRounds), `${path}.extraRounds`, 'a list of lists of text');
     (day.extraRounds as unknown[]).forEach((round, i) =>

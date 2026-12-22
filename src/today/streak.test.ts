@@ -87,6 +87,8 @@ afterEach(async () => {
 // "a" is due later today, so a day built now has "a" unanswered: an unfinished today.
 const A_TODAY = due('a', LATER_TODAY);
 const GAP = ['2026-03-07', '2026-03-08', '2026-03-09'];
+// M6: today's record also stores stepsAtStart; its value is tested in stepsAtStart.acceptance.
+const STEPS = expect.any(Number);
 
 describe('loadToday streak: counting stored days', () => {
   // plan.md:67 "no records → 0"; a fresh deck builds today's unfinished record and nothing else
@@ -168,7 +170,7 @@ describe('loadToday streak: storing complete', () => {
     await seed([A_TODAY], [rec(TODAY, ['a'], ['a'])]);
     expect(await loadToday(NOW)).toMatchObject({ streak: 1 });
     expect(await storedDays()).toEqual([
-      { ...rec(TODAY, ['a'], ['a']), complete: true, typing: ['a'] },
+      { ...rec(TODAY, ['a'], ['a']), complete: true, typing: ['a'], stepsAtStart: STEPS },
     ]);
   });
 
@@ -177,7 +179,7 @@ describe('loadToday streak: storing complete', () => {
   it('builds an empty day as complete and counts it', async () => {
     await seed([due('a', Date.UTC(2026, 2, 12))]); // due in two days, none new
     expect(await loadToday(NOW)).toMatchObject({ status: 'ready', streak: 1 });
-    expect(await storedDays()).toEqual([{ ...idle(TODAY), typing: [] }]);
+    expect(await storedDays()).toEqual([{ ...idle(TODAY), typing: [], stepsAtStart: STEPS }]);
   });
 
   // plan.md:16–17 "Once observed it is stored … so later archiving, un-archiving or re-keying

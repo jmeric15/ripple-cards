@@ -1,7 +1,7 @@
 import { describeError } from '../import/importActions';
 import { localDayKey } from '../schedule/day';
 import { assertNewPerDay, buildDailyQueue } from '../schedule/queue';
-import { typingKeys } from '../schedule/stage';
+import { bestFrom, stepsOf, typingKeys } from '../schedule/stage';
 import { nextSchedule, type Outcome } from '../schedule/scheduler';
 import { readSettings } from '../settings/settings';
 import { getDb } from '../storage/connection';
@@ -24,7 +24,8 @@ export type AnswerResult = { ok: true; day: DayRecord } | { ok: false; message: 
 /**
  * Today's record, every stored card and the streak. The first open of a day with an active card
  * stores its queue, and later imports don't change it; with none there's no record yet, so a first
- * import still gets today's new cards. A record from before stages gets its `typing` list.
+ * import still gets today's new cards. A record from before stages gets its `typing` list, and one
+ * from before journey steps its `stepsAtStart`.
  * Building the record also back-fills idle days since the last one, and a day seen complete is
  * stored as such. `newPerDay` caps a new queue's new cards and
  * also decides which idle days count as complete; the back-fill uses the current value, not the
@@ -46,10 +47,13 @@ export async function loadToday(
     let day = stored;
     if (!stored && cards.some((card) => !card.archived)) {
       writes.push(...(await idleGapDays(days, dayKey, cards, now, newPerDay)));
-      day = { day: dayKey, ...buildDailyQueue(cards, now, newPerDay), answered: {} };
+      const queue = buildDailyQueue(cards, now, newPerDay);
+      day = { day: dayKey, ...queue, answered: {}, stepsAtStart: stepsOf(cards) };
     }
     // Built before stages: frozen from today's schedules once (cards answered today may move row).
     if (day && day.typing === undefined) day = { ...day, typing: typingKeys(day.reviews, cards) };
+    // Built before journey steps: counted from the first open after the update, once.
+    if (day && day.stepsAtStart === undefined) day = { ...day, stepsAtStart: stepsOf(cards) };
     if (day && !day.complete && dayComplete(day, cards)) day = { ...day, complete: true };
     if (day && day !== stored) writes.push(day);
     // The puts are issued first and the streak read before the commit is awaited: the
@@ -68,7 +72,7 @@ export async function loadToday(
 }
 
 /**
- * Saves a card's first answer of the day (schedule, log entry, `answered`), all or nothing; a later
+ * Saves a card's first answer of the day (schedule, best level, log entry, `answered`), all or nothing; a later
  * answer, or a card re-keyed since (its key no longer stored), writes nothing. Never throws:
  * failures become `{ ok: false }`.
  */
@@ -93,7 +97,8 @@ export async function recordAnswer(
     const next = { ...day, answered: { ...day.answered, [key]: outcome } };
     const schedule = nextSchedule(card.schedule, outcome, now);
     await commitWrites(tx, [
-      () => tx.objectStore('cards').put({ ...card, schedule }),
+      () =>
+        tx.objectStore('cards').put({ ...card, schedule, best: bestFrom(card, outcome, schedule) }),
       () =>
         tx
           .objectStore('reviewLog')
