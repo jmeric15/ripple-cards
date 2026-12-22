@@ -155,6 +155,7 @@ function ReadyDay(props: ReadyDayProps) {
           onStartExtra={onStartExtra}
           onLearnMore={onLearnMore}
           onPractise={onPractise}
+          onImport={onImport}
           learnError={learnError}
         />
         {backupDue && (
@@ -256,23 +257,33 @@ interface TodayBodyProps {
   onStartExtra: (index: number) => void;
   onLearnMore: () => void;
   onPractise: () => void;
+  onImport: () => void;
   learnError: string | undefined;
 }
 
 // Checked in order, so the ring only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
   const { day, cards, active, streak, newPerDay, celebrate, onStart } = props;
-  const { onStartExtra, onLearnMore, onPractise, learnError } = props;
+  const { onStartExtra, onLearnMore, onPractise, onImport, learnError } = props;
   if (cards.length === 0) {
     return (
       <>
-        <Message pose="happy" text="Import a card file to start" />
-        <p class="muted">A .csv, .tsv or .txt file with front and back columns.</p>
+        <Message pose="happy" text="Add some words to start" />
+        <p class="muted">Paste a list of words, or import a card file.</p>
+        {/* The Import screen holds the paste box, above the file picker's card. */}
+        <button type="button" class="btn btn--block" onClick={onImport}>
+          Paste a list
+        </button>
       </>
     );
   }
   if (active === 0) {
-    return <Message pose="happy" text="All your cards are archived. Import a file to add more." />;
+    return (
+      <Message
+        pose="happy"
+        text="All your cards are archived. Paste a list or import a file to add more."
+      />
+    );
   }
   const rounds = day ? todayRounds(day, cards) : [];
   if (rounds.length === 0) {
