@@ -107,7 +107,7 @@ afterEach(() => {
 describe('Keep going card (D3, C2)', () => {
   it.each([
     ['4 words left', today(4), 'Learn 4 new words'],
-    ['12 left (capped at 8)', today(12), 'Learn 8 new words'],
+    ['12 left (capped at 10)', today(12), 'Learn 10 new words'],
     ['3 left', today(3), 'Learn 3 new words'],
     ['1 left (singular)', today(1), 'Learn 1 new word'],
     ['an extra row finished and 2 left', today(3, dayOf([['k2']], ['k2'])), 'Learn 2 new words'],

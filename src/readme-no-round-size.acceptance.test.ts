@@ -25,9 +25,10 @@ describe('README (plan step 4)', () => {
     expect(readme).toMatch(/under 20 cards make one round, 30 or more make three/);
   });
 
-  it('says Learn N new words and Practise N weak words take up to 8', () => {
-    expect(readme).toMatch(/Learn N new words\*\*[^.]*up to 8/);
-    expect(readme).toMatch(/Practise N weak words\*\*[^.]*up to 8/);
+  // M6 PR 6.1: Keep going holds up to 10
+  it('says Learn N new words and Practise N weak words take up to 10', () => {
+    expect(readme).toMatch(/Learn N new words\*\*[^.]*up to 10/);
+    expect(readme).toMatch(/Practise N weak words\*\*[^.]*up to 10/);
   });
 });
 

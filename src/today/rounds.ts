@@ -7,7 +7,7 @@ import { dayComplete } from './streak';
 import type { TodayState } from './todayActions';
 
 /** Words in a Keep going round: Learn new words, and Practise weak words. */
-export const KEEP_GOING_SIZE = 8;
+export const KEEP_GOING_SIZE = 10;
 /** Today is shared over at most this many rounds, ... */
 const MAX_ROUNDS = 3;
 /** ... each of about this many cards or more. */

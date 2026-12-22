@@ -299,17 +299,17 @@ describe('Keep going card with Practise (plan step 2, D2)', () => {
   });
 
   // request.md:30–31 "a practice round of the weakest reviewed words"; D1 "at most 8 (was Cards per
-  // round) ... N = its length"; button "Practise 1 weak word" singular (brief)
+  // round) ... N = its length", 10 since M6; button "Practise 1 weak word" singular (brief)
   it.each([
     ['1 reviewed word (singular)', { k0: [3] }, 'Practise 1 weak word'],
     ['2 reviewed words', REVIEWED, 'Practise 2 weak words'],
-    ['10 reviewed (capped at 8)', 'all', 'Practise 8 weak words'],
+    ['12 reviewed (capped at 10)', 'all', 'Practise 10 weak words'],
   ] as const)('counts %s', (_, reviewed, want) => {
     const schedules =
       reviewed === 'all'
-        ? Object.fromEntries(deck(10).map((c, i) => [c.key, [i + 1] as [number]]))
+        ? Object.fromEntries(deck(12).map((c, i) => [c.key, [i + 1] as [number]]))
         : (reviewed as Record<string, [number]>);
-    const state = today(8, schedules);
+    const state = today(10, schedules);
     expect(text(practiseButton(state)).trim()).toBe(want);
   });
 

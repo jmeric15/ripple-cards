@@ -10,7 +10,8 @@ import { TodayScreen, TodayView } from './TodayScreen';
 // Acceptance, plan steps 1–2 (ROUND_SIZE / KEEP_GOING_SIZE = 8; TodayScreen drops roundSize).
 // request.md:25 "The 'Cards per round' setting goes." Plan Behaviour: "Today's rows: cut at a fixed
 // 8 cards per round"; "Practise N weak words: up to KEEP_GOING_SIZE = 8 words ... no longer from the
-// setting". Every test stores roundSize 12 (the old maximum) to show it is ignored.
+// setting". M6 PR 6.1 made it about 10 a round and up to 10 words. Every test stores roundSize 12
+// (the old maximum) to show it is ignored.
 //
 // No DOM: TodayScreen is called as a function under a stand-in for preact/hooks that keeps state
 // and runs effects between renders (pattern from practice-today.acceptance.test.tsx).
@@ -121,8 +122,8 @@ describe('Today rows follow the floor whatever is stored (plan steps 1–2, M6)'
   });
 });
 
-describe('Practise offers up to 8 weak words whatever is stored (plan step 2)', () => {
-  // A complete day (k0, k1 answered) over 10 reviewed words (k0 weakest), no new word left.
+describe('Practise offers up to 10 weak words whatever is stored (plan step 2, M6)', () => {
+  // A complete day (k0, k1 answered) over 12 reviewed words (k0 weakest), no new word left.
   const DAY = Date.UTC(2026, 2, 10);
   const reviewed = (c: StoredCard, i: number): StoredCard => ({
     ...c,
@@ -140,16 +141,16 @@ describe('Practise offers up to 8 weak words whatever is stored (plan step 2)', 
     answered: { k0: 'right' as const, k1: 'right' as const },
   };
 
-  it('10 reviewed words: the button says "Practise 8 weak words" and the round has 8', async () => {
-    loaded = { status: 'ready', day, cards: deck(10).map(reviewed), streak: 3 };
+  it('12 reviewed words: the button says "Practise 10 weak words" and the round has 10', async () => {
+    loaded = { status: 'ready', day, cards: deck(12).map(reviewed), streak: 3 };
     const view = (await settle()).screen;
     const practise = buttons(TodayView(view.props as never)).find((b) =>
       /^\s*Practise \d+ weak words?\s*$/.test(text(b)),
     );
-    expect(text(practise).trim()).toBe('Practise 8 weak words');
+    expect(text(practise).trim()).toBe('Practise 10 weak words');
     practise!.props.onClick?.();
     const round = render();
     expect(round.key).toBe('practice');
-    expect((round.screen.props.live as StoredCard[]).map((c) => c.key)).toEqual(keys(8));
+    expect((round.screen.props.live as StoredCard[]).map((c) => c.key)).toEqual(keys(10));
   });
 });
