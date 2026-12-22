@@ -125,14 +125,14 @@ export async function saveCard(
   return from ? { status: 'saved', card, from } : { status: 'saved', card };
 }
 
-/** Marks cards archived (kept, but out of practice). Unknown keys are ignored. */
-export async function archiveCards(db: RippleDb, keys: string[]): Promise<void> {
+/** Archives cards (kept, but out of practice) or brings them back. Unknown keys are ignored. */
+export async function setArchived(db: RippleDb, keys: string[], archived: boolean): Promise<void> {
   const tx = db.transaction('cards', 'readwrite');
-  const archive = async (key: string) => {
+  const set = async (key: string) => {
     const card = await tx.store.get(key);
-    if (card) await tx.store.put({ ...card, archived: true });
+    if (card) await tx.store.put({ ...card, archived });
   };
-  await Promise.all([...keys.map(archive), tx.done]);
+  await Promise.all([...keys.map(set), tx.done]);
 }
 
 export type Persistence = 'persisted' | 'denied' | 'unsupported';

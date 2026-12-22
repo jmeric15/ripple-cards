@@ -3,7 +3,7 @@ import type { StarterDeck } from '../decks/starterDecks';
 import {
   addCards,
   addDeckCards,
-  archiveCards,
+  setArchived,
   requestPersistence,
   type Persistence,
 } from '../storage/cards';
@@ -105,9 +105,10 @@ async function withPersistence(
 
 /** Archives the cards an import found missing; returns how many. */
 export async function archiveMissing(missing: StoredCard[]): Promise<number> {
-  await archiveCards(
+  await setArchived(
     await getDb(),
     missing.map((card) => card.key),
+    true,
   );
   return missing.length;
 }

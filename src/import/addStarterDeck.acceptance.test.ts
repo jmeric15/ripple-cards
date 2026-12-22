@@ -3,7 +3,7 @@ import { IDBFactory, forceCloseDatabase } from 'fake-indexeddb';
 import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STARTER_DECKS } from '../decks/starterDecks';
-import { archiveCards, importCards } from '../storage/cards';
+import { setArchived, importCards } from '../storage/cards';
 import { getDb } from '../storage/connection';
 import { getAllCards } from '../storage/db';
 import { todayRounds } from '../today/rounds';
@@ -73,7 +73,7 @@ describe('addStarterDeck', () => {
       const [front] = spanish.cards[0];
       await importCards(db, [{ front, back: 'my own words', tags: [], line: 1 }], NOW);
       const [mine] = await getAllCards(db);
-      if (arc) await archiveCards(db, [mine.key]);
+      if (arc) await setArchived(db, [mine.key], true);
       const { state } = await add(NOW + DAY);
       expect(state).toMatchObject({ result: { summary: { added: 39, updated: 1, unchanged: 0 } } });
       const after = (await getAllCards(db)).find((c) => c.key === mine.key);

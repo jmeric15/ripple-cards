@@ -3,7 +3,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { unwrap } from 'idb';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { ParsedCard } from '../cards/parseCards';
-import { archiveCards, importCards, requestPersistence } from './cards';
+import { setArchived, importCards, requestPersistence } from './cards';
 import { getAllCards, openRippleDb, type RippleDb, type StoredCard } from './db';
 import { mergeImport } from './merge';
 
@@ -69,8 +69,8 @@ it('lists the missing cards themselves', async () => {
 
 it('keeps an archived card archived when archived again', async () => {
   await importCards(db, [row('hola')], 1);
-  await archiveCards(db, ['front:hola']);
-  await archiveCards(db, ['front:hola']);
+  await setArchived(db, ['front:hola'], true);
+  await setArchived(db, ['front:hola'], true);
   expect((await getAllCards(db))[0].archived).toBe(true);
 });
 
