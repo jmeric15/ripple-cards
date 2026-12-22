@@ -69,7 +69,7 @@ export async function loadToday(
 
 /**
  * Saves a card's first answer of the day (schedule, log entry, `answered`), all or nothing; a later
- * answer, or a card re-keyed since, writes nothing. Never throws: failures become `{ ok: false }`.
+ * answer, or a card re-keyed since (its key no longer stored), writes nothing. Never throws: failures become `{ ok: false }`.
  */
 export async function recordAnswer(
   dayKey: string,
@@ -83,6 +83,8 @@ export async function recordAnswer(
       tx.objectStore('days').get(dayKey),
       tx.objectStore('cards').get(key),
     ]);
+    // A card re-keyed since the round began writes nothing: its day record has moved with it.
+    if (day && !card) return { ok: true, day };
     if (!day || !dayKeys(day).includes(key)) {
       throw new Error(`card "${key}" isn't in the queue or an extra round for ${dayKey}`);
     }
