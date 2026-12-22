@@ -1,11 +1,18 @@
 import { parsePaste } from '../cards/parseCards';
-import { addCards, archiveCards, requestPersistence, type Persistence } from '../storage/cards';
+import type { StarterDeck } from '../decks/starterDecks';
+import {
+  addCards,
+  addDeckCards,
+  archiveCards,
+  requestPersistence,
+  type Persistence,
+} from '../storage/cards';
 import { getDb } from '../storage/connection';
 import type { StoredCard } from '../storage/db';
 import { runImport, type ImportResult } from './runImport';
 
-/** Where the cards came from: a picked file or pasted text. */
-export type ImportSource = 'file' | 'paste';
+/** Where the cards came from: a picked file, pasted text or a starter deck. */
+export type ImportSource = 'file' | 'paste' | 'deck';
 
 export type ImportState =
   | { status: 'idle' }
@@ -52,7 +59,31 @@ export const pasteCards = (
     storage,
   );
 
-const FAILED: Record<ImportSource, string> = { file: 'import the file', paste: 'add the cards' };
+/** Adds a starter deck, its cards tagged with its name, as `pasteCards` does a paste. */
+export const addStarterDeck = (
+  deck: StarterDeck,
+  now: number,
+  persistenceAsked: boolean,
+  storage: StorageManager | undefined = globalThis.navigator?.storage,
+) =>
+  withPersistence(
+    async () => {
+      const cards = deck.cards.map(([front, back], i) => {
+        return { front, back, tags: [deck.name], line: i + 1 };
+      });
+      const summary = await addDeckCards(await getDb(), cards, now);
+      return { summary, skipped: [], duplicates: [], fallback: false };
+    },
+    'deck',
+    persistenceAsked,
+    storage,
+  );
+
+const FAILED: Record<ImportSource, string> = {
+  file: 'import the file',
+  paste: 'add the cards',
+  deck: 'add the deck',
+};
 
 async function withPersistence(
   run: () => Promise<ImportResult>,

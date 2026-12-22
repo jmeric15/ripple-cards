@@ -1,6 +1,6 @@
 import type { ParsedCard } from '../cards/parseCards';
 import { commitWrites, writeTransaction, type RippleDb, type StoredCard } from './db';
-import { mergeAdd, mergeImport, type ImportPlan } from './merge';
+import { mergeAdd, mergeDeck, mergeImport, type ImportPlan } from './merge';
 
 export type ImportSummary = Omit<ImportPlan, 'put' | 'delete'>;
 
@@ -19,6 +19,10 @@ export const importCards = (db: RippleDb, parsed: ParsedCard[], now: number) =>
  */
 export const addCards = (db: RippleDb, parsed: ParsedCard[], now: number) =>
   writePlan(db, (existing) => mergeAdd(existing, parsed, now));
+
+/** Adds a starter deck (see `mergeDeck`): cards already there only gain the deck's tag. */
+export const addDeckCards = (db: RippleDb, parsed: ParsedCard[], now: number) =>
+  writePlan(db, (existing) => mergeDeck(existing, parsed, now));
 
 async function writePlan(
   db: RippleDb,

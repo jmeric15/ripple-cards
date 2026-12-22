@@ -29,6 +29,7 @@ const view = (missing: string[], overrides: Partial<Props> = {}): ComponentChild
     ...{
       onPick: () => {},
       onPaste: () => {},
+      onAddDeck: () => {},
       onArchive: () => {},
       onRetry: () => {},
       onDone: () => {},

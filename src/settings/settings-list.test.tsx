@@ -127,6 +127,7 @@ describe('screen titles', () => {
             state={{ status: 'idle' }}
             onPick={() => {}}
             onPaste={() => {}}
+            onAddDeck={() => {}}
             onArchive={() => {}}
             onRetry={() => {}}
             onDone={() => {}}

@@ -1,9 +1,12 @@
 import { useState } from 'preact/hooks';
+import { StarterDecksCard } from '../decks/StarterDecksCard';
+import type { StarterDeck } from '../decks/starterDecks';
 import type { Persistence } from '../storage/cards';
 import { isInstalledApp } from '../pwa/isInstalledApp';
 import { FilePicker } from '../design/FilePicker';
 import { StatTile } from '../design/StatTile';
 import {
+  addStarterDeck,
   archiveMissing,
   describeError,
   importFile,
@@ -25,6 +28,7 @@ interface ImportViewProps {
   persistence?: Persistence;
   onPick: (file: File) => void;
   onPaste: (text: string) => void;
+  onAddDeck: (deck: StarterDeck) => void;
   /** The paste card's text; ImportScreen keeps it so this view stays a plain function. */
   pasteText?: string;
   onPasteInput?: (text: string) => void;
@@ -45,6 +49,7 @@ export function ImportView(props: ImportViewProps) {
         <>
           {/* First: Today's Paste a list button leads here, and it needs no file. */}
           <PasteCard {...props} />
+          <StarterDecksCard busy={props.busy} onAdd={props.onAddDeck} />
           <Picker {...props} />
         </>
       )}
@@ -125,11 +130,13 @@ function PasteCard({ busy, onPaste, pasteText: text = '', onPasteInput }: Import
 const KEEP_A_COPY: Record<ImportSource, string> = {
   file: 'keep your file, or save a backup from Today',
   paste: 'save a backup from Today',
+  deck: 'save a backup from Today',
 };
 
 const NOTHING_FOUND: Record<ImportSource, string> = {
   file: 'No cards found in this file.',
   paste: 'No cards found in what you pasted.',
+  deck: 'No cards found in this deck.',
 };
 
 function Report({
@@ -221,7 +228,7 @@ export function ImportScreen({ onDone }: { onDone: () => void }) {
   const [persistence, setPersistence] = useState<Persistence>();
   const [pasteText, setPasteText] = useState('');
 
-  // A file and a paste share the busy flag, the report and the one persistence request.
+  // A file, a paste and a deck share the busy flag, the report and the one persistence request.
   const run = async (action: (persistenceAsked: boolean) => ReturnType<typeof importFile>) => {
     setBusy(true);
     const next = await action(persistence !== undefined);
@@ -248,6 +255,7 @@ export function ImportScreen({ onDone }: { onDone: () => void }) {
       persistence={persistence}
       onPick={(file) => void run((asked) => importFile(file, Date.now(), asked))}
       onPaste={(text) => void run((asked) => pasteCards(text, Date.now(), asked))}
+      onAddDeck={(deck) => void run((asked) => addStarterDeck(deck, Date.now(), asked))}
       pasteText={pasteText}
       onPasteInput={setPasteText}
       onArchive={() => void archive()}

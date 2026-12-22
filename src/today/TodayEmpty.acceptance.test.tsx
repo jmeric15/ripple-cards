@@ -36,7 +36,7 @@ describe('Today with no cards', () => {
   it('asks for some words and points to pasting', () => {
     const page = shown(EMPTY);
     expect(page).toContain('Add some words to start');
-    expect(page).toContain('Paste a list of words, or import a card file.');
+    expect(page).toContain('Paste a list of words, pick a starter deck, or import a card file.');
     expect(page).not.toContain('Import a card file to start');
   });
 

@@ -24,6 +24,7 @@ const render = (props: Partial<Props>) =>
       state={{ status: 'idle' }}
       onPick={noop}
       onPaste={noop}
+      onAddDeck={noop}
       onArchive={noop}
       onRetry={noop}
       onDone={noop}
