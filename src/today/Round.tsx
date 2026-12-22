@@ -6,7 +6,8 @@ import { Pip } from '../design/Pip';
 import type { Outcome } from '../schedule/scheduler';
 import { appAudio, playCue, type Cue } from '../sound/sound';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { choiceOutcome, questionFor } from './choice';
+import { CardFormScreen } from '../cards/CardForm';
+import { choiceOutcome, editedPool, questionFor } from './choice';
 import { ChoiceCardView } from './ChoiceCardView';
 import { FlipCardView } from './FlipCardView';
 import { IntroCardView } from './IntroCardView';
@@ -31,6 +32,7 @@ import {
   pendingReasks,
   practiceStages,
   stagedSession,
+  withEditedCard,
   type Session,
   type Stage,
 } from './session';
@@ -59,7 +61,7 @@ export async function submitAnswer(
 /** Wraps `fn` so a call made while one is still running is ignored: a double tap answers once. */
 export function oneAtATime<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
   let running = false;
-  return async (...args: A): Promise<R | undefined> => {
+  const guarded = async (...args: A): Promise<R | undefined> => {
     if (running) return undefined;
     running = true;
     try {
@@ -68,6 +70,7 @@ export function oneAtATime<A extends unknown[], R>(fn: (...args: A) => Promise<R
       running = false;
     }
   };
+  return Object.assign(guarded, { busy: () => running });
 }
 
 /** What has happened on the current question; reset when the round moves on. */
@@ -100,6 +103,23 @@ export function gradeReady(step: Step, now: number): boolean {
 export const answerCue = (outcome: Outcome): Cue => (outcome === 'wrong' ? 'wrong' : 'right');
 
 const freshStep = (): Step => ({ revealed: false });
+
+/** The card being edited from the answer panel, the outcome Next would have recorded, and whether the card has saved. */
+export interface Editing {
+  card: StoredCard;
+  outcome: Outcome;
+  saved?: true;
+}
+
+/**
+ * The step after Cancel in the card form. Once the card has saved, the panel's pick or typed answer
+ * belongs to the old question (its options may have reshuffled), so the edited card is asked again.
+ */
+export const afterEditCancel = (editing: Editing, step: Step): { step: Step } => ({
+  step: editing.saved ? freshStep() : step,
+});
+
+const STILL_SAVING = 'Still saving your last answer. Try again.';
 
 const target = (name: string) => `[data-focus="${name}"]`;
 
@@ -473,6 +493,8 @@ export function Round(
     pool: string[];
     /** Leaving: Stop or Round done's Back, with the keys of the misses still to be asked again. */
     onExit: (reasks: string[]) => void;
+    /** A card edited in the round moved from key `from` to `to`. */
+    onEdited?: (from: string, to: string) => void;
     /** The setting: a typed answer's accents must match the card's. */
     accentsMustMatch?: boolean;
     /** The setting: play a tone with each result. */
@@ -483,7 +505,10 @@ export function Round(
     reasks?: string[];
   },
 ) {
-  const { day, pool, onExit, accentsMustMatch = false, sound = false } = props;
+  const { day, onExit, accentsMustMatch = false, sound = false } = props;
+  // The backs for choice options; an edited back replaces the old one.
+  const [pool, setPool] = useState(props.pool);
+  const [editing, setEditing] = useState<Editing>();
   const { practice = false, reasks = [] } = props;
   // Practice asks every word as multiple choice, then typed; `intro`: new words, shown first.
   let stages: Stage[];
@@ -574,6 +599,7 @@ export function Round(
         moveOn(current, result.session);
         setError(result.error);
         if (!result.error) setStep(freshStep());
+        return result;
       }),
     [day.day, sound],
   );
@@ -585,7 +611,7 @@ export function Round(
   const introCard = inStage && stageOf(head).intro ? introLeft.cards[0] : undefined;
   const onBoard = inStage && !introCard && (head.game ?? game) === 'matching';
   const board = onBoard && match && match.step.board.length > 0 ? match : undefined;
-  const focus = roundFocus(session, step, board, introCard, nextStage);
+  const focus = roundFocus(session, step, board, introCard, nextStage, editing !== undefined);
   useFocusOnChange(root, focus.key, focus.selector);
   const view = (
     <RoundView
@@ -612,6 +638,10 @@ export function Round(
         setStep(next);
       }}
       onAnswer={(outcome) => void answerOnce(session, outcome)}
+      onEdit={(outcome) => {
+        // An answer still saving would move the head on under the form.
+        if (!answerOnce.busy() && head) setEditing({ card: head.card, outcome });
+      }}
       onGrade={(outcome) => void answerOnce(session, outcome, answerCue(outcome))}
       onExit={() => onExit(pendingReasks(session))}
       nextStage={
@@ -654,9 +684,43 @@ export function Round(
       }
     />
   );
+  /** The card saved: answer as Next would have, with the edited card in the session. */
+  const saveEdit = async (edit: Editing, card: StoredCard, from?: string) => {
+    const key = from ?? edit.card.key;
+    const next = withEditedCard(session, key, card);
+    setPool((backs) => editedPool(backs, edit.card.back, card.back));
+    if (key !== card.key) props.onEdited?.(key, card.key);
+    setSession(next); // first, so even a dropped answer leaves the session on the new key
+    const result = await answerOnce(next, edit.outcome);
+    if (result && !result.error) {
+      setEditing(undefined);
+      return;
+    }
+    // Save again re-saves the card under its current key, then retries this outcome.
+    setEditing({ card, outcome: edit.outcome, saved: true });
+    if (!result) setError(STILL_SAVING);
+  };
   return (
     <div ref={root} class="round-root">
-      {view}
+      {editing ? (
+        <>
+          {error && (
+            <div class="card" role="alert">
+              <p>{error}</p>
+            </div>
+          )}
+          <CardFormScreen
+            card={editing.card}
+            onSaved={(card, from) => saveEdit(editing, card, from)}
+            onCancel={() => {
+              setStep(afterEditCancel(editing, step).step);
+              setEditing(undefined);
+            }}
+          />
+        </>
+      ) : (
+        view
+      )}
     </div>
   );
 }

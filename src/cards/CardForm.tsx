@@ -103,7 +103,8 @@ export function CardFormScreen({
   onCancel,
 }: {
   card?: StoredCard;
-  onSaved: (card: StoredCard, from?: string) => void;
+  /** Given the saved card and its old key if that moved; the form stays busy until a returned promise settles. */
+  onSaved: (card: StoredCard, from?: string) => void | Promise<void>;
   onCancel: () => void;
 }) {
   const [fields, setFields] = useState(() => fieldsFrom(card));
@@ -113,9 +114,9 @@ export function CardFormScreen({
     if (busy) return; // a second Return while saving
     setBusy(true);
     const result = await saveWord(fields, Date.now(), card?.key);
-    setBusy(false);
-    if (result.ok) onSaved(result.card, result.from);
+    if (result.ok) await onSaved(result.card, result.from);
     else setError(result.message);
+    setBusy(false);
   };
   return (
     <CardFormView
