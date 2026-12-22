@@ -25,7 +25,7 @@ import { cardStates } from '../stats/stats';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
-import { keepReasks, type KeptReasks } from './session';
+import { keepReasks, rekeyKept, type KeptReasks } from './session';
 import {
   GAME_NAMES,
   KIND_NAMES,
@@ -658,6 +658,18 @@ export const learnMoreMode = (mode: Mode, index: number): Mode =>
   mode.screen === 'today' && index >= 0 ? { screen: 'extra', index } : mode;
 
 /** Today's checklist, its rounds and the other screens, wired to the database. */
+/**
+ * The kept re-asks after a card in a round moved key `from` → `to`. The running round's own keys
+ * are left alone: its re-asks come back on exit under the new key, and keepReasks drops the old
+ * one; re-keying it here too would keep a re-ask already answered.
+ */
+export const keptAfterEdit = (
+  kept: KeptReasks,
+  roundKeys: string[],
+  from: string,
+  to: string,
+): KeptReasks => (roundKeys.includes(from) ? kept : rekeyKept(kept, from, to));
+
 export function TodayScreen() {
   const [mode, setMode] = useState<Mode>({ screen: 'today' });
   const [state, setState] = useState<TodayState>();
@@ -694,6 +706,11 @@ export function TodayScreen() {
   };
   // Not a backToToday parameter: Import, Settings and Backup pass it the click event. A Keep going
   // round comes back without the flag: the day was already complete and celebrated.
+  // A card edited in a round moved key: its kept re-ask follows it (see keptAfterEdit).
+  const editedInRound = (from: string, to: string) => {
+    const roundKeys = running?.round.cards.map((card) => card.key) ?? [];
+    setKept((current) => keptAfterEdit(current, roundKeys, from, to));
+  };
   const exitRound = (reasks: string[] = []) => {
     if (running) {
       const roundKeys = running.round.cards.map((card) => card.key);
@@ -753,6 +770,7 @@ export function TodayScreen() {
         pool={running.pool}
         reasks={kept.day === running.day.day ? kept.keys : []}
         onExit={exitRound}
+        onEdited={editedInRound}
         accentsMustMatch={settings.accentsMustMatch}
         sound={settings.sound}
       />
@@ -767,6 +785,7 @@ export function TodayScreen() {
         game="choice"
         practice
         onExit={exitRound}
+        onEdited={editedInRound}
         accentsMustMatch={settings.accentsMustMatch}
         sound={settings.sound}
       />
