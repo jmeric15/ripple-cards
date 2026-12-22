@@ -1159,6 +1159,7 @@ textarea.field-input {
 }
 
 .word-row {
+  box-sizing: border-box; /* the archived rows are <li>s, which count their padding outside 100% */
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
