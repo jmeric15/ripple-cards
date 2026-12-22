@@ -68,7 +68,7 @@ some, **+14 steps today** (and **You reached Drop today** when they passed a sto
 one big button opens the round to do next: **Continue Round 2** for a round already begun, else
 **Start Round N** for the first not done. On Day complete the card says **Day complete!**, the
 glow and confetti play round the ring, and the button goes. On a narrow phone the ring sits above
-the text. The round rows below keep their own Start buttons. At the bottom are six tiles in a 3×2
+the text. At the bottom are six tiles in a 3×2
 grid: Add a word, Word list, Stats, Backup, Import cards, Settings, each with its own colour behind
 a white icon. With no words yet, or every word archived, Restore a backup takes Backup's place and
 the short last row is centred.
@@ -94,10 +94,12 @@ Each card's game is fixed when the day's queue is built, and the rounds come fro
 answering a card never moves it to another row that day (raising New cards per day can regroup
 them; nothing answered is lost). Each row reads like **Round 2 · 14 cards**, with a small icon for
 each of its games (VoiceOver reads their names), and on a heavy day a guess at its time ("about 6
-min", from 5 minutes up). The rows are joined by a line, like steps on a path; it turns green below
-each finished round.
+min", from 5 minutes up). The rounds sit on a winding path, their nodes left and right in turn:
+a finished round is a green ✓, the round to do now is coral inside a ring of its progress, and the
+rest are outlined with their number. Tap a node to start or continue its round. The line is solid
+green as far as you've got and dashed beyond.
 
-A round with some cards answered says "3 of 8 left" and its button reads **Continue**. Continue asks the cards
+A round with some cards answered says "3 of 8 left", and its node is **Continue** (VoiceOver: "Continue round 2"). Continue asks the cards
 you haven't answered, then the ones you missed that were still waiting to be asked again when you
 pressed Stop; those are kept for today only, and only while the app stays open. Asking a miss again
 never changes its schedule, so once every card in a round is answered the row is done and any miss

@@ -52,6 +52,14 @@ mode (Settings → Display & Brightness).
       may be a little taller than the one above.
 - [ ] With 4 or 5 tiles (no words yet, or all archived) the short last row is centred, with no hole.
 - [ ] VoiceOver reads only the label of each tile ("Import cards, button"), not its icon.
+- [ ] Today's rounds sit on a winding path in light and dark: the line solid green up to the round to do
+      now, dashed beyond, with the dashes even across rows; done nodes green with a ✓, the now node
+      coral in its ring, the rest outlined.
+- [ ] Tapping a node starts or continues its round; each node is easy to tap.
+- [ ] VoiceOver reads each round's line, then its node as "Start round N" (or "Continue round N").
+- [ ] With Keep going's extra rounds the path carries on through their nodes, in their game colours.
+- [ ] On a 320pt-wide phone and at large text, the words beside each node wrap and the line still
+      meets every node's centre.
 - [ ] VoiceOver reads the day's count once (as the ring, "14 of 30"), not twice, and doesn't read Pip
       or the visible "Today" in the band.
 - [ ] Milestone 4: up to three rows, **Round 1**, **Round 2**, **Round 3**, each with its number in a
