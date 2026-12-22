@@ -251,6 +251,8 @@ mode (Settings → Display & Brightness).
       unchanged.
 - [ ] A bad file shows a tinted red line, and VoiceOver announces it.
 - [ ] VoiceOver reads "Save a backup" and "Restore" as headings.
+- [ ] After the milestone 6 update, answer a card, Save a backup, restore it: nothing is lost.
+- [ ] Restoring a backup saved before the update still works (cards, days and answers all back).
 
 ## Settings
 
