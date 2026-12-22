@@ -6,7 +6,7 @@ import { roundAt, todayRounds, type TodayRound } from './rounds';
 import { liveCards } from './session';
 
 // Sources: plan.md Step 1 (liveCards, todayRounds and roundAt; M4 PR 3b: three mixed rounds,
-// up to three rounds of about 5 cards or more).
+// up to three rounds; M6 PR 6.1: of about 10 cards or more).
 // Notation: 'a b' = cards a, b in order; 'x!' = archived.
 const words = (list: string) => list.split(' ').filter(Boolean);
 const cards = (list: string): StoredCard[] =>
@@ -17,6 +17,8 @@ const cards = (list: string): StoredCard[] =>
 // The first n letters, 'a b c …'.
 const letters = (n: number) =>
   Array.from({ length: n }, (_, i) => String.fromCharCode(97 + i)).join(' ');
+// n keys past the alphabet, 'c0 c1 …'.
+const numbered = (n: number) => Array.from({ length: n }, (_, i) => `c${i}`).join(' ');
 const day = (queue: string, answered: Record<string, Outcome> = {}, newCards = ''): DayRecord => ({
   ...{ day: '2026-03-10', reviews: words(queue), newCards: words(newCards) },
   answered,
@@ -38,8 +40,11 @@ describe('liveCards', () => {
 });
 
 describe('todayRounds', () => {
-  // M4: 17 reviews make three rounds, dealt one at a time to the smallest (ties: the earliest)
-  const Q17 = letters(17);
+  // 30 reviews make three rounds, dealt one at a time to the smallest (ties: the earliest)
+  const Q30 = numbered(30);
+  const R1 = 'c0 c3 c6 c9 c12 c15 c18 c21 c24 c27';
+  const R2 = 'c1 c4 c7 c10 c13 c16 c19 c22 c25 c28';
+  const R3 = 'c2 c5 c8 c11 c14 c17 c20 c23 c26 c29';
 
   it.each([
     ['an empty day', day(''), '', []],
@@ -49,47 +54,49 @@ describe('todayRounds', () => {
       letters(9),
       ['a b c d e f g h i'],
     ],
-    ['17 reviews make three', day(Q17), Q17, ['a d g j m p', 'b e h k n q', 'c f i l o']],
+    ['19 reviews make one', day(letters(19)), letters(19), [letters(19)]],
+    [
+      '20 reviews make two',
+      day(letters(20)),
+      letters(20),
+      ['a c e g i k m o q s', 'b d f h j l n p r t'],
+    ],
+    ['30 reviews make three', day(Q30), Q30, [R1, R2, R3]],
   ])('%s', (_, record, stored, want) => {
     expect(roundKeys(todayRounds(record, cards(stored)))).toEqual(want);
   });
 
   // Cut from the stored queue: a key archived or re-keyed later leaves only its own round, and a
   // round left empty drops out; other rounds' membership never moves.
+  const archived = (list: string) => words(Q30).map((k) => (words(list).includes(k) ? `${k}!` : k));
   it.each([
-    [
-      'a round all archived drops out',
-      'a b c! d e f! g h i! j k l! m n o! p q',
-      ['a d g j m p', 'b e h k n q'],
-    ],
-    ['a round all re-keyed drops out', 'a b d e g h j k m n p q', ['a d g j m p', 'b e h k n q']],
-    [
-      'one archived card',
-      'a b c! d e f g h i j k l m n o p q',
-      ['a d g j m p', 'b e h k n q', 'f i l o'],
-    ],
+    ['a round all archived drops out', archived(R3).join(' '), [R1, R2]],
+    ['a round all re-keyed drops out', `${R1} ${R2}`, [R1, R2]],
+    ['one archived card', archived('c2').join(' '), [R1, R2, 'c5 c8 c11 c14 c17 c20 c23 c26 c29']],
   ])('%s', (_, stored, want) => {
-    expect(roundKeys(todayRounds(day(Q17), cards(stored)))).toEqual(want);
+    expect(roundKeys(todayRounds(day(Q30), cards(stored)))).toEqual(want);
   });
 
-  // Each round counted with todayProgress. 10 cards → a c e g i, b d f h j; a and all of the
-  // second answered → 1 of 5 open, 5 of 5 complete
+  // Each round counted with todayProgress. 20 cards → a c e … s, b d f … t; a and all of the
+  // second answered → 1 of 10 open, 10 of 10 complete
   it('counts done, total and complete per round', () => {
-    const answered = Object.fromEntries(words('a b d f h j').map((k) => [k, 'right' as Outcome]));
-    const rounds = todayRounds(day(letters(10), answered), cards(letters(10)));
+    const answered = Object.fromEntries(
+      words('a b d f h j l n p r t').map((k) => [k, 'right' as Outcome]),
+    );
+    const rounds = todayRounds(day(letters(20), answered), cards(letters(20)));
     const counts = rounds.map((r) => `${r.done}/${r.total} ${r.complete}`);
-    expect(counts).toEqual(['1/5 false', '5/5 true']);
+    expect(counts).toEqual(['1/10 false', '10/10 true']);
   });
 });
 
 describe('roundAt', () => {
-  const TEN = day(letters(10));
-  const READY: TodayState = { status: 'ready', day: TEN, cards: cards(letters(10)), streak: 0 };
+  const TWENTY = day(letters(20));
+  const READY: TodayState = { status: 'ready', day: TWENTY, cards: cards(letters(20)), streak: 0 };
 
   it('returns the day and the round at the index', () => {
     const found = roundAt(READY, 1);
-    expect(found?.day).toEqual(TEN);
-    expect(found && keys(found.round.cards)).toBe('b d f h j');
+    expect(found?.day).toEqual(TWENTY);
+    expect(found && keys(found.round.cards)).toBe('b d f h j l n p r t');
   });
 
   // undefined when the state isn't ready, has no day, or the index is out of range

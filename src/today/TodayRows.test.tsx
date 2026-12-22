@@ -57,7 +57,9 @@ const click = (state: TodayState, label: string, onStart: Props['onStart']) => {
   found[0].props.onClick?.();
 };
 
-const D10 = letters(10);
+const D20 = letters(20);
+const ROUND_1 = 'a c e g i k m o q s';
+const ROUND_2 = 'b d f h j l n p r t';
 const DONE = 'Day complete!';
 const CHEERING = 'aria-label="Pip the brain, cheering"';
 const rows = (markup: string) =>
@@ -70,20 +72,20 @@ const starts = (markup: string) =>
 
 describe('TodayView rounds', () => {
   // The ring sums over rounds; "Day complete!" (and Pip cheering) only when every round is.
-  // 10 cards → a c e g i / b d f h j: with a and all of round 2 answered → round 1 "4 of 5 left",
-  // round 2 done with no Start, ring 6 of 10
+  // 20 cards → a c e … s / b d f … t: with a and all of round 2 answered → round 1 "9 of 10 left",
+  // round 2 done with no Start, ring 11 of 20
   it.each([
-    ['a fresh day', D10, '', 'Round 1 — 5 cards · Round 2 — 5 cards', '0 of 10', 2],
+    ['a fresh day', D20, '', 'Round 1 — 10 cards · Round 2 — 10 cards', '0 of 20', 2],
     [
       'one round done',
-      D10,
-      'a b d f h j',
-      'Round 1 — 4 of 5 left · ✓ Round 2 — done',
-      '6 of 10',
+      D20,
+      `a ${ROUND_2}`,
+      'Round 1 — 9 of 10 left · ✓ Round 2 — done',
+      '11 of 20',
       1,
     ],
     ['a single round', 'a b c', 'a', 'Round 1 — 2 of 3 left', '1 of 3', 1],
-    ['every round done', D10, D10, '✓ Round 1 — done · ✓ Round 2 — done', '10 of 10', 0],
+    ['every round done', D20, D20, '✓ Round 1 — done · ✓ Round 2 — done', '20 of 20', 0],
   ])('%s', (_, queue, answered, want, ring, startCount) => {
     const page = html(ready(queue, day(queue, answeredAll(answered))));
     expect(rows(page)).toBe(want);
@@ -97,24 +99,23 @@ describe('TodayView rounds', () => {
   // can be started, in any order
   it.each([
     ['round 1 of a fresh day', '', 'Start round 1', 0],
-    ['round 2 after round 1 is done', 'a c e g i', 'Start round 2', 1],
+    ['round 2 after round 1 is done', ROUND_1, 'Start round 2', 1],
   ])('%s', (_, answered, label, index) => {
     const onStart = vi.fn();
-    click(ready(D10, day(D10, answeredAll(answered))), label, onStart);
+    click(ready(D20, day(D20, answeredAll(answered))), label, onStart);
     expect(onStart.mock.calls).toEqual([[index]]);
   });
 
-  // plan Step 2: "a round emptied by archiving drops out and later rows renumber". 17 cards dealt
-  // a d g j m p / b e h k n q / c f i l o; round 2 archived → the third becomes Round 2; the
-  // ring counts 11 live cards
+  // plan Step 2: "a round emptied by archiving drops out and later rows renumber". 30 cards dealt
+  // k0 k3 … / k1 k4 … / k2 k5 …; round 2 archived → the third becomes Round 2; the ring counts 20
+  // live cards
   it('drops an archived middle round and renumbers the rows after it', () => {
-    const state = ready(
-      'a b! c d e! f g h! i j k! l m n! o p q!',
-      day(letters(17), answeredAll('c')),
-    );
+    const queue = Array.from({ length: 30 }, (_, i) => `k${i}`);
+    const stored = queue.map((k, i) => (i % 3 === 1 ? `${k}!` : k)).join(' ');
+    const state = ready(stored, day(queue.join(' '), answeredAll('k2')));
     const page = html(state);
-    expect(rows(page)).toBe('Round 1 — 6 cards · Round 2 — 4 of 5 left');
-    expect(page).toContain('aria-label="1 of 11"');
+    expect(rows(page)).toBe('Round 1 — 10 cards · Round 2 — 9 of 10 left');
+    expect(page).toContain('aria-label="1 of 20"');
     expect(starts(page)).toBe(2);
     const onStart = vi.fn();
     click(state, 'Continue round 2', onStart);

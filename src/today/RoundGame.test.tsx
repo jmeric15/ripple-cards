@@ -124,15 +124,15 @@ describe('roundAt pool and Round', () => {
     return { status: 'ready' as const, day, cards, streak: 0 };
   };
 
-  // plan Step 3: "a 12-card deck cut 5+5 (queue of 10) gives round 2 a pool of 12 backs"; the
+  // plan Step 3: "a 22-card deck cut 10+10 (queue of 20) gives round 2 a pool of 22 backs"; the
   // pool is the active deck, so an archived card's back is left out
   it('gives a later round the backs of the whole active deck', () => {
-    const cards = [...deck('abcdefghijkl'), card('m', true)];
-    const found = roundAt(ready('abcdefghij', cards), 1);
-    expect(found?.round.cards.map((c) => c.key).join('')).toBe('bdfhj'); // M4: reviews dealt in turn;
-    expect([...(found?.pool ?? [])].sort()).toEqual(
-      'abcdefghijkl'.split('').map((k) => `back-${k}`),
-    );
+    const active = 'abcdefghijklmnopqrstuv';
+    const cards = [...deck(active), card('w', true)];
+    const found = roundAt(ready(active.slice(0, 20), cards), 1);
+    // M4: reviews dealt in turn
+    expect(found?.round.cards.map((c) => c.key).join('')).toBe('bdfhjlnprt');
+    expect([...(found?.pool ?? [])].sort()).toEqual(active.split('').map((k) => `back-${k}`));
   });
 
   // plan Step 3: "a round of 3 cards in a 4+-back deck still plays choice"; a 3-back deck flips

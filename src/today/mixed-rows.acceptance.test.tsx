@@ -85,8 +85,9 @@ const today = (spec: Spec): TodayState => {
   const all = [...day.reviews, ...day.newCards, ...(extraRounds ?? []).flat()];
   return { status: 'ready', day, cards: all.map((k) => card(k, sameBack)), streak: 0 };
 };
-// The plan's seed: R1 3 MC + 3 typing, R2 1 typing + 5 new, R3 5 new (mixed-rounds.acceptance).
-const SEED: Spec = { mc: 3, typing: 4, fresh: 10 };
+// The seed at M6's floor of about 10 a round: R1 8 MC + 2 typing, R2 3 MC + 2 typing + 5 new,
+// R3 2 MC + 3 typing + 5 new (mixed-rounds.acceptance).
+const SEED: Spec = { mc: 13, typing: 7, fresh: 10 };
 let loaded: TodayState = today(SEED);
 
 // --- rows, from markup (text) and from vnodes (icons, badges, buttons) -------------------------
@@ -138,9 +139,9 @@ describe("Today's rows (plan step 3)", () => {
   // request.md:24 'Rows read like "Round 2 · 14 cards"'; plan step 3 name "Round N", meta "14 cards"
   it('names each row "Round N" and counts its cards', () => {
     expect(seen(today(SEED))).toEqual([
-      expect.stringMatching(/Round 1 .*6 cards/),
-      expect.stringMatching(/Round 2 .*6 cards/),
-      expect.stringMatching(/Round 3 .*5 cards/),
+      expect.stringMatching(/Round 1 .*10 cards/),
+      expect.stringMatching(/Round 2 .*10 cards/),
+      expect.stringMatching(/Round 3 .*10 cards/),
     ]);
     expect(seen(today(SEED)).join()).not.toMatch(/about|left/);
   });
@@ -158,7 +159,8 @@ describe("Today's rows (plan step 3)", () => {
   });
 
   it('says "done", with a ✓ badge and no button, on a finished row', () => {
-    const state = today({ ...SEED, answered: ['m0', 'm1', 'm2', 't0', 't1', 't2'] });
+    const round1 = ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm8', 'm11', 't1', 't4'];
+    const state = today({ ...SEED, answered: round1 });
     expect(seen(state)[0]).toMatch(/Round 1 .*done/);
     expect(text(numberBadge(rowNodes(state)[0])).trim()).toBe('✓');
     expect(labels(state)).not.toContain('Start round 1');
@@ -178,9 +180,17 @@ describe("Today's rows (plan step 3)", () => {
 
   // amendment C2: one icon per stage, GAME_ICONS for review stages and `plus` for New words
   it.each([
-    ['the seed day', SEED, [['list-checks', 'keyboard'], ['keyboard', 'plus'], ['plus']]],
+    [
+      'the seed day',
+      SEED,
+      [
+        ['list-checks', 'keyboard'],
+        ['list-checks', 'keyboard', 'plus'],
+        ['list-checks', 'keyboard', 'plus'],
+      ],
+    ],
     ['a flip deck', { mc: 2, fresh: 3, sameBack: true }, [['cards', 'plus']]],
-    ['3 new words on choice', { mc: 7, fresh: 3 }, [['list-checks'], ['list-checks', 'plus']]],
+    ['3 new words on choice', { mc: 17, fresh: 3 }, [['list-checks'], ['list-checks', 'plus']]],
   ])('shows one icon per stage for %s', (_, spec, want) => {
     expect(rowNodes(today(spec)).map((row) => icons(row.props.children))).toEqual(want);
   });
@@ -212,7 +222,7 @@ describe("Today's rows (plan step 3)", () => {
 
   // request.md:26 Keep going keeps working; plan step 3 "Keep going rows unchanged in look"
   it('keeps Keep going rows as they were', () => {
-    const answered = [...keys('m', 3), ...keys('t', 4), ...keys('n', 10)];
+    const answered = [...keys('m', 13), ...keys('t', 7), ...keys('n', 10)];
     const state = today({ ...SEED, answered, extraRounds: [keys('x', 5), keys('x', 2, 5)] });
     const rows = rowMarkup(state).map(shown);
     expect(rows.slice(3)).toEqual([
@@ -265,12 +275,16 @@ describe('TodayScreen opens a round with its stages (amendment C3)', () => {
   it("passes round 2's stages to Round, and no live, game or intro", async () => {
     loaded = today(SEED);
     const p = await open('Start round 2');
-    expect(stageList(p.stages)).toEqual(['typing: t3', 'new:matching: n0 n1 n2 n3 n4']);
+    expect(stageList(p.stages)).toEqual([
+      'choice: m6 m9 m12',
+      'typing: t2 t5',
+      'new:matching: n0 n1 n2 n3 n4',
+    ]);
     expect([p.live, p.game, p.intro]).toEqual([undefined, undefined, undefined]);
   });
 
   it("passes a Keep going round's one New words stage the same way", async () => {
-    const answered = [...keys('m', 3), ...keys('t', 4), ...keys('n', 10)];
+    const answered = [...keys('m', 13), ...keys('t', 7), ...keys('n', 10)];
     loaded = today({ ...SEED, answered, extraRounds: [keys('x', 5)] });
     const p = await open('Start extra round 1');
     expect(stageList(p.stages)).toEqual(['new:matching: x0 x1 x2 x3 x4']);

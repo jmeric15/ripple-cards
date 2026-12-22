@@ -9,6 +9,8 @@ import type { Stage } from './session';
 // round, so a light day gets 1 or 2 rounds"; :21 "multiple choice → typing → new words (intro, then
 // matching)"; :23 "Matching needs at least 4 new words ... (10 new words → 5 + 5 in two of the
 // rounds)"; :25 "Fixed at 3 rounds"; :28 "prefer deriving the rounds from what's already stored".
+// M6 PR 6.1 raised the floor to about 10 a round (under 20 cards one round, 20–29 two, 30+ three):
+// the tables below are worked by hand at that floor.
 //
 // Keys: m* multiple-choice reviews, t* typing reviews (day.typing), n* new words, x* Keep going.
 
@@ -61,50 +63,66 @@ const detail = (rounds: Round[]) =>
   rounds.map((r) => stagesOf(r).map((s) => `${label(s)}: ${s.cards.map((c) => c.key).join(' ')}`));
 const split = (day: DayRecord, deck: DeckSpec = {}) => todayRounds(day, cardsOf(day, deck));
 
-// plan "Worked cases": seed 3 MC + 4 typing + 10 new (N 17, R 3, k 2). The reviews are interleaved
-// in the queue: the multiple-choice list still goes before the typing list.
-const SEED_REVIEWS = ['t0', 'm0', 't1', 'm1', 'm2', 't2', 't3'];
+// Seed 13 MC + 7 typing + 10 new (N 30, R 3, k 2). The reviews are interleaved in the queue: the
+// multiple-choice list still goes before the typing list.
+const SEED_REVIEWS = [
+  't0',
+  'm0',
+  't1',
+  'm1',
+  'm2',
+  't2',
+  't3',
+  ...keys('m', 10, 3),
+  ...keys('t', 3, 4),
+];
 const seed = (answered: string[] = []) =>
-  dayOf({ typing: 4, fresh: 10, reviews: SEED_REVIEWS, answered });
+  dayOf({ typing: 7, fresh: 10, reviews: SEED_REVIEWS, answered });
 const SEED = seed();
 const SEED_DETAIL = [
-  ['choice: m0 m1 m2', 'typing: t0 t1 t2'],
-  ['typing: t3', 'new:matching: n0 n1 n2 n3 n4'],
-  ['new:matching: n5 n6 n7 n8 n9'],
+  ['choice: m0 m1 m2 m3 m4 m5 m8 m11', 'typing: t1 t4'],
+  ['choice: m6 m9 m12', 'typing: t2 t5', 'new:matching: n0 n1 n2 n3 n4'],
+  ['choice: m7 m10', 'typing: t0 t3 t6', 'new:matching: n5 n6 n7 n8 n9'],
 ];
 
 describe('todayRounds: the split rule (plan "The split rule", step 1)', () => {
-  // request.md:19, :21, :23; plan worked case "R1 3 MC + 3 typing (6), R2 1 typing + 5 new (6),
-  // R3 5 new (5)"
-  it('splits the seed day 6 / 6 / 5, stages in order, new words 5 + 5 in the last two', () => {
+  // request.md:19, :21, :23
+  it('splits the seed day 10 / 10 / 10, stages in order, new words 5 + 5 in the last two', () => {
     const rounds = split(SEED);
     expect(detail(rounds)).toEqual(SEED_DETAIL);
-    expect(rounds.map((r) => r.total)).toEqual([6, 6, 5]);
+    expect(rounds.map((r) => r.total)).toEqual([10, 10, 10]);
   });
 
-  // request.md:19 "at least about 5 cards a round ... a light day gets 1 or 2 rounds", :23 new
+  // request.md:19 "at least about 5 cards a round ... a light day gets 1 or 2 rounds" (M6: 10), :23 new
   // words only in rounds that can take 4 or more, :25 "Fixed at 3 rounds"; plan worked cases, N1.
   // Columns: multiple-choice reviews, typing reviews, new words, then the rounds (" / ").
   it.each([
     [1, 0, 0, 'flip 1'],
     [2, 0, 0, 'flip 2'],
     [4, 0, 0, 'choice 4'],
-    [9, 0, 0, 'choice 9'],
-    [10, 0, 0, 'choice 5 / choice 5'],
-    [14, 0, 0, 'choice 7 / choice 7'],
-    [15, 0, 0, 'choice 5 / choice 5 / choice 5'],
-    [31, 0, 0, 'choice 11 / choice 10 / choice 10'],
-    [4, 0, 7, 'choice 4 / new:matching 7'],
-    [10, 0, 5, 'choice 5 / choice 5 / new:matching 5'],
-    [3, 0, 7, 'choice 3 / new:matching 7'],
-    [1, 0, 9, 'new:matching 5 / choice 1 + new:matching 4'],
+    [19, 0, 0, 'choice 19'],
+    [20, 0, 0, 'choice 10 / choice 10'],
+    [29, 0, 0, 'choice 15 / choice 14'],
+    [30, 0, 0, 'choice 10 / choice 10 / choice 10'],
+    [61, 0, 0, 'choice 21 / choice 20 / choice 20'],
+    [4, 0, 7, 'choice 4 + new:matching 7'],
     [0, 0, 3, 'new:flip 3'],
-    [7, 0, 3, 'choice 5 / choice 2 + new:choice 3'],
-    [6, 0, 4, 'choice 5 / choice 1 + new:matching 4'],
-    [7, 0, 8, 'choice 5 / choice 1 + new:matching 4 / choice 1 + new:matching 4'],
-    [6, 0, 9, 'choice 5 / new:matching 5 / choice 1 + new:matching 4'],
-    [0, 0, 12, 'new:matching 6 / new:matching 6'],
-    [3, 0, 12, 'choice 1 + new:matching 4 / choice 1 + new:matching 4 / choice 1 + new:matching 4'],
+    [7, 0, 3, 'choice 7 + new:choice 3'],
+    [0, 0, 12, 'new:matching 12'],
+    [3, 0, 12, 'choice 3 + new:matching 12'],
+    // under 8 new words on a three-round day: one block, in the last round
+    [25, 0, 5, 'choice 10 / choice 10 / choice 5 + new:matching 5'],
+    // 8 new words on a two-round day: two blocks
+    [12, 0, 8, 'choice 6 + new:matching 4 / choice 6 + new:matching 4'],
+    // 12 new words on a three-round day: three blocks
+    [
+      18,
+      0,
+      12,
+      'choice 6 + new:matching 4 / choice 6 + new:matching 4 / choice 6 + new:matching 4',
+    ],
+    // fewer blocks than rounds: the first round is reviews only
+    [20, 0, 10, 'choice 10 / choice 5 + new:matching 5 / choice 5 + new:matching 5'],
     [
       20,
       5,
@@ -117,11 +135,11 @@ describe('todayRounds: the split rule (plan "The split rule", step 1)', () => {
 
   // plan: reviews "handed one at a time to the round with the smallest total so far (ties: the
   // earliest)", each list in queue order
-  it('deals 10 reviews in turn between the first two rounds when the third has the new words', () => {
-    expect(detail(split(dayOf({ mc: 10, fresh: 5 })))).toEqual([
-      ['choice: m0 m2 m4 m6 m8'],
-      ['choice: m1 m3 m5 m7 m9'],
-      ['new:matching: n0 n1 n2 n3 n4'],
+  it('deals reviews in turn between the first two rounds until the third, with the new words, is level', () => {
+    expect(detail(split(dayOf({ mc: 25, fresh: 5 })))).toEqual([
+      ['choice: m0 m2 m4 m6 m8 m10 m13 m16 m19 m22'],
+      ['choice: m1 m3 m5 m7 m9 m11 m14 m17 m20 m23'],
+      ['choice: m12 m15 m18 m21 m24', 'new:matching: n0 n1 n2 n3 n4'],
     ]);
   });
 });
@@ -142,20 +160,21 @@ describe('todayRounds: cut from the stored queue (plan step 1; request.md:28)', 
   // cards all day"; amendment "an archived card leaves the other rounds unchanged"
   it('an archived card leaves only its own stage', () => {
     expect(detail(split(SEED, { archived: ['m1'] }))).toEqual([
-      ['choice: m0 m2', 'typing: t0 t1 t2'],
+      ['choice: m0 m2 m3 m4 m5 m8 m11', 'typing: t1 t4'],
       SEED_DETAIL[1],
       SEED_DETAIL[2],
     ]);
   });
 
   it('a round whose cards are all archived drops; the others stay', () => {
-    expect(detail(split(SEED, { archived: keys('n', 5, 5) }))).toEqual(SEED_DETAIL.slice(0, 2));
+    const third = ['m7', 'm10', 't0', 't3', 't6', ...keys('n', 5, 5)];
+    expect(detail(split(SEED, { archived: third }))).toEqual(SEED_DETAIL.slice(0, 2));
   });
 
   it('a round left with 3 live new words plays them as multiple choice', () => {
-    expect(summary(split(dayOf({ mc: 1, fresh: 9 }), { archived: ['n5'] }))).toEqual([
-      'new:matching 5',
-      'choice 1 + new:choice 3',
+    expect(summary(split(dayOf({ mc: 12, fresh: 8 }), { archived: ['n4'] }))).toEqual([
+      'choice 6 + new:matching 4',
+      'choice 6 + new:choice 3',
     ]);
   });
 
@@ -164,22 +183,22 @@ describe('todayRounds: cut from the stored queue (plan step 1; request.md:28)', 
     const rounds = split(seed(['m0', 't3', 'n0', 'n5']));
     expect(detail(rounds)).toEqual(SEED_DETAIL);
     expect(rounds.map((r) => [r.done, r.total, r.complete])).toEqual([
-      [1, 6, false],
-      [2, 6, false],
-      [1, 5, false],
+      [1, 10, false],
+      [1, 10, false],
+      [2, 10, false],
     ]);
   });
 });
 
 describe('TodayRound.estimate (amendment C1)', () => {
   // C1 "seconds for its live cards not yet answered: choice/flip 8 s, typing 15 s, new word 20 s"
-  it('gives the seed rounds 69, 115 and 100 seconds', () => {
-    expect(split(SEED).map(estimateOf)).toEqual([69, 115, 100]);
+  it('gives the seed rounds 94, 154 and 161 seconds', () => {
+    expect(split(SEED).map(estimateOf)).toEqual([94, 154, 161]);
   });
 
   it('counts only the cards not yet answered', () => {
     const rounds = split(seed(['m0', 't3', 'n0', ...keys('n', 5, 5)]));
-    expect(rounds.map(estimateOf)).toEqual([61, 80, 0]);
+    expect(rounds.map(estimateOf)).toEqual([86, 134, 46]);
   });
 
   it('counts a flip card as 8 seconds', () => {
@@ -217,27 +236,31 @@ describe('roundAt, keepGoingRounds and a Settings raise (plan step 1)', () => {
     expect(detail(rounds)).toEqual([['new:matching: x0 x1 x2 x3 x4'], ['new:choice: x5 x6']]);
   });
 
-  // amendment "a Settings raise taking N 9 → 10 regroups"; request.md:30 the raise adds words today
-  it('a raise from 4 to 5 new words takes N 9 → 10: one round becomes two', () => {
-    const day = dayOf({ mc: 5, fresh: 4, answered: keys('m', 5) });
+  // M4's amendment "a Settings raise taking N 9 → 10 regroups", at the M6 floor: N 19 → 20;
+  // request.md:30 the raise adds words today
+  it('a raise from 4 to 5 new words takes N 19 → 20: one round becomes two', () => {
+    const day = dayOf({ mc: 15, fresh: 4, answered: keys('m', 15) });
     const cards = cardsOf(day, { spare: 1 });
-    expect(summary(todayRounds(day, cards))).toEqual(['choice 5 + new:matching 4']);
+    expect(summary(todayRounds(day, cards))).toEqual(['choice 15 + new:matching 4']);
     const rounds = todayRounds(withNewCap(day, cards, 5), cards);
-    expect(detail(rounds)).toEqual([['choice: m0 m1 m2 m3 m4'], ['new:matching: n0 n1 n2 n3 n4']]);
+    expect(detail(rounds)).toEqual([
+      ['choice: m0 m1 m2 m3 m4 m5 m7 m9 m11 m13'],
+      ['choice: m6 m8 m10 m12 m14', 'new:matching: n0 n1 n2 n3 n4'],
+    ]);
     expect(rounds.map((r) => r.complete)).toEqual([true, false]);
   });
 
   // amendment "regroups and reopens a finished row": from n 12, new words reach round 1 too
   it('a raise from 8 to 12 new words reopens a finished round 1', () => {
-    const day = dayOf({ mc: 7, fresh: 8, answered: keys('m', 5) });
+    const day = dayOf({ mc: 22, fresh: 8, answered: keys('m', 22) });
     const cards = cardsOf(day, { spare: 4 });
     const before = todayRounds(day, cards);
-    expect([summary(before)[0], before[0]?.complete]).toEqual(['choice 5', true]);
+    expect([summary(before)[0], before[0]?.complete]).toEqual(['choice 10', true]);
     const after = todayRounds(withNewCap(day, cards, 12), cards);
     expect(summary(after)).toEqual([
-      'choice 3 + new:matching 4',
-      'choice 2 + new:matching 4',
-      'choice 2 + new:matching 4',
+      'choice 8 + new:matching 4',
+      'choice 7 + new:matching 4',
+      'choice 7 + new:matching 4',
     ]);
     expect(after[0].complete).toBe(false);
   });

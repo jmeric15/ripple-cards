@@ -63,11 +63,12 @@ until tomorrow, so a finished checklist stays finished; the one exception is a f
 an empty app, which gets today's new cards.
 
 The checklist is a learning path: the game depends on how well each card is known. Today's cards
-are shared over up to three mixed rounds of about 5 cards or more (under 10 cards make one round,
-15 or more make three), started in any order. Inside a round each game is a stage: multiple
+are shared over up to three mixed rounds of about 10 cards or more (under 20 cards make one round,
+30 or more make three), started in any order. Inside a round each game is a stage: multiple
 choice, then typing, then new words, and a **Next: Typing** or **Next: New words** card marks each
 change. New words go to the last rounds in groups of at least 4, enough for a matching board, so
-10 new words make 5 + 5 in the last two rounds; the reviews then even out the rounds' sizes.
+on a day of 30 cards 10 new words make 5 + 5 in the last two rounds; the reviews then even out the
+rounds' sizes.
 Every card due today stays in the day.
 
 - **Review, multiple choice**: cards whose last gap was under 7 days.
@@ -131,7 +132,7 @@ words learnt today". That "learnt" means met and answered; the Today counts and 
 learnt once its gap reaches 21 days.
 
 **Keep going**: once the day is complete, a card under the rows offers more new words beyond the
-day's cap: **Learn N new words** (up to 8, or as many as are left) opens a round of
+day's cap: **Learn N new words** (up to 10, or as many as are left) opens a round of
 them at once, introduced and played like any New words round. It stays on Today as a **More new
 words** row; leave it with some words answered and its Continue picks it up again, and the card comes back once it's
 finished. The day stays done: the ring, the streak and "Day complete!" don't change, and leaving
@@ -139,7 +140,7 @@ the round doesn't celebrate again. Each word you learn this way comes back for l
 any other, so it adds to the days ahead. A day with nothing due has no checklist to finish, so it
 offers no Keep going.
 
-The same card offers **Practise N weak words** once you've reviewed some words: up to 8 of the
+The same card offers **Practise N weak words** once you've reviewed some words: up to 10 of the
 words you find hardest, least stable first (ties: the most missed), words from today
 included. Each is asked as multiple choice, then a **Next: Typing** card marks the change and
 each is typed. A miss is asked once more, in the same way, at the end of its pass: a

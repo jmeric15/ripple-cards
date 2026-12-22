@@ -45,6 +45,8 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 4: on a heavy day a row adds "about N min"; it goes once the round is done.
 - [ ] Milestone 4: raising New cards per day can regroup the Round rows (or reopen a finished one);
       nothing answered is lost.
+- [ ] Milestone 6: a day under 20 cards is one row, 20–29 two, 30 or more three. On the day the
+      update arrives, a day already started regroups its rows; nothing answered is lost.
 - [ ] Stop a round part-way after missing a card: its row says "N of M left" and **Continue** (in
       light and dark); VoiceOver reads "Continue round N". Continue asks the cards left, then the
       missed one again, and Round done counts only the cards answered this time.

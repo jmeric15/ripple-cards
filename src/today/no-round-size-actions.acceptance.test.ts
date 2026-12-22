@@ -8,7 +8,7 @@ import { addExtraRound } from './todayActions';
 
 // Acceptance, plan step 1: "todayActions addExtraRound(dayKey, now): size argument and its 5–12
 // RangeError go; it uses KEEP_GOING_SIZE" (= 8). request.md:25 "The 'Cards per round' setting
-// goes."; plan Behaviour "Learn N new words ... up to KEEP_GOING_SIZE = 8 words".
+// goes."; plan Behaviour "Learn N new words ... up to KEEP_GOING_SIZE = 8 words" (10 since M6).
 const NOW = Date.UTC(2026, 2, 10, 3);
 const TODAY = '2026-03-10';
 const card = (key: string, createdAt = 1): StoredCard => ({
@@ -55,9 +55,10 @@ afterEach(async () => {
 });
 
 describe('addExtraRound(dayKey, now) (plan step 1)', () => {
-  it('adds 8 of 13 new words, whatever roundSize is stored', async () => {
+  // M6 PR 6.1: Keep going holds up to 10
+  it('adds 10 of 13 new words, whatever roundSize is stored', async () => {
     await seed(W(13));
-    expect(await add(TODAY, NOW)).toEqual({ ok: true, day: { ...DONE, extraRounds: [W(8)] } });
+    expect(await add(TODAY, NOW)).toEqual({ ok: true, day: { ...DONE, extraRounds: [W(10)] } });
   });
 
   it('adds all 3 when only 3 new words are left', async () => {

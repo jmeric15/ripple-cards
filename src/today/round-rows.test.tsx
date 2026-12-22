@@ -25,14 +25,15 @@ const badge = (row: string) => {
   return { tag: m![0].slice(0, m![0].indexOf('>') + 1), kind: m![1], inner: m![2] };
 };
 
-// 24 distinct cards: 8 multiple-choice reviews, 8 typed, 8 new → three rounds of 8: the first
-// two games in round 1, all three in rounds 2 and 3 (new words 4 + 4 in the last two).
-const THREE = deck(24);
-const FLIP = deck(24, { sameBack: true });
+// 32 distinct cards: 16 multiple-choice reviews, 8 typed, 8 new → three rounds of 11, 11 and 10
+// (M6's floor of about 10): the first two games in round 1, all three in rounds 2 and 3 (new words
+// 4 + 4 in the last two).
+const THREE = deck(32);
+const FLIP = deck(32, { sameBack: true });
 const keysOf = (from: number, n = 8) => THREE.slice(from, from + n).map((c) => c.key);
-const GROUPS = { typing: keysOf(8), newCards: keysOf(16) };
+const GROUPS = { typing: keysOf(16), newCards: keysOf(24) };
 const day = (cards: typeof THREE, answered: string[] = []) => ready(cards, answered, GROUPS);
-const ROUND_3 = ['k6', 'k9', 'k12', 'k15', ...keysOf(20, 4)];
+const ROUND_3 = ['k6', 'k9', 'k12', 'k15', 'k18', 'k21', ...keysOf(28, 4)];
 
 describe('round rows (plan.md Step 2, M4)', () => {
   it('renders each round as li.round-row inside ul.round-list', () => {
@@ -68,12 +69,12 @@ describe('round rows (plan.md Step 2, M4)', () => {
 
   it('keeps the stripped row text, the games named for VoiceOver', () => {
     expect(rowsOf(html(day(THREE))).map(shown)).toEqual([
-      '1 Round 1 — 8 cards , Multiple choice, Typing Start',
-      '2 Round 2 — 8 cards , Multiple choice, Typing, New words Start',
-      '3 Round 3 — 8 cards , Multiple choice, Typing, New words Start',
+      '1 Round 1 — 11 cards , Multiple choice, Typing Start',
+      '2 Round 2 — 11 cards , Multiple choice, Typing, New words Start',
+      '3 Round 3 — 10 cards , Multiple choice, Typing, New words Start',
     ]);
     expect(shown(rowsOf(html(day(FLIP)))[0])).toBe(
-      '1 Round 1 — 8 cards , Flip cards, Typing Start',
+      '1 Round 1 — 11 cards , Flip cards, Typing Start',
     );
   });
 });
