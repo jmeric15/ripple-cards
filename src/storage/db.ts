@@ -57,7 +57,7 @@ export const queueKeys = (day: DayRecord) => [...day.reviews, ...day.newCards];
 /** Every key the day can answer: its queue, then its extra rounds. */
 export const dayKeys = (day: DayRecord) => [...queueKeys(day), ...(day.extraRounds ?? []).flat()];
 
-interface RippleSchema extends DBSchema {
+export interface RippleSchema extends DBSchema {
   cards: { key: string; value: StoredCard };
   days: { key: string; value: DayRecord };
   reviewLog: { key: number; value: ReviewEntry };
