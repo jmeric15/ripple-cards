@@ -125,11 +125,13 @@ function PasteCard({ busy, onPaste, pasteText: text = '', onPasteInput }: Import
 const KEEP_A_COPY: Record<ImportSource, string> = {
   file: 'keep your file, or save a backup from Today',
   paste: 'save a backup from Today',
+  deck: 'save a backup from Today',
 };
 
 const NOTHING_FOUND: Record<ImportSource, string> = {
   file: 'No cards found in this file.',
   paste: 'No cards found in what you pasted.',
+  deck: 'No cards found in this deck.',
 };
 
 function Report({
