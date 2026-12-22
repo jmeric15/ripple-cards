@@ -90,7 +90,9 @@ describe('nextReview (plan step 2)', () => {
   // plan step 2: "`day` is undefined when every card is archived"
   it.each([
     ['no schedule', card('a', 'b'), 'New'],
-    ['overdue', scheduled('a', Date.UTC(2026, 11, 1)), 'Tomorrow'],
+    // Code review round 1: with no record, Today's next open queues every due card.
+    ['overdue', scheduled('a', Date.UTC(2026, 11, 1)), 'Today'],
+    ['due tomorrow', scheduled('a', Date.UTC(2026, 11, 23, 9)), 'Tomorrow'],
   ])('with no day record: %s → %j', (_, word, label) => {
     pinZone('Europe/London');
     expect(nextReview(word, undefined, NOW)).toBe(label);

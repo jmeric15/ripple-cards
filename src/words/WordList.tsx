@@ -4,6 +4,7 @@ import { CardFormScreen } from '../cards/CardForm';
 import { useFocusOnChange } from '../design/focus';
 import { Icon } from '../design/Icon';
 import type { DayRecord, StoredCard } from '../storage/db';
+import { rekeyDay } from '../storage/rekey';
 import {
   listFocus,
   nextReview,
@@ -119,7 +120,15 @@ function ToastMessage({
   return (
     <>
       <span>Archived "{front}".</span>
-      <button type="button" class="btn btn--ghost" data-focus="undo" onClick={onUndo}>
+      {/* Named for the word: the toast mounts already filled after Archive word, which iOS
+          may not announce, and focus lands here. */}
+      <button
+        type="button"
+        class="btn btn--ghost"
+        data-focus="undo"
+        aria-label={`Undo archiving "${front}"`}
+        onClick={onUndo}
+      >
         Undo
       </button>
     </>
@@ -132,7 +141,7 @@ function ToastMessage({
  */
 export function WordListScreen({
   cards: loaded,
-  day,
+  day: loadedDay,
   now,
   onBack,
   onEdited,
@@ -144,6 +153,8 @@ export function WordListScreen({
   onEdited: (from: string, to: string) => void;
 }) {
   const [cards, setCards] = useState(loaded);
+  // Moved with an edit that re-keys a word, as storage moves it, so its next review stays right.
+  const [day, setDay] = useState(loadedDay);
   const [query, setQuery] = useState('');
   const [view, setView] = useState<ListView>({});
   const [error, setError] = useState<string>();
@@ -172,8 +183,14 @@ export function WordListScreen({
           card={editing}
           onSaved={(card, from) => {
             setCards((current) => withSaved(current, card, from));
-            if (from) onEdited(from, card.key);
-            setView({ focusWord: card.key });
+            if (from) {
+              setDay((current) => current && rekeyDay(current, new Map([[from, card.key]])));
+              onEdited(from, card.key);
+            }
+            setError(undefined);
+            // An edit can take the word out of the search; then focus goes to the heading.
+            const shown = searchWords([card], query).active.length > 0;
+            setView(shown ? { focusWord: card.key } : {});
           }}
           onCancel={() => setView({ focusWord: editing.key })}
           onArchive={() => void setArchivedTo(editing.key, true)}
@@ -187,7 +204,10 @@ export function WordListScreen({
           onQuery={setQuery}
           toast={view.toast}
           error={error}
-          onEdit={(key) => setView({ editing: key })}
+          onEdit={(key) => {
+            setError(undefined);
+            setView({ editing: key });
+          }}
           onUndo={() => view.toast && void setArchivedTo(view.toast.key, false)}
           onUnarchive={(key) => void setArchivedTo(key, false)}
           onBack={onBack}
