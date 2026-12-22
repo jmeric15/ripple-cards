@@ -287,6 +287,13 @@ main {
   resize: vertical;
 }
 
+/* A starter deck: its name, with the card count as a second line. White on teal passes only as
+   large text (3.7:1), so the count keeps the button's size and weight rather than going smaller. */
+.deck-button {
+  flex-direction: column;
+  gap: 0;
+}
+
 /* The fronts no longer in the file, folded behind one row the size of a tap target. */
 .import-missing summary {
   display: flex;
