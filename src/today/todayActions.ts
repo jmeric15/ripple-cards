@@ -69,7 +69,8 @@ export async function loadToday(
 
 /**
  * Saves a card's first answer of the day (schedule, log entry, `answered`), all or nothing; a later
- * answer, or a card re-keyed since (its key no longer stored), writes nothing. Never throws: failures become `{ ok: false }`.
+ * answer, or a card re-keyed since (its key no longer stored), writes nothing. Never throws:
+ * failures become `{ ok: false }`.
  */
 export async function recordAnswer(
   dayKey: string,

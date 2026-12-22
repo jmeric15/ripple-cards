@@ -517,7 +517,7 @@ function nothingDueNote(cards: StoredCard[], newPerDay: number, now: number): st
       : "New cards join tomorrow's queue.";
   }
   const due = Math.min(...active.map((card) => card.schedule?.due ?? Infinity));
-  // A card due today but missing from today's queue (re-keyed, say) only joins tomorrow's.
+  // A card due today but not in today's queue (fixed at the day's first open) only joins tomorrow's.
   const next = new Date(Math.max(due, nextLocalMidnight(now)));
   const date = next.toLocaleDateString('en-GB', {
     weekday: 'long',

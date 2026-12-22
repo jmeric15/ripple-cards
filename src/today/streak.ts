@@ -5,8 +5,9 @@ import { liveCards, todayProgress } from './session';
 
 /**
  * Whether a day counts for the streak: stored as complete, or every live card in its queue
- * answered. So an import that archives or re-keys all of a day's unanswered cards completes it,
- * as the checklist already shows; an empty queue (nothing due or new) is complete.
+ * answered. So an import that archives all of a day's unanswered cards completes it, as the
+ * checklist already shows (a re-keyed card keeps its place under its new key); an empty queue
+ * (nothing due or new) is complete.
  */
 export function dayComplete(day: DayRecord, cards: StoredCard[]): boolean {
   return day.complete === true || todayProgress(day, liveCards(queueKeys(day), cards)).complete;

@@ -86,8 +86,8 @@ function liveRound(day: DayRecord, lists: Stage[]): TodayRound {
  * reviews, multiple choice before typing, go one at a time to the round with the fewest cards so
  * far (ties: the earliest). Each round plays multiple choice (flip cards under 4 distinct backs),
  * then typing, then its new words, introduced first. Cut from the stored queue, not the live
- * cards, so a round keeps its cards all day: a card archived or re-keyed since leaves only its own
- * stage, and an empty round is dropped. Raising New cards per day changes the queue, so the rows
+ * cards, so a round keeps its cards all day: a card archived since leaves only its own stage (a
+ * re-keyed one keeps its place under its new key), and an empty round is dropped. Raising New cards per day changes the queue, so the rows
  * can regroup; answers and kept misses are by card, so nothing is lost.
  */
 export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {

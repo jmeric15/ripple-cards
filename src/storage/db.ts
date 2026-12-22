@@ -33,7 +33,7 @@ export interface DayRecord {
   typing?: string[];
   /** Card key → the first outcome that day; later answers don't change it. */
   answered: Record<string, Outcome>;
-  /** Set once the day is seen complete, so later archiving or re-keying can't reopen it. */
+  /** Set once the day is seen complete, so later archiving or editing can't reopen it. */
   complete?: true;
   /** Keep going: one key list per extra round of new words, in the order they were added. Never
    * part of the queue, so they can't untick the day. */
