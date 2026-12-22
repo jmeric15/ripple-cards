@@ -1,7 +1,7 @@
 import { describeError } from '../import/importActions';
 import { localDayKey } from '../schedule/day';
 import { assertNewPerDay, buildDailyQueue } from '../schedule/queue';
-import { typingKeys } from '../schedule/stage';
+import { bestAfter, stepsOf, typingKeys } from '../schedule/stage';
 import { nextSchedule, type Outcome } from '../schedule/scheduler';
 import { readSettings } from '../settings/settings';
 import { getDb } from '../storage/connection';
@@ -68,7 +68,7 @@ export async function loadToday(
 }
 
 /**
- * Saves a card's first answer of the day (schedule, log entry, `answered`), all or nothing; a later
+ * Saves a card's first answer of the day (schedule, best level, log entry, `answered`), all or nothing; a later
  * answer, or a card re-keyed since (its key no longer stored), writes nothing. Never throws:
  * failures become `{ ok: false }`.
  */
@@ -93,7 +93,7 @@ export async function recordAnswer(
     const next = { ...day, answered: { ...day.answered, [key]: outcome } };
     const schedule = nextSchedule(card.schedule, outcome, now);
     await commitWrites(tx, [
-      () => tx.objectStore('cards').put({ ...card, schedule }),
+      () => tx.objectStore('cards').put({ ...card, schedule, best: bestAfter(card, outcome, now) }),
       () =>
         tx
           .objectStore('reviewLog')
