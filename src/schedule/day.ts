@@ -32,3 +32,7 @@ export function addDays(key: string, n: number): string {
   date.setUTCDate(date.getUTCDate() + n);
   return date.toISOString().slice(0, 10);
 }
+
+/** The day as Today's band shows it: "Tuesday 22 December". */
+export const todayDate = (now: number): string =>
+  new Date(now).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });

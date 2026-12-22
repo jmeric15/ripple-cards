@@ -247,3 +247,20 @@ export function extraRoundAt(state: TodayState | undefined, index: number) {
   const round = keepGoingRounds(state.day, state.cards)[index];
   return round && { day: state.day, round, pool: backPool(state.cards) };
 }
+
+/**
+ * The round Today's big button opens: the first one part-way through, else the first not done;
+ * none once every round is done.
+ */
+export function heroRound(
+  rounds: TodayRound[],
+): { index: number; action: 'Start' | 'Continue' } | undefined {
+  const started = rounds.findIndex((round) => round.done > 0 && !round.complete);
+  if (started >= 0) return { index: started, action: 'Continue' };
+  const open = rounds.findIndex((round) => !round.complete);
+  return open >= 0 ? { index: open, action: 'Start' } : undefined;
+}
+
+/** Whole minutes the day's unanswered cards might take, rounded up. */
+export const minutesLeft = (rounds: TodayRound[]): number =>
+  Math.ceil(rounds.reduce((sum, round) => sum + round.estimate, 0) / 60);

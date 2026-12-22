@@ -38,6 +38,16 @@ mode (Settings → Display & Brightness).
 - [ ] Today looks right in light and dark: ring, streak, and round rows with their game colours and
       icons.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
+- [ ] Today's teal band (date, "Today", the streak pill) and the white card in it look right in light
+      and dark: Pip inside the ring, "N of M" beside it, the time left, the gold steps pill.
+- [ ] The band's big button reads "Start Round 1" on a fresh day, "Continue Round 2" part-way through
+      Round 2, and opens that round; on Day complete there's no button and the glow and confetti play
+      round the ring without being cut off at the card's edge.
+- [ ] On a 320pt-wide phone (an SE, or Display Zoom) the band's card stacks the ring above the text, and
+      nothing runs off the card.
+- [ ] After a long break, a 3-digit count like "120 of 150" fits the card at 375pt and 320pt.
+- [ ] VoiceOver reads the day's count once (as the ring, "14 of 30"), not twice, and doesn't read Pip
+      or the visible "Today" in the band.
 - [ ] Milestone 4: up to three rows, **Round 1**, **Round 2**, **Round 3**, each with its number in a
       grey badge, "14 cards" and a small icon per game, in light and dark.
 - [ ] Milestone 4: VoiceOver reads a row as one phrase ("Round 1 — 6 cards, Multiple choice,
