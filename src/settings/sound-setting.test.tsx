@@ -132,7 +132,7 @@ describe('the Sounds row (plan step 2)', () => {
 
   // The other switch still changes only its own field.
   it('the accents switch leaves sound alone', () => {
-    const settings: Settings = { ...DEFAULT_SETTINGS, sound: true, welcomed: false };
+    const settings: Settings = { ...DEFAULT_SETTINGS, sound: true };
     const { tree, onChange } = view(settings);
     buttons(tree)
       .find((b) => attr(b, 'aria-labelledby') === 'accents-label')
@@ -172,16 +172,16 @@ describe("SettingsScreen's sample tone (plan step 2)", () => {
   it("plays 'right' once when Sounds is turned on, and saves it", () => {
     const { settings, onChange, store } = screen();
     expect(settings.sound).toBe(false);
-    onChange({ ...settings, sound: true, welcomed: false });
+    onChange({ ...settings, sound: true });
     expect(played).toEqual(hz('right'));
     expect(JSON.parse(store.map.get(KEY) ?? '{}').sound).toBe(true);
   });
 
   // plan step 2: "nothing for on→off"
   it('plays nothing when Sounds is turned off', () => {
-    const { settings, onChange } = screen({ sound: true, welcomed: false });
+    const { settings, onChange } = screen({ sound: true });
     expect(settings.sound).toBe(true);
-    onChange({ ...settings, sound: false, welcomed: false });
+    onChange({ ...settings, sound: false });
     expect(played).toEqual([]);
   });
 

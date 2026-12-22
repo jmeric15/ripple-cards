@@ -51,8 +51,8 @@ Shared components live in `src/design`. UI icons are copied from Phosphor (MIT l
 **First run**: the first time Ripple opens with no words, it asks for a daily goal, **New cards per
 day** (the same setting as Settings, 0–50, default 10). Under it a forecast line, worked out by
 the scheduler for someone who gets about 9 in 10 right, says roughly how many reviews a day that
-goal leads to after a month and after three months (15 a day: about 75, then about 150); it's a
-rough guide. Three short screens follow, about rounds, stages and "done for today", each with
+goal leads to after a month and after three months (15 a day: about 75, then about 145); it's a
+rough guide. Three short screens follow, about rounds, stages and "done for today", the first two with
 **Skip**; **Pick your words** ends on the empty Today, with the starter decks, Paste a list, Add a
 word, Restore a backup and Import cards. It's shown only once, finished or skipped.
 

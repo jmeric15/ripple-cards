@@ -1214,6 +1214,7 @@ textarea.field-input {
 
 /* The first run's step count sits above its title, quieter than it. */
 .welcome__place {
+  order: -1;
   margin: 0;
 }
 
