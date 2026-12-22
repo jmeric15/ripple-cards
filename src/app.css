@@ -268,12 +268,15 @@ main {
   margin: 0;
 }
 
-/* The paste box: its label above it, and type at 16 px or more so iOS doesn't zoom on focus. */
 /* The card form's fields, with room between one field and the next label. */
 .card-form form {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.card-form form > * {
+  margin: 0;
 }
 
 .paste-field,

@@ -16,6 +16,8 @@ interface CardFormViewProps {
   error?: string;
 }
 
+const ERROR_ID = 'card-form-error';
+
 /** Word and Meaning are the word being learnt: iOS mustn't capitalise or correct them. */
 const AS_TYPED = { autocapitalize: 'off', autocorrect: 'off', spellcheck: false } as const;
 
@@ -29,10 +31,11 @@ export function CardFormView({
   busy,
   error,
 }: CardFormViewProps) {
+  // Not disabled while busy: disabling the focused field would close the iOS keyboard on Return.
   const input = (name: FieldName) => ({
     class: 'field-input',
     value: fields[name],
-    disabled: busy,
+    'aria-describedby': error ? ERROR_ID : undefined,
     onInput: (event: { currentTarget: { value: string } }) =>
       onField(name, event.currentTarget.value),
   });
@@ -67,7 +70,7 @@ export function CardFormView({
           <textarea rows={3} {...input('notes')} />
         </label>
         {error && (
-          <p class="inline-alert" role="alert">
+          <p id={ERROR_ID} class="inline-alert" role="alert">
             {error}
           </p>
         )}
@@ -82,7 +85,13 @@ export function CardFormView({
   );
 }
 
-const BLANK: FormFields = { front: '', back: '', example: '', notes: '' };
+/** The form's starting fields: the card's, or blank. */
+export const fieldsFrom = (card?: StoredCard): FormFields => ({
+  front: card?.front ?? '',
+  back: card?.back ?? '',
+  example: card?.example ?? '',
+  notes: card?.notes ?? '',
+});
 
 /**
  * Adds a word, or edits `card`. Always sends all four fields, so a field left blank is removed.
@@ -97,12 +106,11 @@ export function CardFormScreen({
   onSaved: (card: StoredCard, from?: string) => void;
   onCancel: () => void;
 }) {
-  const [fields, setFields] = useState<FormFields>(() =>
-    card ? { ...BLANK, ...card, example: card.example ?? '', notes: card.notes ?? '' } : BLANK,
-  );
+  const [fields, setFields] = useState(() => fieldsFrom(card));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const save = async () => {
+    if (busy) return; // a second Return while saving
     setBusy(true);
     const result = await saveWord(fields, Date.now(), card?.key);
     setBusy(false);
