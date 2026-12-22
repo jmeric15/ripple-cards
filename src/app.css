@@ -284,6 +284,13 @@ main {
   margin: 0;
 }
 
+/* A stop reached today: under the streak until the new home's hero (6.6) takes it. */
+.today-stop {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
 /* Inline boxes ignore transforms, so the pop needs a box of its own. */
 .today-streak__count {
   display: inline-block;

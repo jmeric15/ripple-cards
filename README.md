@@ -105,7 +105,9 @@ and archived words still count. The steps lead past named stops: Drop (20 steps)
 (120), Brook (200), Pond (300), Lake (420), River (560), Bay (720), Sea (880) and Ocean (1,050), then
 Ocean 2, Ocean 3 and on, every 150 steps. At 10 new words a day the first stop comes on about day 3
 and the next every few days. The line reads like **Stream reached · 21 steps to Brook · +14 today**;
-"+N today" counts the steps gained since the day began, and shows once there are some.
+"+N today" counts the steps gained since the day began, and shows once there are some. On a day
+your answers pass a stop, Today says **You reached Brook today** under the streak, the highest stop
+passed, for the rest of that day (deleting a word that day can take it away again).
 
 - **Multiple choice** (when the deck has at least 4 different backs): pick the back from 4 options,
   the other 3 taken from other cards. A right pick counts as known but hard (spotting an answer is
