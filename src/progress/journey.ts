@@ -1,3 +1,6 @@
+import { stepsOf } from '../schedule/stage';
+import type { DayRecord, StoredCard } from '../storage/db';
+
 /** A named point on the journey, reached at a number of steps (see stepsOf in schedule/stage). */
 export interface Stop {
   readonly name: string;
@@ -77,4 +80,10 @@ export function journeyLine(steps: number, today: number | undefined): string {
   if (reached) parts.unshift(`${reached.name} reached`);
   if (today !== undefined && today > 0) parts.push(`+${today} today`);
   return parts.join(' · ');
+}
+
+/** Steps gained since the day began (none before its starting count is stored, or below it). */
+export function stepsToday(day: DayRecord | undefined, cards: StoredCard[]): number {
+  if (day?.stepsAtStart === undefined) return 0;
+  return Math.max(0, stepsOf(cards) - day.stepsAtStart);
 }

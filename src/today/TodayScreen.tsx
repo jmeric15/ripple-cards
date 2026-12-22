@@ -9,7 +9,7 @@ import { ScreenTransition } from '../design/ScreenTransition';
 import { CardFormScreen } from '../cards/CardForm';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
-import { journeyLine, stopReached } from '../progress/journey';
+import { journeyLine, stepsToday, stopReached } from '../progress/journey';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
@@ -242,7 +242,6 @@ function ReadyDay(props: ReadyDayProps) {
 function DeckProgress({ cards, day }: { cards: StoredCard[]; day: DayRecord | undefined }) {
   const counts = levelCounts(cards);
   const steps = stepsOf(cards);
-  const start = day?.stepsAtStart;
   const total = counts.reduce((sum, count) => sum + count, 0);
   const levels = LEVEL_NAMES.map((name, i) => ({
     name,
@@ -286,9 +285,7 @@ function DeckProgress({ cards, day }: { cards: StoredCard[]; day: DayRecord | un
       <p class="visually-hidden">
         {levels.map(({ name, count }) => `${count} ${name}`).join(', ')}
       </p>
-      <p class="deck-progress__journey">
-        {journeyLine(steps, start === undefined ? undefined : steps - start)}
-      </p>
+      <p class="deck-progress__journey">{journeyLine(steps, stepsToday(day, cards))}</p>
     </section>
   );
 }
