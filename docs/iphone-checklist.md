@@ -197,6 +197,12 @@ mode (Settings → Display & Brightness).
       dark.
 - [ ] VoiceOver lands on "Round done" and reads each row as one phrase (for example "2 min 5 s to
       finish").
+- [ ] After a round with right answers, the gold "N words levelled up · +M steps" box and its word
+      chips look right in light and dark, and the chips wrap on a narrow phone.
+- [ ] A round that passes a stop opens on "You reached Drop" (or the stop passed): Pip cheers in the
+      gold circle as the glow fades in, on the teal band, in light and dark; one Pip only.
+- [ ] VoiceOver lands on "You reached …" first; swiping on reads the next stop, then Round done.
+- [ ] A practice round shows no levelled-up box and no You reached moment.
 - [ ] Day complete: the ring fills, then the gold glow fades in, confetti bursts out from under the
       ring, Pip hops and the streak number pops, all smoothly. Nothing is left on screen afterwards.
 - [ ] Confetti colours look right in dark mode.
@@ -322,6 +328,7 @@ Turn on Settings → Accessibility → Motion → Reduce Motion, then:
 - [ ] A flip card turns instantly.
 - [ ] Matching: rows don't rise and missed tiles don't shake, but they still turn red.
 - [ ] Round done: rows are simply there, Pip doesn't bounce.
+- [ ] You reached moment: the gold glow is simply there, Pip doesn't bounce.
 - [ ] Day complete: the gold glow is shown, nothing moves, no confetti.
 - [ ] The Settings switch knob jumps instead of sliding.
 

@@ -800,6 +800,85 @@ textarea.field-input {
   }
 }
 
+/* The words the round levelled up: a gold-tinted box, its chips wrapping. */
+.round-levels {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-gold-soft);
+  color: var(--color-text);
+}
+
+.round-levels p {
+  margin: 0 0 var(--space-2);
+}
+
+.round-levels ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  /* Centred like the rest of Round done. */
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A stop reached: a teal band (white text 4.5:1 on its edge teal), Pip in a gold circle. */
+.stop-reached {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-secondary-edge);
+  color: var(--color-on-secondary);
+  text-align: center;
+}
+
+.stop-reached p,
+.stop-reached h2 {
+  margin: 0;
+}
+
+.stop-reached__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 128px;
+  margin-bottom: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* The gold glow: an opacity layer that fades in once. */
+.stop-reached__glow {
+  position: absolute;
+  inset: -24px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-accent) 60%, transparent) 70%,
+    transparent
+  );
+  pointer-events: none;
+  animation: glow-in var(--motion-slow) var(--motion-ease-out) backwards;
+}
+
+.stop-reached__badge .pip {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stop-reached__glow {
+    animation: none;
+  }
+}
+
 /* A round: what's left, the card, and the way out. */
 .screens,
 .screen,

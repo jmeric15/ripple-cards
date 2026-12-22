@@ -118,6 +118,9 @@ describe('palette v2: contrast (request.md:82 "Keep ... accessibility (... contr
     ['success', 'successSoft'],
     ['danger', 'dangerSoft'],
     ['background', 'text'],
+    // Round done: the levelled-up box and the stop moment's teal band.
+    ['text', 'goldSoft'],
+    ['onSecondary', 'secondaryEdge'],
   ];
   it.each(THEMES.flatMap((t) => textPairs.map(([fg, bg]) => [t, fg, bg] as const)))(
     '%s: %s on %s is at least 4.5:1',

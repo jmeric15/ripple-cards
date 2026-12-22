@@ -69,6 +69,8 @@ export const palette = {
     dangerEdge: '#8e2529',
     // Tints behind a right or wrong answer; success and danger text stays 4.5:1 on them.
     successSoft: '#e6f6ec',
+    // Round done's "levelled up" box; body ink stays 4.5:1 on it.
+    goldSoft: '#fff4d6',
     dangerSoft: '#fdeaea',
     // Gold is 1.6:1 on white; Pip's sparkles sit on the page, so they need a deeper gold.
     sparkle: SPARKLE_LIGHT,
@@ -109,6 +111,7 @@ export const palette = {
     onDanger: INK,
     dangerEdge: '#c9555a',
     successSoft: '#173a2a',
+    goldSoft: '#3a3014',
     dangerSoft: '#3d1d22',
     sparkle: GOLD,
     heat0: '#3d4a78',
