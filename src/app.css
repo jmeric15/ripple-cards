@@ -257,12 +257,106 @@ main {
   border-radius: 50%;
 }
 
-/* Pip beside the ring, so the day's progress reads at a glance without a tall column. */
+/* Today's band: teal edge with white text (6.1:1), holding the date, the streak, the day's card
+   and its button. Nothing clips it, so the confetti and the glow can spill past its edges. */
+.today-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-self: stretch;
+  box-sizing: border-box;
+  padding: var(--space-4);
+  border-radius: 32px;
+  background: var(--color-secondary-edge);
+  color: var(--color-on-secondary);
+  text-align: start;
+}
+
+.today-band__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* The date on one line; on a narrow phone the streak pill wraps under it instead. */
+.today-band__date {
+  white-space: nowrap;
+}
+
+.today-band__date,
+.today-band__title {
+  margin: 0;
+}
+
+.today-band__title {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+/* The day's card: Pip inside the ring, beside the count, time left and today's gains. */
 .today-hero {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-5);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--color-shadow) 30%, transparent);
+  text-align: start;
+}
+
+.today-hero__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.today-hero__text p {
+  margin: 0;
+}
+
+.today-hero__count {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.today-hero__title {
+  font-size: var(--text-xl);
+  font-weight: 800;
+}
+
+.today-hero__left {
+  color: var(--color-text-muted);
+}
+
+/* Today's gains: ink on the gold tint (tested 4.5:1). */
+.today-steps {
+  margin-top: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-gold-soft);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+/* A narrow phone (320pt, Display Zoom): the ring above the text, so a long count never runs out. */
+@media (max-width: 359px) {
+  .today-hero {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .today-hero__text {
+    align-items: center;
+  }
 }
 
 /* Stats, Backup, Import and Settings as equal tiles, two to a row. */
@@ -278,16 +372,19 @@ main {
   grid-column: 1 / -1;
 }
 
+/* A pill in the band: an outline, not a fill, so its white text keeps the band's 6.1:1. */
 .today-streak {
-  color: var(--color-text);
-  font-weight: 600;
+  flex: none;
   margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-on-secondary);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 700;
 }
 
-/* A stop reached today: under the streak until the new home's hero (6.6) takes it. */
+/* A stop reached today, in the day's card. */
 .today-stop {
-  margin: 0;
-  color: var(--color-text);
   font-weight: 700;
 }
 
@@ -302,13 +399,13 @@ main {
   font-size: var(--text-2xl);
   font-weight: 800;
   color: var(--color-success);
-  text-align: center;
+  /* It leads the card's text column. */
+  text-align: start;
 }
 
 .today-complete__note {
   margin: 0;
   font-weight: 700;
-  text-align: center;
 }
 
 /* The glow and the burst centre on the ring. */

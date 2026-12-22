@@ -150,7 +150,8 @@ h3 {
   place-items: center;
 }
 
-.progress-ring svg {
+/* The ring's own svg only: a picture in the middle (children) stays in the flow. */
+.progress-ring > svg {
   position: absolute;
   inset: 0;
 }

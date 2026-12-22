@@ -50,11 +50,13 @@ describe('TodayView streak line', () => {
     expect(shown(page)).toContain(`${n}-day streak`);
   });
 
-  // plan.md:84 "under the ring": after the ring's "1 of 2" label in the markup
-  it('puts the streak line after the progress ring', () => {
+  // 6.6a: the streak is a pill in Today's band, above the day's card (was "under the ring").
+  it('puts the streak pill in the band, before the day card', () => {
     const page = html(ready(['a', 'b'], day(['a', 'b'], ['a']), 3));
-    expect(page.indexOf('aria-label="1 of 2"')).toBeGreaterThan(-1);
-    expect(page.indexOf('today-streak')).toBeGreaterThan(page.indexOf('aria-label="1 of 2"'));
+    const band = page.indexOf('class="today-band"');
+    expect(band).toBeGreaterThan(-1);
+    expect(page.indexOf('today-streak')).toBeGreaterThan(band);
+    expect(page.indexOf('today-streak')).toBeLessThan(page.indexOf('class="today-hero"'));
   });
 
   // plan.md:84 "0 shows nothing"

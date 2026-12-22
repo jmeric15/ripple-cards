@@ -28,13 +28,13 @@ describe('"Day complete!" heading (plan.md:54-55)', () => {
     expect(html(OPEN)).not.toContain('today-complete');
   });
 
-  // plan.md:54 "--text-2xl, 800, success colour, centred"
-  it('is styled as the moment: 2xl, 800, success colour, centred', () => {
+  // plan.md:54 "--text-2xl, 800, success colour"; 6.6a: it leads the card's text column, so start.
+  it('is styled as the moment: 2xl, 800, success colour, at the start of the card text', () => {
     const d = new Map(decls(rules, (s) => s === '.today-complete'));
     expect(d.get('font-size')).toMatch(/var\(--text-2xl\)/);
     expect(d.get('font-weight')).toBe('800');
     expect(d.get('color')).toMatch(/success/);
-    expect(d.get('text-align')).toBe('center');
+    expect(d.get('text-align')).toBe('start');
   });
 });
 
@@ -50,6 +50,17 @@ describe('the ring wrapper and glow (plan.md:56-63)', () => {
     expect(ring(page)).toHaveLength(1);
     expect(ring(page)[0]).toMatch(/^<div\b/);
     expect(ring(page)[0]).toContain('role="progressbar"');
+  });
+
+  // 6.6a: the band wraps the ring in every one of these states too, so it never remounts either.
+  it.each([
+    ['complete', () => html(COMPLETE)],
+    ['incomplete', () => html(OPEN)],
+    ['reloading', () => html(undefined, { previous: OPEN })],
+  ])('%s: the ring sits in .today-band', (_, render) => {
+    const band = elements(render(), 'today-band');
+    expect(band).toHaveLength(1);
+    expect(band[0]).toContain('today-hero__ring');
   });
 
   // plan.md:58-59 "before the ring in the DOM, a glow span.today-hero__glow (aria-hidden,

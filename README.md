@@ -62,6 +62,14 @@ in import order (none on a day with a big review backlog). Cards imported later 
 until tomorrow, so a finished checklist stays finished; the one exception is a first import into
 an empty app, which gets today's new cards.
 
+Today opens with a teal band: the date, "Today" and the streak, then a card with Pip inside the
+day's ring, "14 of 30", "cards today · about 12 min left" and, once today's answers have gained
+some, **+14 steps today** (and **You reached Drop today** when they passed a stop). Under the card
+one big button opens the round to do next: **Continue Round 2** for a round already begun, else
+**Start Round N** for the first not done. On Day complete the card says **Day complete!**, the
+glow and confetti play round the ring, and the button goes. On a narrow phone the ring sits above
+the text. The round rows below keep their own Start buttons.
+
 The checklist is a learning path: the game depends on how well each card is known. Today's cards
 are shared over up to three mixed rounds of about 10 cards or more (under 20 cards make one round,
 30 or more make three), started in any order. Inside a round each game is a stage: multiple

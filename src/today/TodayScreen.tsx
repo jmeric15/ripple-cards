@@ -9,7 +9,7 @@ import { ScreenTransition } from '../design/ScreenTransition';
 import { CardFormScreen } from '../cards/CardForm';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
-import { journeyLine, stepsToday, stopReached } from '../progress/journey';
+import { journeyLine, stepCount, stepsToday, stopReached } from '../progress/journey';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
@@ -20,7 +20,7 @@ import {
   backupDue as isBackupDue,
   readLastBackupAt,
 } from '../backup/lastBackup';
-import { nextLocalMidnight } from '../schedule/day';
+import { nextLocalMidnight, todayDate } from '../schedule/day';
 import { NEW_PER_DAY_DEFAULT } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
@@ -47,6 +47,8 @@ import {
   ESTIMATE_MIN_SECONDS,
   stageName,
   todayRounds,
+  heroRound,
+  minutesLeft,
   type Game,
   type TodayRound,
 } from './rounds';
@@ -345,15 +347,20 @@ function TodayBody(props: TodayBodyProps) {
       />
     );
   }
+  const now = Date.now();
   const rounds = day ? todayRounds(day, cards) : [];
   if (rounds.length === 0) {
     return (
-      <>
-        <Message pose="sleepy" text="Nothing due today" />
-        <p class="muted">{nothingDueNote(cards, newPerDay, Date.now())}</p>
-        <Streak days={streak} />
-        <StopToday day={day} cards={cards} />
-      </>
+      <Band now={now} streak={streak}>
+        <div class="today-hero">
+          <Pip pose="sleepy" size={96} />
+          <div class="today-hero__text">
+            <p class="today-hero__title">Nothing due today</p>
+            <p class="muted">{nothingDueNote(cards, newPerDay, now)}</p>
+            <DayGains day={day} cards={cards} />
+          </div>
+        </div>
+      </Band>
     );
   }
   const done = rounds.reduce((sum, round) => sum + round.done, 0);
@@ -364,31 +371,65 @@ function TodayBody(props: TodayBodyProps) {
   // Offered once the day is done and no extra round is open; the same pick the button adds.
   const more = complete ? keepGoingPick(day, cards, KEEP_GOING_SIZE) : [];
   const weak = complete && keepGoingOpen(day, cards) ? weakCards(cards, KEEP_GOING_SIZE).length : 0;
+  const hero = heroRound(rounds);
+  const minutes = minutesLeft(rounds);
   return (
     <>
-      {complete && <h2 class="today-complete">Day complete!</h2>}
-      {complete && learntToday > 0 && (
-        <p class="today-complete__note">
-          {`${learntToday} new ${learntToday === 1 ? 'word' : 'words'} learnt today`}
-        </p>
-      )}
-      <div class="today-hero">
-        <Pip pose={complete ? 'cheering' : 'happy'} size={96} animate={complete && celebrate} />
-        {/* Always here, so the ring never remounts and its arc eases to the new value. */}
-        <div class="today-hero__ring">
-          {complete && (
-            <span
-              class={celebrate ? 'today-hero__glow today-hero__glow--in' : 'today-hero__glow'}
-              aria-hidden="true"
-            />
-          )}
-          {/* Behind the ring, so the pieces fly out from under its edge. */}
-          {complete && celebrate && <Confetti />}
-          <ProgressRing value={done / total} size={120} stroke={12} label={`${done} of ${total}`} />
+      <Band now={now} streak={streak} ticks={complete && celebrate}>
+        <div class="today-hero">
+          {/* Always here, so the ring never remounts and its arc eases to the new value. */}
+          <div class="today-hero__ring">
+            {complete && (
+              <span
+                class={celebrate ? 'today-hero__glow today-hero__glow--in' : 'today-hero__glow'}
+                aria-hidden="true"
+              />
+            )}
+            {/* Behind the ring, so the pieces fly out from under its edge. */}
+            {complete && celebrate && <Confetti />}
+            <ProgressRing value={done / total} size={112} stroke={12} label={`${done} of ${total}`}>
+              {/* The ring's name already says the count; Pip is decoration here. */}
+              <span aria-hidden="true">
+                <Pip
+                  pose={complete ? 'cheering' : 'happy'}
+                  size={56}
+                  animate={complete && celebrate}
+                />
+              </span>
+            </ProgressRing>
+          </div>
+          <div class="today-hero__text">
+            {complete ? (
+              <>
+                <h2 class="today-complete">Day complete!</h2>
+                {learntToday > 0 && (
+                  <p class="today-complete__note">
+                    {`${learntToday} new ${learntToday === 1 ? 'word' : 'words'} learnt today`}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                {/* Read once already, as the ring's name. */}
+                <p class="today-hero__count" aria-hidden="true">{`${done} of ${total}`}</p>
+                <p class="today-hero__left">
+                  {minutes > 0 ? `cards today · about ${minutes} min left` : 'cards today'}
+                </p>
+              </>
+            )}
+            <DayGains day={day} cards={cards} />
+          </div>
         </div>
-      </div>
-      <Streak days={streak} ticks={complete && celebrate} />
-      <StopToday day={day} cards={cards} />
+        {hero && (
+          <button
+            type="button"
+            class="btn btn--block today-start"
+            onClick={() => onStart(hero.index)}
+          >
+            {`${hero.action} Round ${hero.index + 1}`}
+          </button>
+        )}
+      </Band>
       <ul class="round-list">
         {/* Keyed by place: names repeat ("Review", "Review"). */}
         {rounds.map((round, index) =>
@@ -549,11 +590,44 @@ function Streak({ days, ticks = false }: { days: number; ticks?: boolean }) {
   );
 }
 
-/** The highest stop today's answers reached, from the steps the day started with; else nothing. */
-function StopToday({ day, cards }: { day: DayRecord | undefined; cards: StoredCard[] }) {
-  if (day?.stepsAtStart === undefined) return null;
-  const stop = stopReached(day.stepsAtStart, stepsOf(cards));
-  return stop ? <p class="today-stop">You reached {stop.name} today</p> : null;
+/** Today's teal band: the date, "Today" and the streak, over the day's card (`children`). */
+function Band(props: {
+  now: number;
+  streak: number;
+  ticks?: boolean;
+  children: ComponentChildren;
+}) {
+  return (
+    <div class="today-band">
+      <div class="today-band__top">
+        <div>
+          <p class="today-band__date">{todayDate(props.now)}</p>
+          {/* The hidden h2 above is the heading VoiceOver lands on. */}
+          <p class="today-band__title" aria-hidden="true">
+            Today
+          </p>
+        </div>
+        <Streak days={props.streak} ticks={props.ticks} />
+      </div>
+      {props.children}
+    </div>
+  );
+}
+
+/**
+ * The steps gained today, and the highest stop they passed, from the steps the day started with;
+ * nothing before any.
+ */
+function DayGains({ day, cards }: { day: DayRecord | undefined; cards: StoredCard[] }) {
+  const gained = stepsToday(day, cards);
+  if (gained === 0 || day?.stepsAtStart === undefined) return null;
+  const stop = stopReached(day.stepsAtStart, day.stepsAtStart + gained);
+  return (
+    <>
+      <p class="today-steps">+{stepCount(gained)} today</p>
+      {stop && <p class="today-stop">You reached {stop.name} today</p>}
+    </>
+  );
 }
 
 /** When cards come next on a day with none: new cards waiting, or the next review's date. */
