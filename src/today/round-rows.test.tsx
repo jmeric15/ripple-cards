@@ -100,7 +100,10 @@ describe('node rules win in load order', () => {
   const css = read('../design/base.css') + read('../app.css');
 
   it('Reduce Motion cancels the node press after the press is set', () => {
-    const press = css.search(/\.round-row__node:active\s*\{\s*transform:\s*translateY/);
+    // The last press set, so one re-added in app.css (after base.css's Reduce Motion block) fails.
+    const press = css.lastIndexOf(
+      css.match(/\.round-row__node:active\s*\{\s*transform:\s*translateY/g)?.at(-1) ?? '\0',
+    );
     const cancel = css.search(/\.round-row__node:active\s*\{[^}]*transform:\s*none/);
     expect(press).toBeGreaterThan(-1);
     expect(cancel).toBeGreaterThan(press);
