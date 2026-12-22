@@ -57,6 +57,12 @@ export function startSession(
   };
 }
 
+/** The session with every pending item under `from` holding the edited `card`. */
+export const withEditedCard = (session: Session, from: string, card: StoredCard): Session => ({
+  ...session,
+  pending: session.pending.map((item) => (item.card.key === from ? { ...item, card } : item)),
+});
+
 /** The keys of the misses still waiting to be asked again. */
 export const pendingReasks = (session: Session): string[] =>
   session.pending.filter((item) => item.reask).map((item) => item.card.key);
@@ -65,6 +71,12 @@ export const pendingReasks = (session: Session): string[] =>
 export interface KeptReasks {
   day: string;
   keys: string[];
+}
+
+/** The kept re-asks with `from` renamed `to` in place, after an edit moved a card's key. */
+export function rekeyKept(kept: KeptReasks, from: string, to: string): KeptReasks {
+  if (!kept.keys.includes(from)) return kept;
+  return { ...kept, keys: kept.keys.map((key) => (key === from ? to : key)) };
 }
 
 /**

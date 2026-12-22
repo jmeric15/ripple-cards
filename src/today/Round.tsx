@@ -128,7 +128,8 @@ export function questionKey(
 /**
  * Where focus goes in a round, and the key that moves it there when it changes: a Next card's
  * title, each new word's front during the intro, each new question's front, its answer once
- * shown, Next once answered, a new board, a finished board's button, and Round done.
+ * shown, Next once answered, a new board, a finished board's button, and Round done; while a card
+ * is being edited, the form's heading.
  */
 export function roundFocus(
   session: Session,
@@ -136,7 +137,9 @@ export function roundFocus(
   match: { step: MatchStep } | undefined,
   intro?: StoredCard,
   nextStage?: number,
+  editing = false,
 ): { key: string; selector: string } {
+  if (editing) return { key: 'edit', selector: target('screen') };
   const key = questionKey(session, match, intro, nextStage);
   if (!key) return { key: 'done', selector: target('done') };
   if (intro || nextStage !== undefined) return { key, selector: target('question') };
