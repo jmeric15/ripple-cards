@@ -1,6 +1,6 @@
-import { nextSchedule, type Outcome, type Schedule } from '../schedule/scheduler';
+import { nextSchedule, type Outcome } from '../schedule/scheduler';
 import { backlogged } from '../schedule/queue';
-import { isTypedReview } from '../schedule/stage';
+import { bestFrom, isTypedReview, stepsOf, type LevelFields } from '../schedule/stage';
 
 const DAY_MS = 86_400_000;
 // Any fixed instant: plain day arithmetic from it keeps the result the same in every time zone.
@@ -13,36 +13,45 @@ const THREE_MONTH_DAYS = [84, 90] as const;
 const ROUND_TO = 5;
 
 /**
- * Reviews on each of `days` days for a learner who starts with no words and adds `newPerDay` a
+ * Each day's reviews and total steps for a learner who starts with no words and adds `newPerDay` a
  * day, answered as Ripple grades them: new words and reviews under the typing gap are picked
  * (known but hard), later ones typed (known), and every `wrongEvery`-th answer is wrong (0: none).
  * As in the daily queue, a day with a review backlog adds no new words.
  */
-export function simulateReviews(newPerDay: number, days: number, wrongEvery: number): number[] {
+function simulate(newPerDay: number, days: number, wrongEvery: number) {
   let answers = 0;
-  const answer = (schedule: Schedule | undefined, now: number) => {
+  const answer = (card: LevelFields, now: number): LevelFields => {
     answers += 1;
-    let outcome: Outcome = schedule && isTypedReview(schedule) ? 'right' : 'recognised';
+    let outcome: Outcome = card.schedule && isTypedReview(card.schedule) ? 'right' : 'recognised';
     if (wrongEvery > 0 && answers % wrongEvery === 0) outcome = 'wrong';
-    return nextSchedule(schedule, outcome, now);
+    const schedule = nextSchedule(card.schedule, outcome, now);
+    return { schedule, best: bestFrom(card, outcome, schedule) };
   };
-  let cards: Schedule[] = [];
-  const perDay: number[] = [];
+  let cards: LevelFields[] = [];
+  const perDay: { reviews: number; steps: number }[] = [];
   for (let day = 0; day < days; day++) {
     const now = START + day * DAY_MS;
     const endOfDay = now + DAY_MS / 2;
     let reviews = 0;
-    cards = cards.map((schedule) => {
-      if (schedule.due >= endOfDay) return schedule;
+    cards = cards.map((card) => {
+      if (card.schedule && card.schedule.due >= endOfDay) return card;
       reviews += 1;
-      return answer(schedule, now);
+      return answer(card, now);
     });
     const added = backlogged(reviews, newPerDay) ? 0 : newPerDay;
-    for (let i = 0; i < added; i++) cards.push(answer(undefined, now));
-    perDay.push(reviews);
+    for (let i = 0; i < added; i++) cards.push(answer({}, now));
+    perDay.push({ reviews, steps: stepsOf(cards) });
   }
   return perDay;
 }
+
+/** Reviews on each day of `simulate`'s learner. */
+export const simulateReviews = (newPerDay: number, days: number, wrongEvery: number): number[] =>
+  simulate(newPerDay, days, wrongEvery).map((day) => day.reviews);
+
+/** Total steps at the end of each day of `simulate`'s learner (STOPS are tuned against it). */
+export const simulateSteps = (newPerDay: number, days: number, wrongEvery: number): number[] =>
+  simulate(newPerDay, days, wrongEvery).map((day) => day.steps);
 
 let ratios: { month: number; threeMonths: number } | undefined;
 

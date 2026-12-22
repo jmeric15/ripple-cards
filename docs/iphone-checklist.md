@@ -61,6 +61,12 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads the title, "N words", then one phrase ("14 Meet, 3 Recognise, 13 Build, 2
       Recall, 10 Master") and skips the bar and the columns.
 - [ ] Back from a round, the bar slides to its new width; with Reduce Motion on, it jumps there.
+- [ ] Under the levels, the journey line ("20 steps to Drop" on a new deck, later "Drop reached ·
+      N steps to Puddle") looks right in light and dark and doesn't run off the card.
+- [ ] Back from a round with right answers, the line ends "· +N today" (after "N steps to …"), and
+      the number grows after each round.
+- [ ] On a day when nothing is due, the Your words card still shows the line with steps to the
+      next stop.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
       VoiceOver reads its title, the line and "Learn N new words".
 - [ ] With reviewed words, the card also shows a teal **Practise N weak words** under Learn (or on

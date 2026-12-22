@@ -9,6 +9,7 @@ import { ScreenTransition } from '../design/ScreenTransition';
 import { CardFormScreen } from '../cards/CardForm';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
+import { journeyLine } from '../progress/journey';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
@@ -21,7 +22,7 @@ import {
 } from '../backup/lastBackup';
 import { nextLocalMidnight } from '../schedule/day';
 import { NEW_PER_DAY_DEFAULT } from '../schedule/queue';
-import { LEVEL_NAMES } from '../schedule/stage';
+import { LEVEL_NAMES, stepsOf } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
 import { levelCounts } from '../stats/stats';
@@ -188,7 +189,7 @@ function ReadyDay(props: ReadyDayProps) {
             </button>
           </div>
         )}
-        {active > 0 && <DeckProgress cards={state.cards} />}
+        {active > 0 && <DeckProgress cards={state.cards} day={state.day} />}
         <div class="today-nav">
           <button type="button" class="btn btn--secondary btn--tile" onClick={onAddWord}>
             <Icon name="plus" />
@@ -236,9 +237,12 @@ function ReadyDay(props: ReadyDayProps) {
 /**
  * The whole deck's words by level (archived cards left out): a bar from Meet on the left to Master on
  * the right, and each level's count over its name. VoiceOver skips both and reads one phrase instead.
+ * Under them, the journey line: the stop reached, steps to the next, and steps gained today.
  */
-function DeckProgress({ cards }: { cards: StoredCard[] }) {
+function DeckProgress({ cards, day }: { cards: StoredCard[]; day: DayRecord | undefined }) {
   const counts = levelCounts(cards);
+  const steps = stepsOf(cards);
+  const start = day?.stepsAtStart;
   const total = counts.reduce((sum, count) => sum + count, 0);
   const levels = LEVEL_NAMES.map((name, i) => ({
     name,
@@ -281,6 +285,9 @@ function DeckProgress({ cards }: { cards: StoredCard[] }) {
       </div>
       <p class="visually-hidden">
         {levels.map(({ name, count }) => `${count} ${name}`).join(', ')}
+      </p>
+      <p class="deck-progress__journey">
+        {journeyLine(steps, start === undefined ? undefined : steps - start)}
       </p>
     </section>
   );
