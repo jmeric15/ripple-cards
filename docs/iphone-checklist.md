@@ -134,6 +134,18 @@ mode (Settings → Display & Brightness).
       **Continue** when the board is done; both are announced.
 - [ ] On an iPhone SE the page scrolls to **Continue**.
 
+## Word list
+
+- [ ] Milestone 5: the **Word list** tile opens the list in light and dark; rows are easy to tap
+      and the next review sits on the right.
+- [ ] Milestone 5: in the Word list, searching "cafe" finds "café", with no zoom when the search field takes focus.
+- [ ] Milestone 5: tap a word, **Archive word**: the list shows "Archived …" with **Undo** under the
+      search field; Undo brings the word back, and focus lands on its row.
+- [ ] Milestone 5: an archived word's **Unarchive** brings it back into the list and into rounds.
+- [ ] Milestone 5: VoiceOver reads the "Archived …" toast when it appears.
+- [ ] Milestone 5: with the "Update available" bar showing, the archive toast doesn't overlap
+      it (the toast sits under the search field, not at the bottom).
+
 ## Answer panel and Pip
 
 - [ ] The result panel rises from the bottom, tinted green or red, in light and dark.
