@@ -1,9 +1,9 @@
 /** A named point on the journey, reached at a number of steps (see stepsOf in schedule/stage). */
 export interface Stop {
-  name: string;
+  readonly name: string;
   /** Its place on the journey, from 1. */
-  number: number;
-  steps: number;
+  readonly number: number;
+  readonly steps: number;
 }
 
 // Tuned with simulateSteps (welcome/forecast): at 10 new words a day, 1 answer in 10 wrong, the

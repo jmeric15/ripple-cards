@@ -35,6 +35,7 @@ describe('STOPS: ten named water stops (plan step 1)', () => {
 
   it('is frozen', () => {
     expect(Object.isFrozen(STOPS)).toBe(true);
+    expect(STOPS.every((stop) => Object.isFrozen(stop))).toBe(true);
   });
 });
 
