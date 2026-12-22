@@ -37,8 +37,18 @@ describe('level colour tokens (plan.md Step 2)', () => {
 
 describe('planned level hexes (request.md:74–75, plan.md Design)', () => {
   const WANT = {
-    light: { levelRecognise: '#2f80ed', levelBuild: '#8b5cf6', levelRecall: '#0e9488', levelMaster: '#b07d00' },
-    dark: { levelRecognise: '#2f80ed', levelBuild: '#8b5cf6', levelRecall: '#0e9488', levelMaster: '#ffc233' },
+    light: {
+      levelRecognise: '#2f80ed',
+      levelBuild: '#8b5cf6',
+      levelRecall: '#0e9488',
+      levelMaster: '#b07d00',
+    },
+    dark: {
+      levelRecognise: '#2f80ed',
+      levelBuild: '#8b5cf6',
+      levelRecall: '#0e9488',
+      levelMaster: '#ffc233',
+    },
   };
   it.each(THEMES.flatMap((t) => LEVEL_TOKENS.map((n) => [t, n] as const)))(
     '%s %s is the planned hex',

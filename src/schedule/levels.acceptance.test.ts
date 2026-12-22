@@ -92,6 +92,10 @@ describe('levelCounts (plan.md Step 1)', () => {
     ];
     const [meet, recognise, build, recall, master] = levelCounts(cards);
     expect(master).toBe(2);
-    expect(cardStates(cards)).toEqual({ new: meet, learning: recognise + build + recall, learnt: master });
+    expect(cardStates(cards)).toEqual({
+      new: meet,
+      learning: recognise + build + recall,
+      learnt: master,
+    });
   });
 });
