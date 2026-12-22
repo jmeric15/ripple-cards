@@ -197,6 +197,12 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 5: in airplane mode, a starter deck still adds (it's in the app, not downloaded).
 - [ ] Milestone 5: VoiceOver reads a deck button as "Spanish basics, 40 cards, button".
 - [ ] Milestone 5: after a few days, typing a deck word's meaning ("eat", "house") is marked right.
+- [ ] Milestone 5: **Add a word** on Today opens the form in light and dark; tapping Word doesn't
+      zoom the page, and the keyboard doesn't capitalise or correct Word or Meaning.
+- [ ] Milestone 5: Return on the keyboard saves the word, and Today shows again.
+- [ ] Milestone 5: saving a word that's already there shows "There's already a card for …" under
+      the fields, and typing clears it.
+- [ ] Milestone 5: VoiceOver reads each field's label ("Word, text field") and reads the error.
 
 ## Backup and restore
 
