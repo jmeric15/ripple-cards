@@ -187,7 +187,7 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 5: tapping the paste box doesn't zoom the page, and the keyboard doesn't hide
       **Add cards** once you scroll.
 - [ ] Milestone 5: copy a few lines like `perro – dog` from Notes, paste them, tap **Add cards**:
-      the report shows them Added, and Today then has new words. (iOS may turn ` - ` into ` – `
+      the report shows them Added, and Today then has new words. (iOS may turn `-` into `–`
       as you type; both work.)
 - [ ] Milestone 5: VoiceOver reads the box as "One word per line, text field".
 

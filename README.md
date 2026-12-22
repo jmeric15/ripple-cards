@@ -159,7 +159,7 @@ updated and left unchanged. Cards on this phone that aren't in the file are fold
 **Show N cards**, with **Archive these N cards** below for a file that replaced them.
 
 **Paste a list** (on Import, and on an empty Today) adds cards from pasted text, one per line: the
-word, then ` - `, ` – `, ` — `, ` = ` or `:`, then its meaning (`perro – dog`). A line splits at
+word, then `-`, `–`, `—`, `=` or `:`, then its meaning (`perro – dog`). A line splits at
 the earliest dash or `=`, and at `:` only when there's none, so `10:30 – half past ten` keeps its
 time. A line with tabs, copied from a spreadsheet, is front, back and notes; a `Front⇥Back` first
 line is skipped. A paste only adds: a pasted front that's already on the phone (archived or not)
