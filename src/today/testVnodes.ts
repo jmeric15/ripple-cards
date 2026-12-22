@@ -26,6 +26,17 @@ export const buttons = (node: ComponentChildren): ButtonNode[] => {
   return [...(vnode.type === 'button' ? [vnode] : []), ...buttons(vnode.props.children)];
 };
 
+/** The first Icon's name among `node`'s children, at any depth (a tile's sits in its colour square). */
+export const iconOf = (node: ComponentChildren): string | undefined => {
+  for (const c of [node].flat(Infinity as 1) as ComponentChildren[]) {
+    if (typeof c !== 'object' || c === null || !('props' in c)) continue;
+    const v = c as VNode<{ name?: string; children?: ComponentChildren }>;
+    const found = v.props.name ?? iconOf(v.props.children);
+    if (found) return found;
+  }
+  return undefined;
+};
+
 export type ElementNode = VNode<Record<string, unknown> & { children?: ComponentChildren }>;
 
 /** Every host element in the tree, in document order (function components and fragments expanded). */

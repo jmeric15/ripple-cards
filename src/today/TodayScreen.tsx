@@ -573,7 +573,7 @@ function Streak({ days, ticks = false }: { days: number; ticks?: boolean }) {
 type TileColour = 'add' | 'words' | 'stats' | 'backup' | 'import' | 'settings';
 
 /** A Today tile: its icon white on a square of its own colour, the label under it. */
-function Tile(props: { icon: IconName; colour: TileColour; label: string; onClick?: () => void }) {
+function Tile(props: { icon: IconName; colour: TileColour; label: string; onClick: () => void }) {
   return (
     <button type="button" class="btn btn--tile" onClick={props.onClick}>
       <span
