@@ -70,7 +70,7 @@ export const STARTER_DECKS: readonly StarterDeck[] = [
       ['trois', 'three'],
       ['quatre', 'four'],
       ['cinq', 'five'],
-      ['la porte', 'door'],
+      // No "six": its front and back are the same word, so the card would teach nothing.
       ['sept', 'seven'],
       ['huit', 'eight'],
       ['neuf', 'nine'],
@@ -85,6 +85,7 @@ export const STARTER_DECKS: readonly StarterDeck[] = [
       ['le chat', 'cat'],
       ['le livre', 'book'],
       ['la chaise', 'chair'],
+      ['la porte', 'door'],
       ['le jour', 'day'],
       ['la nuit', 'night'],
       ['la famille', 'family'],

@@ -228,7 +228,7 @@ export function ImportScreen({ onDone }: { onDone: () => void }) {
   const [persistence, setPersistence] = useState<Persistence>();
   const [pasteText, setPasteText] = useState('');
 
-  // A file and a paste share the busy flag, the report and the one persistence request.
+  // A file, a paste and a deck share the busy flag, the report and the one persistence request.
   const run = async (action: (persistenceAsked: boolean) => ReturnType<typeof importFile>) => {
     setBusy(true);
     const next = await action(persistence !== undefined);
