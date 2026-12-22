@@ -6,6 +6,8 @@ const DAY_MS = 86_400_000;
 export const MATURE_DAYS = 21;
 /** A review with an interval of this many days or more is typed; shorter ones are multiple choice. */
 export const TYPING_DAYS = 7;
+/** An interval of this many days or more lifts a word from Recognise to Build. */
+export const BUILD_DAYS = 3;
 
 /** How well a card is known: never answered, still being learnt, or learnt. */
 export type Stage = 'new' | 'learning' | 'learnt';
@@ -21,10 +23,26 @@ export const isTypedReview = (schedule: Schedule): boolean =>
 /** An answer at `from` that set the card due at `due` left it learnt: a gap of MATURE_DAYS or more. */
 export const learntGap = (from: number, due: number): boolean => gapAtLeast(from, due, MATURE_DAYS);
 
-/** The card's stage, from the interval its last answer gave it. */
-export function cardStage({ schedule }: StoredCard): Stage {
-  if (!schedule) return 'new';
-  return learntGap(schedule.lastReview, schedule.due) ? 'learnt' : 'learning';
+/** A word's level, 1 (Meet) to 5 (Master); LEVEL_NAMES[level − 1] is its name. */
+export type Level = 1 | 2 | 3 | 4 | 5;
+export const LEVEL_NAMES = ['Meet', 'Recognise', 'Build', 'Recall', 'Master'] as const;
+
+/**
+ * The card's level, from the interval its last answer gave it: never answered is Meet; then the gap
+ * climbs through Recognise, Build (BUILD_DAYS), Recall (typed) and Master (learnt).
+ */
+export function levelOf({ schedule }: Pick<StoredCard, 'schedule'>): Level {
+  if (!schedule) return 1;
+  if (learntGap(schedule.lastReview, schedule.due)) return 5;
+  if (isTypedReview(schedule)) return 4;
+  return intervalAtLeast(schedule, BUILD_DAYS) ? 3 : 2;
+}
+
+/** The card's stage, read from its level so Today's Master and Stats' Mature always agree. */
+export function cardStage(card: StoredCard): Stage {
+  const level = levelOf(card);
+  if (level === 1) return 'new';
+  return level === 5 ? 'learnt' : 'learning';
 }
 
 /**
