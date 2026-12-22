@@ -61,10 +61,10 @@ const ONLY_ROUND_2 = state(CARDS_30, R[1].slice(0, 4), { stepsAtStart: 0 });
 const ROUND_1_DONE = state(CARDS_30, R[0], { stepsAtStart: 0 });
 const COMPLETE = state(CARDS_30, keys(30), { stepsAtStart: 0 });
 // Every card already scheduled-free and no queue: Nothing due today.
-const NOTHING_DUE: Ready = { ...state(deck(5), [], { stepsAtStart: 0 }), day: {
-  ...{ day: '2026-12-22', reviews: [], newCards: [], answered: {} },
-  stepsAtStart: 0,
-} };
+const NOTHING_DUE: Ready = {
+  ...state(deck(5), []),
+  day: { ...state([], []).day!, stepsAtStart: 0 },
+};
 
 const html = (s: TodayState, extra: { celebrate?: boolean } = {}) =>
   renderToString(<TodayView {...props(s)} {...extra} />);
@@ -94,7 +94,9 @@ describe('the band (plan Decisions "Band", R1-5)', () => {
   it('the visible "Today" is aria-hidden; the hidden h2 stays first and the only Today heading', () => {
     const page = html(MID);
     expect(page).toMatch(/^<h2 class="visually-hidden"[^>]*>Today<\/h2>/);
-    expect(one(page, 'today-band')).toMatch(/<(\w+)\b[^>]*aria-hidden="true"[^>]*>\s*Today\s*<\/\1>/);
+    expect(one(page, 'today-band')).toMatch(
+      /<(\w+)\b[^>]*aria-hidden="true"[^>]*>\s*Today\s*<\/\1>/,
+    );
     // A visible heading marked aria-hidden is fine; only one Today heading reaches VoiceOver.
     const headings = /<h[1-6]\b(?![^>]*aria-hidden="true")[^>]*>\s*Today\s*<\/h[1-6]>/g;
     expect(page.match(headings)).toHaveLength(1);
@@ -114,7 +116,9 @@ describe('the ring card (plan Decisions "Ring card", R1-1, R1-10, R2-2, R2-3)', 
     const page = html(MID);
     expect(count(shown(page), '14 of 30')).toBe(1);
     expect(shown(one(page, 'today-hero__count'))).toBe('14 of 30');
-    expect(one(page, 'progress-ring')).toMatch(/role="progressbar"[^>]*aria-label="14 of 30"|aria-label="14 of 30"[^>]*role="progressbar"/);
+    expect(one(page, 'progress-ring')).toMatch(
+      /role="progressbar"[^>]*aria-label="14 of 30"|aria-label="14 of 30"[^>]*role="progressbar"/,
+    );
   });
 
   it('the visible count is aria-hidden, so VoiceOver reads it once', () => {
@@ -249,8 +253,10 @@ describe('hero CSS (plan Decisions "Band", R1-4, R1-5, R2-1)', () => {
     expect(values(rules, '.today-band', 'color')).toContain('var(--color-on-secondary)');
   });
 
-  it('the card sets ink text (not the band\'s white) and the steps pill is text on gold-soft', () => {
-    const heroColours = decls(rules, (s) => s.startsWith('.today-hero')).filter(([p]) => p === 'color');
+  it("the card sets ink text (not the band's white) and the steps pill is text on gold-soft", () => {
+    const heroColours = decls(rules, (s) => s.startsWith('.today-hero')).filter(
+      ([p]) => p === 'color',
+    );
     expect(heroColours.map(([, v]) => v)).toContain('var(--color-text)');
     expect(fill('.today-steps')).toContain('var(--color-gold-soft)');
     for (const colour of values(rules, '.today-steps', 'color')) {
@@ -261,7 +267,8 @@ describe('hero CSS (plan Decisions "Band", R1-4, R1-5, R2-1)', () => {
   it('nothing clips the band or the card (overflow visible only)', () => {
     for (const selector of ['.today-band', '.today-hero']) {
       for (const [p, v] of decls(rules, (s) => s === selector)) {
-        if (/^overflow(-x|-y)?$/.test(p)) expect(`${selector} ${p}: ${v}`).toBe(`${selector} ${p}: visible`);
+        if (/^overflow(-x|-y)?$/.test(p))
+          expect(`${selector} ${p}: ${v}`).toBe(`${selector} ${p}: visible`);
       }
     }
   });
@@ -285,7 +292,10 @@ describe('hero CSS (plan Decisions "Band", R1-4, R1-5, R2-1)', () => {
 describe('docs (6.6a: README Today section + checklist band lines, R1-9, R2-1)', () => {
   it('the README Today section describes the band and the Start/Continue Round button', () => {
     const readme = doc('../../README.md');
-    const today = readme.slice(readme.indexOf('## Today'), readme.indexOf('\n## ', readme.indexOf('## Today') + 1));
+    const today = readme.slice(
+      readme.indexOf('## Today'),
+      readme.indexOf('\n## ', readme.indexOf('## Today') + 1),
+    );
     // Round done's "teal band" is already described there, so the band must come with the date.
     expect(today).toMatch(/\bband\b[^.]*\bdate\b|\bdate\b[^.]*\bband\b/i);
     expect(today).toMatch(/Continue Round/);
