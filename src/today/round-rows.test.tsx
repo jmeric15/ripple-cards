@@ -89,3 +89,27 @@ describe('node colours come from the game tokens (plan.md Step 1-2)', () => {
     expect(bg.join(' ')).toContain(`var(--color-game-${game})`);
   });
 });
+
+// 6.7a review: rules that tie on specificity are decided by order, so read the files as main.tsx
+// loads them (base.css, then app.css).
+const { readFileSync } = (await import('node:fs' as string)) as {
+  readFileSync: (path: URL, encoding: 'utf8') => string;
+};
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+describe('node rules win in load order', () => {
+  const css = read('../design/base.css') + read('../app.css');
+
+  it('Reduce Motion cancels the node press after the press is set', () => {
+    const press = css.search(/\.round-row__node:active\s*\{\s*transform:\s*translateY/);
+    const cancel = css.search(/\.round-row__node:active\s*\{[^}]*transform:\s*none/);
+    expect(press).toBeGreaterThan(-1);
+    expect(cancel).toBeGreaterThan(press);
+  });
+
+  it('a now extra keeps its ring: the now rule follows the game colours', () => {
+    const now = css.lastIndexOf('.round-row__node--now {');
+    for (const game of ['choice', 'typing', 'matching', 'flip']) {
+      expect(now).toBeGreaterThan(css.lastIndexOf(`.round-row__node--${game}`));
+    }
+  });
+});

@@ -97,7 +97,7 @@ each of its games (VoiceOver reads their names), and on a heavy day a guess at i
 min", from 5 minutes up). The rounds sit on a winding path, their nodes left and right in turn:
 a finished round is a green ✓, the round to do now is coral inside a ring of its progress, and the
 rest are outlined with their number. Tap a node to start or continue its round. The line is solid
-green as far as you've got and dashed beyond.
+green below each finished round and dashed elsewhere.
 
 A round with some cards answered says "3 of 8 left", and its node is **Continue** (VoiceOver: "Continue round 2"). Continue asks the cards
 you haven't answered, then the ones you missed that were still waiting to be asked again when you

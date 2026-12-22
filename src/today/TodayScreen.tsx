@@ -592,12 +592,19 @@ function NowArc({ value }: { value: number }) {
       viewBox={`0 0 ${NOW_SIZE} ${NOW_SIZE}`}
       aria-hidden="true"
     >
-      <circle class="round-row__arc-track" cx={centre} cy={centre} r={radius} />
+      <circle
+        class="round-row__arc-track"
+        cx={centre}
+        cy={centre}
+        r={radius}
+        stroke-width={NOW_STROKE}
+      />
       <circle
         class="round-row__arc-fill"
         cx={centre}
         cy={centre}
         r={radius}
+        stroke-width={NOW_STROKE}
         stroke-dasharray={circumference}
         stroke-dashoffset={offset}
         transform={`rotate(-90 ${centre} ${centre})`}

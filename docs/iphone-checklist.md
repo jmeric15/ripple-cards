@@ -52,8 +52,8 @@ mode (Settings → Display & Brightness).
       may be a little taller than the one above.
 - [ ] With 4 or 5 tiles (no words yet, or all archived) the short last row is centred, with no hole.
 - [ ] VoiceOver reads only the label of each tile ("Import cards, button"), not its icon.
-- [ ] Today's rounds sit on a winding path in light and dark: the line solid green up to the round to do
-      now, dashed beyond, with the dashes even across rows; done nodes green with a ✓, the now node
+- [ ] Today's rounds sit on a winding path in light and dark: the line solid green below each finished
+      round, dashed elsewhere, with the dashes even across rows; done nodes green with a ✓, the now node
       coral in its ring, the rest outlined.
 - [ ] Tapping a node starts or continues its round; each node is easy to tap.
 - [ ] VoiceOver reads each round's line, then its node as "Start round N" (or "Continue round N").
@@ -62,8 +62,8 @@ mode (Settings → Display & Brightness).
       meets every node's centre.
 - [ ] VoiceOver reads the day's count once (as the ring, "14 of 30"), not twice, and doesn't read Pip
       or the visible "Today" in the band.
-- [ ] Milestone 4: up to three rows, **Round 1**, **Round 2**, **Round 3**, each with its number in a
-      grey badge, "14 cards" and a small icon per game, in light and dark.
+- [ ] Milestone 4: up to three rounds, **Round 1**, **Round 2**, **Round 3**, each with its number in
+      its node, "14 cards" and a small icon per game, in light and dark.
 - [ ] Milestone 4: VoiceOver reads a row as one phrase ("Round 1 — 6 cards, Multiple choice,
       Typing"), then "Start round 1"; it doesn't read the icons.
 - [ ] Milestone 4: on a heavy day a row adds "about N min"; it goes once the round is done.
@@ -97,8 +97,6 @@ mode (Settings → Display & Brightness).
       VoiceOver reads its title, the line and "Learn N new words".
 - [ ] With reviewed words, the card also shows a teal **Practise N weak words** under Learn (or on
       its own once no new word is left), in light and dark.
-- [ ] A line joins each round row to the next, in grey, and turns green below a finished round; it
-      sits centred under the badges in light and dark.
 
 ## Buttons and icons
 

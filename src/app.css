@@ -1235,23 +1235,11 @@ textarea.field-input {
   grid-column: 2;
 }
 
-.round-row__node:active {
-  transform: translateY(2px);
-}
-
 .round-row__node--done {
   border-color: transparent;
   background: var(--color-success);
   color: var(--color-on-success);
   cursor: default;
-}
-
-/* The round to do now: its progress ring round a coral disc that presses like a key. */
-.round-row__node--now {
-  width: 88px;
-  height: 88px;
-  border: 0;
-  background: transparent;
 }
 
 .round-row__arc {
@@ -1262,7 +1250,6 @@ textarea.field-input {
 .round-row__arc-track,
 .round-row__arc-fill {
   fill: none;
-  stroke-width: 8px;
 }
 
 .round-row__arc-track {
@@ -1315,6 +1302,15 @@ textarea.field-input {
 .round-row__node--flip,
 .round-row__node--now.round-row__node--flip .round-row__disc {
   background: var(--color-game-flip);
+}
+
+/* The round to do now: its progress ring round a disc that presses like a key. After the game
+   colours, so a now extra keeps the ring and colours only its disc; the surface hides the line. */
+.round-row__node--now {
+  width: 88px;
+  height: 88px;
+  border: 0;
+  background: var(--color-surface);
 }
 
 .round-row__disc .icon {
