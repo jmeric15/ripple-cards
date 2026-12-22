@@ -7,6 +7,7 @@ import { Icon, type IconName } from '../design/Icon';
 import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { CardFormScreen } from '../cards/CardForm';
+import { WordListScreen } from '../words/WordList';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
@@ -72,6 +73,8 @@ interface TodayViewProps {
   learnError?: string;
   /** Opens the card form to add one word. */
   onAddWord?: () => void;
+  /** Opens the Word list. */
+  onWords?: () => void;
   /** No cards yet: adds a starter deck (see StarterDecksCard). */
   onAddDeck?: (deck: StarterDeck) => void;
   /** A starter deck is being added: its buttons are disabled. */
@@ -151,6 +154,7 @@ function ReadyDay(props: ReadyDayProps) {
   const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
   const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
+  const { onWords = () => {} } = props;
   const active = state.cards.filter((card) => !card.archived).length;
   return (
     // The same wrapper loaded or reloading, so the ring animates to fresh values, never remounts.
@@ -188,6 +192,13 @@ function ReadyDay(props: ReadyDayProps) {
             <Icon name="plus" />
             Add a word
           </button>
+          {/* Also with every card archived: the list is the only way to bring them back. */}
+          {state.cards.length > 0 && (
+            <button type="button" class="btn btn--secondary btn--tile" onClick={onWords}>
+              <Icon name="cards" />
+              Word list
+            </button>
+          )}
           {active > 0 && (
             <>
               <button type="button" class="btn btn--secondary btn--tile" onClick={onStats}>
@@ -309,7 +320,7 @@ function TodayBody(props: TodayBodyProps) {
     return (
       <Message
         pose="happy"
-        text="All your cards are archived. Paste a list or import a file to add more."
+        text="All your cards are archived. Bring some back from the Word list, or paste a list or import a file."
       />
     );
   }
@@ -598,6 +609,7 @@ type Mode =
   | { screen: 'today'; celebrate?: true }
   | { screen: 'import' }
   | { screen: 'add' }
+  | { screen: 'words' }
   | { screen: 'stats' }
   | { screen: 'backup' }
   | { screen: 'settings' }
@@ -619,6 +631,9 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
     return { name: 'stats', cards: state.cards, streak: state.streak } as const;
   }
   if (mode.screen === 'backup' && state?.status === 'ready') return { name: 'backup' } as const;
+  if (mode.screen === 'words' && state?.status === 'ready') {
+    return { name: 'words', cards: state.cards, day: state.day } as const;
+  }
   if (mode.screen === 'round' || mode.screen === 'extra') {
     const running =
       mode.screen === 'round' ? roundAt(state, mode.index) : extraRoundAt(state, mode.index);
@@ -790,6 +805,16 @@ export function TodayScreen() {
         sound={settings.sound}
       />
     );
+  } else if (shown.name === 'words') {
+    screen = (
+      <WordListScreen
+        cards={shown.cards}
+        day={shown.day}
+        now={Date.now()}
+        onBack={backToToday}
+        onEdited={editedInRound}
+      />
+    );
   } else if (shown.name === 'add') {
     screen = <CardFormScreen onSaved={backToToday} onCancel={backToToday} />;
   } else if (shown.name === 'import') {
@@ -820,6 +845,7 @@ export function TodayScreen() {
         learnError={learnError}
         onAddDeck={(deck) => void addDeck(deck)}
         onAddWord={() => setMode({ screen: 'add' })}
+        onWords={() => setMode({ screen: 'words' })}
         deckBusy={deckBusy}
         deckError={deckError}
         onImport={() => setMode({ screen: 'import' })}

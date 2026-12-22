@@ -75,7 +75,7 @@ describe('saveWord refusals', () => {
       'a duplicate of an archived card',
       { front: 'gato', back: 'cat' },
       undefined,
-      'There\'s already a card for "gato". It\'s archived: paste it with its meaning to bring it back.',
+      'There\'s already a card for "gato". It\'s archived: bring it back from the Word list.',
     ],
     [
       'a missing key',

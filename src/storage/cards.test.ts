@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ParsedCard } from '../cards/parseCards';
-import { archiveCards, importCards, requestPersistence } from './cards';
+import { setArchived, importCards, requestPersistence } from './cards';
 import { getAllCards, openRippleDb } from './db';
 
 // Sources: plan.md Step 3 (rules and test list); project-plan "Merge on re-import".
@@ -75,11 +75,11 @@ describe('importCards', () => {
   });
 });
 
-describe('archiveCards', () => {
+describe('setArchived', () => {
   // plan Step 3 test: "archive then re-import brings it back"
   it('archives a card, and re-importing it brings it back', async () => {
     await importCards(db, FILE, NOW);
-    await archiveCards(db, ['front:hola']);
+    await setArchived(db, ['front:hola'], true);
     const archivedFlags = async () => (await all()).map((c) => [c.key, c.archived]);
     expect(await archivedFlags()).toEqual([
       ['front:adiós', false],
@@ -96,7 +96,7 @@ describe('archiveCards', () => {
   it('ignores an unknown key', async () => {
     await importCards(db, FILE, NOW);
     const before = await all();
-    await archiveCards(db, ['front:nope']);
+    await setArchived(db, ['front:nope'], true);
     expect(await all()).toEqual(before);
   });
 });

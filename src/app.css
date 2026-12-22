@@ -85,7 +85,8 @@ main {
 .import,
 .backup,
 .settings,
-.card-form {
+.card-form,
+.word-list {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -98,7 +99,8 @@ main {
 .import,
 .backup,
 .settings,
-.card-form {
+.card-form,
+.word-list {
   align-items: stretch;
   text-align: left;
 }
@@ -1144,4 +1146,67 @@ textarea.field-input {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: 400;
+}
+
+/* The Word list: each word a full-width row to tap, its next review on the right. */
+.word-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.word-row {
+  box-sizing: border-box; /* the archived rows are <li>s, which count their padding outside 100% */
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+}
+
+.word-row__front {
+  font-weight: 700;
+}
+
+.word-row__back {
+  grid-column: 1;
+  color: var(--color-text-muted);
+}
+
+.word-row__next {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--color-text-muted);
+}
+
+.word-row--archived .btn {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.word-list__heading {
+  margin: var(--space-3) 0 0;
+}
+
+/* The undo toast: in the page's flow, so it never covers the update bar fixed at the bottom. */
+.word-toast:not(:empty) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2px var(--color-border);
 }

@@ -12,6 +12,8 @@ interface CardFormViewProps {
   onField: (name: FieldName, value: string) => void;
   onSave: () => void;
   onCancel: () => void;
+  /** Given, an Archive word button sits under Cancel. */
+  onArchive?: () => void;
   busy: boolean;
   error?: string;
 }
@@ -28,6 +30,7 @@ export function CardFormView({
   onField,
   onSave,
   onCancel,
+  onArchive,
   busy,
   error,
 }: CardFormViewProps) {
@@ -80,6 +83,16 @@ export function CardFormView({
         <button type="button" class="btn btn--ghost btn--block" disabled={busy} onClick={onCancel}>
           Cancel
         </button>
+        {onArchive && (
+          <button
+            type="button"
+            class="btn btn--ghost btn--block"
+            disabled={busy}
+            onClick={onArchive}
+          >
+            Archive word
+          </button>
+        )}
       </form>
     </section>
   );
@@ -101,11 +114,14 @@ export function CardFormScreen({
   card,
   onSaved,
   onCancel,
+  onArchive,
 }: {
   card?: StoredCard;
   /** Given the saved card and its old key if that moved; the form stays busy until a returned promise settles. */
   onSaved: (card: StoredCard, from?: string) => void | Promise<void>;
   onCancel: () => void;
+  /** Archives the card being edited; an add has nothing to archive. */
+  onArchive?: () => void;
 }) {
   const [fields, setFields] = useState(() => fieldsFrom(card));
   const [busy, setBusy] = useState(false);
@@ -131,6 +147,7 @@ export function CardFormScreen({
       }}
       onSave={() => void save()}
       onCancel={onCancel}
+      onArchive={card && onArchive}
       busy={busy}
       error={error}
     />

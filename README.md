@@ -174,7 +174,7 @@ with the same front updates them without cutting them off from their history.
 
 **Add a word** (a tile on Today) opens a form with Word, Meaning, Example and Notes; Word and
 Meaning are needed. A word that's already on the phone is refused with its name, and an archived
-one says to paste it with its meaning to bring it back. A word added once today's queue exists
+one says to bring it back from the Word list. A word added once today's queue exists
 joins from tomorrow; on a Today with no queue yet, it joins straight away.
 
 **Edit word** sits under Next in the answer panel of a multiple-choice or typing question. It opens
@@ -182,6 +182,13 @@ the same form for that card. Save keeps the answer you gave (it counts as given,
 the next card follows; Cancel goes back to the answer panel. If you missed the word, it's asked again
 later as you edited it. Editing a word keeps its history. A word from a file whose front you change
 gets an id of its own, so re-importing the old file brings the old front back as a new card.
+
+**Word list** (a tile on Today, shown whenever you have any words, even if all are archived) lists
+every word with its meaning and its next review: Today, New, Tomorrow, In N days, or a date.
+Search matches the word or its meaning, ignoring case, accents and punctuation ("cafe" finds
+"café"). Tap a word to edit it; the form also has **Archive word**. Archiving takes the word out of
+practice and shows "Archived …" with **Undo** under the search field; archived words sit in their
+own section with **Unarchive**. Words are never deleted: an archived word keeps its history.
 
 **Starter decks** (on an empty Today, and on Import): Spanish basics, French basics and World
 capitals, 40 cards each, shipped in the app so they work offline. One tap on an empty Today adds a

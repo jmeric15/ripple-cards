@@ -53,7 +53,7 @@ describe('Today with no cards', () => {
   // plan.md:84 the all-archived message
   it('says how to add more when every card is archived', () => {
     expect(shown(ready([card('a', true), card('b', true)]))).toContain(
-      'All your cards are archived. Paste a list or import a file to add more.',
+      'All your cards are archived. Bring some back from the Word list, or paste a list or import a file.',
     );
   });
 });

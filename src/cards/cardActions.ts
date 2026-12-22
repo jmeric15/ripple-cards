@@ -1,5 +1,5 @@
 import { describeError } from '../import/importActions';
-import { saveCard, type CardFields, type SaveResult } from '../storage/cards';
+import { saveCard, setArchived, type CardFields, type SaveResult } from '../storage/cards';
 import { getDb } from '../storage/connection';
 import type { StoredCard } from '../storage/db';
 
@@ -13,7 +13,7 @@ function refusalMessage(refusal: Exclude<SaveResult, { status: 'saved' }>): stri
       return refusal.field === 'front' ? 'Type the word.' : 'Type its meaning.';
     case 'duplicate': {
       const { front, archived } = refusal.card;
-      const hint = archived ? " It's archived: paste it with its meaning to bring it back." : '';
+      const hint = archived ? " It's archived: bring it back from the Word list." : '';
       return `There's already a card for "${front}".${hint}`;
     }
     case 'missing':
@@ -34,5 +34,19 @@ export async function saveWord(
     return from ? { ok: true, card, from } : { ok: true, card };
   } catch (error) {
     return { ok: false, message: describeError('save the word', error) };
+  }
+}
+
+/** Archives the word with `key`, or brings it back, for the Word list. Never throws. */
+export async function archiveWord(
+  key: string,
+  archived: boolean,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    await setArchived(await getDb(), [key], archived);
+    return { ok: true };
+  } catch (error) {
+    const doing = archived ? 'archive the word' : 'bring the word back';
+    return { ok: false, message: describeError(doing, error) };
   }
 }

@@ -71,7 +71,8 @@ const click = (state: TodayState, label: RegExp, overrides: Partial<Props>) => {
 
 const NO_CARDS = 'Add some words to start';
 const NOTHING_DUE = 'Nothing due today';
-const ARCHIVED = 'All your cards are archived. Paste a list or import a file to add more.';
+const ARCHIVED =
+  'All your cards are archived. Bring some back from the Word list, or paste a list or import a file.';
 const DONE = 'Day complete!';
 const pip = (pose: string) => `aria-label="Pip the brain, ${pose}"`;
 
