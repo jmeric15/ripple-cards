@@ -1,4 +1,4 @@
-import { cardKey } from '../cards/cardKey';
+import { cardKey, isAppMade, newAppId } from '../cards/cardKey';
 import type { ParsedCard } from '../cards/parseCards';
 import type { StoredCard } from './db';
 
@@ -17,20 +17,31 @@ export interface ImportPlan {
 const COMPARED_FIELDS = ['front', 'back', 'example', 'notes', 'id'] as const;
 const frontKey = (card: { front: string }) => cardKey({ front: card.front });
 
+const emptyPlan = (): ImportPlan => ({
+  put: [],
+  delete: [],
+  added: 0,
+  updated: 0,
+  unchanged: 0,
+  missing: [],
+});
+
 /**
  * Merges a parsed file into the stored cards without touching their progress: a row updates the
  * card with its key, or failing that a card with the same front where only one of the two has an
- * id (an id column added or removed later), which is then re-keyed. Other rows become new cards.
+ * id (an id column added or removed later), which is then re-keyed. A card made in the app matches
+ * by front whatever the row's id, and keeps its own key and id. Other rows become new cards.
  */
 export function mergeImport(existing: StoredCard[], parsed: ParsedCard[], now: number): ImportPlan {
   const matches = matchRows(existing, parsed);
-  const plan: ImportPlan = { put: [], delete: [], added: 0, updated: 0, unchanged: 0, missing: [] };
+  const plan = emptyPlan();
 
   for (const row of parsed) {
-    const key = cardKey(row);
-    const { front, back, example, notes, tags, id } = row;
-    const fileValues = { key, front, back, example, notes, tags, id, archived: false };
+    const { front, back, example, notes, tags } = row;
     const stored = matches.get(row);
+    // An app-made card keeps its key and id, so the file can't re-key it away from its history.
+    const { key, id } = stored && isAppMade(stored) ? stored : { key: cardKey(row), id: row.id };
+    const fileValues = { key, front, back, example, notes, tags, id, archived: false };
     if (!stored) {
       // Counting up keeps file order: new cards are introduced oldest createdAt first. (A second
       // import within n ms of an n-row one may interleave; accepted.)
@@ -39,7 +50,7 @@ export function mergeImport(existing: StoredCard[], parsed: ParsedCard[], now: n
       continue;
     }
     if (stored.key !== key) plan.delete.push(stored.key);
-    else if (!stored.archived && sameContent(stored, row)) {
+    else if (!stored.archived && sameContent(stored, fileValues)) {
       plan.unchanged++;
       continue;
     }
@@ -48,8 +59,55 @@ export function mergeImport(existing: StoredCard[], parsed: ParsedCard[], now: n
   }
 
   const claimed = new Set([...matches.values()]);
-  plan.missing = existing.filter((card) => !card.archived && !claimed.has(card));
+  plan.missing = existing.filter(
+    (card) => !card.archived && !isAppMade(card) && !claimed.has(card),
+  );
   return plan;
+}
+
+/**
+ * Merges pasted rows (or a starter deck) as additions: a row updates the stored card with its
+ * front (the active one first), taking its back and any notes and bringing it back if archived;
+ * other rows become cards made in the app, with an id from `newId`. Nothing is re-keyed or missing.
+ */
+export function mergeAdd(
+  existing: StoredCard[],
+  parsed: ParsedCard[],
+  now: number,
+  newId = newAppId,
+): ImportPlan {
+  const byFront = groupByFront(existing);
+  const plan = emptyPlan();
+  for (const { front, back, notes: rowNotes } of parsed) {
+    const candidates = byFront.get(frontKey({ front })) ?? [];
+    const stored = candidates.find((card) => !card.archived) ?? candidates[0];
+    if (!stored) {
+      const id = newId();
+      const card = { key: cardKey({ id, front }), front, back, notes: rowNotes, tags: [], id };
+      plan.put.push(withoutUndefined({ ...card, archived: false, createdAt: now + plan.added }));
+      plan.added++;
+      continue;
+    }
+    const notes = rowNotes ?? stored.notes;
+    if (!stored.archived && stored.back === back && stored.notes === notes) {
+      plan.unchanged++;
+      continue;
+    }
+    plan.put.push(withoutUndefined({ ...stored, back, notes, archived: false }));
+    plan.updated++;
+  }
+  return plan;
+}
+
+/** The cards grouped by normalised front, in store order. */
+function groupByFront(cards: StoredCard[]): Map<string, StoredCard[]> {
+  const byFront = new Map<string, StoredCard[]>();
+  for (const card of cards) {
+    const group = byFront.get(frontKey(card));
+    if (group) group.push(card);
+    else byFront.set(frontKey(card), [card]);
+  }
+  return byFront;
 }
 
 /** Each row's stored card: exact key matches first, then the front-key fallback, in file order. */
@@ -67,17 +125,13 @@ function matchRows(existing: StoredCard[], parsed: ParsedCard[]): Map<ParsedCard
     if (card) claim(row, card);
   }
 
-  const byFront = new Map<string, StoredCard[]>();
-  for (const card of existing) {
-    if (claimed.has(card)) continue;
-    const group = byFront.get(frontKey(card));
-    if (group) group.push(card);
-    else byFront.set(frontKey(card), [card]);
-  }
+  const byFront = groupByFront(existing.filter((card) => !claimed.has(card)));
   for (const row of parsed) {
     if (matches.has(row)) continue;
     const candidates = byFront.get(frontKey(row)) ?? [];
-    const available = candidates.filter((c) => !claimed.has(c) && !c.id !== !row.id);
+    const available = candidates.filter(
+      (c) => !claimed.has(c) && (!c.id !== !row.id || isAppMade(c)),
+    );
     // The card being studied wins over an archived one with the same front.
     const card = available.find((c) => !c.archived) ?? available[0];
     if (card) claim(row, card);
@@ -85,7 +139,7 @@ function matchRows(existing: StoredCard[], parsed: ParsedCard[]): Map<ParsedCard
   return matches;
 }
 
-function sameContent(stored: StoredCard, row: ParsedCard): boolean {
+function sameContent(stored: StoredCard, row: Omit<StoredCard, 'createdAt'>): boolean {
   const sameText = COMPARED_FIELDS.every((field) => stored[field] === row[field]);
   const sameTags =
     stored.tags.length === row.tags.length && stored.tags.every((tag, i) => tag === row.tags[i]);
