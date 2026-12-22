@@ -132,12 +132,6 @@ main {
   gap: var(--space-2);
 }
 
-.deck-progress__title {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 800;
-}
-
 .deck-progress__total {
   color: var(--color-text-muted);
 }
@@ -883,7 +877,8 @@ textarea.field-input {
   text-align: left;
 }
 
-.keep-going__title {
+.keep-going__title,
+.deck-progress__title {
   margin: 0;
   font-size: var(--text-lg);
   font-weight: 800;

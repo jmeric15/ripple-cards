@@ -21,10 +21,10 @@ import {
 } from '../backup/lastBackup';
 import { nextLocalMidnight } from '../schedule/day';
 import { NEW_PER_DAY_DEFAULT } from '../schedule/queue';
+import { LEVEL_NAMES } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
 import { levelCounts } from '../stats/stats';
-import { LEVEL_NAMES } from '../schedule/stage';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
