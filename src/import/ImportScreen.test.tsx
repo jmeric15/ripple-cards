@@ -23,6 +23,7 @@ const render = (props: Partial<Props>) =>
       installed
       state={{ status: 'idle' }}
       onPick={noop}
+      onPaste={noop}
       onArchive={noop}
       onRetry={noop}
       onDone={noop}
