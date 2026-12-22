@@ -822,6 +822,7 @@ export function TodayScreen() {
         stages={running.round.stages}
         pool={running.pool}
         reasks={kept.day === running.day.day ? kept.keys : []}
+        steps={state?.status === 'ready' ? stepsOf(state.cards) : undefined}
         onExit={exitRound}
         onEdited={editedInRound}
         accentsMustMatch={settings.accentsMustMatch}
