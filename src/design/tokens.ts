@@ -65,6 +65,8 @@ export const palette = {
     // Coral is 2.96:1 on the track; the arc needs 3:1 on it, so it's a shade deeper.
     progress: '#e14b35',
     accent: GOLD,
+    // The ✓ on a reached stop's gold node: ink, 9.6:1, in both themes.
+    onAccent: INK,
     // Ghost-button edges need 3:1 on the page; the ring track only needs the arc to stand out on it.
     border: '#8d93a5',
     track: '#eceef3',
@@ -112,6 +114,7 @@ export const palette = {
     secondaryEdge: TEAL_EDGE,
     progress: '#ff6b57',
     accent: GOLD,
+    onAccent: INK,
     border: '#6b7590',
     track: '#2a3142',
     divider: '#2d3548',

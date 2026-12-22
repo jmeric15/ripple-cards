@@ -207,12 +207,6 @@ main {
   hyphens: auto;
 }
 
-.deck-progress__journey {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
 /* The level's colour beside its count, matching its stretch of the bar. */
 .deck-progress__key {
   display: inline-block;
@@ -1139,6 +1133,11 @@ textarea.field-input {
   padding-inline: var(--space-3);
 }
 
+.journey-title {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-lg);
+}
+
 /* Today's rounds as a winding path: each row is two equal columns, its node centred in one (25% or
    75% across, where TodayScreen's PATH_X draws the line) and its text in the other. Isolated, so
    the nodes and the path stay under the update bar. */
@@ -1154,7 +1153,8 @@ textarea.field-input {
   gap: 0;
 }
 
-.round-row {
+.round-row,
+.path-stop {
   position: relative;
   display: grid;
   /* minmax(0, …): a long word or large text can't widen one column and move the node off the line. */
@@ -1201,8 +1201,12 @@ textarea.field-input {
   stroke-dasharray: 2 14;
 }
 
+/* A reached stop counts as walked, but only up to the round after it: never on into the next stop. */
 .round-row--done .round-row__out,
-.round-row--done + .round-row .round-row__in {
+.round-row--done + .round-row .round-row__in,
+.path-stop--reached .round-row__out,
+.path-stop--reached + .round-row .round-row__in,
+.round-row--done + .path-stop .round-row__in {
   stroke: var(--color-success);
   stroke-dasharray: none;
 }
@@ -1302,6 +1306,34 @@ textarea.field-input {
 .round-row__node--flip,
 .round-row__node--now.round-row__node--flip .round-row__disc {
   background: var(--color-game-flip);
+}
+
+/* Stops: the last one reached a gold disc with a ✓; the next a dashed gold square with a flag. The
+   sparkle edge gives the gold 3:1 on the page. */
+.path-stop--reached .path-stop__node {
+  width: 56px;
+  height: 56px;
+  border: 3px solid var(--color-sparkle);
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 4px 0 var(--color-sparkle);
+  cursor: default;
+}
+
+.path-stop--next .path-stop__node {
+  width: 64px;
+  height: 64px;
+  border: 3px dashed var(--color-sparkle);
+  border-radius: 20px;
+  background: var(--color-gold-soft);
+  color: var(--color-text);
+  cursor: default;
+}
+
+.path-stop__node .icon {
+  width: 28px;
+  height: 28px;
 }
 
 /* The round to do now: its progress ring round a disc that presses like a key. After the game

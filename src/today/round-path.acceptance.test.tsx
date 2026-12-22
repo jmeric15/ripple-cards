@@ -115,10 +115,15 @@ describe('zig-zag and the path drawing (Step 1 Path, R1-1, R1-10)', () => {
     return n ? `${n[0]},${n[1]}→${n.at(-2)},${n.at(-1)}` : '-';
   };
   it.each([
-    ['three day rounds', FRESH, ['- 25,50→50,100', '50,0→75,50 75,50→50,100', '50,0→25,50 -']],
-    ['a day round then an extra', EXTRA_OPEN, ['- 25,50→50,100', '50,0→75,50 -']],
+    [
+      'three day rounds',
+      FRESH,
+      ['- 25,50→50,100', '50,0→75,50 75,50→50,100', '50,0→25,50 25,50→50,100'],
+    ],
+    ['a day round then an extra', EXTRA_OPEN, ['- 25,50→50,100', '50,0→75,50 75,50→50,100']],
   ])(
-    '%s: no __in on the first row, no __out on the last, x 25 left, 75 right',
+    // 6.7b: the next stop always follows, so the last round keeps its __out half.
+    '%s: no __in on the first row, every round has __out, x 25 left, 75 right',
     (_, state, want) => {
       const got = rowsOf(html(state)).map(
         (r) => `${ends(r, 'round-row__in')} ${ends(r, 'round-row__out')}`,

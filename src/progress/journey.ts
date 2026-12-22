@@ -70,18 +70,6 @@ export function stopReached(from: number, to: number): Stop | undefined {
 /** "1 step", "N steps". */
 export const stepCount = (n: number) => `${n} ${n === 1 ? 'step' : 'steps'}`;
 
-/**
- * Today's journey line: "Stream reached · 21 steps to Brook · +14 today". `today` is the steps
- * gained today (undefined when the day has no starting count); "+N today" only when it is above 0.
- */
-export function journeyLine(steps: number, today: number | undefined): string {
-  const { reached, next, toNext } = journey(steps);
-  const parts = [`${stepCount(toNext)} to ${next.name}`];
-  if (reached) parts.unshift(`${reached.name} reached`);
-  if (today !== undefined && today > 0) parts.push(`+${today} today`);
-  return parts.join(' · ');
-}
-
 /** Steps gained since the day began (none before its starting count is stored, or below it). */
 export function stepsToday(day: DayRecord | undefined, cards: StoredCard[]): number {
   if (day?.stepsAtStart === undefined) return 0;

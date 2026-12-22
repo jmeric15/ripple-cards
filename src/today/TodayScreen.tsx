@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, VNode } from 'preact';
 import { Pip } from '../design/Pip';
 import { ProgressRing, ringArc } from '../design/ProgressRing';
 import { Confetti } from '../design/Confetti';
@@ -9,7 +9,7 @@ import { ScreenTransition } from '../design/ScreenTransition';
 import { CardFormScreen } from '../cards/CardForm';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
-import { journeyLine, stepCount, stepsToday, stopReached } from '../progress/journey';
+import { journey, stepCount, stepsToday, stopReached, type Stop } from '../progress/journey';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
@@ -191,7 +191,7 @@ function ReadyDay(props: ReadyDayProps) {
             </button>
           </div>
         )}
-        {active > 0 && <DeckProgress cards={state.cards} day={state.day} />}
+        {active > 0 && <DeckProgress cards={state.cards} />}
         <div class="today-nav">
           <Tile icon="plus" colour="add" label="Add a word" onClick={onAddWord} />
           {/* Also with every card archived: the list is the only way to bring them back. */}
@@ -218,11 +218,9 @@ function ReadyDay(props: ReadyDayProps) {
 /**
  * The whole deck's words by level (archived cards left out): a bar from Meet on the left to Master on
  * the right, and each level's count over its name. VoiceOver skips both and reads one phrase instead.
- * Under them, the journey line: the stop reached, steps to the next, and steps gained today.
  */
-function DeckProgress({ cards, day }: { cards: StoredCard[]; day: DayRecord | undefined }) {
+function DeckProgress({ cards }: { cards: StoredCard[] }) {
   const counts = levelCounts(cards);
-  const steps = stepsOf(cards);
   const total = counts.reduce((sum, count) => sum + count, 0);
   const levels = LEVEL_NAMES.map((name, i) => ({
     name,
@@ -266,7 +264,6 @@ function DeckProgress({ cards, day }: { cards: StoredCard[]; day: DayRecord | un
       <p class="visually-hidden">
         {levels.map(({ name, count }) => `${count} ${name}`).join(', ')}
       </p>
-      <p class="deck-progress__journey">{journeyLine(steps, stepsToday(day, cards))}</p>
     </section>
   );
 }
@@ -330,16 +327,20 @@ function TodayBody(props: TodayBodyProps) {
   const rounds = day ? todayRounds(day, cards) : [];
   if (rounds.length === 0) {
     return (
-      <Band now={now} streak={streak}>
-        <div class="today-hero">
-          <Pip pose="sleepy" size={96} />
-          <div class="today-hero__text">
-            <p class="today-hero__title">Nothing due today</p>
-            <p class="muted">{nothingDueNote(cards, newPerDay, now)}</p>
-            <DayGains day={day} cards={cards} />
+      <>
+        <Band now={now} streak={streak}>
+          <div class="today-hero">
+            <Pip pose="sleepy" size={96} />
+            <div class="today-hero__text">
+              <p class="today-hero__title">Nothing due today</p>
+              <p class="muted">{nothingDueNote(cards, newPerDay, now)}</p>
+              <DayGains day={day} cards={cards} />
+            </div>
           </div>
-        </div>
-      </Band>
+        </Band>
+        {/* No rounds: the path is just the last stop reached and the next. */}
+        <JourneyPath steps={stepsOf(cards)} rows={[]} />
+      </>
     );
   }
   const done = rounds.reduce((sum, round) => sum + round.done, 0);
@@ -352,7 +353,6 @@ function TodayBody(props: TodayBodyProps) {
   const weak = complete && keepGoingOpen(day, cards) ? weakCards(cards, KEEP_GOING_SIZE).length : 0;
   const hero = heroRound(rounds);
   const extraNow = heroRound(extras);
-  const pathLength = rounds.length + extras.length;
   const minutes = minutesLeft(rounds);
   return (
     <>
@@ -411,31 +411,34 @@ function TodayBody(props: TodayBodyProps) {
           </button>
         )}
       </Band>
-      <ul class="round-list">
-        {/* Keyed by place: names repeat ("Review", "Review"). */}
-        {rounds.map((round, index) =>
-          roundRow({
-            key: `round-${index}`,
-            round,
-            row: todayRow(round, index + 1),
-            onStart: () => onStart(index),
-            now: index === hero?.index,
-            place: index,
-            last: index === pathLength - 1,
-          }),
-        )}
-        {extras.map((round, index) =>
-          roundRow({
-            key: `extra-${index}`,
-            round,
-            row: extraRow(round, index + 1),
-            onStart: () => onStartExtra(index),
-            now: hero === undefined && index === extraNow?.index,
-            place: rounds.length + index,
-            last: rounds.length + index === pathLength - 1,
-          }),
-        )}
-      </ul>
+      {/* Keyed by place: names repeat ("Review", "Review"). */}
+      <JourneyPath
+        steps={stepsOf(cards)}
+        rows={[
+          ...rounds.map(
+            (round, index) => (place: number) =>
+              roundRow({
+                key: `round-${index}`,
+                round,
+                row: todayRow(round, index + 1),
+                onStart: () => onStart(index),
+                now: index === hero?.index,
+                place,
+              }),
+          ),
+          ...extras.map(
+            (round, index) => (place: number) =>
+              roundRow({
+                key: `extra-${index}`,
+                round,
+                row: extraRow(round, index + 1),
+                onStart: () => onStartExtra(index),
+                now: hero === undefined && index === extraNow?.index,
+                place,
+              }),
+          ),
+        ]}
+      />
       {(more.length > 0 || weak > 0) && (
         <KeepGoing
           words={more.length}
@@ -504,8 +507,96 @@ const NOW_SIZE = 88;
 const NOW_STROKE = 8;
 
 /**
- * One stop on the path: the row's text, then its node (the button that opens the round; a ✓ once
- * done), over its stretch of the winding line. Rows alternate sides by `place`. A plain function,
+ * The winding path: the last stop reached (if any), then `rows` (each drawn at its place, so the
+ * zig-zag counts the stops), then the next stop with its steps to go. A <ul> in reading order.
+ */
+function JourneyPath({ steps, rows }: { steps: number; rows: ((place: number) => VNode)[] }) {
+  const { reached, next, toNext } = journey(steps);
+  const first = reached ? 1 : 0;
+  return (
+    <>
+      <h2 class="journey-title">Your journey</h2>
+      <ul class="round-list">
+        {reached && stopRow({ stop: reached, place: 0 })}
+        {rows.map((row, index) => row(first + index))}
+        {stopRow({ stop: next, toGo: toNext, place: first + rows.length })}
+      </ul>
+    </>
+  );
+}
+
+/**
+ * A stop on the path: reached (a gold ✓) or, with `toGo`, the next one (a flag). Not a button: it
+ * opens nothing yet. Always first or last on the path, so it draws only the half that joins it on.
+ */
+function stopRow({ stop, toGo, place }: { stop: Stop; toGo?: number; place: number }) {
+  const next = toGo !== undefined;
+  const meta = toGo === undefined ? 'reached' : `${stepCount(toGo)} to go`;
+  const right = place % 2 === 1;
+  const classes = ['path-stop', next ? 'path-stop--next' : 'path-stop--reached'];
+  if (right) classes.push('round-row--right');
+  return (
+    <li key={`stop-${stop.number}`} class={classes.join(' ')}>
+      <span class="round-row__text">
+        <span class="round-row__name">{stop.name}</span>
+        <span class="visually-hidden"> — </span>
+        <span class="round-row__meta">{`Stop ${stop.number} · ${meta}`}</span>
+      </span>
+      <span class="round-row__node path-stop__node" aria-hidden="true">
+        {next ? <FlagMark /> : '✓'}
+      </span>
+      <PathLink right={right} first={place === 0} last={next} />
+    </li>
+  );
+}
+
+/** The next stop's flag: the mockup's own stroke drawing (Icon.tsx holds only Phosphor paths). */
+function FlagMark() {
+  return (
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d="M6 21V4m0 0h11l-2 4 2 4H6"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** A row's stretch of the line: in from the row above to the node, and out to the row below. */
+function PathLink({ right, first, last }: { right: boolean; first: boolean; last: boolean }) {
+  const x = right ? PATH_X.right : PATH_X.left;
+  return (
+    <svg
+      class="round-row__link"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      {!first && (
+        <path
+          class="round-row__in"
+          d={`M50 0 C50 25 ${x} 25 ${x} 50`}
+          vector-effect="non-scaling-stroke"
+        />
+      )}
+      {!last && (
+        <path
+          class="round-row__out"
+          d={`M${x} 50 C${x} 75 50 75 50 100`}
+          vector-effect="non-scaling-stroke"
+        />
+      )}
+    </svg>
+  );
+}
+
+/**
+ * A round on the path: the row's text, then its node (the button that opens the round; a ✓ once
+ * done), over its stretch of the winding line. Never last: the next stop follows. A plain function,
  * not a component, so the list holds its keyed <li> directly.
  */
 function roundRow(props: {
@@ -516,11 +607,9 @@ function roundRow(props: {
   /** The round to do now: coral, ringed with its progress. */
   now: boolean;
   place: number;
-  last: boolean;
 }) {
-  const { key, round, row, onStart, now, place, last } = props;
+  const { key, round, row, onStart, now, place } = props;
   const right = place % 2 === 1;
-  const x = right ? PATH_X.right : PATH_X.left;
   // Part-done: some cards answered, so the round picks up where it was left.
   const action = !round.complete && round.done > 0 ? 'Continue' : 'Start';
   const classes = ['round-row', round.complete && 'round-row--done', right && 'round-row--right'];
@@ -550,27 +639,7 @@ function roundRow(props: {
           </span>
         </button>
       )}
-      <svg
-        class="round-row__link"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        {place > 0 && (
-          <path
-            class="round-row__in"
-            d={`M50 0 C50 25 ${x} 25 ${x} 50`}
-            vector-effect="non-scaling-stroke"
-          />
-        )}
-        {!last && (
-          <path
-            class="round-row__out"
-            d={`M${x} 50 C${x} 75 50 75 50 100`}
-            vector-effect="non-scaling-stroke"
-          />
-        )}
-      </svg>
+      <PathLink right={right} first={place === 0} last={false} />
     </li>
   );
 }
