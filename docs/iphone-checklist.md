@@ -134,6 +134,17 @@ mode (Settings → Display & Brightness).
       **Continue** when the board is done; both are announced.
 - [ ] On an iPhone SE the page scrolls to **Continue**.
 
+## First run
+
+- [ ] Milestone 5: on a fresh install (no words), the welcome opens on "Welcome to Ripple" with
+      **New cards per day**; each of its 4 steps looks right in light and dark.
+- [ ] Milestone 5: with VoiceOver, the goal's − and + read the new number once per tap, and the
+      forecast line is read as the goal's description.
+- [ ] Milestone 5: **Skip** (or **Pick your words**) lands on the empty Today with focus on its
+      heading; after closing and reopening the app (a reload), the welcome doesn't come back.
+- [ ] Milestone 5: the goal chosen in the welcome shows in Settings, and the first deck's day
+      uses it.
+
 ## Word list
 
 - [ ] Milestone 5: the **Word list** tile opens the list in light and dark; rows are easy to tap

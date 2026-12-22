@@ -48,6 +48,14 @@ Shared components live in `src/design`. UI icons are copied from Phosphor (MIT l
 
 ## Today
 
+**First run**: the first time Ripple opens with no words, it asks for a daily goal, **New cards per
+day** (the same setting as Settings, 0–50, default 10). Under it a forecast line, worked out by
+the scheduler for someone who gets about 9 in 10 right, says roughly how many reviews a day that
+goal leads to after a month and after three months (15 a day: about 75, then about 150); it's a
+rough guide. Three short screens follow, about rounds, stages and "done for today", each with
+**Skip**; **Pick your words** ends on the empty Today, with the starter decks, Paste a list, Add a
+word, Restore a backup and Import cards. It's shown only once, finished or skipped.
+
 The first time Ripple opens each day (local midnight to midnight), it fixes that day's queue:
 every card due today, then up to the day's number of new cards (10 unless changed in Settings)
 in import order (none on a day with a big review backlog). Cards imported later that day wait
