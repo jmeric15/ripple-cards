@@ -1,3 +1,4 @@
+import type { LevelRise } from '../schedule/stage';
 import type { StoredCard } from '../storage/db';
 import type { TypedAnswer } from './typing';
 import { AnswerPanel } from './AnswerPanel';
@@ -9,6 +10,8 @@ interface TypeCardViewProps {
   /** What was typed and how it compared, once the answer is checked. */
   typed?: TypedAnswer;
   onSubmit: (text: string) => void;
+  /** The level-up this answer gives, shown in the answer panel. */
+  levelUp?: LevelRise;
   onNext: () => void;
   onEdit?: () => void;
 }
@@ -32,7 +35,14 @@ const STATUS = {
 };
 
 /** A type-the-answer card: the front and a text box, then the result panel with Next. */
-export function TypeCardView({ card, typed, onSubmit, onNext, onEdit }: TypeCardViewProps) {
+export function TypeCardView({
+  card,
+  typed,
+  onSubmit,
+  levelUp,
+  onNext,
+  onEdit,
+}: TypeCardViewProps) {
   return (
     <>
       <div class="card flip-card">
@@ -68,6 +78,7 @@ export function TypeCardView({ card, typed, onSubmit, onNext, onEdit }: TypeCard
             status: STATUS[typed.result](card.back),
           }
         }
+        levelUp={levelUp}
         onNext={onNext}
         onEdit={onEdit}
       >

@@ -1,3 +1,4 @@
+import type { LevelRise } from '../schedule/stage';
 import type { StoredCard } from '../storage/db';
 import { AnswerPanel, type AnswerResult } from './AnswerPanel';
 
@@ -9,6 +10,8 @@ interface ChoiceCardViewProps {
   /** Index of the option picked, once there is one. */
   picked?: number;
   onPick: (index: number) => void;
+  /** The level-up this answer gives, shown in the answer panel. */
+  levelUp?: LevelRise;
   onNext: () => void;
   onEdit?: () => void;
 }
@@ -20,6 +23,7 @@ export function ChoiceCardView({
   answer,
   picked,
   onPick,
+  levelUp,
   onNext,
   onEdit,
 }: ChoiceCardViewProps) {
@@ -48,6 +52,7 @@ export function ChoiceCardView({
       </div>
       <AnswerPanel
         result={done ? choiceResult(picked === answer, card.back) : undefined}
+        levelUp={levelUp}
         onNext={onNext}
         onEdit={onEdit}
       >

@@ -27,6 +27,9 @@ export const learntGap = (from: number, due: number): boolean => gapAtLeast(from
 export type Level = 1 | 2 | 3 | 4 | 5;
 export const LEVEL_NAMES = ['Meet', 'Recognise', 'Build', 'Recall', 'Master'] as const;
 
+/** The level's CSS name, as in `level-chip--recall`: its name in lower case. */
+export const levelCss = (level: Level): string => LEVEL_NAMES[level - 1].toLowerCase();
+
 /**
  * The card's level, from the interval its last answer gave it: never answered is Meet; then the gap
  * climbs through Recognise, Build (BUILD_DAYS), Recall (typed) and Master (learnt).
@@ -60,6 +63,23 @@ export function bestFrom(card: LevelFields, outcome: Outcome, next: Schedule): L
   if (outcome === 'wrong') return kept;
   const reached = levelOf({ schedule: next });
   return reached > kept ? reached : kept;
+}
+
+/** A word's best level before and after an answer that raised it. */
+export interface LevelRise {
+  from: Level;
+  to: Level;
+}
+
+/**
+ * The answer's rise in best level, for the answer panel's chip: before and after an answer of
+ * `outcome` at `at`, or undefined when it doesn't rise. `at` must be the time the answer is saved
+ * with: the scheduler counts days on UTC dates, so seconds either side of midnight can differ.
+ */
+export function levelRise(card: LevelFields, outcome: Outcome, at: number): LevelRise | undefined {
+  const from = bestLevel(card);
+  const to = bestAfter(card, outcome, at);
+  return to > from ? { from, to } : undefined;
 }
 
 /** Journey steps: one for each level above Meet that every card, archived too, has reached. */

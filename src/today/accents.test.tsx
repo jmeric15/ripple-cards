@@ -41,8 +41,8 @@ describe('checkTyped accents', () => {
 // plan.md:39 withTyped(step, text, card, accentsMustMatch)
 it('withTyped passes accentsMustMatch to the check', () => {
   const step = { revealed: false };
-  expect(withTyped(step, 'cafe', card(CAFE_ACUTE)).typed?.result).toBe('right');
-  expect(withTyped(step, 'cafe', card(CAFE_ACUTE), true).typed?.result).toBe('wrong');
+  expect(withTyped(step, 'cafe', card(CAFE_ACUTE), 0).typed?.result).toBe('right');
+  expect(withTyped(step, 'cafe', card(CAFE_ACUTE), 0, true).typed?.result).toBe('wrong');
 });
 
 // plan.md:39–40, 72–73: Round's optional accentsMustMatch prop (default false) reaches the check.

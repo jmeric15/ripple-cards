@@ -196,6 +196,11 @@ Meaning are needed. A word that's already on the phone is refused with its name,
 one says to bring it back from the Word list. A word added once today's queue exists
 joins from tomorrow; on a Today with no queue yet, it joins straight away.
 
+When an answer raises a word's best level, the answer panel shows it in a chip like **Build →
+Recall · +1 step** (+2 steps when it jumps two levels), and VoiceOver reads it with the result when
+focus lands on Next. A wrong answer never shows one, nor a word asked again after a miss, nor
+practice, which saves nothing.
+
 **Edit word** sits under Next in the answer panel of a multiple-choice or typing question. It opens
 the same form for that card. Save keeps the answer you gave (it counts as given, right or wrong; in Keep going's practice nothing is recorded, as usual) and
 the next card follows; Cancel goes back to the answer panel. If you missed the word, it's asked again
@@ -203,7 +208,10 @@ later as you edited it. Editing a word keeps its history. A word from a file who
 gets an id of its own, so re-importing the old file brings the old front back as a new card.
 
 **Word list** (a tile on Today, shown whenever you have any words, even if all are archived) lists
-every word with its meaning and its next review: Today, New, Tomorrow, In N days, or a date.
+every word with its meaning, its next review (Today, New, Tomorrow, In N days, or a date) and its
+level as a coloured chip under it (Meet, Recognise, Build, Recall or Master). The chip shows the
+level now, as Your words counts it: after a word is forgotten it can be below the best level that
+already counted for steps.
 Search matches the word or its meaning, ignoring case, accents and punctuation ("cafe" finds
 "café"). Tap a word to edit it; the form also has **Archive word**. Archiving takes the word out of
 practice and shows "Archived …" with **Undo** under the search field; archived words sit in their
