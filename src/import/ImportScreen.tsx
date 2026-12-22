@@ -121,6 +121,12 @@ function PasteCard({ busy, onPaste, pasteText: text = '', onPasteInput }: Import
   );
 }
 
+// A paste has no file to keep, so only the backup is offered.
+const KEEP_A_COPY: Record<ImportSource, string> = {
+  file: 'keep your file, or save a backup from Today',
+  paste: 'save a backup from Today',
+};
+
 const NOTHING_FOUND: Record<ImportSource, string> = {
   file: 'No cards found in this file.',
   paste: 'No cards found in what you pasted.',
@@ -150,8 +156,7 @@ function Report({
       {fallback && <p class="muted">Read as Windows text.</p>}
       {persistence === 'denied' && (
         <p class="muted">
-          Your browser may clear your cards if storage runs low — keep your file, or save a backup
-          from Today.
+          {`Your browser may clear your cards if storage runs low — ${KEEP_A_COPY[source]}.`}
         </p>
       )}
       {skipped.length > 0 && (

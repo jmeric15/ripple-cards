@@ -124,3 +124,14 @@ describe('ImportView', () => {
     if (shown) expect(text).toMatch(/keep your file, or save a backup from Today/);
   });
 });
+
+// M5 PR 1: a paste has no file to keep, so the warning offers only the backup
+it('tells someone who pasted to save a backup, not to keep a file', () => {
+  const text = textOf(
+    render({ state: { status: 'done', source: 'paste', result: done() }, persistence: 'denied' }),
+  );
+  expect(text).toContain(
+    'Your browser may clear your cards if storage runs low — save a backup from Today.',
+  );
+  expect(text).not.toMatch(/keep your file/);
+});
