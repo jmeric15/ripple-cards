@@ -61,7 +61,7 @@ describe('ImportView', () => {
   // plan Step 3: done → counts, skipped rows as "Line N: reason", the repeated-key line, the
   // missing list with "Archive these N cards", and the typo note
   it('shows what the import did', () => {
-    const text = textOf(render({ state: { status: 'done', result: done() } }));
+    const text = textOf(render({ state: { status: 'done', source: 'file', result: done() } }));
     expect(text).toMatch(count(2, 'added'));
     expect(text).toMatch(count(1, 'updated'));
     expect(text).toMatch(count(4, 'unchanged'));
@@ -77,13 +77,18 @@ describe('ImportView', () => {
 
   // plan Step 3: after tapping archive → "Archived N cards"
   it('confirms how many cards were archived', () => {
-    const html = render({ state: { status: 'done', result: done() }, archivedCount: 2 });
+    const html = render({
+      state: { status: 'done', source: 'file', result: done() },
+      archivedCount: 2,
+    });
     expect(textOf(html)).toContain('Archived 2 cards');
   });
 
   // plan Step 3: "Read as Windows text" note when `fallback`
   it('notes a file read as Windows text', () => {
-    const html = render({ state: { status: 'done', result: done({ fallback: true }) } });
+    const html = render({
+      state: { status: 'done', source: 'file', result: done({ fallback: true }) },
+    });
     expect(textOf(html)).toContain('Read as Windows text');
   });
 
@@ -91,7 +96,7 @@ describe('ImportView', () => {
   // archive (plan Step 1: a broken file is never a request to archive)
   it('says no cards were found, lists the skipped rows and offers no archive', () => {
     const result = done({ summary: null, skipped: [{ line: 1, reason: 'no back' }] });
-    const text = textOf(render({ state: { status: 'done', result } }));
+    const text = textOf(render({ state: { status: 'done', source: 'file', result } }));
     expect(text).toContain('No cards found in this file');
     expect(text).toContain('Line 1: no back');
     expect(text).not.toMatch(/Archive these/);
@@ -109,7 +114,9 @@ describe('ImportView', () => {
     ['denied', true],
     ['persisted', false],
   ] as const)('persistence %s → warning shown: %s', (persistence, shown) => {
-    const text = textOf(render({ state: { status: 'done', result: done() }, persistence }));
+    const text = textOf(
+      render({ state: { status: 'done', source: 'file', result: done() }, persistence }),
+    );
     // PR 13b: the browser, not iOS, as import now also runs in desktop browser tabs
     expect(text.includes('Your browser may clear your cards if storage runs low')).toBe(shown);
     // PR 13b: backups exist now (PR 12), so the warning points to them
