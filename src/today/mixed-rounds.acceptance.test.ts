@@ -93,7 +93,7 @@ describe('todayRounds: the split rule (plan "The split rule", step 1)', () => {
     expect(rounds.map((r) => r.total)).toEqual([10, 10, 10]);
   });
 
-  // request.md:19 "at least about 5 cards a round ... a light day gets 1 or 2 rounds", :23 new
+  // request.md:19 "at least about 5 cards a round ... a light day gets 1 or 2 rounds" (M6: 10), :23 new
   // words only in rounds that can take 4 or more, :25 "Fixed at 3 rounds"; plan worked cases, N1.
   // Columns: multiple-choice reviews, typing reviews, new words, then the rounds (" / ").
   it.each([
@@ -236,7 +236,8 @@ describe('roundAt, keepGoingRounds and a Settings raise (plan step 1)', () => {
     expect(detail(rounds)).toEqual([['new:matching: x0 x1 x2 x3 x4'], ['new:choice: x5 x6']]);
   });
 
-  // amendment "a Settings raise taking N 19 → 20 regroups"; request.md:30 the raise adds words today
+  // M4's amendment "a Settings raise taking N 9 → 10 regroups", at the M6 floor: N 19 → 20;
+  // request.md:30 the raise adds words today
   it('a raise from 4 to 5 new words takes N 19 → 20: one round becomes two', () => {
     const day = dayOf({ mc: 15, fresh: 4, answered: keys('m', 15) });
     const cards = cardsOf(day, { spare: 1 });
