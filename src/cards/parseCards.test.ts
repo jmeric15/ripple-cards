@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseCards, type DuplicateKey, type ParsedCard, type SkippedRow } from './parseCards';
+import {
+  parseCards,
+  parsePaste,
+  type DuplicateKey,
+  type ParsedCard,
+  type SkippedRow,
+} from './parseCards';
 
 // Source keys used in the comments:
 //   PP   = project-plan.md "Decisions › Card file"
@@ -362,4 +368,26 @@ describe('parseCards: never throws', () => {
       expect(() => parseCards(text, file), JSON.stringify({ text, file })).not.toThrow();
     }
   });
+});
+
+// M5 PR 1 review: a pasted header's column order is followed, as for a .tsv file
+describe('parsePaste with a header in another order', () => {
+  it('reads the columns a Word⇥Example⇥Meaning header names', () => {
+    const { cards } = parsePaste('Word\tExample\tMeaning\nperro\tel perro ladra\tdog');
+    expect(
+      cards.map(({ front, back, example, notes }) => ({ front, back, example, notes })),
+    ).toEqual([{ front: 'perro', back: 'dog', example: 'el perro ladra', notes: undefined }]);
+  });
+
+  it('swaps a Translation⇥Word header', () => {
+    expect(parsePaste('Translation\tWord\ndog\tperro').cards.map((c) => [c.front, c.back])).toEqual(
+      [['perro', 'dog']],
+    );
+  });
+});
+
+// M5 PR 1 review: the long dashes come after ':' in files, so an old .txt keeps its fronts
+it('keeps splitting a .txt line with a colon at the colon', () => {
+  const { cards } = parseCards('word – meaning: x\n', 'old.txt');
+  expect(cards.map((c) => [c.front, c.back])).toEqual([['word – meaning', 'x']]);
 });

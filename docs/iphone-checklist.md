@@ -183,7 +183,7 @@ mode (Settings → Display & Brightness).
 - [ ] In a Safari tab (not the installed app), Import shows the note that the tab keeps its own
       cards, and the installed app keeps its own.
 - [ ] Milestone 5: on an empty Today, **Paste a list** opens Import; the **Paste a list** card is
-      under the file picker, in light and dark.
+      above the file picker, in light and dark.
 - [ ] Milestone 5: tapping the paste box doesn't zoom the page, and the keyboard doesn't hide
       **Add cards** once you scroll.
 - [ ] Milestone 5: copy a few lines like `perro – dog` from Notes, paste them, tap **Add cards**:

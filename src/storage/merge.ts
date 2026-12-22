@@ -67,7 +67,8 @@ export function mergeImport(existing: StoredCard[], parsed: ParsedCard[], now: n
 
 /**
  * Merges pasted rows (or a starter deck) as additions: a row updates the stored card with its
- * front (the active one first), taking its back and any notes and bringing it back if archived;
+ * front (the active one first), taking its back and any example or notes, and bringing it back
+ * if archived;
  * other rows become cards made in the app, with an id from `newId`. Nothing is re-keyed or missing.
  */
 export function mergeAdd(
@@ -78,22 +79,27 @@ export function mergeAdd(
 ): ImportPlan {
   const byFront = groupByFront(existing);
   const plan = emptyPlan();
-  for (const { front, back, notes: rowNotes } of parsed) {
-    const candidates = byFront.get(frontKey({ front })) ?? [];
+  for (const row of parsed) {
+    const { front, back } = row;
+    const candidates = byFront.get(frontKey(row)) ?? [];
     const stored = candidates.find((card) => !card.archived) ?? candidates[0];
     if (!stored) {
       const id = newId();
-      const card = { key: cardKey({ id, front }), front, back, notes: rowNotes, tags: [], id };
+      const { example, notes } = row;
+      const card = { key: cardKey({ id, front }), front, back, example, notes, tags: [], id };
       plan.put.push(withoutUndefined({ ...card, archived: false, createdAt: now + plan.added }));
       plan.added++;
       continue;
     }
-    const notes = rowNotes ?? stored.notes;
-    if (!stored.archived && stored.back === back && stored.notes === notes) {
+    // A pasted line rarely has an example or notes: keep the stored ones unless it brings its own.
+    const example = row.example ?? stored.example;
+    const notes = row.notes ?? stored.notes;
+    const same = stored.back === back && stored.example === example && stored.notes === notes;
+    if (!stored.archived && same) {
       plan.unchanged++;
       continue;
     }
-    plan.put.push(withoutUndefined({ ...stored, back, notes, archived: false }));
+    plan.put.push(withoutUndefined({ ...stored, back, example, notes, archived: false }));
     plan.updated++;
   }
   return plan;

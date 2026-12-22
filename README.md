@@ -159,11 +159,13 @@ updated and left unchanged. Cards on this phone that aren't in the file are fold
 **Show N cards**, with **Archive these N cards** below for a file that replaced them.
 
 **Paste a list** (on Import, and on an empty Today) adds cards from pasted text, one per line: the
-word, then `-`, `–`, `—`, `=` or `:`, then its meaning (`perro – dog`). A line splits at
+word, a dash (-, – or —) or = with a space each side, or a colon, then its meaning (`perro – dog`). A line splits at
 the earliest dash or `=`, and at `:` only when there's none, so `10:30 – half past ten` keeps its
-time. A line with tabs, copied from a spreadsheet, is front, back and notes; a `Front⇥Back` first
-line is skipped. A paste only adds: a pasted front that's already on the phone (archived or not)
-updates that card's back and brings it back, and nothing is offered for archiving. Pasted cards get
+time. A line with tabs, copied from a spreadsheet, is front, back and notes; a first line
+that names its columns (`Word⇥Meaning`, `Front⇥Back⇥Example`) is a header, and the lines under it
+follow its order. A paste only adds: a pasted front that's already on the phone (archived or not)
+updates that card's back (and its example or notes, if the line has them) and brings it back, and
+nothing is offered for archiving. Pasted cards get
 an id of their own (`app-…`), so a later file import never offers to archive them, and a file row
 with the same front updates them without cutting them off from their history.
 

@@ -47,7 +47,8 @@ const HEADER_NAMES: Record<string, Field> = {
   tag: 'tags',
   id: 'id',
 };
-const HEADERLESS: Columns = { front: 0, back: 1, notes: 2 };
+const NOTES_COLUMN = 2;
+const HEADERLESS: Columns = { front: 0, back: 1, notes: NOTES_COLUMN };
 const TAG_SEPARATOR = /[;|]/;
 const ANKI_TAG_SEPARATOR = /\s+/;
 const ANKI_SEPARATORS: Record<string, string> = {
@@ -59,7 +60,9 @@ const ANKI_SEPARATORS: Record<string, string> = {
   space: ' ',
 };
 // In priority order; each line of a file splits at the first one it contains.
-const PLAIN_SEPARATORS = ['\t', ' = ', ' - ', ' – ', ' — ', ':'];
+// The long dashes come after ':' so a file line that split at ':' before still does (its front, and
+// so its key, stays the same on re-import).
+const PLAIN_SEPARATORS = ['\t', ' = ', ' - ', ':', ' – ', ' — '];
 // A pasted line splits at the earliest of these; ':' only when none is there, so "10:30 – half
 // past ten" keeps its time.
 const PASTE_SEPARATORS = [' = ', ' - ', ' – ', ' — '];
@@ -241,14 +244,26 @@ function plainRows(text: string, skipped: SkippedRow[]): Row[] {
 }
 
 function pasteRows(text: string, skipped: SkippedRow[]): Row[] {
+  let columns = HEADERLESS;
   return lines(text).flatMap(({ line, content }, index) => {
     if (!content.includes('\t')) {
       return splitRow(line, content, earliestPasteSeparator(content), skipped);
     }
     const cells = content.split('\t');
-    if (index === 0 && headerColumns(cells).isHeader) return [];
-    const [front, back, notes] = cells;
-    return [{ line, fields: { front, back, notes }, tagSeparator: TAG_SEPARATOR }];
+    const header = index === 0 ? headerColumns(cells) : undefined;
+    if (header?.isHeader) {
+      // Later tab lines follow the header's order, as a .tsv does; a 3rd column it doesn't name
+      // stays notes, as with no header.
+      const named = Object.values(header.columns);
+      columns = named.includes(NOTES_COLUMN)
+        ? header.columns
+        : { notes: NOTES_COLUMN, ...header.columns };
+      return [];
+    }
+    const fields: Row['fields'] = {};
+    for (const [field, at] of Object.entries(columns) as [Field, number][])
+      fields[field] = cells[at];
+    return [{ line, fields, tagSeparator: TAG_SEPARATOR }];
   });
 }
 
