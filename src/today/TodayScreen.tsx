@@ -6,6 +6,7 @@ import { Confetti } from '../design/Confetti';
 import { Icon, type IconName } from '../design/Icon';
 import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
+import { CardFormScreen } from '../cards/CardForm';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
@@ -69,6 +70,8 @@ interface TodayViewProps {
   onPractise?: () => void;
   /** Why the last "Learn N new words" failed, shown in the Keep going card. */
   learnError?: string;
+  /** Opens the card form to add one word. */
+  onAddWord?: () => void;
   /** No cards yet: adds a starter deck (see StarterDecksCard). */
   onAddDeck?: (deck: StarterDeck) => void;
   /** A starter deck is being added: its buttons are disabled. */
@@ -147,7 +150,7 @@ function ReadyDay(props: ReadyDayProps) {
   const { state, onStart, onImport, onStats, backupDue, onBackup, onSettings, reloading } = props;
   const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
-  const { learnError, onAddDeck = () => {}, deckBusy, deckError } = props;
+  const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
   const active = state.cards.filter((card) => !card.archived).length;
   return (
     // The same wrapper loaded or reloading, so the ring animates to fresh values, never remounts.
@@ -181,6 +184,10 @@ function ReadyDay(props: ReadyDayProps) {
         )}
         {active > 0 && <DeckProgress cards={state.cards} />}
         <div class="today-nav">
+          <button type="button" class="btn btn--secondary btn--tile" onClick={onAddWord}>
+            <Icon name="plus" />
+            Add a word
+          </button>
           {active > 0 && (
             <>
               <button type="button" class="btn btn--secondary btn--tile" onClick={onStats}>
@@ -590,6 +597,7 @@ type Mode =
   // `celebrate`: just back from a round, so a complete day gets the celebration.
   | { screen: 'today'; celebrate?: true }
   | { screen: 'import' }
+  | { screen: 'add' }
   | { screen: 'stats' }
   | { screen: 'backup' }
   | { screen: 'settings' }
@@ -605,6 +613,7 @@ type Mode =
  */
 export function screenFor(mode: Mode, state: TodayState | undefined) {
   if (mode.screen === 'import') return { name: 'import' } as const;
+  if (mode.screen === 'add') return { name: 'add' } as const;
   if (mode.screen === 'settings') return { name: 'settings' } as const;
   if (mode.screen === 'stats' && state?.status === 'ready') {
     return { name: 'stats', cards: state.cards, streak: state.streak } as const;
@@ -762,6 +771,8 @@ export function TodayScreen() {
         sound={settings.sound}
       />
     );
+  } else if (shown.name === 'add') {
+    screen = <CardFormScreen onSaved={backToToday} onCancel={backToToday} />;
   } else if (shown.name === 'import') {
     screen = <ImportScreen onDone={backToToday} />;
   } else if (shown.name === 'settings') {
@@ -789,6 +800,7 @@ export function TodayScreen() {
         onPractise={() => setMode({ screen: 'practice' })}
         learnError={learnError}
         onAddDeck={(deck) => void addDeck(deck)}
+        onAddWord={() => setMode({ screen: 'add' })}
         deckBusy={deckBusy}
         deckError={deckError}
         onImport={() => setMode({ screen: 'import' })}
