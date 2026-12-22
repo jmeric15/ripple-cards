@@ -133,7 +133,11 @@ A streak under the progress ring counts the days in a row with the checklist fin
 counts once it's finished. A day you didn't open counts only if nothing was due or new that day.
 
 Every round ends with a round summary: how many cards, how many were right first time, and how
-long it took.
+long it took. Under it, a gold box says how many words the round levelled up and the steps that
+added (**4 words levelled up · +6 steps**), with a chip per word ("el puente · Recall"). When the
+round's answers pass a stop, Round done opens on that moment instead: Pip cheering in a gold circle
+on a teal band, "Stop 4 · 200 steps", **You reached Brook** and the next stop. Each stop is
+celebrated once, by the round that passes it. Practice levels nothing up, so it shows neither.
 
 Finishing the round that completes the day shows "Day complete!": once the ring has filled, a gold
 glow fades in around it, confetti bursts out from the ring, Pip hops and the streak number pops as
