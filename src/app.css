@@ -146,9 +146,9 @@ main {
   inset: 0;
 }
 
-/* Each 3:1 or more on the page and card in light and dark (on the answer panel's green tint Meet
-   and dark Build fall under it; the level's name beside the dot carries it). Neighbours differ mostly
-   by hue, which is fine: the bar only repeats the counts under it. */
+/* Each 3:1 or more on the page and card in light and dark (a level chip's dot sits on the card's
+   colour even in the tinted answer panel). Neighbours differ mostly by hue, which is fine: the bar
+   only repeats the counts under it. */
 .deck-progress__fill--meet,
 .deck-progress__key--meet,
 .level-chip--meet .level-chip__dot {
@@ -232,6 +232,8 @@ main {
   padding: 2px var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
+  /* The card's colour, so its dot keeps 3:1 on the answer panel's tint too. */
+  background: var(--color-surface);
   font-size: var(--text-sm);
   font-weight: 700;
   white-space: nowrap;
