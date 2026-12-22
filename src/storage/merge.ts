@@ -86,7 +86,7 @@ export function mergeAdd(
     if (!stored) {
       const id = newId();
       const { example, notes } = row;
-      const card = { key: cardKey({ id, front }), front, back, example, notes, tags: [], id };
+      const card = { key: cardKey({ id, front }), front, back, example, notes, tags: row.tags, id };
       plan.put.push(withoutUndefined({ ...card, archived: false, createdAt: now + plan.added }));
       plan.added++;
       continue;

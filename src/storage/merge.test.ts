@@ -173,3 +173,9 @@ describe('mergeAdd examples', () => {
     expect(put[0]).toMatchObject({ key: 'id:app-1', example: 'el perro ladra' });
   });
 });
+
+// M5 PR 1 review round 2: a pasted Tags column reaches new cards
+it('stores the tags a pasted row brings on a new card', () => {
+  const row = { front: 'perro', back: 'dog', tags: ['animal'], line: 2 };
+  expect(mergeAdd([], [row], 5, () => 'app-1').put[0].tags).toEqual(['animal']);
+});
