@@ -143,8 +143,7 @@ mode (Settings → Display & Brightness).
       search field; Undo brings the word back, and focus lands on its row.
 - [ ] Milestone 5: an archived word's **Unarchive** brings it back into the list and into rounds.
 - [ ] Milestone 5: VoiceOver reads the "Archived …" toast when it appears.
-- [ ] Milestone 5: with the "Update available" bar showing, the archive toast doesn't overlap
-      it (the toast sits under the search field, not at the bottom).
+- [ ] Milestone 5: with the "Update available" bar showing, the archive toast doesn't overlap the update bar (the toast sits under the search field).
 
 ## Answer panel and Pip
 
