@@ -13,6 +13,19 @@ interface ProgressRingProps {
 const clampFraction = (value: number) =>
   Number.isNaN(value) ? 0 : Math.min(1, Math.max(0, value));
 
+/** A ring's geometry for `value` (clamped as for ProgressRing): the arc is dashed `circumference`
+ * long and offset so only `value` of it shows. */
+export function ringArc(value: number, size: number, stroke: number) {
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  return {
+    radius,
+    circumference,
+    offset: circumference * (1 - clampFraction(value)),
+    centre: size / 2,
+  };
+}
+
 /** A circular progress indicator: a track with an arc that grows clockwise from the top. */
 export function ProgressRing({
   value,
@@ -23,9 +36,7 @@ export function ProgressRing({
 }: ProgressRingProps) {
   const fraction = clampFraction(value);
   const percent = Math.round(fraction * 100);
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const centre = size / 2;
+  const { radius, circumference, offset, centre } = ringArc(value, size, stroke);
   return (
     <div
       class="progress-ring"
@@ -51,7 +62,7 @@ export function ProgressRing({
           r={radius}
           stroke-width={stroke}
           stroke-dasharray={circumference}
-          stroke-dashoffset={circumference * (1 - fraction)}
+          stroke-dashoffset={offset}
           transform={`rotate(-90 ${centre} ${centre})`}
         />
       </svg>

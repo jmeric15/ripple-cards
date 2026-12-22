@@ -116,8 +116,12 @@ const icons = (node: ComponentChildren): string[] => {
   }
   return icons(vnode.props.children);
 };
+// 6.7a: the number sits in the node's disc (aria-hidden); a done row's node is the ✓ itself.
 const numberBadge = (row: ElementNode) =>
-  elements(row.props.children).find((el) => classes(el).includes('round-row__badge--number'));
+  elements(row.props.children).find(
+    (el) =>
+      classes(el).includes('round-row__disc') || classes(el).includes('round-row__node--done'),
+  );
 const labels = (state: TodayState) =>
   buttons(TodayView(props(state))).map((b) => (b.props as { 'aria-label'?: string })['aria-label']);
 
@@ -174,8 +178,8 @@ describe("Today's rows (plan step 3)", () => {
     expect(badges.map((b) => b?.props['aria-hidden'])).toEqual(['true', 'true', 'true']);
   });
 
-  it('app.css styles the number badge', () => {
-    expect(stylesheets()).toMatch(/\.round-row__badge--number\b[^{]*\{/);
+  it('app.css styles the node holding the number', () => {
+    expect(stylesheets()).toMatch(/\.round-row__node\b[^{]*\{/);
   });
 
   // amendment C2: one icon per stage, GAME_ICONS for review stages and `plus` for New words
@@ -226,8 +230,8 @@ describe("Today's rows (plan step 3)", () => {
     const state = today({ ...SEED, answered, extraRounds: [keys('x', 5), keys('x', 2, 5)] });
     const rows = rowMarkup(state).map(shown);
     expect(rows.slice(3)).toEqual([
-      expect.stringMatching(/More new words — 5 left · Matching pairs Start$/),
-      expect.stringMatching(/More new words — 2 left · Multiple choice Start$/),
+      expect.stringMatching(/More new words — 5 left · Matching pairs$/),
+      expect.stringMatching(/More new words — 2 left · Multiple choice$/),
     ]);
     expect(labels(state)).toEqual(
       expect.arrayContaining(['Start extra round 1', 'Start extra round 2']),

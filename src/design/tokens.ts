@@ -56,8 +56,6 @@ export const palette = {
     surface: WHITE,
     text: INK,
     textMuted: SLATE,
-    // Today's round-number badge: neutral, white numbers 4.5:1, the badge 3:1 on the surface.
-    roundBadge: SLATE,
     primary: CORAL,
     onPrimary: WHITE,
     secondary: TEAL,
@@ -75,6 +73,8 @@ export const palette = {
     // Mixed thin into card shadows (base.css).
     shadow: INK,
     success: '#157443',
+    // The tick on a done round's node: white on the deep light green, ink on the bright dark one.
+    onSuccess: WHITE,
     danger: '#b93439',
     onDanger: WHITE,
     dangerEdge: '#8e2529',
@@ -104,7 +104,6 @@ export const palette = {
     surface: '#1d2331',
     text: '#f2f4f8',
     textMuted: '#a0a8ba',
-    roundBadge: '#6b7386',
     primary: CORAL,
     onPrimary: WHITE,
     secondary: TEAL,
@@ -118,6 +117,7 @@ export const palette = {
     divider: '#2d3548',
     shadow: '#000000',
     success: '#4cc38a',
+    onSuccess: INK,
     danger: '#ff7a7e',
     // White on this light red is 2.5:1, so dark mode's danger button takes ink.
     onDanger: INK,

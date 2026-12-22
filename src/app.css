@@ -1139,10 +1139,10 @@ textarea.field-input {
   padding-inline: var(--space-3);
 }
 
-/* Today's rounds: one card-like row each, a badge in the game's colour, then the text and Start. */
-/* Isolated, so the badges and the path stay under the update bar. */
+/* Today's rounds as a winding path: each row is two equal columns, its node centred in one (25% or
+   75% across, where TodayScreen's PATH_X draws the line) and its text in the other. Isolated, so
+   the nodes and the path stay under the update bar. */
 .round-list {
-  --badge-size: 44px;
   isolation: isolate;
   list-style: none;
   padding: 0;
@@ -1150,94 +1150,172 @@ textarea.field-input {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  /* Each row draws its stretch of the line edge to edge, so the rows touch. */
+  gap: 0;
 }
 
 .round-row {
   position: relative;
-  display: flex;
+  display: grid;
+  /* minmax(0, …): a long word or large text can't widen one column and move the node off the line. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--color-divider);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  text-align: left;
+  min-height: 104px;
+  padding: 0;
+  gap: 0;
 }
 
-/* The rows read as a path: a line from each badge to the next, under the badges, green once
-   walked. Each row draws its half: from its badge down (::after) and from the gap above to its
-   badge (::before). The border colour keeps it 3:1 on the page before any round is done. */
-.round-row:not(:last-child)::after,
-.round-row + .round-row::before {
-  content: '';
+.round-row__text {
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  padding-inline: var(--space-2);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.round-row--right .round-row__text {
+  grid-column: 1;
+  text-align: end;
+}
+
+/* The line, under the nodes and never in the way of a tap. Dashed in the border colour (3:1 on the
+   page) where the day hasn't reached yet; solid green where it has. */
+.round-row__link {
   position: absolute;
-  left: calc(var(--space-3) + var(--badge-size) / 2 - 2px);
-  width: 4px;
-  background: var(--color-border);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
 }
 
-/* Down to the row's outer edge (its 1px border). */
-.round-row:not(:last-child)::after {
-  top: 50%;
-  bottom: -1px;
+.round-row__in,
+.round-row__out {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 6px;
+  stroke-linecap: round;
+  stroke-dasharray: 2 14;
 }
 
-/* Up across its own border and the gap, to the row above's edge. */
-.round-row + .round-row::before {
-  top: calc(-1px - var(--space-3));
-  bottom: 50%;
+.round-row--done .round-row__out,
+.round-row--done + .round-row .round-row__in {
+  stroke: var(--color-success);
+  stroke-dasharray: none;
 }
 
-.round-row--done:not(:last-child)::after,
-.round-row--done + .round-row::before {
-  background: var(--color-success);
-}
-
-.round-row__badge {
+/* A node: a button (reset here) for a round still to play, a span once done. */
+.round-row__node {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: center;
+  align-self: center;
   position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
-  flex: none;
-  width: var(--badge-size);
-  height: var(--badge-size);
-  border-radius: 12px;
-  color: var(--color-on-primary);
+  width: 64px;
+  height: 64px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 3px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-xl);
   font-weight: 800;
-  font-size: var(--text-lg);
+  cursor: pointer;
 }
 
-.round-row__badge .icon {
-  width: 24px;
-  height: 24px;
+.round-row--right .round-row__node {
+  grid-column: 2;
 }
 
-.round-row__badge--choice {
+.round-row__node--done {
+  border-color: transparent;
+  background: var(--color-success);
+  color: var(--color-on-success);
+  cursor: default;
+}
+
+.round-row__arc {
+  position: absolute;
+  inset: 0;
+}
+
+.round-row__arc-track,
+.round-row__arc-fill {
+  fill: none;
+}
+
+.round-row__arc-track {
+  stroke: var(--color-track);
+}
+
+.round-row__arc-fill {
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+}
+
+.round-row__disc {
+  display: grid;
+  place-items: center;
+}
+
+.round-row__node--now .round-row__disc {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: 0 4px 0 var(--color-primary-edge);
+}
+
+/* A Keep going round's disc takes its game's colour, its icon white. */
+.round-row__node--choice,
+.round-row__node--typing,
+.round-row__node--matching,
+.round-row__node--flip {
+  border: 0;
+  color: var(--color-on-primary);
+}
+
+.round-row__node--choice,
+.round-row__node--now.round-row__node--choice .round-row__disc {
   background: var(--color-game-choice);
 }
 
-.round-row__badge--typing {
+.round-row__node--typing,
+.round-row__node--now.round-row__node--typing .round-row__disc {
   background: var(--color-game-typing);
 }
 
-.round-row__badge--matching {
+.round-row__node--matching,
+.round-row__node--now.round-row__node--matching .round-row__disc {
   background: var(--color-game-matching);
 }
 
-.round-row__badge--flip {
+.round-row__node--flip,
+.round-row__node--now.round-row__node--flip .round-row__disc {
   background: var(--color-game-flip);
 }
 
-.round-row__badge--number {
-  background: var(--color-round-badge);
+/* The round to do now: its progress ring round a disc that presses like a key. After the game
+   colours, so a now extra keeps the ring and colours only its disc; the surface hides the line. */
+.round-row__node--now {
+  width: 88px;
+  height: 88px;
+  border: 0;
+  background: var(--color-surface);
 }
 
-.round-row__text {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
+.round-row__disc .icon {
+  width: 28px;
+  height: 28px;
 }
 
 .round-row__name {

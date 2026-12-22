@@ -57,6 +57,11 @@ h3 {
   transition: transform var(--motion-fast) var(--motion-ease-out);
 }
 
+/* A round's node on Today presses like a key too; here, so the Reduce Motion block below wins. */
+.round-row__node:active {
+  transform: translateY(2px);
+}
+
 /* A row's action: the same press and 20px label, with less side padding so the row's text keeps
    the room. */
 .btn--compact {
@@ -96,6 +101,7 @@ h3 {
 .btn:focus-visible,
 .stepper__button:focus-visible,
 .switch:focus-visible,
+.round-row__node:focus-visible,
 /* The file picker is a label wrapping a hidden input, which takes the focus. */
 .btn:has(:focus-visible) {
   /* The text colour: 15:1 on the page; teal would be 3.7:1 on white. */
@@ -445,7 +451,8 @@ h3 {
   }
 
   .btn,
-  .btn:active {
+  .btn:active,
+  .round-row__node:active {
     transition: none;
     transform: none;
   }

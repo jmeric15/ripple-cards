@@ -288,25 +288,25 @@ describe('Today rows: Start, Continue or done (plan step 1, D1)', () => {
   const MC = 'Multiple choice';
   it.each([
     // D1 "a round with done 0 keeps 'N left' and Start"
-    ['a queue round not begun', ready(deck(4)), `Round 1 — 4 cards , ${MC} Start`, 'Start round 1'],
+    ['a queue round not begun', ready(deck(4)), `Round 1 — 4 cards , ${MC}`, 'Start round 1'],
     // D1 "${total − done} of ${total} left · Game"; "Continue round N"
     [
       'a part-done queue round',
       ready(deck(4), ['k1']),
-      `Round 1 — 3 of 4 left , ${MC} Continue`,
+      `Round 1 — 3 of 4 left , ${MC}`,
       'Continue round 1',
     ],
     [
       'an extra round not begun',
       withExtra([]),
-      `More new words — 2 left · ${MC} Start`,
+      `More new words — 2 left · ${MC}`,
       'Start extra round 1',
     ],
     // D1 "Continue extra round N"
     [
       'a part-done extra round',
       withExtra(['k4']),
-      `More new words — 1 of 2 left · ${MC} Continue`,
+      `More new words — 1 of 2 left · ${MC}`,
       'Continue extra round 1',
     ],
   ])('%s', (_, state, row, label) => {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { Pip } from '../design/Pip';
-import { ProgressRing } from '../design/ProgressRing';
+import { ProgressRing, ringArc } from '../design/ProgressRing';
 import { Confetti } from '../design/Confetti';
 import { Icon, type IconName } from '../design/Icon';
 import { celebrateHaptic } from '../design/haptics';
@@ -351,6 +351,8 @@ function TodayBody(props: TodayBodyProps) {
   const more = complete ? keepGoingPick(day, cards, KEEP_GOING_SIZE) : [];
   const weak = complete && keepGoingOpen(day, cards) ? weakCards(cards, KEEP_GOING_SIZE).length : 0;
   const hero = heroRound(rounds);
+  const extraNow = heroRound(extras);
+  const pathLength = rounds.length + extras.length;
   const minutes = minutesLeft(rounds);
   return (
     <>
@@ -412,10 +414,26 @@ function TodayBody(props: TodayBodyProps) {
       <ul class="round-list">
         {/* Keyed by place: names repeat ("Review", "Review"). */}
         {rounds.map((round, index) =>
-          roundRow(`round-${index}`, round, todayRow(round, index + 1), () => onStart(index)),
+          roundRow({
+            key: `round-${index}`,
+            round,
+            row: todayRow(round, index + 1),
+            onStart: () => onStart(index),
+            now: index === hero?.index,
+            place: index,
+            last: index === pathLength - 1,
+          }),
         )}
         {extras.map((round, index) =>
-          roundRow(`extra-${index}`, round, extraRow(round, index + 1), () => onStartExtra(index)),
+          roundRow({
+            key: `extra-${index}`,
+            round,
+            row: extraRow(round, index + 1),
+            onStart: () => onStartExtra(index),
+            now: hero === undefined && index === extraNow?.index,
+            place: rounds.length + index,
+            last: rounds.length + index === pathLength - 1,
+          }),
         )}
       </ul>
       {(more.length > 0 || weak > 0) && (
@@ -431,12 +449,12 @@ function TodayBody(props: TodayBodyProps) {
   );
 }
 
-/** What a row shows: its name, what Start says it opens, its badge and the line under the name. */
+/** What a row shows: its name, what its node's button says it opens, and the line under the name. */
 interface RowLook {
   name: string;
   which: string;
-  /** The badge's colour: a game's, or `number` for a round of the day. */
-  badge: string;
+  /** An extra round's game, which colours its node; none for a round of the day. */
+  game?: Game;
   mark: ComponentChildren;
   meta: ComponentChildren;
 }
@@ -464,7 +482,7 @@ function todayRow(round: TodayRound, n: number): RowLook {
       <span class="visually-hidden">, {round.stages.map(stageName).join(', ')}</span>
     </>
   );
-  return { name: `Round ${n}`, which: `round ${n}`, badge: 'number', mark: n, meta };
+  return { name: `Round ${n}`, which: `round ${n}`, mark: n, meta };
 }
 
 /** A Keep going round: "More new words", its game's badge, "5 left · Matching pairs". */
@@ -474,42 +492,124 @@ function extraRow(round: TodayRound, n: number): RowLook {
   return {
     name: KIND_NAMES.extra,
     which: `extra round ${n}`,
-    badge: game,
+    game,
     mark: <Icon name={GAME_ICONS[game]} />,
     meta: `${left} · ${GAME_NAMES[game]}`,
   };
 }
 
+/** Where the path meets a node: the node centres at a quarter of the row in from either side. */
+const PATH_X = { left: 25, right: 75 } as const;
+const NOW_SIZE = 88;
+const NOW_STROKE = 8;
+
 /**
- * One row of the path: its badge (a tick once done), name, what's left, and Start. A plain
- * function, not a component, so the list holds its keyed <li> directly.
+ * One stop on the path: the row's text, then its node (the button that opens the round; a ✓ once
+ * done), over its stretch of the winding line. Rows alternate sides by `place`. A plain function,
+ * not a component, so the list holds its keyed <li> directly.
  */
-function roundRow(key: string, round: TodayRound, row: RowLook, onStart: () => void) {
+function roundRow(props: {
+  key: string;
+  round: TodayRound;
+  row: RowLook;
+  onStart: () => void;
+  /** The round to do now: coral, ringed with its progress. */
+  now: boolean;
+  place: number;
+  last: boolean;
+}) {
+  const { key, round, row, onStart, now, place, last } = props;
+  const right = place % 2 === 1;
+  const x = right ? PATH_X.right : PATH_X.left;
   // Part-done: some cards answered, so the round picks up where it was left.
   const action = !round.complete && round.done > 0 ? 'Continue' : 'Start';
+  const classes = ['round-row', round.complete && 'round-row--done', right && 'round-row--right'];
   return (
-    <li key={key} class={round.complete ? 'round-row round-row--done' : 'round-row'}>
-      <span class={`round-row__badge round-row__badge--${row.badge}`} aria-hidden="true">
-        {round.complete ? '✓' : row.mark}
-      </span>
+    <li key={key} class={classes.filter(Boolean).join(' ')}>
       {/* Two lines on screen; the hidden dash keeps "Round 1 — 14 cards, …" as one phrase for
-          VoiceOver. */}
+          VoiceOver, before the node's "Start round 1". */}
       <span class="round-row__text">
         <span class="round-row__name">{row.name}</span>
         <span class="visually-hidden"> — </span>
         <span class="round-row__meta">{row.meta}</span>
       </span>
-      {!round.complete && (
+      {round.complete ? (
+        <span class="round-row__node round-row__node--done" aria-hidden="true">
+          ✓
+        </span>
+      ) : (
         <button
           type="button"
-          class="btn btn--compact"
+          class={nodeClass(now, row.game)}
           aria-label={`${action} ${row.which}`}
           onClick={onStart}
         >
-          {action}
+          {now && <NowArc value={round.done / round.total} />}
+          <span class="round-row__disc" aria-hidden="true">
+            {row.mark}
+          </span>
         </button>
       )}
+      <svg
+        class="round-row__link"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {place > 0 && (
+          <path
+            class="round-row__in"
+            d={`M50 0 C50 25 ${x} 25 ${x} 50`}
+            vector-effect="non-scaling-stroke"
+          />
+        )}
+        {!last && (
+          <path
+            class="round-row__out"
+            d={`M${x} 50 C${x} 75 50 75 50 100`}
+            vector-effect="non-scaling-stroke"
+          />
+        )}
+      </svg>
     </li>
+  );
+}
+
+/** An open node's look: the one to do now, else waiting; an extra's disc takes its game colour. */
+function nodeClass(now: boolean, game: Game | undefined): string {
+  const kind = now ? 'round-row__node--now' : 'round-row__node--open';
+  return ['round-row__node', kind, game && `round-row__node--${game}`].filter(Boolean).join(' ');
+}
+
+/** The now node's ring: how much of the round is answered, drawn like the day's ring. */
+function NowArc({ value }: { value: number }) {
+  const { radius, circumference, offset, centre } = ringArc(value, NOW_SIZE, NOW_STROKE);
+  return (
+    <svg
+      class="round-row__arc"
+      width={NOW_SIZE}
+      height={NOW_SIZE}
+      viewBox={`0 0 ${NOW_SIZE} ${NOW_SIZE}`}
+      aria-hidden="true"
+    >
+      <circle
+        class="round-row__arc-track"
+        cx={centre}
+        cy={centre}
+        r={radius}
+        stroke-width={NOW_STROKE}
+      />
+      <circle
+        class="round-row__arc-fill"
+        cx={centre}
+        cy={centre}
+        r={radius}
+        stroke-width={NOW_STROKE}
+        stroke-dasharray={circumference}
+        stroke-dashoffset={offset}
+        transform={`rotate(-90 ${centre} ${centre})`}
+      />
+    </svg>
   );
 }
 
