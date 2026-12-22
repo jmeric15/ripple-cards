@@ -3,7 +3,14 @@ import type { Persistence } from '../storage/cards';
 import { isInstalledApp } from '../pwa/isInstalledApp';
 import { FilePicker } from '../design/FilePicker';
 import { StatTile } from '../design/StatTile';
-import { archiveMissing, describeError, importFile, type ImportState } from './importActions';
+import {
+  archiveMissing,
+  describeError,
+  importFile,
+  pasteCards,
+  type ImportSource,
+  type ImportState,
+} from './importActions';
 import type { ImportResult } from './runImport';
 
 const ACCEPT = '.csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values';
@@ -17,6 +24,10 @@ interface ImportViewProps {
   archivedCount?: number;
   persistence?: Persistence;
   onPick: (file: File) => void;
+  onPaste: (text: string) => void;
+  /** The paste card's text; ImportScreen keeps it so this view stays a plain function. */
+  pasteText?: string;
+  onPasteInput?: (text: string) => void;
   onArchive: () => void;
   onRetry: () => void;
   onDone: () => void;
@@ -30,8 +41,14 @@ export function ImportView(props: ImportViewProps) {
       <h2 id="import-title" class="screen-title" data-focus="screen" tabIndex={-1}>
         Import cards
       </h2>
-      {state.status === 'idle' && <Picker {...props} />}
-      {state.status === 'done' && <Report {...props} result={state.result} />}
+      {state.status === 'idle' && (
+        <>
+          {/* First: Today's Paste a list button leads here, and it needs no file. */}
+          <PasteCard {...props} />
+          <Picker {...props} />
+        </>
+      )}
+      {state.status === 'done' && <Report {...props} result={state.result} source={state.source} />}
       {state.status === 'error' && (
         <section class="card import-card">
           <p class="inline-alert" role="alert">
@@ -73,12 +90,55 @@ function Picker({ installed, busy, onPick }: ImportViewProps) {
   );
 }
 
+const PASTE_EXAMPLE = 'perro – dog\ngato – cat';
+
+/** Pasted text, one card per line: the way in for someone with no card file. */
+function PasteCard({ busy, onPaste, pasteText: text = '', onPasteInput }: ImportViewProps) {
+  return (
+    <section class="card import-card" aria-labelledby="paste-title">
+      <h3 id="paste-title">Paste a list</h3>
+      <label class="paste-field">
+        One word per line
+        <textarea
+          class="paste-text"
+          rows={6}
+          placeholder={PASTE_EXAMPLE}
+          value={text}
+          disabled={busy}
+          onInput={(event) => onPasteInput?.(event.currentTarget.value)}
+        />
+      </label>
+      <p class="muted">Put a dash, =, : or a tab between the word and its meaning.</p>
+      <button
+        type="button"
+        class="btn btn--block"
+        disabled={busy || text.trim() === ''}
+        onClick={() => onPaste(text)}
+      >
+        {busy ? 'Adding…' : 'Add cards'}
+      </button>
+    </section>
+  );
+}
+
+// A paste has no file to keep, so only the backup is offered.
+const KEEP_A_COPY: Record<ImportSource, string> = {
+  file: 'keep your file, or save a backup from Today',
+  paste: 'save a backup from Today',
+};
+
+const NOTHING_FOUND: Record<ImportSource, string> = {
+  file: 'No cards found in this file.',
+  paste: 'No cards found in what you pasted.',
+};
+
 function Report({
   result,
+  source,
   archivedCount,
   persistence,
   onArchive,
-}: ImportViewProps & { result: ImportResult }) {
+}: ImportViewProps & { result: ImportResult; source: ImportSource }) {
   const { summary, skipped, duplicates, fallback } = result;
   return (
     <>
@@ -91,13 +151,12 @@ function Report({
           </ul>
         </section>
       ) : (
-        <p role="status">No cards found in this file.</p>
+        <p role="status">{NOTHING_FOUND[source]}</p>
       )}
       {fallback && <p class="muted">Read as Windows text.</p>}
       {persistence === 'denied' && (
         <p class="muted">
-          Your browser may clear your cards if storage runs low — keep your file, or save a backup
-          from Today.
+          {`Your browser may clear your cards if storage runs low — ${KEEP_A_COPY[source]}.`}
         </p>
       )}
       {skipped.length > 0 && (
@@ -160,10 +219,12 @@ export function ImportScreen({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [archivedCount, setArchivedCount] = useState<number>();
   const [persistence, setPersistence] = useState<Persistence>();
+  const [pasteText, setPasteText] = useState('');
 
-  const pick = async (file: File) => {
+  // A file and a paste share the busy flag, the report and the one persistence request.
+  const run = async (action: (persistenceAsked: boolean) => ReturnType<typeof importFile>) => {
     setBusy(true);
-    const next = await importFile(file, Date.now(), persistence !== undefined);
+    const next = await action(persistence !== undefined);
     setBusy(false);
     setState(next.state);
     setArchivedCount(undefined);
@@ -185,7 +246,10 @@ export function ImportScreen({ onDone }: { onDone: () => void }) {
       busy={busy}
       archivedCount={archivedCount}
       persistence={persistence}
-      onPick={(file) => void pick(file)}
+      onPick={(file) => void run((asked) => importFile(file, Date.now(), asked))}
+      onPaste={(text) => void run((asked) => pasteCards(text, Date.now(), asked))}
+      pasteText={pasteText}
+      onPasteInput={setPasteText}
       onArchive={() => void archive()}
       onRetry={() => setState({ status: 'idle' })}
       onDone={onDone}

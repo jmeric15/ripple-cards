@@ -47,7 +47,8 @@ const HEADER_NAMES: Record<string, Field> = {
   tag: 'tags',
   id: 'id',
 };
-const HEADERLESS: Columns = { front: 0, back: 1, notes: 2 };
+const NOTES_COLUMN = 2;
+const HEADERLESS: Columns = { front: 0, back: 1, notes: NOTES_COLUMN };
 const TAG_SEPARATOR = /[;|]/;
 const ANKI_TAG_SEPARATOR = /\s+/;
 const ANKI_SEPARATORS: Record<string, string> = {
@@ -58,8 +59,14 @@ const ANKI_SEPARATORS: Record<string, string> = {
   colon: ':',
   space: ' ',
 };
-// In priority order; each line splits at the first one it contains.
-const PLAIN_SEPARATORS = ['\t', ' = ', ' - ', ':'];
+// In priority order; each line of a file splits at the first one it contains.
+// The long dashes come after ':' so a file line that split at ':' before still does (its front, and
+// so its key, stays the same on re-import).
+const PLAIN_SEPARATORS = ['\t', ' = ', ' - ', ':', ' – ', ' — '];
+// A pasted line splits at the earliest of these; ':' only when none is there, so "10:30 – half
+// past ten" keeps its time.
+const PASTE_SEPARATORS = [' = ', ' - ', ' – ', ' — '];
+const PASTE_FALLBACK = ':';
 // A .txt is read as a table only when its separator splits nearly every sampled row.
 const TABLE_SHARE = 0.8;
 const SAMPLE_LINES = 10;
@@ -70,10 +77,24 @@ const SAMPLE_LINES = 10;
  * their line, and repeated keys (see `cardKey`) keep the last row and are listed in `duplicates`.
  */
 export function parseCards(text: string, filename: string): ParseResult {
-  const normalised = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   const extension = /\.([^.]+)$/.exec(filename)?.[1].toLowerCase();
   const skipped: SkippedRow[] = [];
-  const rows = readRows(normalised, extension, skipped);
+  return toResult(readRows(normalise(text), extension, skipped), skipped);
+}
+
+/**
+ * Reads pasted text, one card per line, never as CSV. A line with a tab is front, back and
+ * notes (a spreadsheet's columns; a first `Front⇥Back` line is a header); any other line splits at
+ * its earliest ` = `, ` - `, ` – ` or ` — `, else at `:`. Never throws; see `parseCards`.
+ */
+export function parsePaste(text: string): ParseResult {
+  const skipped: SkippedRow[] = [];
+  return toResult(pasteRows(normalise(text), skipped), skipped);
+}
+
+const normalise = (text: string) => text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+
+function toResult(rows: Row[], skipped: SkippedRow[]): ParseResult {
   const cards = rows.flatMap((row) => toCard(row, skipped));
   return { ...dedupe(cards), skipped: skipped.sort((a, b) => a.line - b.line) };
 }
@@ -206,7 +227,7 @@ const ENTITIES: Record<string, string> = {
   nbsp: ' ',
 };
 
-function firstPlainSeparator(line: string) {
+function firstPlainSeparator(line: string): Separator | undefined {
   for (const separator of PLAIN_SEPARATORS) {
     const index = line.indexOf(separator);
     if (index !== -1) return { separator, index };
@@ -214,19 +235,70 @@ function firstPlainSeparator(line: string) {
   return undefined;
 }
 
+type Separator = { separator: string; index: number };
+
 function plainRows(text: string, skipped: SkippedRow[]): Row[] {
-  return text.split('\n').flatMap((content, index) => {
-    const line = index + 1;
-    if (content.trim() === '' || isComment(content)) return [];
-    const found = firstPlainSeparator(content);
-    if (!found) {
-      skipped.push({ line, reason: 'no separator' });
+  return lines(text).flatMap(({ line, content }) =>
+    splitRow(line, content, firstPlainSeparator(content), skipped),
+  );
+}
+
+function pasteRows(text: string, skipped: SkippedRow[]): Row[] {
+  let columns = HEADERLESS;
+  return lines(text).flatMap(({ line, content }, index) => {
+    if (!content.includes('\t')) {
+      return splitRow(line, content, earliestPasteSeparator(content), skipped);
+    }
+    const cells = content.split('\t');
+    const header = index === 0 ? headerColumns(cells) : undefined;
+    if (header?.isHeader) {
+      // Later tab lines follow the header's order, as a .tsv does; a 3rd column it doesn't name
+      // stays notes, as with no header.
+      const named = Object.values(header.columns);
+      columns = named.includes(NOTES_COLUMN)
+        ? header.columns
+        : { notes: NOTES_COLUMN, ...header.columns };
       return [];
     }
-    const front = content.slice(0, found.index);
-    const back = content.slice(found.index + found.separator.length);
-    return [{ line, fields: { front, back }, tagSeparator: TAG_SEPARATOR }];
+    const fields: Row['fields'] = {};
+    for (const [field, at] of Object.entries(columns) as [Field, number][])
+      fields[field] = cells[at];
+    return [{ line, fields, tagSeparator: TAG_SEPARATOR }];
   });
+}
+
+/** The lines that hold a card: blank and comment lines dropped, numbered from 1. */
+const lines = (text: string) =>
+  text
+    .split('\n')
+    .map((content, index) => ({ line: index + 1, content }))
+    .filter(({ content }) => content.trim() !== '' && !isComment(content));
+
+function earliestPasteSeparator(content: string): Separator | undefined {
+  const found = PASTE_SEPARATORS.map((separator) => ({
+    separator,
+    index: content.indexOf(separator),
+  }))
+    .filter(({ index }) => index !== -1)
+    .sort((a, b) => a.index - b.index)[0];
+  if (found) return found;
+  const index = content.indexOf(PASTE_FALLBACK);
+  return index === -1 ? undefined : { separator: PASTE_FALLBACK, index };
+}
+
+function splitRow(
+  line: number,
+  content: string,
+  found: Separator | undefined,
+  skipped: SkippedRow[],
+): Row[] {
+  if (!found) {
+    skipped.push({ line, reason: 'no separator' });
+    return [];
+  }
+  const front = content.slice(0, found.index);
+  const back = content.slice(found.index + found.separator.length);
+  return [{ line, fields: { front, back }, tagSeparator: TAG_SEPARATOR }];
 }
 
 function toCard({ line, fields, tagSeparator }: Row, skipped: SkippedRow[]): ParsedCard[] {

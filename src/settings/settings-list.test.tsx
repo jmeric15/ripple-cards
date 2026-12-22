@@ -126,6 +126,7 @@ describe('screen titles', () => {
             installed
             state={{ status: 'idle' }}
             onPick={() => {}}
+            onPaste={() => {}}
             onArchive={() => {}}
             onRetry={() => {}}
             onDone={() => {}}

@@ -19,7 +19,13 @@ type Props = Parameters<typeof ImportView>[0];
 const view = (overrides: Partial<Props> = {}): ComponentChildren =>
   ImportView({
     ...{ installed: true, state: { status: 'idle' } },
-    ...{ onPick: () => {}, onArchive: () => {}, onRetry: () => {}, onDone: () => {} },
+    ...{
+      onPick: () => {},
+      onPaste: () => {},
+      onArchive: () => {},
+      onRetry: () => {},
+      onDone: () => {},
+    },
     ...overrides,
   });
 const cardHolding = (tree: ComponentChildren, match: (t: string) => boolean) =>

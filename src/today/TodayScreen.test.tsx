@@ -69,9 +69,9 @@ const click = (state: TodayState, label: RegExp, overrides: Partial<Props>) => {
   button.props.onClick?.();
 };
 
-const NO_CARDS = 'Import a card file to start';
+const NO_CARDS = 'Add some words to start';
 const NOTHING_DUE = 'Nothing due today';
-const ARCHIVED = 'All your cards are archived. Import a file to add more.';
+const ARCHIVED = 'All your cards are archived. Paste a list or import a file to add more.';
 const DONE = 'Day complete!';
 const pip = (pose: string) => `aria-label="Pip the brain, ${pose}"`;
 

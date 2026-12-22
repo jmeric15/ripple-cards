@@ -25,8 +25,14 @@ const result = (missing: string[]): ImportResult => ({
 type Props = Parameters<typeof ImportView>[0];
 const view = (missing: string[], overrides: Partial<Props> = {}): ComponentChildren =>
   ImportView({
-    ...{ installed: true, state: { status: 'done', result: result(missing) } },
-    ...{ onPick: () => {}, onArchive: () => {}, onRetry: () => {}, onDone: () => {} },
+    ...{ installed: true, state: { status: 'done', source: 'file', result: result(missing) } },
+    ...{
+      onPick: () => {},
+      onPaste: () => {},
+      onArchive: () => {},
+      onRetry: () => {},
+      onDone: () => {},
+    },
     ...overrides,
   });
 const details = (tree: ComponentChildren) => elements(tree).filter((el) => el.type === 'details');

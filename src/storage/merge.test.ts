@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ParsedCard } from '../cards/parseCards';
 import type { StoredCard } from './db';
-import { mergeImport, type ImportPlan } from './merge';
+import { mergeAdd, mergeImport, type ImportPlan } from './merge';
 
 // Sources: project-plan "Decisions › Merge on re-import"; plan.md Step 2 (rules and test list).
 const NOW = 1_800_000_000_000;
@@ -163,4 +163,19 @@ describe('mergeImport', () => {
     expect(result.put.map((c) => c.key).sort()).toEqual(['id:7', 'id:8']);
     expect(result.put.map((c) => c.createdAt).sort()).toEqual([OLD, NOW]);
   });
+});
+
+// M5 PR 1 review: a pasted header with an Example column keeps the example
+describe('mergeAdd examples', () => {
+  const row = { front: 'perro', back: 'dog', example: 'el perro ladra', tags: [], line: 2 };
+  it('stores the example a pasted row brings on a new card', () => {
+    const { put } = mergeAdd([], [row], 5, () => 'app-1');
+    expect(put[0]).toMatchObject({ key: 'id:app-1', example: 'el perro ladra' });
+  });
+});
+
+// M5 PR 1 review round 2: a pasted Tags column reaches new cards
+it('stores the tags a pasted row brings on a new card', () => {
+  const row = { front: 'perro', back: 'dog', tags: ['animal'], line: 2 };
+  expect(mergeAdd([], [row], 5, () => 'app-1').put[0].tags).toEqual(['animal']);
 });

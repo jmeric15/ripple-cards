@@ -83,7 +83,7 @@ describe('TodayView streak line', () => {
   // plan.md:59–60 "Today shows no streak line in that state because it shows the import message"
   it('shows no streak line when there are no active cards', () => {
     const page = html(ready([], undefined, 2));
-    expect(shown(page)).toContain('Import a card file to start');
+    expect(shown(page)).toContain('Add some words to start');
     expect(page).not.toContain('today-streak');
   });
 });

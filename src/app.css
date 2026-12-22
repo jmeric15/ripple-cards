@@ -266,6 +266,27 @@ main {
   margin: 0;
 }
 
+/* The paste box: its label above it, and type at 16 px or more so iOS doesn't zoom on focus. */
+.paste-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+
+.paste-text {
+  min-height: 8rem;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+  font-size: var(--text-lg);
+  resize: vertical;
+}
+
 /* The fronts no longer in the file, folded behind one row the size of a tap target. */
 .import-missing summary {
   display: flex;

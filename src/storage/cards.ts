@@ -1,6 +1,6 @@
 import type { ParsedCard } from '../cards/parseCards';
-import { commitWrites, writeTransaction, type RippleDb } from './db';
-import { mergeImport, type ImportPlan } from './merge';
+import { commitWrites, writeTransaction, type RippleDb, type StoredCard } from './db';
+import { mergeAdd, mergeImport, type ImportPlan } from './merge';
 
 export type ImportSummary = Omit<ImportPlan, 'put' | 'delete'>;
 
@@ -10,14 +10,23 @@ export type ImportSummary = Omit<ImportPlan, 'put' | 'delete'>;
  * commit early, and a review saved between a separate read and write would be overwritten.
  * Throws (with nothing written) if any card can't be stored.
  */
-export async function importCards(
+export const importCards = (db: RippleDb, parsed: ParsedCard[], now: number) =>
+  writePlan(db, (existing) => mergeImport(existing, parsed, now));
+
+/**
+ * Adds pasted rows (see `mergeAdd`): new words become cards made in the app, and nothing is
+ * re-keyed or reported missing. All or nothing, in one transaction, as `importCards`.
+ */
+export const addCards = (db: RippleDb, parsed: ParsedCard[], now: number) =>
+  writePlan(db, (existing) => mergeAdd(existing, parsed, now));
+
+async function writePlan(
   db: RippleDb,
-  parsed: ParsedCard[],
-  now: number,
+  merge: (existing: StoredCard[]) => ImportPlan,
 ): Promise<ImportSummary> {
   const tx = writeTransaction(db, ['cards']);
   const store = tx.objectStore('cards');
-  const plan = mergeImport(await store.getAll(), parsed, now);
+  const plan = merge(await store.getAll());
   await commitWrites(tx, [
     ...plan.delete.map((key) => () => store.delete(key)),
     ...plan.put.map((card) => () => store.put(card)),
