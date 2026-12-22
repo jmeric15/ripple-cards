@@ -281,13 +281,10 @@ main {
 }
 
 /* The date on one line; on a narrow phone the streak pill wraps under it instead. */
-.today-band__date {
-  white-space: nowrap;
-}
-
 .today-band__date,
 .today-band__title {
   margin: 0;
+  white-space: nowrap;
 }
 
 .today-band__title {
