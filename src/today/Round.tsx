@@ -58,10 +58,6 @@ export async function submitAnswer(
   return { session: next.session, rise: saved.rise };
 }
 
-/** The round's rises with `rise` added, if there is one (the same list when there isn't). */
-export const addRise = (rises: Rise[], rise: Rise | undefined): Rise[] =>
-  rise ? [...rises, rise] : rises;
-
 /** Wraps `fn` so a call made while one is still running is ignored: a double tap answers once. */
 export function oneAtATime<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
   let running = false;
