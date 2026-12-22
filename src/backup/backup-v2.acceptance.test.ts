@@ -33,13 +33,14 @@ const refusal = (text: string) => {
 };
 
 describe('the backup format version (plan round 1 item 3)', () => {
-  it('BACKUP_VERSION is 2', () => {
-    expect(BACKUP_VERSION).toBe(2);
+  // M6 PR 6.3a: written backups are v3 (backup-v3.acceptance); v2 files still read (below).
+  it('BACKUP_VERSION is 3', () => {
+    expect(BACKUP_VERSION).toBe(3);
   });
 
-  // "an older app shows its newer version message": by the same rule, this app refuses version 3
-  it('version 3 is refused as newer', () => {
-    expect(parseBackup(JSON.stringify({ ...v2(), version: 3 }))).toEqual({
+  // "an older app shows its newer version message": by the same rule, this app refuses version 4
+  it('version 4 is refused as newer', () => {
+    expect(parseBackup(JSON.stringify({ ...v2(), version: 4 }))).toEqual({
       ok: false,
       message: NEWER,
     });
@@ -69,8 +70,9 @@ describe('a written backup says version 2 (plan round 1 item 3)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('readBackup writes version 2', async () => {
-    expect(await readBackup(NOW)).toMatchObject({ format: 'ripple-backup', version: 2 });
+  // M6 PR 6.3a: now version 3
+  it('readBackup writes version 3', async () => {
+    expect(await readBackup(NOW)).toMatchObject({ format: 'ripple-backup', version: 3 });
   });
 });
 
