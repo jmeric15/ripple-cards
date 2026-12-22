@@ -15,7 +15,7 @@ export interface ImportPlan {
 }
 
 const COMPARED_FIELDS = ['front', 'back', 'example', 'notes', 'id'] as const;
-const frontKey = (card: { front: string }) => cardKey({ front: card.front });
+export const frontKey = (card: { front: string }) => cardKey({ front: card.front });
 
 const emptyPlan = (): ImportPlan => ({
   put: [],
@@ -187,5 +187,5 @@ function sameContent(stored: StoredCard, row: Omit<StoredCard, 'createdAt'>): bo
 }
 
 // IndexedDB keeps `undefined` properties; dropping them keeps stored cards tidy and comparable.
-const withoutUndefined = <T extends object>(card: T): T =>
+export const withoutUndefined = <T extends object>(card: T): T =>
   Object.fromEntries(Object.entries(card).filter(([, value]) => value !== undefined)) as T;
