@@ -1,7 +1,7 @@
 import { describeError } from '../import/importActions';
 import { localDayKey } from '../schedule/day';
 import { assertNewPerDay, buildDailyQueue } from '../schedule/queue';
-import { bestFrom, stepsOf, typingKeys } from '../schedule/stage';
+import { bestFrom, bestLevel, stepsOf, typingKeys, type LevelRise } from '../schedule/stage';
 import { nextSchedule, type Outcome } from '../schedule/scheduler';
 import { readSettings } from '../settings/settings';
 import { getDb } from '../storage/connection';
@@ -19,7 +19,14 @@ export type TodayState =
   | { status: 'ready'; day: DayRecord | undefined; cards: StoredCard[]; streak: number }
   | { status: 'error'; message: string };
 
-export type AnswerResult = { ok: true; day: DayRecord } | { ok: false; message: string };
+/** A word's best level raised by a saved answer, for Round done's "levelled up" list. */
+export interface Rise extends LevelRise {
+  /** The word as stored (after any Edit word). */
+  word: string;
+}
+
+export type AnswerResult =
+  { ok: true; day: DayRecord; rise?: Rise } | { ok: false; message: string };
 
 /**
  * Today's record, every stored card and the streak. The first open of a day with an active card
@@ -73,8 +80,8 @@ export async function loadToday(
 
 /**
  * Saves a card's first answer of the day (schedule, best level, log entry, `answered`), all or nothing; a later
- * answer, or a card re-keyed since (its key no longer stored), writes nothing. Never throws:
- * failures become `{ ok: false }`.
+ * answer, or a card re-keyed since (its key no longer stored), writes nothing. Returns the rise
+ * in best level when this save raised it. Never throws: failures become `{ ok: false }`.
  */
 export async function recordAnswer(
   dayKey: string,
@@ -96,16 +103,21 @@ export async function recordAnswer(
     if (!card || key in day.answered) return { ok: true, day };
     const next = { ...day, answered: { ...day.answered, [key]: outcome } };
     const schedule = nextSchedule(card.schedule, outcome, now);
+    const best = bestFrom(card, outcome, schedule);
     await commitWrites(tx, [
-      () =>
-        tx.objectStore('cards').put({ ...card, schedule, best: bestFrom(card, outcome, schedule) }),
+      () => tx.objectStore('cards').put({ ...card, schedule, best }),
       () =>
         tx
           .objectStore('reviewLog')
           .add({ cardKey: key, day: dayKey, at: now, outcome, due: schedule.due }),
       () => tx.objectStore('days').put(next),
     ]);
-    return { ok: true, day: next };
+    const from = bestLevel(card);
+    return {
+      ok: true,
+      day: next,
+      ...(best > from && { rise: { word: card.front, from, to: best } }),
+    };
   } catch (error) {
     return { ok: false, message: describeError('save the answer', error) };
   }

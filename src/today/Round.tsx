@@ -37,7 +37,7 @@ import {
   type Session,
   type Stage,
 } from './session';
-import { recordAnswer } from './todayActions';
+import { recordAnswer, type Rise } from './todayActions';
 
 /**
  * Answers the current card (or the one `key` names), saving it when it counts (not a re-ask). If the save fails, the
@@ -50,14 +50,17 @@ export async function submitAnswer(
   now: number,
   save = recordAnswer,
   key = session.pending[0]?.card.key,
-): Promise<{ session: Session; error?: string }> {
+): Promise<{ session: Session; error?: string; rise?: Rise }> {
   const next = answer(session, outcome, key);
-  if (key && next.record) {
-    const saved = await save(dayKey, key, outcome, now);
-    if (!saved.ok) return { session, error: saved.message };
-  }
-  return { session: next.session };
+  if (!key || !next.record) return { session: next.session };
+  const saved = await save(dayKey, key, outcome, now);
+  if (!saved.ok) return { session, error: saved.message };
+  return { session: next.session, rise: saved.rise };
 }
+
+/** The round's rises with `rise` added, if there is one (the same list when there isn't). */
+export const addRise = (rises: Rise[], rise: Rise | undefined): Rise[] =>
+  rise ? [...rises, rise] : rises;
 
 /** Wraps `fn` so a call made while one is still running is ignored: a double tap answers once. */
 export function oneAtATime<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
