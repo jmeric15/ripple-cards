@@ -71,35 +71,69 @@ export function mergeImport(existing: StoredCard[], parsed: ParsedCard[], now: n
  * if archived;
  * other rows become cards made in the app, with an id from `newId`. Nothing is re-keyed or missing.
  */
-export function mergeAdd(
+export const mergeAdd = (
   existing: StoredCard[],
   parsed: ParsedCard[],
   now: number,
   newId = newAppId,
+): ImportPlan =>
+  mergeAdditions(existing, parsed, now, newId, (stored, row) => {
+    // A pasted line rarely has an example or notes: keep the stored ones unless it brings its own.
+    const { back } = row;
+    const example = row.example ?? stored.example;
+    const notes = row.notes ?? stored.notes;
+    const same = stored.back === back && stored.example === example && stored.notes === notes;
+    return !stored.archived && same
+      ? undefined
+      : { ...stored, back, example, notes, archived: false };
+  });
+
+/**
+ * Merges a starter deck as additions: a row whose front the user already has only adds the deck's
+ * tags to that card, never changing its wording or bringing it back if archived; other rows
+ * become cards made in the app, as in `mergeAdd`. Nothing is re-keyed or missing.
+ */
+export const mergeDeck = (
+  existing: StoredCard[],
+  parsed: ParsedCard[],
+  now: number,
+  newId = newAppId,
+): ImportPlan =>
+  mergeAdditions(existing, parsed, now, newId, (stored, row) => {
+    const tags = [...stored.tags, ...row.tags.filter((tag) => !stored.tags.includes(tag))];
+    return tags.length === stored.tags.length ? undefined : { ...stored, tags };
+  });
+
+/**
+ * Rows matched by normalised front (the active card first) go through `update`, which returns the
+ * changed card or undefined when nothing changes; other rows become cards made in the app.
+ */
+function mergeAdditions(
+  existing: StoredCard[],
+  parsed: ParsedCard[],
+  now: number,
+  newId: () => string,
+  update: (stored: StoredCard, row: ParsedCard) => StoredCard | undefined,
 ): ImportPlan {
   const byFront = groupByFront(existing);
   const plan = emptyPlan();
   for (const row of parsed) {
-    const { front, back } = row;
     const candidates = byFront.get(frontKey(row)) ?? [];
     const stored = candidates.find((card) => !card.archived) ?? candidates[0];
     if (!stored) {
       const id = newId();
-      const { example, notes } = row;
-      const card = { key: cardKey({ id, front }), front, back, example, notes, tags: row.tags, id };
+      const { front, back, example, notes, tags } = row;
+      const card = { key: cardKey({ id, front }), front, back, example, notes, tags, id };
       plan.put.push(withoutUndefined({ ...card, archived: false, createdAt: now + plan.added }));
       plan.added++;
       continue;
     }
-    // A pasted line rarely has an example or notes: keep the stored ones unless it brings its own.
-    const example = row.example ?? stored.example;
-    const notes = row.notes ?? stored.notes;
-    const same = stored.back === back && stored.example === example && stored.notes === notes;
-    if (!stored.archived && same) {
+    const changed = update(stored, row);
+    if (!changed) {
       plan.unchanged++;
       continue;
     }
-    plan.put.push(withoutUndefined({ ...stored, back, example, notes, archived: false }));
+    plan.put.push(withoutUndefined(changed));
     plan.updated++;
   }
   return plan;
