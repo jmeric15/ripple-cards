@@ -1,0 +1,126 @@
+import { useState } from 'preact/hooks';
+import type { CardFields } from '../storage/cards';
+import type { StoredCard } from '../storage/db';
+import { saveWord } from './cardActions';
+
+type FieldName = keyof CardFields;
+type FormFields = Required<CardFields>;
+
+interface CardFormViewProps {
+  heading: string;
+  fields: FormFields;
+  onField: (name: FieldName, value: string) => void;
+  onSave: () => void;
+  onCancel: () => void;
+  busy: boolean;
+  error?: string;
+}
+
+/** Word and Meaning are the word being learnt: iOS mustn't capitalise or correct them. */
+const AS_TYPED = { autocapitalize: 'off', autocorrect: 'off', spellcheck: false } as const;
+
+/** The card form for given fields; `CardFormScreen` holds them and saves. No hooks. */
+export function CardFormView({
+  heading,
+  fields,
+  onField,
+  onSave,
+  onCancel,
+  busy,
+  error,
+}: CardFormViewProps) {
+  const input = (name: FieldName) => ({
+    class: 'field-input',
+    value: fields[name],
+    disabled: busy,
+    onInput: (event: { currentTarget: { value: string } }) =>
+      onField(name, event.currentTarget.value),
+  });
+  return (
+    <section class="card-form" aria-labelledby="card-form-title">
+      <h2 id="card-form-title" class="screen-title" data-focus="screen" tabIndex={-1}>
+        {heading}
+      </h2>
+      {/* noValidate: the app's own messages, not Safari's "Fill out this field". */}
+      <form
+        class="card"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault(); // no page load: the form is the app's, not a GET
+          onSave();
+        }}
+      >
+        <label class="form-field">
+          Word
+          <input type="text" aria-required="true" {...AS_TYPED} {...input('front')} />
+        </label>
+        <label class="form-field">
+          Meaning
+          <input type="text" aria-required="true" {...AS_TYPED} {...input('back')} />
+        </label>
+        <label class="form-field">
+          Example
+          <input type="text" {...input('example')} />
+        </label>
+        <label class="form-field">
+          Notes
+          <textarea rows={3} {...input('notes')} />
+        </label>
+        {error && (
+          <p class="inline-alert" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" class="btn btn--block" disabled={busy}>
+          Save
+        </button>
+        <button type="button" class="btn btn--ghost btn--block" disabled={busy} onClick={onCancel}>
+          Cancel
+        </button>
+      </form>
+    </section>
+  );
+}
+
+const BLANK: FormFields = { front: '', back: '', example: '', notes: '' };
+
+/**
+ * Adds a word, or edits `card`. Always sends all four fields, so a field left blank is removed.
+ * A field change clears the last error.
+ */
+export function CardFormScreen({
+  card,
+  onSaved,
+  onCancel,
+}: {
+  card?: StoredCard;
+  onSaved: (card: StoredCard, from?: string) => void;
+  onCancel: () => void;
+}) {
+  const [fields, setFields] = useState<FormFields>(() =>
+    card ? { ...BLANK, ...card, example: card.example ?? '', notes: card.notes ?? '' } : BLANK,
+  );
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const save = async () => {
+    setBusy(true);
+    const result = await saveWord(fields, Date.now(), card?.key);
+    setBusy(false);
+    if (result.ok) onSaved(result.card, result.from);
+    else setError(result.message);
+  };
+  return (
+    <CardFormView
+      heading={card ? 'Edit word' : 'Add a word'}
+      fields={fields}
+      onField={(name, value) => {
+        setFields((current) => ({ ...current, [name]: value }));
+        setError(undefined);
+      }}
+      onSave={() => void save()}
+      onCancel={onCancel}
+      busy={busy}
+      error={error}
+    />
+  );
+}

@@ -23,7 +23,8 @@ const closeShared = async () => {
   await closed;
 };
 const ready = (state: Awaited<ReturnType<typeof loadToday>>) => {
-  if (state.status !== 'ready' || !state.day) throw new Error(`not ready: ${JSON.stringify(state)}`);
+  if (state.status !== 'ready' || !state.day)
+    throw new Error(`not ready: ${JSON.stringify(state)}`);
   return state.day;
 };
 
@@ -40,7 +41,10 @@ describe('saveWord saves', () => {
   // plan.md:20 `{ ok: true; card: StoredCard; from?: string }`; plan.md:56 "an add never has `from`"
   it('adds an app-made, active card with no from', async () => {
     const result = await saveWord({ front: ' perro ', back: 'dog', example: '', notes: '' }, NOW);
-    expect(result).toMatchObject({ ok: true, card: { front: 'perro', back: 'dog', archived: false } });
+    expect(result).toMatchObject({
+      ok: true,
+      card: { front: 'perro', back: 'dog', archived: false },
+    });
     expect(result).not.toHaveProperty('from');
     if (!result.ok) throw new Error(result.message);
     expect(result.card.id).toBeTruthy();
