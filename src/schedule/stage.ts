@@ -1,4 +1,4 @@
-import type { Schedule } from './scheduler';
+import { nextSchedule, type Outcome, type Schedule } from './scheduler';
 import type { StoredCard } from '../storage/db';
 
 const DAY_MS = 86_400_000;
@@ -37,6 +37,28 @@ export function levelOf({ schedule }: Pick<StoredCard, 'schedule'>): Level {
   if (isTypedReview(schedule)) return 4;
   return intervalAtLeast(schedule, BUILD_DAYS) ? 3 : 2;
 }
+
+/**
+ * The best level the card has reached: what its answers stored, or for a card not answered since
+ * best levels were kept, its level now.
+ */
+export const bestLevel = (card: Pick<StoredCard, 'schedule' | 'best'>): Level =>
+  card.best ?? levelOf(card);
+
+/**
+ * The card's best level after this answer at `now`. Only a right answer (anything but wrong) can
+ * raise it; a wrong one keeps it, so a missed word earns nothing and best never goes down.
+ */
+export function bestAfter(card: StoredCard, outcome: Outcome, now: number): Level {
+  const kept = bestLevel(card);
+  if (outcome === 'wrong') return kept;
+  const reached = levelOf({ schedule: nextSchedule(card.schedule, outcome, now) });
+  return reached > kept ? reached : kept;
+}
+
+/** Journey steps: one for each level above Meet that every card, archived too, has reached. */
+export const stepsOf = (cards: StoredCard[]): number =>
+  cards.reduce((steps, card) => steps + bestLevel(card) - 1, 0);
 
 /** The card's stage, read from its level so Today's Master and Stats' Mature always agree. */
 export function cardStage(card: StoredCard): Stage {

@@ -6,6 +6,7 @@ import {
   type StoreNames,
 } from 'idb';
 import type { Outcome, Schedule } from '../schedule/scheduler';
+import type { Level } from '../schedule/stage';
 
 /** A card as kept on the phone. Its `key` is `cardKey` of the card (see src/cards/cardKey.ts). */
 export interface StoredCard {
@@ -21,6 +22,9 @@ export interface StoredCard {
   createdAt: number;
   /** Absent until the card's first review. */
   schedule?: Schedule;
+  /** The highest level (1–5) a right answer has reached; 1 after a missed first answer. Absent
+   * until the card's first answer since milestone 6: read through bestLevel. */
+  best?: Level;
 }
 
 /** One local day's practice: its queue, fixed when first built, and each card's first result. */
@@ -38,6 +42,9 @@ export interface DayRecord {
   /** Keep going: one key list per extra round of new words, in the order they were added. Never
    * part of the queue, so they can't untick the day. */
   extraRounds?: string[][];
+  /** Journey steps (stepsOf) when the day was first opened, so the day's own steps are the
+   * difference. Absent on days built before milestone 6, and on idle days filled in later. */
+  stepsAtStart?: number;
 }
 
 /** One answer that fed the scheduler. A re-ask at the end of a session isn't logged. */
