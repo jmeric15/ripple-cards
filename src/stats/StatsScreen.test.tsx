@@ -158,7 +158,7 @@ describe('Today wiring', () => {
       />,
     );
   const statsButton = new RegExp(
-    String.raw`<button\b[^>]*class="[^"]*\bbtn--secondary\b[^"]*"[^>]*>\s*${OPTIONAL_ICON}\s*Stats\s*</button>`,
+    String.raw`<button\b[^>]*class="[^"]*\bbtn--tile\b[^"]*"[^>]*>\s*${OPTIONAL_ICON}\s*Stats\s*</button>`,
     'g',
   );
 

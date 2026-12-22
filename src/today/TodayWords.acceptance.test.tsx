@@ -1,7 +1,7 @@
-import type { VNode } from 'preact';
+import type { ComponentChildren, VNode } from 'preact';
 import { describe, expect, it, vi } from 'vitest';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { buttons, byClass, classes, text, type ButtonNode } from './testVnodes';
+import { buttons, byClass, classes, text } from './testVnodes';
 import type { TodayState } from './todayActions';
 import { screenFor, TodayView } from './TodayScreen';
 
@@ -26,11 +26,17 @@ const props = (state: TodayState, over: Partial<Props> = {}): Props => ({
 });
 const navButtons = (state: TodayState, over: Partial<Props> = {}) =>
   buttons(byClass(TodayView(props(state, over)), 'today-nav'));
-const iconOf = (button: ButtonNode) =>
-  [button.props.children]
-    .flat(Infinity as 1)
-    .find((c): c is VNode<{ name: string }> => typeof c === 'object' && c !== null && 'props' in c)
-    ?.props.name;
+// 6.6b: the icon sits inside the tile's colour square, so look one level down too.
+const iconOf = (node: ComponentChildren): string | undefined => {
+  const kids = [node].flat(Infinity as 1) as ComponentChildren[];
+  for (const c of kids) {
+    if (typeof c !== 'object' || c === null || !('props' in c)) continue;
+    const v = c as VNode<{ name?: string; children?: ComponentChildren }>;
+    const found = v.props.name ?? iconOf(v.props.children);
+    if (found) return found;
+  }
+  return undefined;
+};
 const ACTIVE = [card('perro', false), card('gato', true)];
 const ARCHIVED = [card('perro', true), card('gato', true)];
 
@@ -45,7 +51,7 @@ describe('the Word list tile (plan step 5)', () => {
     expect(text(first).trim()).toBe('Add a word');
     expect(text(second).trim()).toBe('Word list');
     expect(classes(second as never)).toContain('btn--tile');
-    expect(iconOf(second)).toBe('cards');
+    expect(iconOf(second.props.children)).toBe('cards');
   });
 
   it('is not shown with no cards', () => {
