@@ -1,6 +1,6 @@
 import { nextSchedule, type Outcome } from '../schedule/scheduler';
 import { backlogged } from '../schedule/queue';
-import { bestFrom, isTypedReview, stepsOf, type Graded } from '../schedule/stage';
+import { bestFrom, isTypedReview, stepsOf, type LevelFields } from '../schedule/stage';
 
 const DAY_MS = 86_400_000;
 // Any fixed instant: plain day arithmetic from it keeps the result the same in every time zone.
@@ -20,14 +20,14 @@ const ROUND_TO = 5;
  */
 function simulate(newPerDay: number, days: number, wrongEvery: number) {
   let answers = 0;
-  const answer = (card: Graded, now: number): Graded => {
+  const answer = (card: LevelFields, now: number): LevelFields => {
     answers += 1;
     let outcome: Outcome = card.schedule && isTypedReview(card.schedule) ? 'right' : 'recognised';
     if (wrongEvery > 0 && answers % wrongEvery === 0) outcome = 'wrong';
     const schedule = nextSchedule(card.schedule, outcome, now);
     return { schedule, best: bestFrom(card, outcome, schedule) };
   };
-  let cards: Graded[] = [];
+  let cards: LevelFields[] = [];
   const perDay: { reviews: number; steps: number }[] = [];
   for (let day = 0; day < days; day++) {
     const now = START + day * DAY_MS;

@@ -39,23 +39,23 @@ export function levelOf({ schedule }: Pick<StoredCard, 'schedule'>): Level {
 }
 
 /** What best levels and steps read from a card (the forecast's simulated cards have only these). */
-export type Graded = Pick<StoredCard, 'schedule' | 'best'>;
+export type LevelFields = Pick<StoredCard, 'schedule' | 'best'>;
 
 /**
  * The best level the card has reached: what its answers stored, or for a card not answered since
  * best levels were kept, its level now.
  */
-export const bestLevel = (card: Graded): Level => card.best ?? levelOf(card);
+export const bestLevel = (card: LevelFields): Level => card.best ?? levelOf(card);
 
 /**
  * The card's best level after this answer at `now`. Only a right answer (anything but wrong) can
  * raise it; a wrong one keeps it, so a missed word earns nothing and best never goes down.
  */
-export const bestAfter = (card: Graded, outcome: Outcome, now: number): Level =>
+export const bestAfter = (card: LevelFields, outcome: Outcome, now: number): Level =>
   bestFrom(card, outcome, nextSchedule(card.schedule, outcome, now));
 
 /** bestAfter for an answer whose next schedule is already worked out, so the two can't differ. */
-export function bestFrom(card: Graded, outcome: Outcome, next: Schedule): Level {
+export function bestFrom(card: LevelFields, outcome: Outcome, next: Schedule): Level {
   const kept = bestLevel(card);
   if (outcome === 'wrong') return kept;
   const reached = levelOf({ schedule: next });
@@ -63,7 +63,7 @@ export function bestFrom(card: Graded, outcome: Outcome, next: Schedule): Level 
 }
 
 /** Journey steps: one for each level above Meet that every card, archived too, has reached. */
-export const stepsOf = (cards: Graded[]): number =>
+export const stepsOf = (cards: LevelFields[]): number =>
   cards.reduce((steps, card) => steps + bestLevel(card) - 1, 0);
 
 /** The card's stage, read from its level so Today's Master and Stats' Mature always agree. */

@@ -23,7 +23,7 @@ const NAMED: readonly [string, number][] = [
 
 /** The ten named stops, in order. */
 export const STOPS: readonly Stop[] = Object.freeze(
-  NAMED.map(([name, steps], index) => ({ name, number: index + 1, steps })),
+  NAMED.map(([name, steps], index) => Object.freeze({ name, number: index + 1, steps })),
 );
 
 /** Steps between stops past the last named one: Ocean 2, Ocean 3, … without end. */
