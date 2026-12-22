@@ -20,7 +20,7 @@ const stored = (
   back: string,
   extra: Partial<StoredCard> = {},
 ): StoredCard => ({ key, front, back, tags: [], archived: false, createdAt: OLD, ...extra });
-const EMPTY: ImportPlan = { put: [], delete: [], added: 0, updated: 0, unchanged: 0, missing: [] };
+const EMPTY: ImportPlan = { put: [], rekeyed: [], added: 0, updated: 0, unchanged: 0, missing: [] };
 const plan = (p: Partial<ImportPlan>): ImportPlan => ({ ...EMPTY, ...p });
 
 // An extra stored field stands in for PR 6's schedule (plan Step 2 test list).
@@ -97,13 +97,13 @@ describe('mergeImport', () => {
     },
     {
       // project-plan: covers "an id column added later"; plan Step 2 rule 2 (re-key, old key in
-      // delete, progress kept)
+      // rekeyed, progress kept)
       name: 're-keys a card when an id column is added later',
       existing: [scheduled],
       parsed: [row('hola', 'hello', { id: '7' })],
       expected: plan({
         put: [{ ...scheduled, key: 'id:7', id: '7' }],
-        delete: ['front:hola'],
+        rekeyed: [{ from: 'front:hola', to: 'id:7' }],
         updated: 1,
       }),
     },
@@ -114,7 +114,7 @@ describe('mergeImport', () => {
       parsed: [row('Hola', 'hello')],
       expected: plan({
         put: [{ ...scheduledWithId, key: 'front:hola', front: 'Hola', id: undefined }],
-        delete: ['id:7'],
+        rekeyed: [{ from: 'id:7', to: 'front:hola' }],
         updated: 1,
       }),
     },
@@ -158,7 +158,7 @@ describe('mergeImport', () => {
       [row('hola', 'hello', { id: '7' }), row('hola', 'hello', { id: '8' })],
       NOW,
     );
-    expect(result.delete).toEqual(['front:hola']);
+    expect(result.rekeyed).toEqual([{ from: 'front:hola', to: 'id:7' }]);
     expect([result.added, result.updated, result.unchanged, result.missing]).toEqual([1, 1, 0, []]);
     expect(result.put.map((c) => c.key).sort()).toEqual(['id:7', 'id:8']);
     expect(result.put.map((c) => c.createdAt).sort()).toEqual([OLD, NOW]);

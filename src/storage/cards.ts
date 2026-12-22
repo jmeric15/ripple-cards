@@ -1,8 +1,9 @@
 import type { ParsedCard } from '../cards/parseCards';
 import { commitWrites, writeTransaction, type RippleDb, type StoredCard } from './db';
 import { mergeAdd, mergeDeck, mergeImport, type ImportPlan } from './merge';
+import { moveHistory } from './rekey';
 
-export type ImportSummary = Omit<ImportPlan, 'put' | 'delete'>;
+export type ImportSummary = Omit<ImportPlan, 'put' | 'rekeyed'>;
 
 /**
  * Merges a parsed file into the database, all or nothing. The read, the merge and the writes share
@@ -28,12 +29,19 @@ async function writePlan(
   db: RippleDb,
   merge: (existing: StoredCard[]) => ImportPlan,
 ): Promise<ImportSummary> {
-  const tx = writeTransaction(db, ['cards']);
+  const tx = writeTransaction(db, ['cards', 'days', 'reviewLog']);
   const store = tx.objectStore('cards');
   const plan = merge(await store.getAll());
+  const moves = new Map(plan.rekeyed.map(({ from, to }) => [from, to]));
+  const history = await moveHistory(tx, moves);
   await commitWrites(tx, [
-    ...plan.delete.map((key) => () => store.delete(key)),
+    ...plan.rekeyed.map(
+      ({ from }) =>
+        () =>
+          store.delete(from),
+    ),
     ...plan.put.map((card) => () => store.put(card)),
+    ...history,
   ]);
   const { added, updated, unchanged, missing } = plan;
   return { added, updated, unchanged, missing };

@@ -12,7 +12,7 @@ const row = (front: string, back: string): ParsedCard => ({ front, back, tags: [
 const stored = (key: string, front: string, back: string, extra: Partial<StoredCard> = {}) =>
   ({ key, front, back, tags: [], archived: false, createdAt: OLD, ...extra }) as StoredCard;
 const plan = (p: Partial<ImportPlan>): ImportPlan => ({
-  ...{ put: [], delete: [], added: 0, updated: 0, unchanged: 0, missing: [] },
+  ...{ put: [], rekeyed: [], added: 0, updated: 0, unchanged: 0, missing: [] },
   ...p,
 });
 // plan.md step 2: the test seam, `newId = newAppId`
@@ -70,6 +70,6 @@ describe('mergeDeck', () => {
   it('never deletes and never lists missing cards', () => {
     const gato = stored('front:el gato', 'el gato', 'cat');
     const result = mergeDeck([MINE, gato], [row('hola', 'hello')], NOW, ids());
-    expect(result).toMatchObject({ added: 1, delete: [], missing: [] });
+    expect(result).toMatchObject({ added: 1, rekeyed: [], missing: [] });
   });
 });
