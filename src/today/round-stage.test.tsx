@@ -114,7 +114,7 @@ describe('.round-stage (plan.md:23, :25)', () => {
   // plan.md:25 "the same across a pick, a typed answer, a matching tap and an error"
   it.each<[string, Extra, Extra]>([
     ['a pick', { game: 'choice' }, { game: 'choice', step: { ...FRESH, pick: { index: 1 } } }],
-    ['a typed answer', { game: 'typing' }, { game: 'typing', step: withTyped(FRESH, 'x', A) }],
+    ['a typed answer', { game: 'typing' }, { game: 'typing', step: withTyped(FRESH, 'x', A, 0) }],
     ['a reveal', { game: 'flip' }, { game: 'flip', step: { ...FRESH, revealed: true } }],
     [
       'a matching tap',

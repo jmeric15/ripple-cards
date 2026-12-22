@@ -1264,6 +1264,13 @@ textarea.field-input {
   text-align: left;
 }
 
+/* A long word wraps rather than pushing the next review and level chip off the row. */
+.word-row__front,
+.word-row__back {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .word-row__front {
   font-weight: 700;
 }

@@ -180,16 +180,23 @@ export function roundFocus(
   return { key, selector: target('question') };
 }
 
-/** The step once `text` is typed for `card`; only the first answer to a question counts. */
+/** The step once option `index` is picked at `now`; only the first pick counts. */
+export function withPick(step: Step, index: number, now: number): Step {
+  if (step.pick) return step;
+  return { ...step, pick: { index }, answeredAt: now };
+}
+
+/** The step once `text` is typed for `card` at `now`; only the first answer to a question counts. */
 export function withTyped(
   step: Step,
   text: string,
   card: StoredCard,
+  now: number,
   accentsMustMatch = false,
 ): Step {
   if (step.typed) return step;
   const typed = { text, result: checkTyped(text, card.back, accentsMustMatch) };
-  return { ...step, typed, answeredAt: Date.now() };
+  return { ...step, typed, answeredAt: now };
 }
 
 interface RoundViewProps {
@@ -614,9 +621,10 @@ export function Round(
     () =>
       // A flip grade brings its tone, played inside this guard so a double tap plays one.
       oneAtATime(
-        async (current: Session, outcome: Outcome, cue?: Cue, key?: string, at?: number) => {
+        // `at`: when the answer was given, which the answer panel's level chip also used.
+        async (current: Session, outcome: Outcome, at: number, cue?: Cue, key?: string) => {
           play(cue);
-          const result = await submitAnswer(current, outcome, day.day, at ?? Date.now(), save, key);
+          const result = await submitAnswer(current, outcome, day.day, at, save, key);
           if (!result.error && result.session.pending.length === 0) play('done');
           moveOn(current, result.session);
           setError(result.error);
@@ -651,25 +659,23 @@ export function Round(
       onPick={(index, right) => {
         if (step.pick) return; // only the first pick counts
         play(answerCue(choiceOutcome(right)));
-        setStep({ ...step, pick: { index }, answeredAt: Date.now() });
+        setStep(withPick(step, index, Date.now()));
       }}
       onSubmit={(text) => {
         const head = session.pending[0];
         if (!head || step.typed) return; // only the first answer counts
-        const next = withTyped(step, text, head.card, accentsMustMatch);
+        const next = withTyped(step, text, head.card, Date.now(), accentsMustMatch);
         play(next.typed && answerCue(next.typed.result));
         setStep(next);
       }}
-      onAnswer={(outcome) =>
-        void answerOnce(session, outcome, undefined, undefined, step.answeredAt)
-      }
+      onAnswer={(outcome) => void answerOnce(session, outcome, step.answeredAt ?? Date.now())}
       onEdit={(outcome) => {
         // An answer still saving would move the head on under the form.
         if (answerOnce.busy() || !head) return;
         setError(undefined); // an earlier answer's error isn't about the edit
         setEditing({ card: head.card, outcome, at: step.answeredAt ?? Date.now() });
       }}
-      onGrade={(outcome) => void answerOnce(session, outcome, answerCue(outcome))}
+      onGrade={(outcome) => void answerOnce(session, outcome, Date.now(), answerCue(outcome))}
       onExit={() => onExit(pendingReasks(session))}
       nextStage={
         nextStage !== undefined
@@ -718,7 +724,7 @@ export function Round(
     setPool((backs) => editedPool(backs, edit.card.back, card.back));
     if (key !== card.key) props.onEdited?.(key, card.key);
     setSession(next); // first, so even a dropped answer leaves the session on the new key
-    const result = await answerOnce(next, edit.outcome, undefined, card.key, edit.at);
+    const result = await answerOnce(next, edit.outcome, edit.at, undefined, card.key);
     if (result && !result.error) {
       setEditing(undefined);
       return;
