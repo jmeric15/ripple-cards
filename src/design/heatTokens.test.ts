@@ -3,8 +3,8 @@ import { contrast } from './contrast';
 import { palette } from './tokens';
 
 describe('heat colours', () => {
-  // plan.md:74–78: heat0..heat3 per theme, on the page background (plan.md:64–65; M2 PR 16 put them on cards too: stats-charts.test checks the surface);
-  // "heat3 ≥ 3:1 on background (bars), heat1 ≥ 2:1, heat0 ≥ 1.5:1". heat3 is the forecast bar
+  // plan.md:74–78: heat0..heat3 per theme (M2 PR 16 put them on cards; stats-charts.test checks the surface);
+  // "heat3 ≥ 3:1 (bars), heat1 ≥ 2:1, heat0 ≥ 1.5:1". heat3 is the forecast bar
   // colour, so it meets WCAG 2.2 SC 1.4.11 Non-text Contrast (3:1).
   // M7 T1.2: the heatmap and forecast only ever sit on cards, so the minimums hold on the card
   // surface (light heat0 is 1.41:1 on the grey page, where it never appears).

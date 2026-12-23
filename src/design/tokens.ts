@@ -89,7 +89,7 @@ export const palette = {
     // Gold is 1.6:1 on white; Pip's sparkles sit on the page, so they need a deeper gold.
     sparkle: SPARKLE_LIGHT,
     // Stats heatmap: heat0 marks an empty day; heat1–3 are one teal hue, light to dark, checked
-    // with an ordinal palette validator against the page; also tested on the card surface. heat3 is also the forecast bar colour.
+    // with an ordinal palette validator; tested on the card surface they always sit on (light heat0 is too faint on the grey page). heat3 is also the forecast bar colour.
     heat0: '#cdd2de',
     heat1: '#4fb5a8',
     heat2: '#22887b',
