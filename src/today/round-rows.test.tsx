@@ -108,11 +108,4 @@ describe('node rules win in load order', () => {
     expect(press).toBeGreaterThan(-1);
     expect(cancel).toBeGreaterThan(press);
   });
-
-  it('a now extra keeps its ring: the now rule follows the game colours', () => {
-    const now = css.lastIndexOf('.round-row__node--now {');
-    for (const game of ['choice', 'typing', 'matching', 'flip']) {
-      expect(now).toBeGreaterThan(css.lastIndexOf(`.round-row__node--${game}`));
-    }
-  });
 });

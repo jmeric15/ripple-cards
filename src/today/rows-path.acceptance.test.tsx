@@ -1,7 +1,6 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import { decls, parse } from '../design/testReading';
-import { deck, elements, props, ready, stylesheets } from './fixtures';
+import { deck, elements, props, ready } from './fixtures';
 import { TodayView } from './TodayScreen';
 
 // Acceptance, plan.md Step 2 (rows joined as a path). request.md:35 'Today's rows read as a learning
@@ -35,19 +34,4 @@ describe('Today rows as a path: done rows (plan.md Step 2)', () => {
     const markup = renderToString(<TodayView {...props(ready(CARDS, ['k0', 'k1']))} />);
     expect(markup).not.toContain('round-row--done');
   });
-});
-
-describe('Today rows as a path: the connector (plan.md Step 2)', () => {
-  const rules = parse(stylesheets());
-  const declsOn = (match: (s: string) => boolean, prop: string) =>
-    decls(rules, match)
-      .filter(([p]) => p === prop)
-      .map(([, v]) => v);
-
-  it('positions each row so its connector can hang below it', () => {
-    expect(declsOn((s) => s === '.round-row', 'position')).toContain('relative');
-  });
-
-  // 6.7a: the CSS connector became the svg path; round-path.acceptance pins its stroke colours,
-  // dashes and that it doesn't move.
 });

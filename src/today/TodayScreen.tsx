@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { ComponentChildren, VNode } from 'preact';
+import type { ComponentChildren } from 'preact';
 import { Pip } from '../design/Pip';
-import { ringArc } from '../design/ProgressRing';
 import { Confetti } from '../design/Confetti';
 import { Icon, type IconName } from '../design/Icon';
 import { celebrateHaptic } from '../design/haptics';
@@ -10,7 +9,6 @@ import { TopBar } from '../design/TopBar';
 import { CardFormScreen } from '../cards/CardForm';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
-import { journey, stepCount, type Stop } from '../progress/journey';
 import { JourneyScreen } from '../progress/JourneyScreen';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
@@ -180,7 +178,6 @@ function ReadyDay(props: ReadyDayProps) {
           onStartExtra={onStartExtra}
           onLearnMore={onLearnMore}
           onPractise={onPractise}
-          onJourney={onJourney}
           onImport={onImport}
           onAddDeck={onAddDeck}
           deckBusy={deckBusy}
@@ -299,7 +296,6 @@ interface TodayBodyProps {
   onStartExtra: (index: number) => void;
   onLearnMore: () => void;
   onPractise: () => void;
-  onJourney: () => void;
   onImport: () => void;
   onAddDeck: (deck: StarterDeck) => void;
   deckBusy: boolean | undefined;
@@ -310,7 +306,7 @@ interface TodayBodyProps {
 // Checked in order, so the count only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
   const { day, cards, active, streak, newPerDay, celebrate, onStart } = props;
-  const { onStartExtra, onLearnMore, onPractise, onImport, learnError, onJourney } = props;
+  const { onStartExtra, onLearnMore, onPractise, onImport, learnError } = props;
   if (cards.length === 0) {
     return (
       <>
@@ -351,8 +347,6 @@ function TodayBody(props: TodayBodyProps) {
             </div>
           </div>
         </Band>
-        {/* No rounds: the path is just the last stop reached and the next. */}
-        <JourneyPath steps={stepsOf(cards)} rows={[]} onJourney={onJourney} />
       </>
     );
   }
@@ -403,35 +397,27 @@ function TodayBody(props: TodayBodyProps) {
           </button>
         )}
       </Band>
-      {/* Keyed by index, not place (a reached stop shifts places): names repeat. */}
-      <JourneyPath
-        steps={stepsOf(cards)}
-        onJourney={onJourney}
-        rows={[
-          ...rounds.map(
-            (round, index) => (place: number) =>
-              roundRow({
-                key: `round-${index}`,
-                round,
-                row: todayRow(round, index + 1),
-                onStart: () => onStart(index),
-                now: index === hero?.index,
-                place,
-              }),
-          ),
-          ...extras.map(
-            (round, index) => (place: number) =>
-              roundRow({
-                key: `extra-${index}`,
-                round,
-                row: extraRow(round, index + 1),
-                onStart: () => onStartExtra(index),
-                now: hero === undefined && index === extraNow?.index,
-                place,
-              }),
-          ),
-        ]}
-      />
+      {/* Keyed by index: names repeat. */}
+      <ul class="round-list">
+        {rounds.map((round, index) =>
+          roundRow({
+            key: `round-${index}`,
+            round,
+            row: todayRow(round, index + 1),
+            onStart: () => onStart(index),
+            now: index === hero?.index,
+          }),
+        )}
+        {extras.map((round, index) =>
+          roundRow({
+            key: `extra-${index}`,
+            round,
+            row: extraRow(round, index + 1),
+            onStart: () => onStartExtra(index),
+            now: hero === undefined && index === extraNow?.index,
+          }),
+        )}
+      </ul>
       {(more.length > 0 || weak > 0) && (
         <KeepGoing
           words={more.length}
@@ -494,138 +480,23 @@ function extraRow(round: TodayRound, n: number): RowLook {
   };
 }
 
-/** Where the path meets a node: the node centres at a quarter of the row in from either side. */
-const PATH_X = { left: 25, right: 75 } as const;
-const NOW_SIZE = 88;
-const NOW_STROKE = 8;
-
 /**
- * The winding path: the last stop reached (if any), then `rows` (each drawn at its place, so the
- * zig-zag counts the stops), then the next stop with its steps to go. A <ul> in reading order.
- */
-function JourneyPath(props: {
-  steps: number;
-  rows: ((place: number) => VNode)[];
-  onJourney: () => void;
-}) {
-  const { steps, rows, onJourney } = props;
-  const { reached, next, toNext } = journey(steps);
-  const first = reached ? 1 : 0;
-  return (
-    <>
-      <h2 class="journey-title">Your journey</h2>
-      <ul class="round-list">
-        {reached && stopRow({ stop: reached, place: 0 })}
-        {rows.map((row, index) => row(first + index))}
-        {stopRow({ stop: next, toGo: toNext, place: first + rows.length, onJourney })}
-      </ul>
-    </>
-  );
-}
-
-/**
- * A stop on the path: reached (a gold ✓), or with `toGo` the next one, whose flag is the button
- * that opens the Journey screen. Always first or last on the path, so it draws only the half that
- * joins it on.
- */
-function stopRow(props: { stop: Stop; place: number; toGo?: number; onJourney?: () => void }) {
-  const { stop, toGo, place, onJourney } = props;
-  const next = toGo !== undefined;
-  const meta = toGo === undefined ? 'reached' : `${stepCount(toGo)} to go`;
-  const right = place % 2 === 1;
-  const classes = ['path-stop', next ? 'path-stop--next' : 'path-stop--reached'];
-  if (right) classes.push('round-row--right');
-  return (
-    <li key={`stop-${stop.number}`} class={classes.join(' ')}>
-      <span class="round-row__text">
-        <span class="round-row__name">{stop.name}</span>
-        <span class="visually-hidden"> — </span>
-        <span class="round-row__meta">{`Stop ${stop.number} · ${meta}`}</span>
-      </span>
-      {next ? (
-        <button
-          type="button"
-          class="round-row__node path-stop__node"
-          aria-label="Open your journey"
-          onClick={onJourney}
-        >
-          <FlagMark />
-        </button>
-      ) : (
-        <span class="round-row__node path-stop__node" aria-hidden="true">
-          ✓
-        </span>
-      )}
-      <PathLink right={right} first={place === 0} last={next} />
-    </li>
-  );
-}
-
-/** The next stop's flag: the mockup's own stroke drawing (Icon.tsx holds only Phosphor paths). */
-function FlagMark() {
-  return (
-    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path
-        d="M6 21V4m0 0h11l-2 4 2 4H6"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.4"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-  );
-}
-
-/** A row's stretch of the line: in from the row above to the node, and out to the row below. */
-function PathLink({ right, first, last }: { right: boolean; first: boolean; last: boolean }) {
-  const x = right ? PATH_X.right : PATH_X.left;
-  return (
-    <svg
-      class="round-row__link"
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      {!first && (
-        <path
-          class="round-row__in"
-          d={`M50 0 C50 25 ${x} 25 ${x} 50`}
-          vector-effect="non-scaling-stroke"
-        />
-      )}
-      {!last && (
-        <path
-          class="round-row__out"
-          d={`M${x} 50 C${x} 75 50 75 50 100`}
-          vector-effect="non-scaling-stroke"
-        />
-      )}
-    </svg>
-  );
-}
-
-/**
- * A round on the path: the row's text, then its node (the button that opens the round; a ✓ once
- * done), over its stretch of the winding line. Never last: the next stop follows. A plain function,
- * not a component, so the list holds its keyed <li> directly.
+ * A round's row: its text, then its node (the button that opens the round; a ✓ once done). A
+ * plain function, not a component, so the list holds its keyed <li> directly.
  */
 function roundRow(props: {
   key: string;
   round: TodayRound;
   row: RowLook;
   onStart: () => void;
-  /** The round to do now: coral, ringed with its progress. */
+  /** The round to do now: its disc coral. */
   now: boolean;
-  place: number;
 }) {
-  const { key, round, row, onStart, now, place } = props;
-  const right = place % 2 === 1;
+  const { key, round, row, onStart, now } = props;
   // Part-done: some cards answered, so the round picks up where it was left.
   const action = !round.complete && round.done > 0 ? 'Continue' : 'Start';
-  const classes = ['round-row', round.complete && 'round-row--done', right && 'round-row--right'];
   return (
-    <li key={key} class={classes.filter(Boolean).join(' ')}>
+    <li key={key} class={round.complete ? 'round-row round-row--done' : 'round-row'}>
       {/* Two lines on screen; the hidden dash keeps "Round 1 — 14 cards, …" as one phrase for
           VoiceOver, before the node's "Start round 1". */}
       <span class="round-row__text">
@@ -644,13 +515,11 @@ function roundRow(props: {
           aria-label={`${action} ${row.which}`}
           onClick={onStart}
         >
-          {now && <NowArc value={round.done / round.total} />}
           <span class="round-row__disc" aria-hidden="true">
             {row.mark}
           </span>
         </button>
       )}
-      <PathLink right={right} first={place === 0} last={false} />
     </li>
   );
 }
@@ -659,38 +528,6 @@ function roundRow(props: {
 function nodeClass(now: boolean, game: Game | undefined): string {
   const kind = now ? 'round-row__node--now' : 'round-row__node--open';
   return ['round-row__node', kind, game && `round-row__node--${game}`].filter(Boolean).join(' ');
-}
-
-/** The now node's ring: how much of the round is answered. */
-function NowArc({ value }: { value: number }) {
-  const { radius, circumference, offset, centre } = ringArc(value, NOW_SIZE, NOW_STROKE);
-  return (
-    <svg
-      class="round-row__arc"
-      width={NOW_SIZE}
-      height={NOW_SIZE}
-      viewBox={`0 0 ${NOW_SIZE} ${NOW_SIZE}`}
-      aria-hidden="true"
-    >
-      <circle
-        class="round-row__arc-track"
-        cx={centre}
-        cy={centre}
-        r={radius}
-        stroke-width={NOW_STROKE}
-      />
-      <circle
-        class="round-row__arc-fill"
-        cx={centre}
-        cy={centre}
-        r={radius}
-        stroke-width={NOW_STROKE}
-        stroke-dasharray={circumference}
-        stroke-dashoffset={offset}
-        transform={`rotate(-90 ${centre} ${centre})`}
-      />
-    </svg>
-  );
 }
 
 const PRACTISE_NOTE = 'the words you find hardest; nothing is saved.';

@@ -1094,9 +1094,8 @@ textarea.field-input {
   font-size: var(--text-lg);
 }
 
-/* Today's rounds as a winding path: each row is two equal columns, its node centred in one (25% or
-   75% across, where TodayScreen's PATH_X draws the line) and its text in the other. Isolated, so
-   the nodes and the path stay under the update bar. */
+/* Today's rounds: one row each, its text then its node. Isolated, so the nodes stay under the
+   update bar. */
 .round-list {
   isolation: isolate;
   list-style: none;
@@ -1105,74 +1104,29 @@ textarea.field-input {
   width: 100%;
   display: flex;
   flex-direction: column;
-  /* Each row draws its stretch of the line edge to edge, so the rows touch. */
-  gap: 0;
+  gap: var(--space-2);
 }
 
-.round-row,
-.path-stop {
-  position: relative;
-  display: grid;
-  /* minmax(0, …): a long word or large text can't widen one column and move the node off the line. */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.round-row {
+  display: flex;
   align-items: center;
-  min-height: 104px;
-  padding: 0;
-  gap: 0;
+  gap: var(--space-3);
+  min-height: 72px;
 }
 
+/* min-width 0: a long word or large text wraps rather than pushing the node off the row. */
 .round-row__text {
-  grid-row: 1;
-  grid-column: 2;
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  padding-inline: var(--space-2);
   overflow-wrap: anywhere;
   text-align: start;
 }
 
-.round-row--right .round-row__text {
-  grid-column: 1;
-  text-align: end;
-}
-
-/* The line, under the nodes and never in the way of a tap. Dashed in the border colour (3:1 on the
-   page) where the day hasn't reached yet; solid green where it has. */
-.round-row__link {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.round-row__in,
-.round-row__out {
-  fill: none;
-  stroke: var(--color-border);
-  stroke-width: 6px;
-  stroke-linecap: round;
-  stroke-dasharray: 2 14;
-}
-
-/* A reached stop counts as walked, but only up to the round after it: never on into the next stop. */
-.round-row--done .round-row__out,
-.round-row--done + .round-row .round-row__in,
-.path-stop--reached .round-row__out,
-.path-stop--reached + .round-row .round-row__in,
-.round-row--done + .path-stop .round-row__in {
-  stroke: var(--color-success);
-  stroke-dasharray: none;
-}
-
 /* A node: a button (reset here) for a round still to play, a span once done. */
 .round-row__node {
-  grid-row: 1;
-  grid-column: 1;
-  justify-self: center;
-  align-self: center;
+  flex: none;
   position: relative;
   z-index: 1;
   display: grid;
@@ -1191,34 +1145,11 @@ textarea.field-input {
   cursor: pointer;
 }
 
-.round-row--right .round-row__node {
-  grid-column: 2;
-}
-
 .round-row__node--done {
   border-color: transparent;
   background: var(--color-success);
   color: var(--color-on-success);
   cursor: default;
-}
-
-.round-row__arc {
-  position: absolute;
-  inset: 0;
-}
-
-.round-row__arc-track,
-.round-row__arc-fill {
-  fill: none;
-}
-
-.round-row__arc-track {
-  stroke: var(--color-track);
-}
-
-.round-row__arc-fill {
-  stroke: var(--color-primary);
-  stroke-linecap: round;
 }
 
 .round-row__disc {
@@ -1264,40 +1195,9 @@ textarea.field-input {
   background: var(--color-game-flip);
 }
 
-/* Stops: the last one reached a gold disc with a ✓; the next a dashed gold square with a flag, the
-   button to the Journey screen. The sparkle edge gives the gold 3:1 on the page. */
-.path-stop--reached .path-stop__node {
-  width: 56px;
-  height: 56px;
-  border: 3px solid var(--color-sparkle);
-  border-radius: 50%;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  box-shadow: 0 4px 0 var(--color-sparkle);
-  cursor: default;
-}
-
-.path-stop--next .path-stop__node {
-  width: 64px;
-  height: 64px;
-  border: 3px dashed var(--color-sparkle);
-  border-radius: 20px;
-  background: var(--color-gold-soft);
-  color: var(--color-text);
-}
-
-.path-stop__node .icon {
-  width: 28px;
-  height: 28px;
-}
-
-/* The round to do now: its progress ring round a disc that presses like a key. After the game
-   colours, so a now extra keeps the ring and colours only its disc; the surface hides the line. */
+/* The round to do now: no border, so its coral disc fills the node. */
 .round-row__node--now {
-  width: 88px;
-  height: 88px;
   border: 0;
-  background: var(--color-surface);
 }
 
 .round-row__disc .icon {
