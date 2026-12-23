@@ -279,7 +279,8 @@ mode (Settings → Display & Brightness).
       first time" and the time, then the tiles (right in a row coral, new words met teal, words
       levelled up purple, each edged in its colour) pop in as Pip bounces, in light and dark; three
       tiles fit side by side at 320 pt.
-- [ ] VoiceOver lands on "Round 2 done" and reads each tile as one phrase ("6 right in a row").
+- [ ] VoiceOver lands on "Round 2 done", reads the score as one phrase ("9 / 11 right first time")
+      and each tile as one phrase ("6 right in a row").
 - [ ] After a round with right answers, the "N words levelled up" tile and the gold "+M steps" box
       with its word chips look right in light and dark, and the chips wrap on a narrow phone.
 - [ ] A round that passes a stop opens on "You reached Drop" (or the stop passed): Pip cheers in the

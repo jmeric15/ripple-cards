@@ -81,14 +81,23 @@ const items = (s: Session) =>
 interface Options {
   practice?: boolean;
   answered?: string[];
+  intro?: boolean;
 }
 /** Mounts Round over `live` as TodayScreen will (game 'choice', plan step 2). */
-const mount = (live: StoredCard[], { practice = true, answered = [] }: Options) => {
+const mount = (live: StoredCard[], { practice = true, answered = [], intro }: Options) => {
   const day: DayRecord = {
     ...{ day: DAY, reviews: live.map((c) => c.key), newCards: [] },
     answered: Object.fromEntries(answered.map((k) => [k, 'right' as const])),
   };
-  const props = { day, live, pool: POOL, game: 'choice' as Game, onExit: () => {}, practice };
+  const props = {
+    day,
+    live,
+    pool: POOL,
+    game: 'choice' as Game,
+    onExit: () => {},
+    practice,
+    intro,
+  };
   hooks.slots = [];
   return () => {
     hooks.i = 0;
@@ -163,6 +172,15 @@ const pastNextCard = (render: () => ComponentChildren) => {
   const clock = vi.spyOn(Date, 'now').mockReturnValue(later);
   start.props.onClick?.();
   clock.mockRestore();
+  return render();
+};
+/** Taps "Got it" on each intro card (after its slide-in guard) until a question shows. */
+const pastIntro = (render: () => ComponentChildren) => {
+  for (let got = button(render(), 'Got it'); got; got = button(render(), 'Got it')) {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1000);
+    got.props.onClick?.();
+    clock.mockRestore();
+  }
   return render();
 };
 const play = async (render: () => ComponentChildren, answers: boolean[]) => {
@@ -359,6 +377,11 @@ describe('a practice round (plan step 1, D4)', () => {
     expect(onStage(end)).toBe('done');
     expect(summary(end)).toContain(accuracy);
     expect(summary(end)).toContain('answers right first time');
+    // M7 T2.3a: the saved outcomes reach the result, in answer order; re-asks aren't saved, so k0's
+    // misses leave wrong, right, wrong, right (k0, k1 per pass): runs of 1.
+    expect(summary(end)).toContain(
+      answers.every(Boolean) ? '4 right in a row' : '1 right in a row',
+    );
   });
 });
 
@@ -371,6 +394,16 @@ describe('normal rounds unchanged (plan step 1)', () => {
     expect(onStage(end)).toBe('done');
     expect(recordAnswer).toHaveBeenCalledTimes(2);
     expect(summary(end)).toMatch(/2 \/ 2\s*right first time/);
+  });
+
+  // M7 T2.3a: a new-words round's result counts the words its intro met.
+  it('a new-words round ends with "2 new words met" and its run', async () => {
+    const render = mount(TWO, { practice: false, intro: true });
+    pastIntro(render);
+    const end = await play(render, [true, true]);
+    expect(onStage(end)).toBe('done');
+    expect(summary(end)).toContain('2 right in a row');
+    expect(summary(end)).toContain('2 new words met');
   });
 
   it('a review round still skips words answered today', () => {

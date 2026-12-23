@@ -824,10 +824,9 @@ textarea.field-input {
   }
 }
 
-/* Round done: how it went, one row each, rising in one after another. Rows, not columns, so
-   "2 min 5 s" never wraps on a narrow phone. */
 /* The round's result: the score, then up to three wins. Tiles sit on the card with a 2px edge
- * in their role colour and a large number in it: white small text on these colours is under 4.5:1. */
+ * in their role colour and a large number in it, labels in the text colour: white small text on
+ * these colours is under 4.5:1. */
 .round-result {
   display: flex;
   flex-direction: column;
@@ -851,6 +850,8 @@ textarea.field-input {
 }
 
 .round-result__score {
+  display: block;
+  margin-bottom: var(--space-1);
   color: var(--color-primary);
   font-size: var(--text-3xl);
   font-weight: 900;

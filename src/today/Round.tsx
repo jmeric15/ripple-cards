@@ -376,6 +376,7 @@ export function RoundDone({
     [newWords, newWords === 1 ? 'new word met' : 'new words met', 'met'],
     [rises.length, rises.length === 1 ? 'word levelled up' : 'words levelled up', 'levels'],
   ];
+  const won = wins.filter(([value]) => value > 0);
   return (
     <section class="round">
       {stop ? <StopReached stop={stop} /> : <Pip pose="cheering" size={96} animate />}
@@ -388,20 +389,23 @@ export function RoundDone({
       </h2>
       {cards > 0 && (
         <div class="round-result">
-          <p class="round-result__score motion-pop">
-            {cards - missed} / {cards}
+          {/* One paragraph, so VoiceOver reads "5 / 6 right first time" as one phrase. */}
+          <p>
+            <span class="round-result__score motion-pop">
+              {cards - missed} / {cards}
+            </span>{' '}
+            {unit ? `${cards === 1 ? unit[0] : unit[1]} right first time` : 'right first time'}
           </p>
-          <p>{unit ? `${cards === 1 ? unit[0] : unit[1]} right first time` : 'right first time'}</p>
           <p class="muted">in {formatElapsed(elapsed)}</p>
-          <ul class="round-wins">
-            {wins
-              .filter(([value]) => value > 0)
-              .map(([value, words, role]) => (
+          {won.length > 0 && (
+            <ul class="round-wins">
+              {won.map(([value, words, role]) => (
                 <li key={role} class={`round-wins__tile round-wins__tile--${role} motion-pop`}>
                   <b>{value}</b> {words}
                 </li>
               ))}
-          </ul>
+            </ul>
+          )}
         </div>
       )}
       {rises.length > 0 && (

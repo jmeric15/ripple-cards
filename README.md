@@ -165,16 +165,16 @@ it comes back to the foreground.
 A streak pill in the band counts the days in a row with the checklist finished. Today
 counts once it's finished. A day you didn't open counts only if nothing was due or new that day.
 
-Every round ends with its result (the round summary): "ROUND 2 DONE" (a round of the day's name; extras and practice say
-"Round done"), the score in large coral type, **9 / 11** right first time (practice counts
-answers), and how long it took. Up to three tiles follow, each only when it happened: **6 right in
-a row** (the round's longest run of right first answers, coral), **2 new words met** (teal) and
-**4 words levelled up** (purple); the numbers pop in once (not with Reduce Motion). Under them, a
-gold box says the steps those words added (**+6 steps**), with a chip per word ("el puente ·
-Recall"). When the
-round's answers pass a stop, Round done opens on that moment instead: Pip cheering in a gold circle
-on a teal band, "Stop 4 · 200 steps", **You reached Brook** and the next stop. Each stop is
-celebrated once, by the round that passes it. Practice levels nothing up, so it shows neither.
+Every round ends with its result (the round summary): "ROUND 2 DONE" (a round of the day's name;
+extras and practice say "Round done"), the score in large coral type, **9 / 11** right first time
+(practice counts answers), and how long it took. Up to three tiles follow, each only when it
+happened: **6 right in a row** (the round's longest run of right first answers, coral), **2 new
+words met** (teal) and **4 words levelled up** (purple); the numbers pop in once (not with Reduce
+Motion). Under them, a gold box says the steps those words added (**+6 steps**), with a chip per
+word ("el puente · Recall"). When the round's answers pass a stop, Round done opens on that moment
+instead: Pip cheering in a gold circle on a teal band, "Stop 4 · 200 steps", **You reached Brook**
+and the next stop. Each stop is celebrated once, by the round that passes it. Practice levels
+nothing up, so it shows neither.
 
 Finishing the round that completes the day shows "Day complete!": confetti bursts out from the
 day's card and the streak number pops as it ticks up, plus a short buzz where the browser can

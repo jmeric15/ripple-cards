@@ -53,6 +53,11 @@ describe('RoundDone result (plan.md:42-46; M7 T2.3a)', () => {
   });
 
   // plan.md:50 "a round opened with nothing pending (cards 0) shows no tiles"
+  // Every answer wrong and nothing met or levelled up: no wins, so no empty list either.
+  it('shows no wins list when nothing was won', () => {
+    expect(elements(render(3, 3), 'round-wins')).toEqual([]);
+  });
+
   it('shows no result for 0 cards', () => {
     expect(elements(render(0, 0), 'round-result')).toEqual([]);
   });
