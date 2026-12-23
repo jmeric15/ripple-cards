@@ -254,8 +254,8 @@ main {
   border-radius: 50%;
 }
 
-/* Today's band: teal edge with white text (6.1:1), holding the date, the streak, the day's card
-   and its button. Nothing clips it, so the confetti can spill past its edges. */
+/* Today's band: teal edge with white text (6.1:1), holding the date, the streak and, on Day complete
+   or a nothing-due day, its card. Nothing clips it, so the confetti can spill past its edges. */
 .today-band {
   display: flex;
   flex-direction: column;
@@ -1088,6 +1088,7 @@ textarea.field-input {
 .today-job {
   display: flex;
   flex-direction: column;
+  align-self: stretch;
   gap: var(--space-3);
   text-align: start;
 }

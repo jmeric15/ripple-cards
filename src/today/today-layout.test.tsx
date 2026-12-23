@@ -58,6 +58,15 @@ describe('secondary tiles (plan.md Step 3)', () => {
 
 describe('tile grid CSS (plan.md Step 3)', () => {
   const rules = parse(stylesheets());
+  // M7 T1.5b-1a review: .today centres its children, so a card that doesn't stretch shrinks to its
+  // text (170 px on a complete day at 390 pt) instead of matching the band and Your words.
+  it.each(['.today-band', '.today-job', '.deck-progress'])(
+    '%s stretches to the full width',
+    (sel) => {
+      expect(new Map(decls(rules, (s) => s === sel)).get('align-self')).toBe('stretch');
+    },
+  );
+
   // 6.6b: three to a row (flex-wrap), the short last row centred; home-tiles.acceptance pins it.
   it('.today-nav wraps its tiles', () => {
     const d = new Map(decls(rules, (s) => s === '.today-nav'));

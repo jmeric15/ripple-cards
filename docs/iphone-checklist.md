@@ -37,8 +37,8 @@ mode (Settings → Display & Brightness).
 
 ## Today
 
-- [ ] Today looks right in light and dark: the band's card, streak, and round rows with their game colours and
-      icons.
+- [ ] Today looks right in light and dark: the band, the streak, and the Today's job card with its
+      round rows, their game colours and icons; the card is as wide as the band.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
 - [ ] Today's teal band (date, "Today", the streak pill) looks right in light and dark; on a day
       still open it holds only those, and on Day complete its white card says so (milestone 7).
