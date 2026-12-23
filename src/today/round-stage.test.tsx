@@ -6,7 +6,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { stylesheets } from './fixtures';
 import type { MatchStep } from './matching';
 import * as RoundModule from './Round';
-import { introReady, Round, RoundView, roundFocus, withTyped, type Step } from './Round';
+import { exitReady, introReady, Round, RoundView, roundFocus, withTyped, type Step } from './Round';
 import type { Session } from './session';
 
 // Acceptance, plan.md Step 2 (stage and question transition), plan.md:21-25.
@@ -230,5 +230,22 @@ describe('introReady', () => {
     [5_000, true],
   ])('%i ms after the card appeared → %s', (elapsed, ready) => {
     expect(introReady(1_000, 1_000 + elapsed)).toBe(ready);
+  });
+});
+
+// Code review r1 #1 (6.9): a right answer on the last card can move on just as Next is tapped, and
+// Round done's Back sits where Next was.
+describe('exitReady', () => {
+  const card = { key: 'k', front: 'f', back: 'b', tags: [], archived: false, createdAt: 1 };
+  const LEFT: Session = { pending: [{ card, reask: false }], missed: 0 };
+  const DONE: Session = { pending: [], missed: 0 };
+
+  it.each([
+    [LEFT, 0, true],
+    [DONE, 0, false],
+    [DONE, 239, false],
+    [DONE, 240, true],
+  ])('session %#, %i ms after Round done showed: %s', (session, elapsed, ready) => {
+    expect(exitReady(session, 1_000, 1_000 + elapsed)).toBe(ready);
   });
 });

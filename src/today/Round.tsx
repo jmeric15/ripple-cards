@@ -7,6 +7,7 @@ import { LevelChip } from '../progress/LevelChip';
 import { stepCount, stopAt, stopReached, type Stop } from '../progress/journey';
 import type { Outcome } from '../schedule/scheduler';
 import { levelRise, type LevelRise } from '../schedule/stage';
+import { DEFAULT_SETTINGS } from '../settings/settings';
 import { appAudio, playCue, type Cue } from '../sound/sound';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { CardFormScreen } from '../cards/CardForm';
@@ -105,6 +106,13 @@ const ENTER_MS = parseInt(motion.base, 10);
  * in the same place, so a double tap would otherwise skip the word sliding in underneath it.
  */
 export const introReady = (shownAt: number, now: number) => now - shownAt >= ENTER_MS;
+
+/**
+ * Whether a tap may leave the round: always mid-round, but on Round done only once it has been
+ * up a moment, since its Back sits where Next was and a right answer can move on just as Next is tapped.
+ */
+export const exitReady = (session: Session, doneAt: number, now: number) =>
+  session.pending.length > 0 || introReady(doneAt, now);
 
 /**
  * Whether a flip card has finished turning, so it can be graded. A second tap on Show answer lands
@@ -620,7 +628,13 @@ export function Round(
     steps?: number;
   },
 ) {
-  const { day, onExit, accentsMustMatch = false, sound = false, autoAdvance = false } = props;
+  const {
+    day,
+    onExit,
+    accentsMustMatch = false,
+    sound = false,
+    autoAdvance = DEFAULT_SETTINGS.autoAdvance,
+  } = props;
   // The backs for choice options; an edited back replaces the old one.
   const [pool, setPool] = useState(props.pool);
   const [editing, setEditing] = useState<Editing>();
@@ -668,7 +682,9 @@ export function Round(
   );
   /** The session after an answer; a head in another stage brings its Next card from now. */
   const moveOn = (before: Session, next: Session) => {
-    if (next.pending[0] && next.pending[0].stage !== before.pending[0]?.stage) {
+    // Round done counts as a new stage too: its Back waits out a tap meant for Next.
+    const head = next.pending[0];
+    if (!head || head.stage !== before.pending[0]?.stage) {
       setStageShownAt(Date.now());
     }
     setSession(next);
@@ -792,7 +808,7 @@ export function Round(
       }}
       onHold={() => step.answeredAt !== undefined && !step.held && setStep({ ...step, held: true })}
       onGrade={(outcome) => void answerOnce(session, outcome, Date.now(), answerCue(outcome))}
-      onExit={() => onExit(pendingReasks(session))}
+      onExit={() => exitReady(session, stageShownAt, Date.now()) && onExit(pendingReasks(session))}
       nextStage={
         nextStage !== undefined
           ? {
