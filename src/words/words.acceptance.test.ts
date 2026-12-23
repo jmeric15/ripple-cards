@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { listFocus, nextReview, searchWords, withArchived, withSaved } from './words';
+import { listDay, listFocus, nextReview, searchWords, withArchived, withSaved } from './words';
 
 // Acceptance, plan step 2 ("### 2. Word list logic"). request.md "This PR": "Search, then each word
 // with its next review date." Labels, folding and focus targets are the plan's (step 2).
@@ -95,7 +95,19 @@ describe('nextReview (plan step 2)', () => {
     ['due tomorrow', scheduled('a', Date.UTC(2026, 11, 23, 9)), 'Tomorrow'],
   ])('with no day record: %s → %j', (_, word, label) => {
     pinZone('Europe/London');
-    expect(nextReview(word, undefined, NOW)).toBe(label);
+    expect(nextReview(word, listDay(undefined, [word], NOW), NOW)).toBe(label);
+  });
+
+  // M8 6.5 code review: with no record, the next open takes at most 50 overdue cards (most overdue
+  // first), so the 51st most overdue waits too
+  it('with no day record, an overdue card past the catch-up share reads "Catching up"', () => {
+    pinZone('Europe/London');
+    const cards = Array.from({ length: 51 }, (_, i) =>
+      scheduled(`k${String(i).padStart(2, '0')}`, Date.UTC(2026, 10, 1 + i)),
+    );
+    const day = listDay(undefined, cards, NOW);
+    expect(nextReview(cards[0], day, NOW)).toBe('Today');
+    expect(nextReview(cards[50], day, NOW)).toBe('Catching up');
   });
 
   // plan step 2 "counted in calendar days ... so a 23- or 25-hour daylight-saving day can't shift
@@ -108,14 +120,15 @@ describe('nextReview (plan step 2)', () => {
   ])('across the spring change, %s → %j', (_, due, label) => {
     pinZone('Europe/London');
     const now = Date.UTC(2027, 2, 27, 12); // Sat 27 Mar 2027, 12:00 GMT
-    expect(nextReview(scheduled('a', due), undefined, now)).toBe(label);
+    expect(nextReview(scheduled('a', due), listDay(undefined, [], now), now)).toBe(label);
   });
 
   // The date is the local one: 03:00 UTC on 3 Jan is 22:00 on 2 Jan in New York (EST, UTC-5).
   it('shows the local calendar date', () => {
     pinZone('America/New_York');
     const now = Date.UTC(2026, 11, 22, 15);
-    expect(nextReview(scheduled('a', Date.UTC(2027, 0, 3, 3)), undefined, now)).toBe('2 Jan 2027');
+    const card = scheduled('a', Date.UTC(2027, 0, 3, 3));
+    expect(nextReview(card, listDay(undefined, [], now), now)).toBe('2 Jan 2027');
   });
 });
 

@@ -8,6 +8,7 @@ import { levelOf } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { rekeyDay } from '../storage/rekey';
 import {
+  listDay,
   listFocus,
   nextReview,
   searchWords,
@@ -37,6 +38,7 @@ interface WordListViewProps {
 export function WordListView(props: WordListViewProps) {
   const { cards, day, now, query, onQuery, toast, error, onEdit, onUndo, onUnarchive } = props;
   const { active, archived } = searchWords(cards, query);
+  const today = listDay(day, cards, now);
   return (
     <section class="word-list">
       <h2 class="screen-title" data-focus="screen" tabIndex={-1}>
@@ -78,7 +80,7 @@ export function WordListView(props: WordListViewProps) {
               >
                 <span class="word-row__front">{card.front}</span>
                 <span class="word-row__back">{card.back}</span>
-                <span class="word-row__next">{nextReview(card, day, now)}</span>
+                <span class="word-row__next">{nextReview(card, today, now)}</span>
                 <span class="visually-hidden">Level </span>
                 <LevelChip level={levelOf(card)} />
               </button>

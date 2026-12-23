@@ -1,4 +1,5 @@
 import { addDays, localDayKey, localKeyStart, nextLocalMidnight } from '../schedule/day';
+import { buildDailyQueue } from '../schedule/queue';
 import { dayKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { normaliseTyped } from '../today/typing';
 
@@ -21,18 +22,22 @@ export function searchWords(cards: StoredCard[], query: string) {
 }
 
 /**
- * When `card` is next asked: "Today" (in today's queue or a Keep going round, not yet answered),
- * "New", else "Tomorrow", "In N days" or a date. A card due today but not in today's queue (fixed
- * at the day's first open) only joins tomorrow's; one overdue before the day began, and not in
- * it, waits for a later day's catch-up share: "Catching up". With no record yet (every card was
- * archived), Today's next open stores one with every due card, so a card due by tonight says
- * Today.
+ * The day the word list reads: today's stored record, or with none yet (every card was archived)
+ * the queue Today's next open will store, so its catch-up cap applies too.
  */
-export function nextReview(card: StoredCard, day: DayRecord | undefined, now: number): string {
-  if (day && dayKeys(day).includes(card.key) && !(card.key in day.answered)) return 'Today';
+export const listDay = (day: DayRecord | undefined, cards: StoredCard[], now: number): DayRecord =>
+  day ?? { day: localDayKey(now), ...buildDailyQueue(cards, now, 0), answered: {} };
+
+/**
+ * When `card` is next asked: "Today" (in `day`'s queue or a Keep going round, not yet answered),
+ * "New", else "Catching up" (overdue before the day began and not in it: it waits for a later
+ * day's catch-up share), "Tomorrow", "In N days" or a date. A card due today but not in the day
+ * (fixed at its first open) only joins tomorrow's.
+ */
+export function nextReview(card: StoredCard, day: DayRecord, now: number): string {
+  if (dayKeys(day).includes(card.key) && !(card.key in day.answered)) return 'Today';
   if (!card.schedule) return 'New';
-  if (!day && card.schedule.due < nextLocalMidnight(now)) return 'Today';
-  if (day && card.schedule.due < localKeyStart(day.day)) return 'Catching up';
+  if (card.schedule.due < localKeyStart(day.day)) return 'Catching up';
   const at = Math.max(card.schedule.due, nextLocalMidnight(now));
   const today = localDayKey(now);
   const key = localDayKey(at);

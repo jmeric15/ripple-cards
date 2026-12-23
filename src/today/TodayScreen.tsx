@@ -451,7 +451,7 @@ function TodayBody(props: TodayBodyProps) {
         )}
         {shortcuts(false)}
       </section>
-      {(more.length > 0 || weak > 0 || (complete && catchUp > 0)) && (
+      {(more.length > 0 || weak > 0 || (complete && catchUp > 0 && keepGoingOpen(day, cards))) && (
         <KeepGoing
           words={more.length}
           weak={weak}

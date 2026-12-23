@@ -108,6 +108,13 @@ describe("Keep going while catching up (plan Step 2; request.md:75 Keep going 's
     expect(note).toContain("New words wait until you've caught up.");
   });
 
+  // Code review: an extra round still open shows on Today; Keep going stays hidden until it's
+  // finished, as before, rather than saying new words wait beside it
+  it('stays hidden while an extra round is open', () => {
+    const open = { ...DONE, extraRounds: [['n0']] };
+    expect(elements(html(open, [...QUEUE, ...NEW, ...overdue(1)]), 'keep-going')).toEqual([]);
+  });
+
   it('it offers no Learn button', () => {
     expect(decode(shown(keepGoing()[0] ?? ''))).not.toMatch(/Learn \d+ new/);
   });
