@@ -214,6 +214,9 @@ mode (Settings → Display & Brightness).
       end of the round. VoiceOver reads "Undo last answer", and after the tap lands on the question.
       Stats is unchanged after Undo and the same answer given again. No Undo on a matching board or
       in Keep going's practice.
+- [ ] Milestone 8: on Round done, **Undo last answer** sits under Back to today. A quick double tap
+      on the last Next doesn't undo; a tap after brings that card back, and answering it again shows
+      Round done with the new counts.
 
 ## Flip cards
 
