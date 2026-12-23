@@ -61,3 +61,12 @@ export function buildDailyQueue(cards: StoredCard[], now: number, newPerDay: num
     typing: typingKeys(reviewKeys, cards),
   };
 }
+
+/**
+ * How many cards tomorrow's queue would hold as the cards stand now: its reviews (overdue ones
+ * included) plus its new cards. Throws the same RangeErrors as buildDailyQueue.
+ */
+export function tomorrowCount(cards: StoredCard[], now: number, newPerDay: number): number {
+  const queue = buildDailyQueue(cards, nextLocalMidnight(now), newPerDay);
+  return queue.reviews.length + queue.newCards.length;
+}

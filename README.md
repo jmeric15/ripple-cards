@@ -164,7 +164,9 @@ vibrate (Chrome on Android; iPhone Safari can't). With Reduce Motion on there is
 buzz.
 Under "Day complete!", a line counts the new words answered today, Keep going's included: "3 new
 words met today": met means introduced and answered; Stats calls a word learnt once its gap
-reaches 21 days.
+reaches 21 days. A **Tomorrow** card under the day's job (and under Keep going) says how many cards
+tomorrow's queue would hold as things stand, reviews due by then plus its new words: "About 12
+cards", or "Nothing due tomorrow".
 
 **Keep going**: once the day is complete, a card under the rows offers more new words beyond the
 day's cap: **Learn N new words** (up to 10, or as many as are left) opens a round of

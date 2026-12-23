@@ -11,7 +11,10 @@ import { TodayView } from './TodayScreen';
 const { readFileSync } = (await import('node:fs' as string)) as {
   readFileSync: (path: URL, encoding: 'utf8') => string;
 };
-const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8').replace(/\s+/g, ' ');
+const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8').replace(
+  /\s+/g,
+  ' ',
+);
 
 // new-words-today.acceptance's complete day: k0–k2 reviews, k3–k4 new, k5–k6 an extra round.
 const day = (answered: string[]): DayRecord => ({

@@ -278,6 +278,8 @@ mode (Settings → Display & Brightness).
 - [ ] Next day, words learnt with Keep going come back as reviews when due.
 - [ ] Day complete shows "N new words met today" under the title, and counts each Keep going
       word once it's answered.
+- [ ] Day complete shows a Tomorrow card, as wide as the job card, saying "About N cards"; the
+      next morning's Today holds about that many (more if you add words in between).
 - [ ] Practise: each weak word is asked as multiple choice, then typed (the keyboard opens for
       the typed pass); "Practice — nothing is saved" shows above the count, and Round done says
       answers. Back on Today the streak and the deck counts haven't moved.

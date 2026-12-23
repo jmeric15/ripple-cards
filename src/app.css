@@ -1073,6 +1073,7 @@ textarea.field-input {
 }
 
 .keep-going__title,
+.today-tomorrow__title,
 .deck-progress__title {
   margin: 0;
   font-size: var(--text-lg);
@@ -1080,6 +1081,19 @@ textarea.field-input {
 }
 
 .keep-going p {
+  margin: 0;
+}
+
+/* Day complete's Tomorrow card: a title over one line, as wide as the band. */
+.today-tomorrow {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-1);
+  text-align: left;
+}
+
+.today-tomorrow p {
   margin: 0;
 }
 

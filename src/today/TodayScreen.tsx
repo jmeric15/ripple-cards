@@ -22,7 +22,7 @@ import {
   savedAgo,
 } from '../backup/lastBackup';
 import { nextLocalMidnight, todayDate } from '../schedule/day';
-import { NEW_PER_DAY_DEFAULT } from '../schedule/queue';
+import { NEW_PER_DAY_DEFAULT, tomorrowCount } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
@@ -427,7 +427,22 @@ function TodayBody(props: TodayBodyProps) {
           onPractise={onPractise}
         />
       )}
+      {complete && <Tomorrow count={tomorrowCount(cards, now, newPerDay)} />}
     </>
+  );
+}
+
+/** Day complete's look ahead: how many cards tomorrow's queue would hold now. */
+function Tomorrow({ count }: { count: number }) {
+  const line =
+    count === 0 ? 'Nothing due tomorrow' : `About ${count} ${count === 1 ? 'card' : 'cards'}`;
+  return (
+    <section class="card today-tomorrow" aria-labelledby="today-tomorrow-title">
+      <h2 id="today-tomorrow-title" class="today-tomorrow__title">
+        Tomorrow
+      </h2>
+      <p>{line}</p>
+    </section>
   );
 }
 
