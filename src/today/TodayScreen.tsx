@@ -13,7 +13,7 @@ import { JourneyScreen } from '../progress/JourneyScreen';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
-import { ImportScreen } from '../import/ImportScreen';
+import { ImportScreen, plural } from '../import/ImportScreen';
 import { BackupScreen } from '../backup/BackupScreen';
 import {
   BACKUP_REMINDER_DAYS,
@@ -25,13 +25,18 @@ import { localDayKey, nextLocalMidnight, todayDate } from '../schedule/day';
 import {
   bestStreak,
   dayNumber,
+  answeredCount,
   GROWTH_VIEWBOX,
   growthPath,
   keyDate,
   metByWeek,
+  bestWeek,
   rightAnswers,
+  sinceMonday,
   startDay,
+  weekBars,
 } from '../progress/history';
+import { stepsToday } from '../progress/journey';
 import { StatTile } from '../design/StatTile';
 import { NEW_PER_DAY_DEFAULT, tomorrowCount } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
@@ -444,8 +449,83 @@ function TodayBody(props: TodayBodyProps) {
           onPractise={onPractise}
         />
       )}
+      {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} />}
+      {day && <ThisWeek days={days} todayKey={day.day} />}
       {complete && <Tomorrow count={tomorrowCount(cards, now, newPerDay)} />}
     </>
+  );
+}
+
+/** Today's own numbers, once the day has an answer: cards answered, right answers, steps. */
+function TodaySoFar({ day, cards }: { day: DayRecord; cards: StoredCard[] }) {
+  const count = answeredCount(day);
+  return (
+    <section class="card today-so-far" aria-labelledby="today-so-far-title">
+      <div class="card-head">
+        <h2 id="today-so-far-title" class="card-head__title">
+          Today so far
+        </h2>
+        <span class="card-head__count">{plural(count, 'card')}</span>
+      </div>
+      <ul class="stat-tiles">
+        <StatTile value={String(rightAnswers([day]))} label="right answers" />
+        {/* Journey's "+N today": levels gained, since words levelled up isn't stored per day. */}
+        <StatTile value={String(stepsToday(day, cards))} label="steps today" />
+      </ul>
+    </section>
+  );
+}
+
+/** Cards per day for the last 7 days, and the best-week record (calendar weeks) once there is one. */
+function ThisWeek({ days, todayKey }: { days: DayRecord[]; todayKey: string }) {
+  const bars = weekBars(days, todayKey);
+  const largest = Math.max(...bars.map((bar) => bar.count));
+  const total = bars.reduce((sum, bar) => sum + bar.count, 0);
+  const dayName = (key: string) =>
+    key === todayKey ? 'Today' : keyDate(key, { weekday: 'short' });
+  const label = bars.map((bar) => `${dayName(bar.key)} ${bar.count}`).join(', ');
+  return (
+    <section class="card week" aria-labelledby="week-title">
+      <div class="card-head">
+        <h2 id="week-title" class="card-head__title">
+          This week
+        </h2>
+        <span class="card-head__count">{`${plural(total, 'card')} in the last 7 days`}</span>
+      </div>
+      <div class="week__bars" role="img" aria-label={`Cards per day, last 7 days: ${label}`}>
+        {bars.map((bar) => (
+          <div key={bar.key} class="week__bar" aria-hidden="true">
+            <span class="week__track">
+              <span class="week__count">{bar.count}</span>
+              <span
+                class={bar.key === todayKey ? 'week__fill week__fill--today' : 'week__fill'}
+                style={{ '--h': largest === 0 ? 0 : bar.count / largest }}
+              />
+            </span>
+            <span class="week__day">{dayName(bar.key)}</span>
+          </div>
+        ))}
+      </div>
+      <WeekRecord days={days} todayKey={todayKey} />
+    </section>
+  );
+}
+
+/** The best-week line: cards since Monday against the best complete calendar week so far. */
+function WeekRecord({ days, todayKey }: { days: DayRecord[]; todayKey: string }) {
+  const record = bestWeek(days, todayKey);
+  if (record === undefined) return null;
+  const sofar = sinceMonday(days, todayKey);
+  const toGo = record - sofar + 1;
+  const line =
+    sofar > record
+      ? `Best week yet: ${sofar} cards since Monday.`
+      : `${plural(sofar, 'card')} since Monday; ${toGo} more for your best week yet (record: ${record}).`;
+  return (
+    <p class="week__record">
+      <Icon name="trophy" />
+      <span>{line}</span>
+    </p>
   );
 }
 

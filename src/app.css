@@ -1202,7 +1202,8 @@ textarea.field-input {
 }
 
 /* The count wraps under the title at large text rather than squeezing it. */
-.today-job__head {
+.today-job__head,
+.card-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -1210,14 +1211,98 @@ textarea.field-input {
   gap: var(--space-1) var(--space-3);
 }
 
-.today-job__title {
+.today-job__title,
+.card-head__title {
   margin: 0;
   font-size: var(--text-lg);
   font-weight: 800;
 }
 
-.today-job__count {
+.today-job__count,
+.card-head__count {
   color: var(--color-text-muted);
+}
+
+/* Today so far and This week: plain cards under the job, sharing its head. */
+.today-so-far,
+.week {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-3);
+  text-align: left;
+}
+
+/* Seven columns; each track has a fixed height so a fill's percentage height resolves, and the
+ * count sits on top of its fill. Height is static: only the grow-in animates (transform). */
+.week__bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-2);
+}
+
+.week__bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.week__track {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  align-self: stretch;
+  height: 7rem;
+  gap: 2px;
+}
+
+.week__count {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-align: center;
+}
+
+.week__fill {
+  height: calc(var(--h) * (100% - 1.5rem));
+  border-radius: 4px 4px 0 0;
+  background: var(--color-border);
+  transform-origin: bottom;
+  animation: week-grow var(--motion-slow) var(--motion-ease-out) both;
+}
+
+.week__fill--today {
+  background: var(--color-primary);
+}
+
+.week__day {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+@keyframes week-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .week__fill {
+    animation: none;
+  }
+}
+
+.week__record {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-gold-soft);
+  color: var(--color-gold-ink);
+  font-weight: 700;
 }
 
 /* Today's rounds: one row each, its node, its name over its games, then its status. */

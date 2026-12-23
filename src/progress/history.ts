@@ -1,7 +1,10 @@
-import { daysBetween } from '../schedule/day';
+import { addDays, daysBetween, mondayOf } from '../schedule/day';
 import { countsRight } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { completeRuns } from '../today/streak';
+
+/** How many cards the day answered (first answers, Keep going's included). */
+export const answeredCount = (day: DayRecord) => Object.keys(day.answered).length;
 
 /** The day this phone started: the earliest day record's key (`days` sorted by key), if any. */
 export const startDay = (days: DayRecord[]): string | undefined => days[0]?.day;
@@ -72,3 +75,38 @@ export function growthPath(points: number[]): { line: string; area: string } {
 }
 
 const round = (n: number) => Math.round(n * 10) / 10;
+
+/** The last 7 days, oldest first and today last, with the cards answered on each (0 for a day
+ * with no record). */
+export function weekBars(days: DayRecord[], todayKey: string): { key: string; count: number }[] {
+  const counts = new Map(days.map((day) => [day.day, answeredCount(day)]));
+  return Array.from({ length: WEEK_DAYS }, (_, i) => {
+    const key = addDays(todayKey, i - (WEEK_DAYS - 1));
+    return { key, count: counts.get(key) ?? 0 };
+  });
+}
+
+/** Cards answered from this week's Monday to today. */
+export const sinceMonday = (days: DayRecord[], todayKey: string): number =>
+  days
+    .filter((day) => day.day >= mondayOf(todayKey) && day.day <= todayKey)
+    .reduce((sum, day) => sum + answeredCount(day), 0);
+
+/**
+ * The most cards answered in one complete calendar week (Monday to Sunday) before this one: a week
+ * counts once its Monday is on or after the start day and its Sunday is before today. Undefined
+ * before such a week exists, or when every one of them is 0 (no record yet).
+ */
+export function bestWeek(days: DayRecord[], todayKey: string): number | undefined {
+  const start = startDay(days);
+  if (!start) return undefined;
+  const thisMonday = mondayOf(todayKey);
+  const totals = new Map<string, number>();
+  for (const day of days) {
+    const monday = mondayOf(day.day);
+    if (monday < start || monday >= thisMonday) continue;
+    totals.set(monday, (totals.get(monday) ?? 0) + answeredCount(day));
+  }
+  const best = Math.max(0, ...totals.values());
+  return best > 0 ? best : undefined;
+}

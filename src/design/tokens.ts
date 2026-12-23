@@ -77,6 +77,8 @@ export const palette = {
     successSoft: '#e6f6ec',
     // Round done's "levelled up" box; body ink stays 4.5:1 on it.
     goldSoft: '#fff4d6',
+    // This week's best-week line: AA on goldSoft (8.5:1), where sparkle is 3.6:1 on white.
+    goldInk: '#5c4300',
     dangerSoft: '#fdeaea',
     // Gold is 1.6:1 on white; Pip's sparkles sit on the page, so they need a deeper gold.
     sparkle: SPARKLE_LIGHT,
@@ -126,6 +128,7 @@ export const palette = {
     dangerEdge: '#c9555a',
     successSoft: '#173a2a',
     goldSoft: '#3a3014',
+    goldInk: '#ffcf5c',
     dangerSoft: '#3d1d22',
     sparkle: GOLD,
     heat0: '#3d4a78',
