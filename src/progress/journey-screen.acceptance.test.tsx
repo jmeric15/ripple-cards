@@ -139,7 +139,13 @@ describe('word levels (plan Step 1 item 3; r1 C3)', () => {
     const li = rows[i] ?? '';
     expect(elements(li, `level-chip--${css}`).map(shown)).toEqual([name]);
     expect(shown(li)).toContain(gapGame);
-    expect(shown(li)).toMatch(new RegExp(`\\b${count}( words?)?$`));
+    // Code review r1 #1: VoiceOver hears the unit after the bare count.
+    expect(shown(li)).toMatch(new RegExp(`\\b${count} words$`));
+  });
+
+  it('one word at a level reads "1 word"', () => {
+    const [meet] = itemsOf(elements(page([card('solo')]), 'journey-levels')[0] ?? '');
+    expect(shown(meet ?? '')).toMatch(/\b1 word$/);
   });
 });
 
