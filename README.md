@@ -172,7 +172,9 @@ drops off the list. Left open, the app moves to the new day at midnight, or when
 it comes back to the foreground.
 
 A streak pill in the band counts the days in a row with the checklist finished. Today
-counts once it's finished. A day you didn't open counts only if nothing was due or new that day.
+counts once it's finished. A day you didn't open counts only if nothing was due or new that day,
+each day on its own: after three days away with one word falling due on the third, the first two
+count and the third is missed.
 
 Every round ends with its result (the round summary): "ROUND 2 DONE" (a round of the day's name;
 extras and practice say "Round done"), the score in large coral type, **9 / 11** right first time

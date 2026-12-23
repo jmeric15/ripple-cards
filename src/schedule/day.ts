@@ -25,6 +25,17 @@ export function localDayKey(now: number): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** Epoch ms of the local midnight that starts day `key` (YYYY-MM-DD), from calendar fields.
+ * Throws a RangeError unless `key` names a real date. */
+export function localKeyStart(key: string): number {
+  const [y, m, d] = (/^(\d{4})-(\d{2})-(\d{2})$/.exec(key) ?? []).slice(1).map(Number);
+  const start = new Date(y, m - 1, d).getTime();
+  if (Number.isNaN(start) || localDayKey(start) !== key) {
+    throw new RangeError(`Expected a day key YYYY-MM-DD, got ${key}`);
+  }
+  return start;
+}
+
 /** The YYYY-MM-DD key `n` days after `key` (n < 0 goes back): calendar arithmetic on the key
  * alone, in UTC, so neither the time zone nor a DST change can shift it. */
 export function addDays(key: string, n: number): string {

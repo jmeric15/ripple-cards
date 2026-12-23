@@ -221,11 +221,12 @@ describe('loadToday streak: days the app was not opened', () => {
     expect(stored.map((d) => d.day)).toEqual(['2026-03-06', ...GAP, TODAY]);
   });
 
-  // plan.md:72 "gap with a card due on a gap day → breaks" (due 12:00 JST on 03-08)
-  it('leaves the gap empty when a card fell due on a gap day', async () => {
+  // plan.md:72 "gap with a card due on a gap day → breaks" (due 12:00 JST on 03-08); M8 6.4a:
+  // gap days are judged one by one, so 03-07 (nothing due yet) is filled and 03-08 is missed
+  it('fills the gap only up to the day a card fell due', async () => {
     await seed([due('a', Date.UTC(2026, 2, 8, 3))], [finished('2026-03-06')]);
     expect(await loadToday(NOW)).toMatchObject({ streak: 0 });
-    expect(await dayKeys()).toEqual(['2026-03-06', TODAY]);
+    expect(await dayKeys()).toEqual(['2026-03-06', '2026-03-07', TODAY]);
   });
 
   // plan.md:72–73 "gap with a new card → breaks"
@@ -252,10 +253,11 @@ describe('loadToday streak: days the app was not opened', () => {
       gap: GAP,
     },
     {
+      // M8 6.4a: due on the last gap day, so only that day is missed
       name: '1 ms before the start of today breaks it',
       at: START_OF_TODAY - 1,
       streak: 0,
-      gap: [],
+      gap: ['2026-03-07', '2026-03-08'],
     },
   ])('a card due $name', async ({ at, streak, gap }) => {
     await seed([due('a', at)], [finished('2026-03-06')]);
@@ -295,14 +297,24 @@ describe('loadToday streak: London daylight saving', () => {
   // A card due 23:30 GMT on 03-28 fell due on a gap day; "now − 24h", or the next midnight
   // (2026-03-29 23:00 UTC) − 24h, would wrongly call the gap idle. Due at 00:00 GMT is idle.
   it.each([
-    { name: '23:30 on the gap day breaks it', at: Date.UTC(2026, 2, 28, 23, 30), streak: 0 },
-    { name: 'exactly at the start of the DST day fills', at: Date.UTC(2026, 2, 29), streak: 3 },
-  ])('on the DST day, a card due $name', async ({ at, streak }) => {
+    // M8 6.4a: 03-27 had nothing due, so only 03-28 is missed
+    {
+      name: '23:30 on the gap day breaks it',
+      at: Date.UTC(2026, 2, 28, 23, 30),
+      streak: 0,
+      gap: ['2026-03-27'],
+    },
+    {
+      name: 'exactly at the start of the DST day fills',
+      at: Date.UTC(2026, 2, 29),
+      streak: 3,
+      gap: ['2026-03-27', '2026-03-28'],
+    },
+  ])('on the DST day, a card due $name', async ({ at, streak, gap }) => {
     pinZone('Europe/London');
     const now = Date.UTC(2026, 2, 29, 11);
     await seed([due('a', at)], [finished('2026-03-26')]);
     expect(await loadToday(now)).toMatchObject({ streak });
-    const gap = streak === 0 ? [] : ['2026-03-27', '2026-03-28'];
     expect(await dayKeys()).toEqual(['2026-03-26', ...gap, '2026-03-29']);
   });
 });

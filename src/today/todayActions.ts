@@ -81,7 +81,7 @@ export async function loadToday(
     const writes: DayRecord[] = [];
     let day = stored;
     if (!stored && cards.some((card) => !card.archived)) {
-      writes.push(...(await idleGapDays(days, dayKey, cards, now, newPerDay)));
+      writes.push(...(await idleGapDays(days, dayKey, cards, newPerDay)));
       const queue = buildDailyQueue(cards, now, newPerDay);
       day = { day: dayKey, ...queue, answered: {}, stepsAtStart: stepsOf(cards) };
     }
