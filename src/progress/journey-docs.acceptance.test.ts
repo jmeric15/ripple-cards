@@ -16,7 +16,8 @@ const PARAGRAPHS = doc('../../README.md')
 
 describe('docs (plan Step 2; r1 C2, N2)', () => {
   it.each([
-    ['README: the flag opens the Journey screen', /flag[^.]*\bopens?\b[^.]*journey/i],
+    // M7 T1.5a-2: the Your journey button on the Your words card replaced the path's flag.
+    ['README: the button opens the Journey screen', /button[^.]*\bopens?\b[^.]*journey/i],
     [
       'README: it shows steps, word levels and stops',
       /journey[^.]*steps[\s\S]*levels[\s\S]*stops/i,
@@ -26,7 +27,7 @@ describe('docs (plan Step 2; r1 C2, N2)', () => {
   });
 
   it.each([
-    ['opens from the flag', /flag[^.]*open|open[^.]*flag/i],
+    ['opens from the Your words button', /Your words[^.]*open|open[^.]*Your words/i],
     ["Back returns to Today's top", /Back[^.]*Today/],
     ['light and dark', /light and dark/i],
     ['VoiceOver order', /VoiceOver[^.]*title[^.]*steps[^.]*levels[^.]*stops[^.]*Back/i],
