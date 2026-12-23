@@ -84,3 +84,30 @@ describe('checkTyped', () => {
     expect(checkTyped(typed, back)).toBe(want);
   });
 });
+
+// M8 plan step 1: the edges of the alternatives rule (Gate 1 Q1 and plan review F1, F2, F7).
+describe('checkTyped alternatives', () => {
+  it.each([
+    ['dg', 'dog, hound', 'wrong'], // a slip against a part under 5 letters
+    ['hund', 'dog, hound', 'typo'], // a slip against one 5-letter part
+    ['dog hound', 'dog, hound', 'right'], // the whole back typed in full
+    ['a', '(a/b) c', 'wrong'], // a separator inside brackets doesn't split
+    ['c', '(a/b) c', 'right'], // the brackets may be left out
+    ['leave', '(to) go out, (to) leave', 'right'], // bracketed words aren't counted
+    ['b two', 'a) one / b) two', 'right'], // a stray ")" doesn't hide the "/"
+    ['ae', 'a (b (c) d) e', 'right'], // nested brackets go with their outer span
+    ['run', 'run (fast (very))', 'right'],
+    ['run', 'run (fast / slow', 'wrong'], // an unclosed "(" hides the rest
+    ['dog', 'dog,', 'right'],
+    ['dog', 'dog /', 'right'],
+    ['x', '/', 'wrong'],
+    ['', 'dog, hound', 'wrong'],
+  ])('%j for back %j → %s', (typed, back, want) => {
+    expect(checkTyped(typed, back)).toBe(want);
+  });
+
+  it('applies the accents setting to each part', () => {
+    expect(checkTyped('cafe', 'café / coffee', true)).toBe('wrong');
+    expect(checkTyped('cafe', 'café / coffee')).toBe('right');
+  });
+});
