@@ -276,6 +276,11 @@ the next card follows; Cancel goes back to the answer panel. If you missed the w
 later as you edited it. Editing a word keeps its history. A word from a file whose front you change
 gets an id of its own, so re-importing the old file brings the old front back as a new card.
 
+A word missed 6 or more times gets a nudge just above Edit word, on the miss that takes it there and
+every miss after: "You keep missing this word. A rewrite or a hint often helps." Rewriting the back,
+or adding an example or notes, is often what makes it stick. A word asked again at the end of the
+round doesn't repeat it.
+
 **Undo** sits at the end of a round's header, beside the progress bar, once an answer in the round
 has been saved. It takes back the last answer: the card's next review date and level go back to what
 they were, its log entry and the day's answer for it are removed, and the card is asked again from
