@@ -6,6 +6,7 @@ import { Pip } from '../design/Pip';
 import { LevelChip } from '../progress/LevelChip';
 import { stepCount, stopAt, stopReached, type Stop } from '../progress/journey';
 import type { Outcome } from '../schedule/scheduler';
+import { bestRun } from '../progress/history';
 import { levelRise, type LevelRise } from '../schedule/stage';
 import { DEFAULT_SETTINGS } from '../settings/settings';
 import { appAudio, playCue, type Cue } from '../sound/sound';
@@ -54,12 +55,12 @@ export async function submitAnswer(
   now: number,
   save = recordAnswer,
   key = session.pending[0]?.card.key,
-): Promise<{ session: Session; error?: string; rise?: Rise }> {
+): Promise<{ session: Session; error?: string; rise?: Rise; recorded?: true }> {
   const next = answer(session, outcome, key);
   if (!key || !next.record) return { session: next.session };
   const saved = await save(dayKey, key, outcome, now);
   if (!saved.ok) return { session, error: saved.message };
-  return { session: next.session, rise: saved.rise };
+  return { session: next.session, rise: saved.rise, recorded: true };
 }
 
 /** The round's rises with `rise` added, if there is one (the same list when there isn't). */
@@ -241,9 +242,13 @@ interface RoundViewProps {
    * When this session began, how many cards it had to answer and the steps then (none in
    * practice), for Round done's summary.
    */
-  started: { at: number; cards: number; steps?: number };
+  started: { at: number; cards: number; steps?: number; newWords?: number };
+  /** A round of the day's name ("Round 2") for Round done; none for extras and practice. */
+  title?: string;
   /** The words this round's saved answers levelled up. */
   rises?: Rise[];
+  /** The outcomes this session saved, in answer order (re-asks aren't saved). */
+  outcomes?: Outcome[];
   session: Session;
   dayKey: string;
   /** The deck's distinct backs (backPool): decides the game and supplies the options. */
@@ -328,61 +333,85 @@ export function formatElapsed(ms: number): string {
   return minutes === 0 ? `${seconds} s` : `${minutes} min ${seconds % 60} s`;
 }
 
-/** The end of a round: Pip cheers in, then how it went, then the way back. */
+/** The end of a round: Pip cheers in, then its result, then the way back. */
 export function RoundDone({
   cards,
   missed,
   startedAt,
   onExit,
-  unit = ['card', 'cards'],
+  unit,
   rises = [],
   stepsAtStart,
+  title,
+  newWords = 0,
+  outcomes = [],
 }: {
-  /** Cards this session answered; none (a round opened already done) shows no summary. */
+  /** Cards this session answered; none (a round opened already done) shows no result. */
   cards: number;
-  /** What `cards` counts, singular and plural: a practice round counts answers. */
-  unit?: [string, string];
   missed: number;
   startedAt: number;
   onExit: () => void;
+  /** What a practice round's score counts, singular and plural ("answers"); a round counts cards. */
+  unit?: [string, string];
   /** The words this round's saved answers levelled up, in answer order. */
   rises?: Rise[];
   /** Steps when the round began: with the rises, they say which stop the round reached; none, no moment. */
   stepsAtStart?: number;
+  /** A round of the day's name ("Round 2"); none says "Round done". */
+  title?: string;
+  /** New words the round met. */
+  newWords?: number;
+  /** The session's saved outcomes in answer order: its best run. */
+  outcomes?: Outcome[];
 }) {
   // Nothing on Round done changes state, so this renders once, as the round ends.
   const elapsed = Date.now() - startedAt;
   const gained = rises.reduce((sum, rise) => sum + rise.to - rise.from, 0);
   const stop =
     stepsAtStart === undefined ? undefined : stopReached(stepsAtStart, stepsAtStart + gained);
-  const tiles: [string, string][] = [
-    [String(cards), cards === 1 ? unit[0] : unit[1]],
-    [`${Math.round(((cards - missed) / cards) * 100)}%`, 'right first time'],
-    [formatElapsed(elapsed), 'to finish'],
+  const run = bestRun(outcomes);
+  // Each shows only when it happened; coloured by role: coral run, teal new words, purple levels.
+  const wins: [number, string, string][] = [
+    [run, 'right in a row', 'run'],
+    [newWords, newWords === 1 ? 'new word met' : 'new words met', 'met'],
+    [rises.length, rises.length === 1 ? 'word levelled up' : 'words levelled up', 'levels'],
   ];
+  const won = wins.filter(([value]) => value > 0);
   return (
     <section class="round">
       {stop ? <StopReached stop={stop} /> : <Pip pose="cheering" size={96} animate />}
-      <h2 data-focus={stop ? undefined : 'done'} tabIndex={stop ? undefined : -1}>
-        Round done
+      <h2
+        class="round-result__title"
+        data-focus={stop ? undefined : 'done'}
+        tabIndex={stop ? undefined : -1}
+      >
+        {title ? `${title} done` : 'Round done'}
       </h2>
       {cards > 0 && (
-        <ul class="round-summary">
-          {tiles.map(([value, words], i) => (
-            <li key={words} style={{ '--i': i }}>
-              <b>{value}</b> {words}
-            </li>
-          ))}
-        </ul>
+        <div class="round-result">
+          {/* One paragraph, so VoiceOver reads "5 / 6 right first time" as one phrase. */}
+          <p>
+            <span class="round-result__score motion-pop">
+              {cards - missed} / {cards}
+            </span>{' '}
+            {unit ? `${cards === 1 ? unit[0] : unit[1]} right first time` : 'right first time'}
+          </p>
+          <p class="muted">in {formatElapsed(elapsed)}</p>
+          {won.length > 0 && (
+            <ul class="round-wins">
+              {won.map(([value, words, role]) => (
+                <li key={role} class={`round-wins__tile round-wins__tile--${role} motion-pop`}>
+                  <b>{value}</b> {words}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
       {rises.length > 0 && (
         <div class="round-levels">
           <p>
-            <b>
-              {rises.length} {rises.length === 1 ? 'word' : 'words'} levelled up
-            </b>
-            <span aria-hidden="true"> · </span>
-            <span class="visually-hidden">, </span>+{stepCount(gained)}
+            <b>+{stepCount(gained)}</b>
           </p>
           <ul>
             {rises.map((rise, i) => (
@@ -432,7 +461,9 @@ export function RoundView({
   session,
   total,
   started,
+  title,
   rises,
+  outcomes,
   dayKey,
   pool,
   game: roundGame,
@@ -462,6 +493,9 @@ export function RoundView({
         unit={practice ? ['answer', 'answers'] : undefined}
         rises={rises}
         stepsAtStart={started.steps}
+        title={title}
+        newWords={started.newWords}
+        outcomes={outcomes}
       />
     );
   }
@@ -626,6 +660,8 @@ export function Round(
     reasks?: string[];
     /** The deck's steps as the round opens; kept from the first render. */
     steps?: number;
+    /** A round of the day's name ("Round 2"), for its result; none for extras and practice. */
+    title?: string;
   },
 ) {
   const {
@@ -656,8 +692,11 @@ export function Round(
     at: Date.now(),
     cards: firstPass.length,
     steps: props.steps,
+    // Every first-pass card is answered once Round done shows, so these were all met.
+    newWords: firstPass.filter((item) => stageOf(item).intro).length,
   }));
   const [rises, setRises] = useState<Rise[]>([]);
+  const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const [step, setStep] = useState(freshStep);
   // Fixed at the start, so the intro shows the cards the session will ask, nothing answered.
   const [introLeft, setIntroLeft] = useState(() => ({
@@ -718,6 +757,7 @@ export function Round(
           setError(submitted.error);
           // Functional: this handler is made once, so `rises` here would be the first render's.
           setRises((prev) => addRise(prev, submitted.rise));
+          if (submitted.recorded) setOutcomes((prev) => [...prev, outcome]);
         }
         const next = applyTapResult(state, result, saved);
         if (next.session.pending.length === 0) play('done');
@@ -736,6 +776,7 @@ export function Round(
           play(cue);
           const result = await submitAnswer(current, outcome, day.day, at, save, key);
           setRises((prev) => addRise(prev, result.rise));
+          if (result.recorded) setOutcomes((prev) => [...prev, outcome]);
           if (!result.error && result.session.pending.length === 0) play('done');
           moveOn(current, result.session);
           setError(result.error);
@@ -778,7 +819,9 @@ export function Round(
       session={session}
       total={practice ? started.cards : cardCount}
       started={started}
+      title={props.title}
       rises={rises}
+      outcomes={outcomes}
       dayKey={day.day}
       pool={pool}
       game={game}

@@ -81,14 +81,23 @@ const items = (s: Session) =>
 interface Options {
   practice?: boolean;
   answered?: string[];
+  intro?: boolean;
 }
 /** Mounts Round over `live` as TodayScreen will (game 'choice', plan step 2). */
-const mount = (live: StoredCard[], { practice = true, answered = [] }: Options) => {
+const mount = (live: StoredCard[], { practice = true, answered = [], intro }: Options) => {
   const day: DayRecord = {
     ...{ day: DAY, reviews: live.map((c) => c.key), newCards: [] },
     answered: Object.fromEntries(answered.map((k) => [k, 'right' as const])),
   };
-  const props = { day, live, pool: POOL, game: 'choice' as Game, onExit: () => {}, practice };
+  const props = {
+    day,
+    live,
+    pool: POOL,
+    game: 'choice' as Game,
+    onExit: () => {},
+    practice,
+    intro,
+  };
   hooks.slots = [];
   return () => {
     hooks.i = 0;
@@ -130,7 +139,8 @@ const fillClass = (tree: ComponentChildren) =>
     .flatMap(classes)
     .find((c) => c.startsWith('round-progress__fill--'));
 const summary = (tree: ComponentChildren) =>
-  text(ofClass(tree, 'round-summary')[0]?.props.children).replace(/\s+/g, ' ');
+  // M7 T2.3a: the summary tiles became the round result ("R / N … right first time").
+  text(ofClass(tree, 'round-result')[0]?.props.children).replace(/\s+/g, ' ');
 
 /** Answers what's on stage right or wrong, through the UI, then returns the next tree. */
 const answerOnStage = async (render: () => ComponentChildren, right: boolean) => {
@@ -162,6 +172,15 @@ const pastNextCard = (render: () => ComponentChildren) => {
   const clock = vi.spyOn(Date, 'now').mockReturnValue(later);
   start.props.onClick?.();
   clock.mockRestore();
+  return render();
+};
+/** Taps "Got it" on each intro card (after its slide-in guard) until a question shows. */
+const pastIntro = (render: () => ComponentChildren) => {
+  for (let got = button(render(), 'Got it'); got; got = button(render(), 'Got it')) {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 1000);
+    got.props.onClick?.();
+    clock.mockRestore();
+  }
   return render();
 };
 const play = async (render: () => ComponentChildren, answers: boolean[]) => {
@@ -350,14 +369,19 @@ describe('a practice round (plan step 1, D4)', () => {
   // D4 'Round done: "N cards" counts questions in practice ("16 answers" for 8 words)'; plan
   // step 1 'Round done "4 answers" for 2 words, and with one word missed in both passes "50%"'
   it.each([
-    ['all right', [true, true, true, true], '100% right first time'],
+    ['all right', [true, true, true, true], '4 / 4'],
     // M4 PR 2: k0's choice re-ask now comes before the typed pass.
-    ['k0 missed in both passes', [false, true, true, false, true, true], '50% right first time'],
+    ['k0 missed in both passes', [false, true, true, false, true, true], '2 / 4'],
   ])('ends on Round done, %s: 4 answers', async (_, answers, accuracy) => {
     const end = await play(mount(TWO, {}), answers);
     expect(onStage(end)).toBe('done');
-    expect(summary(end)).toContain('4 answers');
     expect(summary(end)).toContain(accuracy);
+    expect(summary(end)).toContain('answers right first time');
+    // M7 T2.3a: the saved outcomes reach the result, in answer order; re-asks aren't saved, so k0's
+    // misses leave wrong, right, wrong, right (k0, k1 per pass): runs of 1.
+    expect(summary(end)).toContain(
+      answers.every(Boolean) ? '4 right in a row' : '1 right in a row',
+    );
   });
 });
 
@@ -369,7 +393,17 @@ describe('normal rounds unchanged (plan step 1)', () => {
     const end = await play(render, [true, true]);
     expect(onStage(end)).toBe('done');
     expect(recordAnswer).toHaveBeenCalledTimes(2);
-    expect(summary(end)).toContain('2 cards');
+    expect(summary(end)).toMatch(/2 \/ 2\s*right first time/);
+  });
+
+  // M7 T2.3a: a new-words round's result counts the words its intro met.
+  it('a new-words round ends with "2 new words met" and its run', async () => {
+    const render = mount(TWO, { practice: false, intro: true });
+    pastIntro(render);
+    const end = await play(render, [true, true]);
+    expect(onStage(end)).toBe('done');
+    expect(summary(end)).toContain('2 right in a row');
+    expect(summary(end)).toContain('2 new words met');
   });
 
   it('a review round still skips words answered today', () => {
@@ -394,14 +428,14 @@ describe('RoundDone unit (plan step 1, D4)', () => {
   // D4 "RoundDone gets unit?: [one, many] (default card/cards); practice passes ['answer',
   // 'answers']"; "16 answers" for 8 words
   it.each([
-    [16, ['answer', 'answers'], '16 answers'],
-    [1, ['answer', 'answers'], '1 answer'],
-    [3, undefined, '3 cards'],
-    [1, undefined, '1 card'],
+    [16, ['answer', 'answers'], '16 / 16 answers right first time'],
+    [1, ['answer', 'answers'], '1 / 1 answer right first time'],
+    [3, undefined, '3 / 3 right first time'],
+    [1, undefined, '1 / 1 right first time'],
   ] as [number, [string, string] | undefined, string][])(
     '%i with unit %j reads "%s"',
     (cards, unit, want) => {
-      expect(page(cards, unit)).toContain(`${want} 100%`);
+      expect(page(cards, unit)).toContain(want);
     },
   );
 });

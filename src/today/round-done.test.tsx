@@ -16,10 +16,6 @@ const render = (cards: number, missed: number, elapsed = 0) => {
     <RoundDone cards={cards} missed={missed} startedAt={NOW - elapsed} onExit={() => {}} />,
   );
 };
-const tiles = (page: string) =>
-  [...(elements(page, 'round-summary')[0] ?? '').matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].map(
-    ([li]) => li,
-  );
 
 describe('formatElapsed (plan.md:44-46)', () => {
   // plan.md:45-46 "whole seconds floored, '45 s' under a minute, else '2 min 5 s'; negative → '0 s'"
@@ -36,37 +32,34 @@ describe('formatElapsed (plan.md:44-46)', () => {
   });
 });
 
-describe('RoundDone summary tiles (plan.md:42-46)', () => {
-  // plan.md:43-44 "{cards} cards" (1 → "1 card"), pct = round((cards − missed) / cards × 100)
+// M7 T2.3a: the summary tiles became the round result: "R / N" right first time, then the time
+// as a muted line (kept: removing it wasn't asked), then the wins tiles.
+describe('RoundDone result (plan.md:42-46; M7 T2.3a)', () => {
+  // R = cards − missed, of the cards the session answered
   it.each([
-    [6, 1, '6 cards', '83% right first time'],
-    [1, 1, '1 card', '0% right first time'],
-    [3, 1, '3 cards', '67% right first time'],
-    [2, 0, '2 cards', '100% right first time'],
-  ])('%i cards, %i missed → "%s", "%s"', (cards, missed, count, pct) => {
-    const page = render(cards, missed);
-    expect(elements(page, 'round-summary')[0]).toMatch(/^<ul\b/);
-    const found = tiles(page).map(shown);
-    expect(found).toHaveLength(3);
-    expect(found.slice(0, 2)).toEqual([count, pct]);
+    [6, 1, '5 / 6'],
+    [1, 1, '0 / 1'],
+    [3, 1, '2 / 3'],
+    [2, 0, '2 / 2'],
+  ])('%i cards, %i missed → "%s right first time"', (cards, missed, score) => {
+    const result = elements(render(cards, missed), 'round-result')[0];
+    expect(shown(elements(result, 'round-result__score')[0])).toBe(score);
+    expect(shown(result)).toContain('right first time');
   });
 
-  // plan.md:44-46 the time tile from formatElapsed, frozen at mount: Date.now() − startedAt
-  // (its wording around the time — plan.md:52 "Time 2 min 05 s" — is Unsettled).
-  it('the third tile shows the time since startedAt', () => {
-    expect(shown(tiles(render(6, 1, 125_000))[2])).toMatch(/2 min 0?5 s/);
-  });
-
-  // plan.md:47-48 each tile "style --i" for the stagger, as matching's slots
-  it('each tile carries its index as --i', () => {
-    const found = tiles(render(3, 0));
-    expect(found).toHaveLength(3);
-    found.forEach((tile, i) => expect(tile).toMatch(new RegExp(`--i:\\s*${i}\\b`)));
+  // plan.md:44-46 the time from formatElapsed, frozen at mount: Date.now() − startedAt
+  it('says how long the round took', () => {
+    expect(shown(elements(render(6, 1, 125_000), 'round-result')[0])).toContain('in 2 min 5 s');
   });
 
   // plan.md:50 "a round opened with nothing pending (cards 0) shows no tiles"
-  it('shows no tiles for 0 cards', () => {
-    expect(tiles(render(0, 0))).toEqual([]);
+  // Every answer wrong and nothing met or levelled up: no wins, so no empty list either.
+  it('shows no wins list when nothing was won', () => {
+    expect(elements(render(3, 3), 'round-wins')).toEqual([]);
+  });
+
+  it('shows no result for 0 cards', () => {
+    expect(elements(render(0, 0), 'round-result')).toEqual([]);
   });
 });
 

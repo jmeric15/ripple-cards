@@ -241,9 +241,9 @@ describe('Round with kept re-asks (plan step 1, D2, D3, D6)', () => {
     expect(vi.mocked(recordAnswer).mock.calls.map((call) => call[1])).not.toContain('k0');
     expect(recordAnswer).toHaveBeenCalledTimes(3);
     expect(byFocus(tree, 'done')).toHaveLength(1);
-    const summary = text(ofClass(tree, 'round-summary')[0]?.props.children);
-    expect(summary).toMatch(/^3 cards/);
-    expect(summary).toContain('100% right first time');
+    // M7 T2.3a: the summary tiles became the round result's score.
+    const summary = text(ofClass(tree, 'round-result')[0]?.props.children);
+    expect(summary).toMatch(/^3 \/ 3\s*right first time/);
   });
 
   // r1 a-C "the intro lists only non-re-ask items"

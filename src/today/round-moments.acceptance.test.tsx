@@ -128,14 +128,19 @@ describe('LevelChip with a word (plan Decisions: "el puente · Recall")', () => 
 
 describe('Round done: words levelled up (request.md:68)', () => {
   it('"2 words levelled up · +3 steps" with a chip per word', () => {
-    const box = one(render(TWO, 0), 'round-levels');
-    expect(visible(box)).toMatch(/^2 words levelled up · \+3 steps\b/);
+    // M7 T2.3a: the count moved to the round's "words levelled up" tile; the box keeps the steps.
+    const page = render(TWO, 0);
+    const box = one(page, 'round-levels');
+    expect(visible(one(page, 'round-wins__tile--levels'))).toBe('2 words levelled up');
+    expect(visible(box)).toMatch(/^\+3 steps\b/);
     expect(chips(box)).toEqual(['gato · Build', 'perro · Recognise']);
   });
 
   it('singular: "1 word levelled up · +1 step"', () => {
-    const box = one(render([{ word: 'sol', from: 1, to: 2 }], 0), 'round-levels');
-    expect(visible(box)).toMatch(/^1 word levelled up · \+1 step\b/);
+    const page = render([{ word: 'sol', from: 1, to: 2 }], 0);
+    const box = one(page, 'round-levels');
+    expect(visible(one(page, 'round-wins__tile--levels'))).toBe('1 word levelled up');
+    expect(visible(box)).toMatch(/^\+1 step\b/);
     expect(visible(box)).not.toMatch(/\+1 steps/);
     expect(chips(box)).toEqual(['sol · Recognise']);
   });
@@ -148,8 +153,10 @@ describe('Round done: words levelled up (request.md:68)', () => {
       { word: 'el puente', from: 3, to: 4 },
       { word: 'cuatro', from: 2, to: 4 },
     ];
-    const box = one(render(rises, 100), 'round-levels');
-    expect(visible(box)).toMatch(/^4 words levelled up · \+6 steps\b/);
+    const page = render(rises, 100);
+    const box = one(page, 'round-levels');
+    expect(visible(one(page, 'round-wins__tile--levels'))).toBe('4 words levelled up');
+    expect(visible(box)).toMatch(/^\+6 steps\b/);
     expect(chips(box)).toEqual([
       'uno · Recognise',
       'dos · Recall',
@@ -158,10 +165,10 @@ describe('Round done: words levelled up (request.md:68)', () => {
     ]);
   });
 
-  it('sits after the tiles', () => {
+  it('sits after the result', () => {
     const page = render(TWO, 0);
-    expect(page.indexOf('round-summary')).toBeGreaterThan(-1);
-    expect(page.indexOf('round-levels')).toBeGreaterThan(page.indexOf('round-summary'));
+    expect(page.indexOf('round-result')).toBeGreaterThan(-1);
+    expect(page.indexOf('round-levels')).toBeGreaterThan(page.indexOf('round-result'));
   });
 
   it('a round with no rises shows neither block, and Round done as before', () => {
@@ -220,7 +227,7 @@ describe('Round done: a stop reached (request.md:69–70)', () => {
 
   it('sits above the summary', () => {
     const page = render(TWO, 18);
-    expect(page.indexOf('stop-reached')).toBeLessThan(page.indexOf('round-summary'));
+    expect(page.indexOf('stop-reached')).toBeLessThan(page.indexOf('round-result'));
     expect(page.indexOf('stop-reached')).toBeLessThan(page.indexOf('round-levels'));
   });
 
@@ -376,7 +383,8 @@ describe('end to end: saves on a matching board give the rises the summary shows
     ]);
     const page = render(rises, 17, 3);
     const box = one(page, 'round-levels');
-    expect(visible(box)).toMatch(/^2 words levelled up · \+4 steps\b/);
+    expect(visible(one(page, 'round-wins__tile--levels'))).toBe('2 words levelled up');
+    expect(visible(box)).toMatch(/^\+4 steps\b/);
     expect(chips(box)).toEqual(['el perro · Build', 'el gato · Build']);
     expect(visible(one(page, 'stop-reached'))).toContain('You reached Drop');
   });
