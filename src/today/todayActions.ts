@@ -166,6 +166,46 @@ export async function recordAnswer(
 }
 
 /**
+ * Takes back the answer `token` names, all or nothing: the card's schedule and best level as they
+ * were (its other fields, e.g. an Edit word, stay), its log entry, the day's answer for it and the
+ * day's tick as it was. Refuses, writing nothing, once the card, its day answer or log entry has
+ * gone or the card has been answered since (another tab, an earlier undo). Never throws.
+ */
+export async function undoAnswer(token: UndoToken): Promise<AnswerResult> {
+  try {
+    const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
+    const [card, day, entry] = await Promise.all([
+      tx.objectStore('cards').get(token.key),
+      tx.objectStore('days').get(token.dayKey),
+      tx.objectStore('reviewLog').get(token.logKey),
+    ]);
+    if (!card || card.schedule?.lastReview !== token.lastReview) {
+      throw new Error(`"${token.key}" has changed since that answer`);
+    }
+    if (!day || !(token.key in day.answered) || entry?.cardKey !== token.key) {
+      throw new Error(`that answer to "${token.key}" is no longer stored`);
+    }
+    const restored: StoredCard = { ...card };
+    delete restored.schedule;
+    delete restored.best;
+    if (token.before.schedule) restored.schedule = token.before.schedule;
+    if (token.before.best !== undefined) restored.best = token.before.best;
+    const next: DayRecord = { ...day, answered: { ...day.answered } };
+    delete next.answered[token.key];
+    delete next.complete;
+    if (token.before.complete) next.complete = true;
+    await commitWrites(tx, [
+      () => tx.objectStore('cards').put(restored),
+      () => tx.objectStore('reviewLog').delete(token.logKey),
+      () => tx.objectStore('days').put(next),
+    ]);
+    return { ok: true, day: next };
+  } catch (error) {
+    return { ok: false, message: describeError('undo the answer', error) };
+  }
+}
+
+/**
  * Keep going: adds an extra round of up to KEEP_GOING_SIZE new words (nextExtraKeys) to today's record, or
  * leaves it as it is while an extra round is still open (a double tap or a second tab can't stack
  * a second one) or when no new word is left. Refuses a day that isn't today (a tab left open past
