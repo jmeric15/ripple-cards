@@ -83,7 +83,8 @@ describe('the Since you started card (plan Step 3)', () => {
     expect(tiles).toHaveLength(1);
     expect(tiles[0]).toMatch(/^<ul\b[^>]*class="[^"]*\bstat-tiles\b/);
     const shownTiles = elements(tiles[0], 'stat-tile').map(shown);
-    expect(shownTiles).toEqual(['1,051 right answers', '4 mastered', '3 best streak']);
+    // M8 6.4b: 10-06's miss is forgiven, so 10-03..10-05 and 10-07 make 4
+    expect(shownTiles).toEqual(['1,051 right answers', '4 mastered', '4 best streak']);
   });
 
   // request.md:156 Q-E line once there are 2 full weeks; :155 labelled "words met"; :162 role="img"

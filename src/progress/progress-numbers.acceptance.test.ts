@@ -41,12 +41,12 @@ describe('bestStreak (request.md:141-142 "records after today ignored as readStr
   it('is the longest run, not the latest; unfinished today and later records add nothing', () => {
     const done = (day: string) => rec(day, { a: 'right' }, true);
     const days = [
-      ...['2026-03-01', '2026-03-02', '2026-03-03'].map(done), // run of 3
-      ...['2026-03-05', '2026-03-06'].map(done), // 03-04 missing: run of 2
+      ...['2026-03-01', '2026-03-02', '2026-03-03'].map(done), // 3 days
+      ...['2026-03-05', '2026-03-06'].map(done), // 03-04 missing, forgiven (M8 6.4b): run of 5
       rec('2026-03-07'), // today, unfinished
       ...['2026-03-08', '2026-03-09', '2026-03-10', '2026-03-11'].map(done), // clock set back: 4
     ];
-    expect(bestStreak(days, CARDS, '2026-03-07')).toBe(3);
+    expect(bestStreak(days, CARDS, '2026-03-07')).toBe(5);
   });
 });
 

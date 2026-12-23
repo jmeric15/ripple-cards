@@ -12,12 +12,10 @@ const rec = (day: string, answered: boolean): DayRecord => ({
 });
 
 describe('completeRuns: an unfinished past day', () => {
-  it('ends the run before it and starts a new one after it', () => {
+  // M8 6.4b: a single unfinished past day is forgiven and adds nothing
+  it('is forgiven: the run carries on over it', () => {
     const days = [rec('2026-03-06', true), rec('2026-03-07', false), rec('2026-03-08', true)];
-    expect(completeRuns(days, CARDS, '2026-03-09')).toEqual([
-      { end: '2026-03-06', length: 1 },
-      { end: '2026-03-08', length: 1 },
-    ]);
-    expect(currentStreak(days, CARDS, '2026-03-09')).toBe(1);
+    expect(completeRuns(days, CARDS, '2026-03-09')).toEqual([{ end: '2026-03-08', length: 2 }]);
+    expect(currentStreak(days, CARDS, '2026-03-09')).toBe(2);
   });
 });
