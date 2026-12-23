@@ -1094,10 +1094,8 @@ textarea.field-input {
   font-size: var(--text-lg);
 }
 
-/* Today's rounds: one row each, its text then its node. Isolated, so the nodes stay under the
-   update bar. */
+/* Today's rounds: one row each, its text then its node. */
 .round-list {
-  isolation: isolate;
   list-style: none;
   padding: 0;
   margin: 0;
