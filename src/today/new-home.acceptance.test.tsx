@@ -202,9 +202,10 @@ describe('hero CSS (plan Decisions "Band", R1-4, R1-5, R2-1)', () => {
       .filter(([p]) => p === 'background' || p === 'background-color')
       .map(([, v]) => v);
 
-  it('the band is teal edge with on-secondary text (the tested 6.1:1 pair)', () => {
-    expect(fill('.today-band')).toContain('var(--color-secondary-edge)');
-    expect(values(rules, '.today-band', 'color')).toContain('var(--color-on-secondary)');
+  // M7 T1.2: the band has no fill (teal is for progress); its text is ink on the page.
+  it('the band has no fill and sets ink text', () => {
+    expect(fill('.today-band')).toEqual([]);
+    expect(values(rules, '.today-band', 'color')).toContain('var(--color-text)');
   });
 
   it("the card sets ink text (not the band's white) and the steps pill is text on gold-soft", () => {
