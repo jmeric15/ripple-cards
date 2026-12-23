@@ -46,7 +46,8 @@ const toPx = (length: string): number => {
 describe('palette v2: the approved look', () => {
   // request.md:95 "on white or deep navy-charcoal"; plan step 1 values.
   it.each([
-    ['light', 'background', '#ffffff'],
+    // M7 T1.2: a light grey page under white cards (the redesign).
+    ['light', 'background', '#f6f7fb'],
     ['light', 'surface', '#ffffff'],
     ['dark', 'background', '#131722'],
     ['dark', 'surface', '#1d2331'],

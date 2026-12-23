@@ -52,7 +52,8 @@ const PIP = {
 // (base.css); smaller text never sits on them.
 export const palette = {
   light: {
-    background: WHITE,
+    // A light grey page, so white cards stand off it (the redesign's page colour).
+    background: '#f6f7fb',
     surface: WHITE,
     text: INK,
     textMuted: SLATE,
@@ -67,8 +68,8 @@ export const palette = {
     accent: GOLD,
     // The ✓ on a reached stop's gold node: ink, 9.6:1, in both themes.
     onAccent: INK,
-    // Ghost-button edges need 3:1 on the page; the ring track only needs the arc to stand out on it.
-    border: '#8d93a5',
+    // Ghost-button edges and round rings need 3:1 on the grey page (3.09:1) and on cards (3.31:1).
+    border: '#878d9f',
     track: '#eceef3',
     // Hairline card edges: decoration, so no contrast minimum.
     divider: '#e6e8ee',
