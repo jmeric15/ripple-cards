@@ -42,7 +42,7 @@ import {
   type Session,
   type Stage,
 } from './session';
-import { recordAnswer, type Rise } from './todayActions';
+import { recordAnswer, undoAnswer, type Rise, type UndoToken } from './todayActions';
 
 /**
  * Answers the current card (or the one `key` names), saving it when it counts (not a re-ask). If the save fails, the
@@ -55,12 +55,20 @@ export async function submitAnswer(
   now: number,
   save = recordAnswer,
   key = session.pending[0]?.card.key,
-): Promise<{ session: Session; error?: string; rise?: Rise; recorded?: true }> {
+): Promise<{ session: Session; error?: string; rise?: Rise; recorded?: true; undo?: UndoToken }> {
   const next = answer(session, outcome, key);
   if (!key || !next.record) return { session: next.session };
   const saved = await save(dayKey, key, outcome, now);
   if (!saved.ok) return { session, error: saved.message };
-  return { session: next.session, rise: saved.rise, recorded: true };
+  return { session: next.session, rise: saved.rise, recorded: true, undo: saved.undo };
+}
+
+/** The last saved answer, for Undo: its token, the session it was given in, and whether it
+ * raised a level (so Round done's list drops that rise only). */
+interface LastSaved {
+  token: UndoToken;
+  sessionBefore: Session;
+  rose: boolean;
 }
 
 /** The round's rises with `rise` added, if there is one (the same list when there isn't). */
@@ -272,6 +280,8 @@ interface RoundViewProps {
   onHold?: () => void;
   /** "I was right" on a typed miss: Next then records it as known but hard. */
   onOverrule?: () => void;
+  /** Takes back the last saved answer; given only while there is one to take back. */
+  onUndo?: () => void;
   /** A flip card graded; its tone plays with the answer, once per grade. */
   onGrade: (outcome: Outcome) => void;
   onExit: () => void;
@@ -481,6 +491,7 @@ export function RoundView({
   onEdit,
   onHold,
   onOverrule,
+  onUndo,
   onGrade,
   onExit,
   nextStage,
@@ -524,7 +535,7 @@ export function RoundView({
   const onAnswered = (then: (outcome: Outcome) => void) => () => answered && then(answered);
   return (
     <section class="round">
-      <RoundHead session={session} total={total} game={game} onExit={onExit} />
+      <RoundHead session={session} total={total} game={game} onExit={onExit} onUndo={onUndo} />
       {/* Opening a screen focuses data-focus="screen": in practice, the notice, read first. */}
       {practice && (
         <p class="muted" data-focus="screen" tabIndex={-1}>
@@ -615,7 +626,8 @@ function RoundHead({
   total,
   game,
   onExit,
-}: Pick<RoundViewProps, 'session' | 'total' | 'game' | 'onExit'>) {
+  onUndo,
+}: Pick<RoundViewProps, 'session' | 'total' | 'game' | 'onExit' | 'onUndo'>) {
   // A re-ask repeats its question's card and game, so a wrong answer never moves the bar back.
   const done = total - new Set(session.pending.map((item) => `${item.card.key}|${item.game}`)).size;
   return (
@@ -639,6 +651,11 @@ function RoundHead({
           style={{ transform: `scaleX(${done / total})` }}
         />
       </div>
+      {onUndo && (
+        <button type="button" class="btn--undo" aria-label="Undo last answer" onClick={onUndo}>
+          Undo
+        </button>
+      )}
     </div>
   );
 }
@@ -735,6 +752,31 @@ export function Round(
     }
     setSession(next);
   };
+  const [lastSaved, setLastSaved] = useState<LastSaved>();
+  // Bumped by a refused undo: its button goes, so focus moves on instead of falling to the page.
+  const [refusals, setRefusals] = useState(0);
+  // Takes back the last saved answer. Every answer handler waits on it, so nothing is saved
+  // under a session it is about to rewind.
+  const undoOnce = useMemo(
+    () =>
+      oneAtATime(async (saved: LastSaved) => {
+        const result = await undoAnswer(saved.token);
+        setLastSaved(undefined);
+        if (!result.ok) {
+          setError(result.message);
+          setRefusals((n) => n + 1);
+          return;
+        }
+        setError(undefined);
+        setSession(saved.sessionBefore);
+        // An answer is only given within a stage, so this is the stage it was given in.
+        setStageSeen(saved.sessionBefore.pending[0]?.stage ?? 0);
+        setStep(freshStep());
+        setOutcomes((prev) => prev.slice(0, -1));
+        if (saved.rose) setRises((prev) => prev.slice(0, -1));
+      }),
+    [day.day],
+  );
   // Practice leaves the day, the schedule and the log as they are.
   const save: typeof recordAnswer = practice ? async () => ({ ok: true, day }) : recordAnswer;
   // Played inside the tap's own handler, before any save, so iOS lets the audio start.
@@ -746,6 +788,9 @@ export function Round(
   const tapOnce = useMemo(
     () =>
       oneAtATime(async (state: RunnerState, tile: Tile, cards: StoredCard[]) => {
+        if (undoOnce.busy()) return;
+        // A match can't be undone, so no answer before it can be either.
+        setLastSaved(undefined);
         const result = tapTile(state.step, state.session, cards, tile);
         play(tapCue(state.step, result.step));
         setError(undefined);
@@ -780,8 +825,15 @@ export function Round(
       oneAtATime(
         // `at`: when the answer was given, which the answer panel's level chip also used.
         async (current: Session, outcome: Outcome, at: number, cue?: Cue, key?: string) => {
+          if (undoOnce.busy()) return undefined;
           play(cue);
           const result = await submitAnswer(current, outcome, day.day, at, save, key);
+          // A failed save saved nothing, so the answer before it can still be undone.
+          if (!result.error) {
+            setLastSaved(
+              result.undo && { token: result.undo, sessionBefore: current, rose: !!result.rise },
+            );
+          }
           setRises((prev) => addRise(prev, result.rise));
           if (result.recorded) setOutcomes((prev) => [...prev, outcome]);
           if (!result.error && result.session.pending.length === 0) play('done');
@@ -802,7 +854,7 @@ export function Round(
   const onBoard = inStage && !introCard && (head.game ?? game) === 'matching';
   const board = onBoard && match && match.step.board.length > 0 ? match : undefined;
   const focus = roundFocus(session, step, board, introCard, nextStage, editing !== undefined);
-  useFocusOnChange(root, focus.key, focus.selector);
+  useFocusOnChange(root, refusals ? `${focus.key}|refused${refusals}` : focus.key, focus.selector);
   // A right answer moves on by itself: the same save as Next, at most once per answer (keyed on
   // primitives, so a failed save waits for Next rather than retrying itself).
   const { answered, levelUp } = head && !editing ? shownAnswer(step, head, practice) : {};
@@ -837,13 +889,13 @@ export function Round(
       error={error}
       onReveal={() => setStep({ ...step, revealed: true, revealedAt: Date.now() })}
       onPick={(index, right) => {
-        if (step.pick) return; // only the first pick counts
+        if (step.pick || undoOnce.busy()) return; // only the first pick counts
         play(answerCue(choiceOutcome(right)));
         setStep(withPick(step, index, Date.now(), right));
       }}
       onSubmit={(text) => {
         const head = session.pending[0];
-        if (!head || step.typed) return; // only the first answer counts
+        if (!head || step.typed || undoOnce.busy()) return; // only the first answer counts
         const next = withTyped(step, text, head.card, Date.now(), accentsMustMatch);
         play(next.typed && answerCue(next.typed.result));
         setStep(next);
@@ -851,7 +903,7 @@ export function Round(
       onAnswer={(outcome) => void answerOnce(session, outcome, step.answeredAt ?? Date.now())}
       onEdit={(outcome) => {
         // An answer still saving would move the head on under the form.
-        if (answerOnce.busy() || !head) return;
+        if (answerOnce.busy() || undoOnce.busy() || !head) return;
         setError(undefined); // an earlier answer's error isn't about the edit
         setStep({ ...step, held: true }); // so Cancel returns to an answer that waits for Next
         setEditing({ card: head.card, outcome, at: step.answeredAt ?? Date.now() });
@@ -859,11 +911,17 @@ export function Round(
       onHold={() => step.answeredAt !== undefined && !step.held && setStep({ ...step, held: true })}
       onOverrule={() => {
         // A Next already saving wins: its save would otherwise drop the re-mark unseen.
-        if (step.typed?.result !== 'wrong' || answerOnce.busy()) return;
+        if (step.typed?.result !== 'wrong' || answerOnce.busy() || undoOnce.busy()) return;
         // Held, so the panel waits for Next whatever auto-advance says.
         setStep({ ...step, typed: { ...step.typed, result: 'typo', overruled: true }, held: true });
       }}
       onGrade={(outcome) => void answerOnce(session, outcome, Date.now(), answerCue(outcome))}
+      onUndo={
+        // Not on a board in play: its matches are saved on the tap and can't be undone.
+        lastSaved && !board
+          ? () => !answerOnce.busy() && !tapOnce.busy() && void undoOnce(lastSaved)
+          : undefined
+      }
       onExit={() => exitReady(session, stageShownAt, Date.now()) && onExit(pendingReasks(session))}
       nextStage={
         nextStage !== undefined
@@ -873,7 +931,7 @@ export function Round(
               words: firstPass.filter((item) => (item.stage ?? 0) === nextStage).length,
               onStart: () => {
                 const now = Date.now();
-                if (!introReady(stageShownAt, now)) return;
+                if (!introReady(stageShownAt, now) || undoOnce.busy()) return;
                 setStageSeen(nextStage);
                 setIntroLeft((left) => ({ ...left, shownAt: now }));
               },
@@ -885,7 +943,7 @@ export function Round(
           card: introCard,
           onNext: () => {
             const now = Date.now();
-            if (!introReady(introLeft.shownAt, now)) return;
+            if (!introReady(introLeft.shownAt, now) || undoOnce.busy()) return;
             setIntroLeft({ cards: introLeft.cards.slice(1), shownAt: now });
           },
         }
