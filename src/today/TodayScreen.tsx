@@ -354,7 +354,8 @@ function TodayBody(props: TodayBodyProps) {
     );
   }
   const now = Date.now();
-  const freeze = streakFreeze(days, cards, localDayKey(now));
+  // The loaded day, as the pill's streak is: after midnight both wait for the reload.
+  const freeze = streakFreeze(days, cards, day?.day ?? localDayKey(now));
   const rounds = day ? todayRounds(day, cards) : [];
   if (rounds.length === 0) {
     return (
@@ -836,7 +837,7 @@ function Band(props: {
   now: number;
   streak: number;
   /** The streak's forgiven misses, for the line under it (streakFreeze). */
-  freeze?: StreakFreeze;
+  freeze: StreakFreeze;
   start?: string;
   ticks?: boolean;
   children?: ComponentChildren;
@@ -856,7 +857,7 @@ function Band(props: {
         </div>
         <Streak days={props.streak} ticks={props.ticks} />
       </div>
-      {props.streak > 0 && props.freeze && <Forgiven {...props.freeze} />}
+      {props.streak > 0 && <Forgiven {...props.freeze} />}
       {props.children}
     </div>
   );

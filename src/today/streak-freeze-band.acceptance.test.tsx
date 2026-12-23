@@ -69,6 +69,14 @@ describe('the forgiven line in the band (plan Step 2)', () => {
     expect(lines[0]).not.toMatch(/missed days? forgiven/);
   });
 
+  // Code review: the line is for the loaded day, as the pill's streak is. Past midnight, before
+  // Today reloads, the 03-10 state still shows its pending line rather than losing it under the pill.
+  it('keeps the loaded day’s line after midnight until Today reloads', () => {
+    vi.setSystemTime(new Date(2026, 2, 11, 0, 5));
+    const lines = forgivenLines(render(doneDays(6, 7, 8), 3));
+    expect(lines.map(shown)).toEqual(["Finish today and yesterday's miss is forgiven"]);
+  });
+
   it('shows no line when no day was missed', () => {
     const markup = render(doneDays(7, 8, 9), 3);
     expect(forgivenLines(markup)).toEqual([]);

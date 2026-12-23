@@ -47,7 +47,7 @@ export interface CompleteRun {
   length: number;
 }
 
-/** Any this many days in a row hold at most one forgiven miss. */
+/** Within a run, any this many days in a row hold at most one forgiven miss. */
 const FREEZE_DAYS = 7;
 
 /** A run and the missed days it bridged, oldest first. */
