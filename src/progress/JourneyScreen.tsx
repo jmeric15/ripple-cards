@@ -12,14 +12,14 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { LevelChip } from './LevelChip';
 import { journey, stepCount, stepsToday, stopAt, STOPS, type Stop } from './journey';
 
-/** What each level means and plays, in level order (Meet first). */
-const LEVEL_NOTES: readonly string[] = [
-  'Not answered yet · New-word intro, then matching pairs',
-  `Gap under ${BUILD_DAYS} days · Multiple choice`,
-  `${BUILD_DAYS} days or more · Multiple choice`,
-  `${TYPING_DAYS} days or more · Typing`,
-  `${MATURE_DAYS} days or more · Typing`,
-];
+/** What each level means and plays: keyed by level, so a level without a note won't compile. */
+const LEVEL_NOTES: Record<Level, string> = {
+  1: 'Not answered yet · New-word intro, then matching pairs',
+  2: `Gap under ${BUILD_DAYS} days · Multiple choice`,
+  3: `${BUILD_DAYS} days or more · Multiple choice`,
+  4: `${TYPING_DAYS} days or more · Typing`,
+  5: `${MATURE_DAYS} days or more · Typing`,
+};
 
 /**
  * The Journey screen: the steps so far and how far to the next stop, what each word level means
@@ -72,9 +72,12 @@ export function JourneyScreen(props: {
           <li key={name} class="journey-level">
             <span class="journey-level__text">
               <LevelChip level={(i + 1) as Level} />
-              <span class="journey-level__note">{LEVEL_NOTES[i]}</span>
+              <span class="journey-level__note">{LEVEL_NOTES[(i + 1) as Level]}</span>
             </span>
-            <span class="journey-level__count">{counts[i]}</span>
+            <span class="journey-level__count">
+              {counts[i]}
+              <span class="visually-hidden">{counts[i] === 1 ? ' word' : ' words'}</span>
+            </span>
           </li>
         ))}
       </ul>

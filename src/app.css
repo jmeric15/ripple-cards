@@ -1734,7 +1734,8 @@ textarea.field-input {
   position: absolute;
   top: 44px;
   bottom: 4px;
-  left: 20px;
+  /* Centred under the 40px marker: 20px less half the 4px stem. */
+  left: 18px;
   border-left: 4px dashed var(--color-border);
 }
 
