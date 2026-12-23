@@ -57,12 +57,12 @@ describe('TodayView celebrate', () => {
   it.each([
     [true, true],
     [undefined, false],
-  ])('celebrate=%s on a complete day → Pip bounces %s', (celebrate, bounces) => {
+  ])('celebrate=%s on a complete day → confetti bursts %s', (celebrate, bursts) => {
     const page = renderToString(
       <TodayView state={COMPLETE} celebrate={celebrate} {...actions} {...more} />,
     );
-    expect(page).toContain('aria-label="Pip the brain, cheering"');
-    expect(/class="[^"]*\bpip--bounce\b/.test(page)).toBe(bounces);
+    expect(page).toContain('Day complete!');
+    expect(page.includes('class="confetti"')).toBe(bursts);
   });
 });
 

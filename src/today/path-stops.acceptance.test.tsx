@@ -279,11 +279,6 @@ describe('the journey line leaves Your words (Step 1 DeckProgress; request.md:39
     expect(card).not.toContain('deck-progress__journey');
     expect(shown(card)).not.toMatch(/\+\d+ today|steps? to |reached/);
   });
-
-  it('the hero keeps "+14 steps today"', () => {
-    const steps = elements(html(PAST_STREAM), 'today-steps');
-    expect(steps.map(shown)).toEqual(['+14 steps today']);
-  });
 });
 
 describe('onAccent token (Step 1 tokens.ts; request.md:55 "dark ✓" on #ffc233)', () => {

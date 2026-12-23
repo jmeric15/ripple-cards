@@ -23,8 +23,8 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 7: Today's band starts just under the status bar and isn't cramped by the notch or
       Dynamic Island.
 - [ ] Launching in airplane mode shows the same launch screen, then Today.
-- [ ] Returning to Today never shows "Loading" text; the counts and ring animate to their new
-      values.
+- [ ] Returning to Today never shows "Loading" text; the counts change to their new
+      values in place.
 - [ ] Install from Chrome on iPhone (Share → Add to Home Screen), import there, and the app works
       offline.
 - [ ] After an update, dismiss the "update available" prompt and force-quit: the update is applied,
@@ -37,16 +37,16 @@ mode (Settings → Display & Brightness).
 
 ## Today
 
-- [ ] Today looks right in light and dark: ring, streak, and round rows with their game colours and
+- [ ] Today looks right in light and dark: the band's card, streak, and round rows with their game colours and
       icons.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
 - [ ] Today's teal band (date, "Today", the streak pill) and the white card in it look right in light
-      and dark: Pip inside the ring, "N of M" beside it, the time left, the gold steps pill.
+      and dark: "N of M" and the time left, with no ring, Pip or steps pill (milestone 7).
 - [ ] The band's big button reads "Start Round 1" on a fresh day, "Continue Round 2" part-way through
-      Round 2, and opens that round; on Day complete there's no button and the glow and confetti play
-      round the ring without being cut off at the card's edge.
-- [ ] On a 320pt-wide phone (an SE, or Display Zoom) the band's card stacks the ring above the text, and
-      nothing runs off the card.
+      Round 2, and opens that round; on Day complete there's no button and the confetti bursts from
+      the middle of the card without being cut off at its edge.
+- [ ] On a 320pt-wide phone (an SE, or Display Zoom) the band's card reads well at default and large
+      text, and nothing runs off the card.
 - [ ] After a long break, a 3-digit count like "120 of 150" fits the card at 375pt and 320pt.
 - [ ] Today's tiles sit 3 columns wide in light and dark, each tile's coloured icon square clear in
       dark too (Settings' grey is the faintest), and every tile is easy to tap.
@@ -62,8 +62,8 @@ mode (Settings → Display & Brightness).
 - [ ] With Keep going's extra rounds the path carries on through their nodes, in their game colours.
 - [ ] On a 320pt-wide phone and at large text, the words beside each node wrap and the line still
       meets every node's centre.
-- [ ] VoiceOver reads the day's count once (as the ring, "14 of 30"), not twice, and doesn't read Pip
-      or the visible "Today" in the band.
+- [ ] VoiceOver reads the day's count, "14 of 30", once, and doesn't read the visible "Today" in the
+      band.
 - [ ] Milestone 4: up to three rounds, **Round 1**, **Round 2**, **Round 3**, each with its number in
       its node, "14 cards" and a small icon per game, in light and dark.
 - [ ] Milestone 4: VoiceOver reads a row as one phrase ("Round 1 — 6 cards, Multiple choice,
@@ -94,10 +94,7 @@ mode (Settings → Display & Brightness).
       reached stop is not a button, and the flag reads "Open your journey, button".
 - [ ] On a day when nothing is due, the short path shows just the stop reached and the next stop.
 - [ ] On a finished day with no extra round open, the line is green from the gold ✓ (once a stop
-      is reached) through every round to the flag; back from a round with right answers, "+N steps
-      today" on the card grows.
-- [ ] After a round that passes a stop, Today shows "You reached Drop today" (or the stop passed)
-      under the streak, in light and dark, and VoiceOver reads it; it's gone the next day.
+      is reached) through every round to the flag.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
       VoiceOver reads its title, the line and "Learn N new words".
 - [ ] With reviewed words, the card also shows a teal **Practise N weak words** under Learn (or on
@@ -115,6 +112,7 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads the title, the steps and "N steps to …", the levels, the stops (each one
       item, "Stream, 120 steps · reached"), then Back; it skips the bar and the markers.
 - [ ] On a 320pt-wide phone and at large text, nothing runs off the screen.
+- [ ] Milestone 7: back from a round with right answers, "+N today" on Your journey grows.
 
 ## Buttons and icons
 
@@ -253,20 +251,20 @@ mode (Settings → Display & Brightness).
       gold circle as the glow fades in, on the teal band, in light and dark; one Pip only.
 - [ ] VoiceOver lands on "You reached …" first; swiping on reads the next stop, then Round done.
 - [ ] A practice round shows no levelled-up box and no You reached moment.
-- [ ] Day complete: the ring fills, then the gold glow fades in, confetti bursts out from under the
-      ring, Pip hops and the streak number pops, all smoothly. Nothing is left on screen afterwards.
+- [ ] Day complete: confetti bursts out from the day's card and the streak number pops, both
+      smoothly. Nothing is left on screen afterwards.
 - [ ] Confetti colours look right in dark mode.
 - [ ] No vibration and no error (iPhone Safari can't vibrate).
 - [ ] VoiceOver still reads "5-day streak" (or your number) as one phrase.
 - [ ] Keep going: **Learn N new words** opens the new words' intro at once; VoiceOver lands in
-      the round. Leaving it shows a More new words row and no second celebration, glow or confetti;
-      the ring still reads full and the streak is unchanged.
+      the round. Leaving it shows a More new words row and no second celebration or confetti;
+      "Day complete!" stays and the streak is unchanged.
 - [ ] Next day, words learnt with Keep going come back as reviews when due.
 - [ ] Day complete shows "N new words learnt today" under the title, and counts each Keep going
       word once it's answered.
 - [ ] Practise: each weak word is asked as multiple choice, then typed (the keyboard opens for
       the typed pass); "Practice — nothing is saved" shows above the count, and Round done says
-      answers. Back on Today the ring, the streak and the deck counts haven't moved.
+      answers. Back on Today the streak and the deck counts haven't moved.
 
 ## Stats
 
@@ -334,8 +332,8 @@ mode (Settings → Display & Brightness).
       on Today at once; the Round rows may regroup, and nothing answered is lost. Lowering it
       keeps today's words. On a day with nothing due (say New cards per day was 0), raising it
       shows a Round row of new words instead of "Nothing due today".
-- [ ] Milestone 4: on a finished day, raising New cards per day adds a **More new words** row; the
-      ring stays full and the streak doesn't change.
+- [ ] Milestone 4: on a finished day, raising New cards per day adds a **More new words** row;
+      "Day complete!" stays and the streak doesn't change.
 - [ ] Milestone 4: Settings shows three rows (New cards per day, Accents must match, Sounds);
       Cards per round is gone. If you'd set it to something other than 8, Today's rows regroup
       once at 8 and nothing answered is lost.

@@ -84,10 +84,9 @@ describe('iPhone checklist Today: the journey line (plan step 3)', () => {
     ).toBe(true);
   });
 
+  // M7 T1.5a-1: the day's gains moved from Today's card to Your journey.
   it('checks "+N today" grows after a round', () => {
-    const found = lineChecks().some(
-      (c) => /\+N (steps )?today/.test(c) && /round/i.test(c) && /grow|goes up|rises|more/i.test(c),
-    );
+    const found = flat(checklist).includes('"+N today" on Your journey grows');
     expect(found, 'no "+N today" grows after a round check').toBe(true);
   });
 

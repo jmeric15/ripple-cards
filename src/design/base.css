@@ -157,37 +157,6 @@ h3 {
     0 6px 16px color-mix(in srgb, var(--color-shadow) 10%, transparent);
 }
 
-.progress-ring {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-}
-
-/* The ring's own svg only: a picture in the middle (children) stays in the flow. */
-.progress-ring > svg {
-  position: absolute;
-  inset: 0;
-}
-
-.progress-ring__track,
-.progress-ring__arc {
-  fill: none;
-}
-
-.progress-ring__track {
-  stroke: var(--color-track);
-}
-
-.progress-ring__arc {
-  stroke: var(--color-progress);
-  stroke-linecap: round;
-  transition: stroke-dashoffset var(--motion-slow) var(--motion-ease-out);
-}
-
-.progress-ring__label {
-  font-weight: 800;
-}
-
 .screen-enter {
   /* No fill: a transform left in effect after the end would make this wrapper the containing
      block of any position: fixed layer inside it. Nothing to fill before, as there's no delay. */
@@ -292,8 +261,8 @@ h3 {
   }
 }
 
-/* The day-complete burst, from the centre of the ring that just filled, never in the way of a
-   tap. It waits for the ring's fill; both fills keep a piece hidden before and after. */
+/* The day-complete burst, from the centre of its positioned parent, never in the way of a tap.
+   Both fills keep a piece hidden before and after its delay. */
 .confetti {
   position: absolute;
   inset: 0;
@@ -309,7 +278,7 @@ h3 {
   border-radius: 2px;
   background: var(--colour);
   animation: confetti-burst var(--motion-celebrate) var(--motion-ease-out) both;
-  animation-delay: calc(var(--motion-slow) + var(--delay));
+  animation-delay: var(--delay);
 }
 
 @keyframes confetti-burst {
@@ -457,7 +426,6 @@ h3 {
     transform: none;
   }
 
-  .progress-ring__arc,
   .switch__knob {
     transition: none;
   }

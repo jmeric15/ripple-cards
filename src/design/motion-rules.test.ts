@@ -14,8 +14,6 @@ const read = (path: string) =>
 const SHEETS = { 'base.css': read('./base.css'), 'app.css': read('../app.css') };
 
 const ALLOWED = new Set(['transform', 'opacity']);
-// request.md:100: the progress ring's stroke-dashoffset is the one approved exception.
-const EXEMPT: Record<string, string[]> = { '.progress-ring__arc': ['stroke-dashoffset'] };
 
 const declsOf = (rule: Rule, props: string[]): string[] =>
   [...rule.body.matchAll(/(?:^|;|\s)([\w-]+)\s*:\s*([^;]+)/g)]
@@ -37,7 +35,6 @@ const transitionViolations = (css: string): string[] =>
       .flatMap(segments)
       .map((seg) => seg.split(/\s+/)[0])
       .filter((p) => p !== 'none' && !ALLOWED.has(p))
-      .filter((p) => !rule.selectors.some((s) => EXEMPT[s]?.includes(p)))
       .map((p) => `${rule.selectors.join(', ')}: ${p}`),
   );
 
@@ -121,12 +118,6 @@ describe('motion rules: the checkers catch violations', () => {
     const css =
       '.a { transition: width 1s; }\n.b { transition: transform 1s cubic-bezier(0.2, 0, 0, 1), opacity 1s; }';
     expect(transitionViolations(css)).toEqual(['.a: width']);
-  });
-
-  it('exempts stroke-dashoffset on .progress-ring__arc only', () => {
-    const css =
-      '.progress-ring__arc { transition: stroke-dashoffset 1s; }\n.other { transition: stroke-dashoffset 1s; }';
-    expect(transitionViolations(css)).toEqual(['.other: stroke-dashoffset']);
   });
 
   it('flags an animation with no reduced-motion rule', () => {

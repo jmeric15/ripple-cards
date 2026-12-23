@@ -61,7 +61,7 @@ const D20 = letters(20);
 const ROUND_1 = 'a c e g i k m o q s';
 const ROUND_2 = 'b d f h j l n p r t';
 const DONE = 'Day complete!';
-const CHEERING = 'aria-label="Pip the brain, cheering"';
+const countOf = (markup: string) => /class="today-hero__count">([^<]*)</.exec(markup)?.[1];
 const rows = (markup: string) =>
   shown(markup)
     // 6.7a: a done row's ✓ node follows its text.
@@ -72,9 +72,10 @@ const starts = (markup: string) =>
   markup.match(/aria-label="(Start|Continue) round \d+"/g)?.length ?? 0;
 
 describe('TodayView rounds', () => {
-  // The ring sums over rounds; "Day complete!" (and Pip cheering) only when every round is.
+  // The count sums over rounds (none shows once the day is done, M7 T1.5a-1); "Day complete!"
+  // only when every round is.
   // 20 cards → a c e … s / b d f … t: with a and all of round 2 answered → round 1 "9 of 10 left",
-  // round 2 done with no Start, ring 11 of 20
+  // round 2 done with no Start, count 11 of 20
   it.each([
     ['a fresh day', D20, '', 'Round 1 — 10 cards · Round 2 — 10 cards', '0 of 20', 2],
     [
@@ -86,14 +87,13 @@ describe('TodayView rounds', () => {
       1,
     ],
     ['a single round', 'a b c', 'a', 'Round 1 — 2 of 3 left', '1 of 3', 1],
-    ['every round done', D20, D20, 'Round 1 — done · Round 2 — done', '20 of 20', 0],
-  ])('%s', (_, queue, answered, want, ring, startCount) => {
+    ['every round done', D20, D20, 'Round 1 — done · Round 2 — done', undefined, 0],
+  ])('%s', (_, queue, answered, want, count, startCount) => {
     const page = html(ready(queue, day(queue, answeredAll(answered))));
     expect(rows(page)).toBe(want);
-    expect(page).toContain(`aria-label="${ring}"`);
+    expect(countOf(page)).toBe(count);
     expect(starts(page)).toBe(startCount);
-    const complete = answered === queue;
-    expect([shown(page).includes(DONE), page.includes(CHEERING)]).toEqual([complete, complete]);
+    expect(shown(page).includes(DONE)).toBe(answered === queue);
   });
 
   // plan Step 2: Start (aria-label "Start round N") calls onStart(index); any round not yet done
@@ -108,15 +108,15 @@ describe('TodayView rounds', () => {
   });
 
   // plan Step 2: "a round emptied by archiving drops out and later rows renumber". 30 cards dealt
-  // k0 k3 … / k1 k4 … / k2 k5 …; round 2 archived → the third becomes Round 2; the ring counts 20
-  // live cards
+  // k0 k3 … / k1 k4 … / k2 k5 …; round 2 archived → the third becomes Round 2; the count is out of
+  // 20 live cards
   it('drops an archived middle round and renumbers the rows after it', () => {
     const queue = Array.from({ length: 30 }, (_, i) => `k${i}`);
     const stored = queue.map((k, i) => (i % 3 === 1 ? `${k}!` : k)).join(' ');
     const state = ready(stored, day(queue.join(' '), answeredAll('k2')));
     const page = html(state);
     expect(rows(page)).toBe('Round 1 — 10 cards · Round 2 — 9 of 10 left');
-    expect(page).toContain('aria-label="1 of 20"');
+    expect(countOf(page)).toBe('1 of 20');
     expect(starts(page)).toBe(2);
     const onStart = vi.fn();
     click(state, 'Continue round 2', onStart);

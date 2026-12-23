@@ -42,8 +42,9 @@ describe('README Today: stops on the path (plan Step 2)', () => {
     expect(today()).toContain('Stop 4 · 21 steps to go');
   });
 
-  it('keeps "+N steps today" on the card', () => {
-    expect(today()).toMatch(/\+14 steps today/);
+  // M7 T1.5a-1: the steps gained today moved off Today's card; Your journey shows them.
+  it('no longer puts "+N steps today" on the card', () => {
+    expect(today()).not.toMatch(/\+14 steps today/);
   });
 
   it('no longer describes the journey line or its "+N today"', () => {

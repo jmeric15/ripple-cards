@@ -255,7 +255,7 @@ main {
 }
 
 /* Today's band: teal edge with white text (6.1:1), holding the date, the streak, the day's card
-   and its button. Nothing clips it, so the confetti and the glow can spill past its edges. */
+   and its button. Nothing clips it, so the confetti can spill past its edges. */
 .today-band {
   display: flex;
   flex-direction: column;
@@ -290,8 +290,9 @@ main {
   line-height: 1.05;
 }
 
-/* The day's card: Pip inside the ring, beside the count, time left and today's gains. */
+/* The day's card: the count and time left, or Day complete. Positioned for the confetti burst. */
 .today-hero {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -303,7 +304,9 @@ main {
   text-align: start;
 }
 
+/* Positioned, so it paints over the confetti burst behind it. */
 .today-hero__text {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -330,7 +333,7 @@ main {
   color: var(--color-text-muted);
 }
 
-/* Today's gains: ink on the gold tint (tested 4.5:1). */
+/* Journey's steps gained today: ink on the gold tint (tested 4.5:1). */
 .today-steps {
   margin-top: var(--space-1);
   padding: 2px var(--space-2);
@@ -339,20 +342,6 @@ main {
   color: var(--color-text);
   font-size: var(--text-sm);
   font-weight: 700;
-}
-
-/* A narrow phone (320pt, Display Zoom): the ring above the text, so a long count never runs out. */
-@media (max-width: 359px) {
-  .today-hero {
-    flex-direction: column;
-    text-align: center;
-  }
-
-  .today-hero__text,
-  .today-complete {
-    align-items: center;
-    text-align: center;
-  }
 }
 
 /* Today's tiles, three to a row; a short last row (4 or 5 tiles) is centred, not left with a hole. */
@@ -393,11 +382,6 @@ main {
   font-weight: 700;
 }
 
-/* A stop reached today, in the day's card. */
-.today-stop {
-  font-weight: 700;
-}
-
 /* Inline boxes ignore transforms, so the pop needs a box of its own. */
 .today-streak__count {
   display: inline-block;
@@ -416,43 +400,6 @@ main {
 .today-complete__note {
   margin: 0;
   font-weight: 700;
-}
-
-/* The glow and the burst centre on the ring. */
-.today-hero__ring {
-  position: relative;
-}
-
-/* A gold halo round a finished ring: clear inside it, so the count never sits on the glow. */
-.today-hero__glow {
-  position: absolute;
-  inset: -28px;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    transparent 52%,
-    color-mix(in srgb, var(--color-accent) 55%, transparent) 68%,
-    transparent
-  );
-  pointer-events: none;
-}
-
-/* Just finished: the halo fades in once the ring has filled. */
-.today-hero__glow--in {
-  animation: glow-in var(--motion-slow) var(--motion-ease-out) backwards;
-  animation-delay: var(--motion-slow);
-}
-
-@keyframes glow-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .today-hero__glow--in {
-    animation: none;
-  }
 }
 
 /* A card per job on Import, Stats and Backup: stacked, left-aligned, spaced by the gap alone. */
@@ -963,6 +910,12 @@ textarea.field-input {
 }
 
 /* The gold glow: an opacity layer that fades in once. */
+@keyframes glow-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .stop-reached__glow {
   position: absolute;
   inset: -24px;
