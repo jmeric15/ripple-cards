@@ -59,12 +59,16 @@ mode (Settings → Display & Brightness).
       may be a little taller than the one above.
 - [ ] With 4 or 5 tiles (no words yet, or all archived) the short last row is centred, with no hole.
 - [ ] VoiceOver reads only the label of each tile ("Import cards, button"), not its icon.
-- [ ] Milestone 7: Today's rounds are plain rows in light and dark, each ending in its node, the
-      nodes lined up on the right: done green with a ✓, the now node coral, the rest outlined.
-- [ ] Tapping a node starts or continues its round; each node is easy to tap.
-- [ ] VoiceOver reads each round's line, then its node as "Start round N" (or "Continue round N").
+- [ ] Milestone 7: Today's rounds are rows on the Today's job card in light and dark, each starting
+      with its mark: done green with a ✓, the round to do now in a coral ring, the rest in a grey
+      ring; the right side says "11 cards", "3 of 8 left" or, once done, "9 of 11 right".
+- [ ] Tapping a mark starts or continues its round; each mark is easy to tap.
+- [ ] Milestone 7: on a 320pt-wide phone (and at large text) a row's status on the right and a long
+      "More new words" name both fit, wrapping onto more lines without truncating.
+- [ ] VoiceOver reads each round's mark as "Start round N" (or "Continue round N"), then its line:
+      "Round 1 — Multiple choice, Typing, done, 9 of 11 right" for a finished one.
 - [ ] With Keep going's extra rounds, their rows follow the day's, with nodes in their game colours.
-- [ ] On a 320pt-wide phone and at large text, each row's words wrap and its node stays in place.
+- [ ] On a 320pt-wide phone and at large text, each row's words wrap and its mark stays in place.
 - [ ] VoiceOver reads "Today's job", then the day's count, "14 of 30 cards", once, and doesn't read
       the visible "Today" in the band.
 - [ ] Milestone 4: up to three rounds, **Round 1**, **Round 2**, **Round 3**, each with its number in

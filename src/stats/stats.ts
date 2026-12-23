@@ -1,4 +1,5 @@
 import { addDays, nextLocalMidnight } from '../schedule/day';
+import { countsRight } from '../schedule/scheduler';
 import { cardStage, learntGap, LEVEL_NAMES, levelOf, type Stage } from '../schedule/stage';
 import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
 
@@ -77,7 +78,7 @@ export function accuracy(days: DayRecord[], todayKey: string) {
   const outcomes = inWindow(days, addDays(todayKey, 1 - ACCURACY_DAYS), todayKey).flatMap((d) =>
     Object.values(d.answered),
   );
-  return { answered: outcomes.length, right: outcomes.filter((o) => o !== 'wrong').length };
+  return { answered: outcomes.length, right: outcomes.filter(countsRight).length };
 }
 
 /** The heatmap's first day: the Monday HEATMAP_WEEKS − 1 weeks before this week's Monday. */

@@ -1112,7 +1112,7 @@ textarea.field-input {
   color: var(--color-text-muted);
 }
 
-/* Today's rounds: one row each, its text then its node. */
+/* Today's rounds: one row each, its node, its name over its games, then its status. */
 .round-list {
   list-style: none;
   padding: 0;
@@ -1127,10 +1127,10 @@ textarea.field-input {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 72px;
+  min-height: 44px;
 }
 
-/* min-width 0: a long word or large text wraps rather than pushing the node off the row. */
+/* min-width 0: a long word or large text wraps rather than pushing the status off the row. */
 .round-row__text {
   flex: 1;
   min-width: 0;
@@ -1140,83 +1140,77 @@ textarea.field-input {
   text-align: start;
 }
 
-/* A node: a button (reset here) for a round still to play, a span once done. */
+/* A node: a 44 px button (reset here) round a 32 px disc for a round still to play. */
 .round-row__node {
   flex: none;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: 3px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-surface);
+  border: 0;
+  background: none;
   color: var(--color-text);
   font: inherit;
-  font-size: var(--text-xl);
   font-weight: 800;
   cursor: pointer;
 }
 
+/* Outlined with its number in ink; the round to do now has a coral ring (a graphic, 3:1). */
+.round-row__disc {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.round-row__node--now .round-row__disc {
+  border: 3px solid var(--color-primary);
+}
+
+/* Done: a 32 px green disc with its ✓, centred in the node's 44 px column. */
 .round-row__node--done {
-  border-color: transparent;
+  width: 32px;
+  height: 32px;
+  margin-inline: 6px;
+  border-radius: 50%;
   background: var(--color-success);
   color: var(--color-on-success);
   cursor: default;
 }
 
-.round-row__disc {
-  display: grid;
-  place-items: center;
-}
-
-.round-row__node--now .round-row__disc {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  box-shadow: 0 4px 0 var(--color-primary-edge);
-}
-
 /* A Keep going round's disc takes its game's colour, its icon white. */
-.round-row__node--choice,
-.round-row__node--typing,
-.round-row__node--matching,
-.round-row__node--flip {
+.round-row__node--choice .round-row__disc,
+.round-row__node--typing .round-row__disc,
+.round-row__node--matching .round-row__disc,
+.round-row__node--flip .round-row__disc {
   border: 0;
   color: var(--color-on-primary);
 }
 
-.round-row__node--choice,
-.round-row__node--now.round-row__node--choice .round-row__disc {
+.round-row__node--choice .round-row__disc {
   background: var(--color-game-choice);
 }
 
-.round-row__node--typing,
-.round-row__node--now.round-row__node--typing .round-row__disc {
+.round-row__node--typing .round-row__disc {
   background: var(--color-game-typing);
 }
 
-.round-row__node--matching,
-.round-row__node--now.round-row__node--matching .round-row__disc {
+.round-row__node--matching .round-row__disc {
   background: var(--color-game-matching);
 }
 
-.round-row__node--flip,
-.round-row__node--now.round-row__node--flip .round-row__disc {
+.round-row__node--flip .round-row__disc {
   background: var(--color-game-flip);
 }
 
-/* The round to do now: no border, so its coral disc fills the node. */
-.round-row__node--now {
-  border: 0;
-}
-
 .round-row__disc .icon {
-  width: 28px;
-  height: 28px;
+  width: 18px;
+  height: 18px;
 }
 
 .round-row__name {
@@ -1228,17 +1222,24 @@ textarea.field-input {
   color: var(--color-text-muted);
 }
 
-/* The round's games, small and in line after what's left. */
+/* The round's games, small icons in a line. */
 .round-row__games {
   display: inline-flex;
   gap: var(--space-1);
-  margin-left: var(--space-2);
-  vertical-align: -2px;
 }
 
 .round-row__games .icon {
   width: 16px;
   height: 16px;
+}
+
+/* What's left or how many were right: on the right, wrapping (never more than 45% of the row) at
+   320 pt or large text, so the name keeps its room. */
+.round-row__status {
+  flex: 0 1 auto;
+  max-width: 45%;
+  color: var(--color-text-muted);
+  text-align: end;
 }
 
 /* Stats: tiles, the 7-day forecast and the 12-week heatmap, on card surfaces. */

@@ -82,7 +82,7 @@ describe('rows stay, plain, in one list (plan Step 2)', () => {
   it('complete day: the rows read Round 1, Round 2, each done, and nothing after', () => {
     const [list] = elements(html(COMPLETE), 'round-list');
     expect(elements(list, 'round-row--done')).toHaveLength(2);
-    expect(shown(list)).toMatch(/^Round 1 — done\b.*Round 2 — done\b[^—]*$/);
+    expect(shown(list)).toMatch(/^✓ Round 1 — .*, done, .*✓ Round 2 — .*, done, [^—]*$/);
   });
 
   it('nothing-due day: no round list', () => {

@@ -16,6 +16,7 @@ const round = (done: number, total: number, estimate = 0): TodayRound => ({
   cards: [],
   done,
   total,
+  right: done,
   complete: done === total,
   estimate,
 });

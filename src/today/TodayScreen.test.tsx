@@ -121,9 +121,9 @@ describe('TodayView', () => {
   // review finding 4: a card answered and archived since leaves the day's total and its done count
   it('leaves an archived answered card out of the count', () => {
     const page = html(ready('a! b c', day('a b c', { a: 'right' })));
-    // M7 T1.5b-1a: the count reads "0 of 2 cards" on the job card.
+    // M7 T1.5b-1: the count reads "0 of 2 cards" on the job card; "2 cards" is the row's status.
     expect(page).toContain('>0 of 2 cards');
-    expect(shown(page)).toContain('Round 1 — 2 cards');
+    expect(page).toMatch(/class="round-row__status">2 cards</);
   });
 
   // plan Step 2: the one "Import cards" button in every ready state, calling onImport

@@ -53,6 +53,8 @@ export interface TodayRound {
   cards: StoredCard[];
   done: number;
   total: number;
+  /** Cards answered right first time (countsRight). */
+  right: number;
   complete: boolean;
   /** Seconds the cards not yet answered might take (SECONDS). */
   estimate: number;

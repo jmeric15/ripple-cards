@@ -432,79 +432,79 @@ function TodayBody(props: TodayBodyProps) {
   );
 }
 
-/** What a row shows: its name, what its node's button says it opens, and the line under the name. */
+/** What a row shows: its name, what its node's button says it opens, its games, and its status. */
 interface RowLook {
   name: string;
   which: string;
   /** An extra round's game, which colours its node; none for a round of the day. */
   game?: Game;
   mark: ComponentChildren;
-  meta: ComponentChildren;
+  games: ComponentChildren;
+  /** What's left while open ("11 cards", "3 of 8 left"); shown on the right. */
+  left: string;
 }
 
-/** How much of a round is left: `fresh` before it starts, then "N of M left", then "done". */
+/** How much of an open round is left: `fresh` before it starts, then "N of M left". */
 function roundLeft(round: TodayRound, fresh: string): string {
-  if (round.complete) return 'done';
   const left = round.total - round.done;
   return round.done > 0 ? `${left} of ${round.total} left` : fresh;
 }
 
-/** A round of the day: "Round 2", "14 cards", a time on a heavy day, and its games. */
+/** A round of the day: "Round 2", its games, "14 cards" and a time on a heavy day. */
 function todayRow(round: TodayRound, n: number): RowLook {
   const cards = `${round.total} ${round.total === 1 ? 'card' : 'cards'}`;
-  const heavy = !round.complete && round.estimate >= ESTIMATE_MIN_SECONDS;
+  const heavy = round.estimate >= ESTIMATE_MIN_SECONDS;
   const time = heavy ? ` · about ${Math.round(round.estimate / 60)} min` : '';
-  const meta = (
+  const games = (
     <>
-      {roundLeft(round, cards) + time}
       <span class="round-row__games" aria-hidden="true">
         {round.stages.map((stage, i) => (
           <Icon key={i} name={stage.intro ? 'plus' : GAME_ICONS[stage.game]} />
         ))}
       </span>
-      <span class="visually-hidden">, {round.stages.map(stageName).join(', ')}</span>
+      <span class="visually-hidden">{round.stages.map(stageName).join(', ')}</span>
     </>
   );
-  return { name: `Round ${n}`, which: `round ${n}`, mark: n, meta };
+  return {
+    name: `Round ${n}`,
+    which: `round ${n}`,
+    mark: n,
+    games,
+    left: roundLeft(round, cards) + time,
+  };
 }
 
-/** A Keep going round: "More new words", its game's badge, "5 left · Matching pairs". */
+/** A Keep going round: "More new words", its game's badge and name, "5 left". */
 function extraRow(round: TodayRound, n: number): RowLook {
   const { game } = round.stages[0];
-  const left = roundLeft(round, `${round.total} left`);
   return {
     name: KIND_NAMES.extra,
     which: `extra round ${n}`,
     game,
     mark: <Icon name={GAME_ICONS[game]} />,
-    meta: `${left} · ${GAME_NAMES[game]}`,
+    games: GAME_NAMES[game],
+    left: roundLeft(round, `${round.total} left`),
   };
 }
 
 /**
- * A round's row: its text, then its node (the button that opens the round; a ✓ once done). A
- * plain function, not a component, so the list holds its keyed <li> directly.
+ * A round's row: its node (the button that opens the round; a ✓ once done), its name over its
+ * games, then its status: what's left, or "9 of 11 right" once done. A plain function, not a
+ * component, so the list holds its keyed <li> directly.
  */
 function roundRow(props: {
   key: string;
   round: TodayRound;
   row: RowLook;
   onStart: () => void;
-  /** The round to do now: its disc coral. */
+  /** The round to do now: its ring coral. */
   now: boolean;
 }) {
   const { key, round, row, onStart, now } = props;
   // Part-done: some cards answered, so the round picks up where it was left.
-  const action = !round.complete && round.done > 0 ? 'Continue' : 'Start';
+  const action = round.done > 0 ? 'Continue' : 'Start';
   return (
     <li key={key} class={round.complete ? 'round-row round-row--done' : 'round-row'}>
-      {/* Two lines on screen; the hidden dash keeps "Round 1 — 14 cards, …" as one phrase for
-          VoiceOver, before the node's "Start round 1". */}
-      <span class="round-row__text">
-        <span class="round-row__name">{row.name}</span>
-        <span class="visually-hidden"> — </span>
-        <span class="round-row__meta">{row.meta}</span>
-      </span>
       {round.complete ? (
         <span class="round-row__node round-row__node--done" aria-hidden="true">
           ✓
@@ -521,6 +521,24 @@ function roundRow(props: {
           </span>
         </button>
       )}
+      {/* The hidden dash and comma keep "Round 1 — Multiple choice, Typing, 11 cards" one phrase
+          for VoiceOver. */}
+      <span class="round-row__text">
+        <span class="round-row__name">{row.name}</span>
+        <span class="visually-hidden"> — </span>
+        <span class="round-row__meta">{row.games}</span>
+        <span class="visually-hidden">,</span>
+      </span>
+      <span class="round-row__status">
+        {round.complete ? (
+          <>
+            <span class="visually-hidden">done, </span>
+            {`${round.right} of ${round.total} right`}
+          </>
+        ) : (
+          row.left
+        )}
+      </span>
     </li>
   );
 }

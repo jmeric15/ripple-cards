@@ -1,4 +1,4 @@
-import type { Outcome } from '../schedule/scheduler';
+import { countsRight, type Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import type { Game } from './rounds';
 
@@ -13,11 +13,15 @@ export function liveCards(keys: string[], cards: StoredCard[]): StoredCard[] {
     .filter((card): card is StoredCard => card !== undefined && !card.archived);
 }
 
-/** How far through today's live cards the user is. An empty queue counts as complete. */
+/**
+ * How far through today's live cards the user is, and how many were right first time. An empty
+ * queue counts as complete.
+ */
 export function todayProgress(day: DayRecord, live: StoredCard[]) {
   const total = live.length;
   const done = live.filter((card) => card.key in day.answered).length;
-  return { done, total, complete: done === total };
+  const right = live.filter((card) => countsRight(day.answered[card.key])).length;
+  return { done, total, right, complete: done === total };
 }
 
 /** One game of a round, over its cards; `intro`: new words, each shown with its answer first. */
