@@ -563,7 +563,7 @@ export function RoundView({
   const cardOf = (key: string) => matching?.cards.find((card) => card.key === key);
   const { pick, typed } = step;
   // What Next records for an answered typing or choice question; Edit word fixes that same outcome.
-  const { answered, levelUp } = shownAnswer(step, head, practice);
+  const { answered, levelUp, leech } = shownAnswer(step, head, practice);
   const onAnswered = (then: (outcome: Outcome) => void) => () => answered && then(answered);
   return (
     <section class="round">
@@ -610,6 +610,7 @@ export function RoundView({
             typed={typed}
             onSubmit={onSubmit}
             levelUp={levelUp}
+            leech={leech}
             onNext={onAnswered(onAnswer)}
             onEdit={onEdit && onAnswered(onEdit)}
             onHold={onHold}
@@ -625,6 +626,7 @@ export function RoundView({
             picked={pick?.index}
             onPick={(index) => onPick(index, index === question.answer)}
             levelUp={levelUp}
+            leech={leech}
             onNext={onAnswered(onAnswer)}
             onEdit={onEdit && onAnswered(onEdit)}
             onHold={onHold}

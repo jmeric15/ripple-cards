@@ -769,6 +769,12 @@ textarea.field-input {
   margin: 0;
 }
 
+/* A word missed again and again: the hint to rewrite it, just above Edit word. */
+.answer-panel__leech {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
 /* Every game's card takes the stage's full width. */
 .round-stage > .card {
   width: 100%;

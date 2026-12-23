@@ -12,6 +12,8 @@ interface TypeCardViewProps {
   onSubmit: (text: string) => void;
   /** The level-up this answer gives, shown in the answer panel. */
   levelUp?: LevelRise;
+  /** This miss brings the word to LEECH_LAPSES: the panel suggests rewriting it. */
+  leech?: boolean;
   onNext: () => void;
   /** Stops the pause before a right answer moves on by itself. */
   onHold?: () => void;
@@ -49,6 +51,7 @@ export function TypeCardView({
   typed,
   onSubmit,
   levelUp,
+  leech,
   onNext,
   onHold,
   onEdit,
@@ -92,6 +95,7 @@ export function TypeCardView({
           }
         }
         levelUp={levelUp}
+        leech={leech}
         onNext={onNext}
         onHold={onHold}
         onEdit={onEdit}
