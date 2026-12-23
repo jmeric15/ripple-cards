@@ -44,6 +44,8 @@ mode (Settings → Display & Brightness).
 - [ ] Today's band (date, "Today", the streak pill on the card colour) sits plain on the light grey
       page, with no fill, in light and dark; on a day still open it holds only those, and on Day
       complete its white card says so (milestone 7).
+- [ ] The band's date line ends "· day N", N counting from the first day Today was opened with
+      cards (that day is day 1), and goes up by one the next day.
 - [ ] Milestone 7, light mode: the status-bar area at the top matches the grey page (no white strip
       above it), in the installed app.
 - [ ] Milestone 7: the Day complete card's ledge and the confetti look right on the grey page, in
