@@ -1,8 +1,15 @@
 import { describeError } from '../import/importActions';
 import { localDayKey } from '../schedule/day';
 import { assertNewPerDay, buildDailyQueue } from '../schedule/queue';
-import { bestFrom, bestLevel, stepsOf, typingKeys, type LevelRise } from '../schedule/stage';
-import { nextSchedule, type Outcome } from '../schedule/scheduler';
+import {
+  bestFrom,
+  bestLevel,
+  stepsOf,
+  typingKeys,
+  type Level,
+  type LevelRise,
+} from '../schedule/stage';
+import { nextSchedule, type Outcome, type Schedule } from '../schedule/scheduler';
 import { readSettings } from '../settings/settings';
 import { getDb } from '../storage/connection';
 import {
@@ -32,8 +39,22 @@ export interface Rise extends LevelRise {
   word: string;
 }
 
+/**
+ * What undoAnswer needs to take back one saved answer: where it was saved, what the card and day
+ * held before it, and the saved schedule's lastReview and reps, so a later answer to the card is
+ * spotted (with the clock set back, a later answer can keep the same lastReview; reps still grow).
+ */
+export interface UndoToken {
+  dayKey: string;
+  key: string;
+  logKey: number;
+  before: { schedule?: Schedule; best?: Level; complete?: true };
+  lastReview: number;
+  reps: number;
+}
+
 export type AnswerResult =
-  { ok: true; day: DayRecord; rise?: Rise } | { ok: false; message: string };
+  { ok: true; day: DayRecord; rise?: Rise; undo?: UndoToken } | { ok: false; message: string };
 
 /**
  * Today's record, every stored card, every day record up to today and the streak. The first open of a day with an active card
@@ -119,22 +140,71 @@ export async function recordAnswer(
     const next = { ...day, answered: { ...day.answered, [key]: outcome } };
     const schedule = nextSchedule(card.schedule, outcome, now);
     const best = bestFrom(card, outcome, schedule);
+    let logKey = 0;
     await commitWrites(tx, [
       () => tx.objectStore('cards').put({ ...card, schedule, best }),
       () =>
         tx
           .objectStore('reviewLog')
-          .add({ cardKey: key, day: dayKey, at: now, outcome, due: schedule.due }),
+          .add({ cardKey: key, day: dayKey, at: now, outcome, due: schedule.due })
+          .then((added) => (logKey = added)),
       () => tx.objectStore('days').put(next),
     ]);
     const from = bestLevel(card);
+    const before = {
+      ...(card.schedule && { schedule: card.schedule }),
+      ...(card.best !== undefined && { best: card.best }),
+      ...(day.complete && { complete: day.complete }),
+    };
     return {
       ok: true,
       day: next,
       ...(best > from && { rise: { word: card.front, from, to: best } }),
+      undo: { dayKey, key, logKey, before, lastReview: schedule.lastReview, reps: schedule.reps },
     };
   } catch (error) {
     return { ok: false, message: describeError('save the answer', error) };
+  }
+}
+
+/**
+ * Takes back the answer `token` names, all or nothing: the card's schedule and best level as they
+ * were (its other fields, e.g. an Edit word, stay), its log entry, the day's answer for it and the
+ * day's tick as it was. Refuses, writing nothing, once the card, its day answer or log entry has
+ * gone or the card has been answered since (another tab, an earlier undo). Never throws.
+ */
+export async function undoAnswer(token: UndoToken): Promise<AnswerResult> {
+  try {
+    const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
+    const [card, day, entry] = await Promise.all([
+      tx.objectStore('cards').get(token.key),
+      tx.objectStore('days').get(token.dayKey),
+      tx.objectStore('reviewLog').get(token.logKey),
+    ]);
+    const saved = card?.schedule;
+    if (!card || saved?.lastReview !== token.lastReview || saved.reps !== token.reps) {
+      throw new Error(`"${token.key}" has changed since that answer`);
+    }
+    if (!day || !(token.key in day.answered) || entry?.cardKey !== token.key) {
+      throw new Error(`that answer to "${token.key}" is no longer stored`);
+    }
+    const restored: StoredCard = { ...card };
+    delete restored.schedule;
+    delete restored.best;
+    if (token.before.schedule) restored.schedule = token.before.schedule;
+    if (token.before.best !== undefined) restored.best = token.before.best;
+    const next: DayRecord = { ...day, answered: { ...day.answered } };
+    delete next.answered[token.key];
+    delete next.complete;
+    if (token.before.complete) next.complete = true;
+    await commitWrites(tx, [
+      () => tx.objectStore('cards').put(restored),
+      () => tx.objectStore('reviewLog').delete(token.logKey),
+      () => tx.objectStore('days').put(next),
+    ]);
+    return { ok: true, day: next };
+  } catch (error) {
+    return { ok: false, message: describeError('undo the answer', error) };
   }
 }
 
