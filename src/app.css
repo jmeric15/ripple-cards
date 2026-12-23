@@ -255,7 +255,7 @@ main {
 }
 
 /* Today's band: teal edge with white text (6.1:1), holding the date, the streak, the day's card
-   and its button. Nothing clips it, so the confetti and the glow can spill past its edges. */
+   and its button. Nothing clips it, so the confetti can spill past its edges. */
 .today-band {
   display: flex;
   flex-direction: column;
@@ -304,7 +304,9 @@ main {
   text-align: start;
 }
 
+/* Positioned, so it paints over the confetti burst behind it. */
 .today-hero__text {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
