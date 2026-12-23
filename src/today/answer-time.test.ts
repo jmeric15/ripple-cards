@@ -15,16 +15,16 @@ const FRESH: Step = { revealed: false };
 
 describe('answeredAt: the time of the first answer', () => {
   it('a pick stamps the time it was given', () => {
-    expect(withPick(FRESH, 2, 1000)).toEqual({
+    expect(withPick(FRESH, 2, 1000, true)).toEqual({
       revealed: false,
-      pick: { index: 2 },
+      pick: { index: 2, right: true },
       answeredAt: 1000,
     });
   });
 
   it('a second pick keeps the first pick and its time', () => {
-    const once = withPick(FRESH, 2, 1000);
-    expect(withPick(once, 0, 5000)).toBe(once);
+    const once = withPick(FRESH, 2, 1000, true);
+    expect(withPick(once, 0, 5000, false)).toBe(once);
   });
 
   it('a typed answer stamps the time it was given', () => {

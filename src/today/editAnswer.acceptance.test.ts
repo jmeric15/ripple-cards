@@ -107,7 +107,7 @@ describe('Save in the round records the given answer under the new key (plan ste
 });
 
 describe('afterEditCancel (plan step 3, testing strategy "the saved/cancel rule")', () => {
-  const PICKED: Step = { revealed: false, pick: { index: 2 } };
+  const PICKED: Step = { revealed: false, pick: { index: 2, right: true } };
   const TYPED: Step = { revealed: false, typed: { text: 'helo', result: 'typo' } };
 
   // plan "Decision": "Cancel returns to the same answer panel, unchanged"

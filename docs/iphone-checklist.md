@@ -228,6 +228,16 @@ mode (Settings → Display & Brightness).
       answer panel, in light and dark; VoiceOver on Next reads "… to …, +1 step" after the result.
 - [ ] No level chip after a wrong answer, on a word asked again after a miss, or in a Keep going
       practice round.
+- [ ] A right pick, a right typed answer and a typo each move on by themselves after about 1 s
+      (about 2 s when a level chip shows, long enough to read it), in a day round and in practice.
+- [ ] A wrong pick or wrong typed answer waits for Next, however long you wait.
+- [ ] A tap on the panel (not a button) right after a right answer holds it: it stays until Next.
+      Edit word opens the form; Cancel goes back to the panel, which still waits.
+- [ ] Settings → **Move on after a right answer** off: every answer waits for Next.
+- [ ] With VoiceOver and the switch off, Next is read with the result and nothing moves on. With
+      the switch left on, note whether the result is cut off (it can be: a page can't tell VoiceOver
+      is on).
+- [ ] Leave the app during the pause and come back: it may move on at once; the answer is saved.
 
 ## Round done and Day complete
 

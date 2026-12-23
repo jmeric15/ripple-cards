@@ -218,7 +218,11 @@ describe('Round with kept re-asks (plan step 1, D2, D3, D6)', () => {
     const onExit = vi.fn();
     const render = mount(CARDS.slice(0, 2), { onExit });
     for (const right of [false, true, true]) await answerOnStage(render, right);
+    // 6.9: Round done's Back waits out a tap meant for Next (exitReady).
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.now() + 1_000);
     button(render(), 'Back to today')!.props.onClick?.();
+    vi.useRealTimers();
     expect(onExit.mock.calls).toEqual([[[]]]);
   });
 

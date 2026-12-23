@@ -3,7 +3,13 @@ import { readSettings, saveSettings } from './settings';
 
 // Sources: plan.md 13a design "Where settings live" (14–18), "Settings" (22–26), step 1 (59–63).
 const KEY = 'ripple.settings'; // plan.md:14
-const DEFAULTS = { newPerDay: 10, accentsMustMatch: false, sound: false, welcomed: false }; // plan.md:22, 24
+const DEFAULTS = {
+  newPerDay: 10,
+  accentsMustMatch: false,
+  sound: false,
+  autoAdvance: true,
+  welcomed: false,
+}; // plan.md:22, 24
 const fakeStore = (raw?: string) => {
   const map = new Map<string, string>(raw === undefined ? [] : [[KEY, raw]]);
   return {
@@ -35,13 +41,25 @@ describe('settings', () => {
     [50, true, 50, true],
   ])('reads {newPerDay: %j, accentsMustMatch: %j} as %j, %j', (stored, accents, n, a) => {
     const raw = JSON.stringify({ newPerDay: stored, accentsMustMatch: accents });
-    expect(read(raw)).toEqual({ newPerDay: n, accentsMustMatch: a, sound: false, welcomed: false });
+    expect(read(raw)).toEqual({
+      newPerDay: n,
+      accentsMustMatch: a,
+      sound: false,
+      autoAdvance: true,
+      welcomed: false,
+    });
   });
 
   // plan.md:14–15, 62: round trip, one JSON object under ripple.settings
   it('reads back what it saved, stored as JSON under ripple.settings', () => {
     const store = fakeStore();
-    const settings = { newPerDay: 0, accentsMustMatch: true, sound: false, welcomed: false };
+    const settings = {
+      newPerDay: 0,
+      accentsMustMatch: true,
+      sound: false,
+      autoAdvance: true,
+      welcomed: false,
+    };
     saveSettings(settings, store);
     expect(readSettings(store)).toEqual(settings);
     expect(JSON.parse(store.map.get(KEY) ?? '')).toEqual(settings);

@@ -56,7 +56,7 @@ const roundHtml = (
     const question = questionFor(c, POOL, `${dayKey}|${c.key}`, reask);
     if (question.kind !== 'choice') throw new Error('fixture should play multiple choice');
     const index = answer.pick ? question.answer : (question.answer + 1) % question.options.length;
-    step = { revealed: false, pick: { index }, answeredAt: at };
+    step = { revealed: false, pick: { index, right: answer.pick }, answeredAt: at };
   } else {
     step = { revealed: false, typed: answer.typed, answeredAt: at };
   }

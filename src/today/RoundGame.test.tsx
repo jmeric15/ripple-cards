@@ -92,7 +92,7 @@ describe('RoundView', () => {
     ['right', true, 'recognised'],
   ])('Next after a %s pick answers %s', (_, right, outcome) => {
     const { answer } = question(false);
-    const pick = { index: right ? answer : (answer + 1) % 4 };
+    const pick = { index: right ? answer : (answer + 1) % 4, right };
     const onAnswer = vi.fn();
     click({ step: { revealed: false, pick }, onAnswer }, /Next/);
     expect(onAnswer.mock.calls).toEqual([[outcome]]);
@@ -103,7 +103,7 @@ describe('RoundView', () => {
   it.each([undefined, 'Could not save: disk full'])('keeps the pick shown (error: %s)', (error) => {
     const step = {
       revealed: false,
-      pick: { index: question(false).answer },
+      pick: { index: question(false).answer, right: true },
     };
     expect(options({ step, error }).every((b) => b.props.disabled)).toBe(true);
     expect(all({ step, error }).some((b) => /Next/.test(text(b)))).toBe(true);

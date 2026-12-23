@@ -1093,6 +1093,7 @@ export function TodayScreen() {
         onEdited={editedInRound}
         accentsMustMatch={settings.accentsMustMatch}
         sound={settings.sound}
+        autoAdvance={settings.autoAdvance}
       />
     );
   } else if (shown.name === 'practice') {
@@ -1108,6 +1109,7 @@ export function TodayScreen() {
         onEdited={editedInRound}
         accentsMustMatch={settings.accentsMustMatch}
         sound={settings.sound}
+        autoAdvance={settings.autoAdvance}
       />
     );
   } else if (shown.name === 'words') {

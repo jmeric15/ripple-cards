@@ -9,6 +9,8 @@ export interface Settings {
   accentsMustMatch: boolean;
   /** When true, short tones play with each answer's result; off by default. */
   sound: boolean;
+  /** When true, a right answer moves on by itself after a pause; on by default. */
+  autoAdvance: boolean;
   /** Set once the first run's welcome is finished or skipped, so it shows only once. */
   welcomed: boolean;
 }
@@ -17,6 +19,7 @@ export const DEFAULT_SETTINGS: Settings = {
   newPerDay: NEW_PER_DAY_DEFAULT,
   accentsMustMatch: false,
   sound: false,
+  autoAdvance: true,
   welcomed: false,
 };
 
@@ -37,13 +40,18 @@ export function readSettings(store?: KeyValueStore): Settings {
   }
   if (typeof stored !== 'object' || stored === null) return DEFAULT_SETTINGS;
   // A roundSize left from the removed Cards per round setting is dropped here and on the next save.
-  const { newPerDay, accentsMustMatch, sound, welcomed } = stored as Record<string, unknown>;
+  const { newPerDay, accentsMustMatch, sound, autoAdvance, welcomed } = stored as Record<
+    string,
+    unknown
+  >;
   return {
     // buildDailyQueue throws outside this range, so a bad stored value must not reach it.
     newPerDay: isIntIn(newPerDay, 0, NEW_PER_DAY_MAX) ? newPerDay : DEFAULT_SETTINGS.newPerDay,
     accentsMustMatch:
       typeof accentsMustMatch === 'boolean' ? accentsMustMatch : DEFAULT_SETTINGS.accentsMustMatch,
     sound: typeof sound === 'boolean' ? sound : DEFAULT_SETTINGS.sound,
+    // Saved before this setting existed: it reads as on.
+    autoAdvance: typeof autoAdvance === 'boolean' ? autoAdvance : DEFAULT_SETTINGS.autoAdvance,
     welcomed: typeof welcomed === 'boolean' ? welcomed : DEFAULT_SETTINGS.welcomed,
   };
 }

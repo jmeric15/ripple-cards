@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useFocusOnChange } from '../design/focus';
 import { motion } from '../design/tokens';
 import { Icon } from '../design/Icon';
@@ -6,11 +6,13 @@ import { Pip } from '../design/Pip';
 import { LevelChip } from '../progress/LevelChip';
 import { stepCount, stopAt, stopReached, type Stop } from '../progress/journey';
 import type { Outcome } from '../schedule/scheduler';
-import { levelRise } from '../schedule/stage';
+import { levelRise, type LevelRise } from '../schedule/stage';
+import { DEFAULT_SETTINGS } from '../settings/settings';
 import { appAudio, playCue, type Cue } from '../sound/sound';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { CardFormScreen } from '../cards/CardForm';
 import { choiceOutcome, editedPool, questionFor } from './choice';
+import { advanceDelay, scheduleAdvance } from './AnswerPanel';
 import { ChoiceCardView } from './ChoiceCardView';
 import { FlipCardView } from './FlipCardView';
 import { IntroCardView } from './IntroCardView';
@@ -82,7 +84,8 @@ export function oneAtATime<A extends unknown[], R>(fn: (...args: A) => Promise<R
 /** What has happened on the current question; reset when the round moves on. */
 export interface Step {
   revealed: boolean;
-  pick?: { index: number };
+  /** The option picked and whether it was the answer, kept so Round can time the move on. */
+  pick?: { index: number; right: boolean };
   typed?: TypedAnswer;
   /** When a flip card was turned over, so a grade can wait for the turn to end. */
   revealedAt?: number;
@@ -91,6 +94,8 @@ export interface Step {
    * it, since the scheduler counts days on UTC dates and Next may come after midnight.
    */
   answeredAt?: number;
+  /** The answer panel was tapped, or Edit word opened: this answer waits for Next. */
+  held?: true;
 }
 
 const FLIP_MS = parseInt(motion.flip, 10);
@@ -101,6 +106,13 @@ const ENTER_MS = parseInt(motion.base, 10);
  * in the same place, so a double tap would otherwise skip the word sliding in underneath it.
  */
 export const introReady = (shownAt: number, now: number) => now - shownAt >= ENTER_MS;
+
+/**
+ * Whether a tap may leave the round: always mid-round, but on Round done only once it has been
+ * up a moment, since its Back sits where Next was and a right answer can move on just as Next is tapped.
+ */
+export const exitReady = (session: Session, doneAt: number, now: number) =>
+  session.pending.length > 0 || introReady(doneAt, now);
 
 /**
  * Whether a flip card has finished turning, so it can be graded. A second tap on Show answer lands
@@ -185,10 +197,28 @@ export function roundFocus(
   return { key, selector: target('question') };
 }
 
-/** The step once option `index` is picked at `now`; only the first pick counts. */
-export function withPick(step: Step, index: number, now: number): Step {
+/** The step once option `index` (the answer or not: `right`) is picked at `now`; only the first pick counts. */
+export function withPick(step: Step, index: number, now: number, right: boolean): Step {
   if (step.pick) return step;
-  return { ...step, pick: { index }, answeredAt: now };
+  return { ...step, pick: { index, right }, answeredAt: now };
+}
+
+/**
+ * What Next records for the head's answered question, and the level chip the panel shows with it:
+ * RoundView draws them and Round times the move on from them, so the two can't disagree.
+ */
+export function shownAnswer(
+  step: Step,
+  head: Session['pending'][number],
+  practice: boolean,
+): { answered?: Outcome; levelUp?: LevelRise } {
+  const answered = step.typed?.result ?? (step.pick && choiceOutcome(step.pick.right));
+  // Re-asks and practice save nothing, so they raise nothing.
+  const levelUp =
+    answered && step.answeredAt !== undefined && !practice && !head.reask
+      ? levelRise(head.card, answered, step.answeredAt)
+      : undefined;
+  return { answered, levelUp };
 }
 
 /** The step once `text` is typed for `card` at `now`; only the first answer to a question counts. */
@@ -231,6 +261,8 @@ interface RoundViewProps {
   onAnswer: (outcome: Outcome) => void;
   /** Edit word in the answer panel, with the outcome its Next would record. */
   onEdit?: (outcome: Outcome) => void;
+  /** A tap on the answer panel: the answer waits for Next. */
+  onHold?: () => void;
   /** A flip card graded; its tone plays with the answer, once per grade. */
   onGrade: (outcome: Outcome) => void;
   onExit: () => void;
@@ -412,6 +444,7 @@ export function RoundView({
   onSubmit,
   onAnswer,
   onEdit,
+  onHold,
   onGrade,
   onExit,
   nextStage,
@@ -448,17 +481,8 @@ export function RoundView({
   const cardOf = (key: string) => matching?.cards.find((card) => card.key === key);
   const { pick, typed } = step;
   // What Next records for an answered typing or choice question; Edit word fixes that same outcome.
-  let answered: Outcome | undefined;
-  if (question.kind === 'typing') answered = typed?.result;
-  else if (question.kind === 'choice' && pick) {
-    answered = choiceOutcome(pick.index === question.answer);
-  }
+  const { answered, levelUp } = shownAnswer(step, head, practice);
   const onAnswered = (then: (outcome: Outcome) => void) => () => answered && then(answered);
-  // Re-asks and practice save nothing, so they raise nothing.
-  const levelUp =
-    answered && step.answeredAt !== undefined && !practice && !head.reask
-      ? levelRise(head.card, answered, step.answeredAt)
-      : undefined;
   return (
     <section class="round">
       <RoundHead session={session} total={total} game={game} onExit={onExit} />
@@ -506,6 +530,7 @@ export function RoundView({
             levelUp={levelUp}
             onNext={onAnswered(onAnswer)}
             onEdit={onEdit && onAnswered(onEdit)}
+            onHold={onHold}
           />
         )}
         {question.kind === 'choice' && (
@@ -518,6 +543,7 @@ export function RoundView({
             levelUp={levelUp}
             onNext={onAnswered(onAnswer)}
             onEdit={onEdit && onAnswered(onEdit)}
+            onHold={onHold}
           />
         )}
         {question.kind === 'flip' && (
@@ -592,6 +618,8 @@ export function Round(
     accentsMustMatch?: boolean;
     /** The setting: play a tone with each result. */
     sound?: boolean;
+    /** The setting: a right answer moves on by itself after a pause. */
+    autoAdvance?: boolean;
     /** Keep going's practice: each card as multiple choice then typed, and nothing is saved. */
     practice?: boolean;
     /** Misses kept from an earlier visit today, asked again at the end (keys outside the round are ignored). */
@@ -600,7 +628,13 @@ export function Round(
     steps?: number;
   },
 ) {
-  const { day, onExit, accentsMustMatch = false, sound = false } = props;
+  const {
+    day,
+    onExit,
+    accentsMustMatch = false,
+    sound = false,
+    autoAdvance = DEFAULT_SETTINGS.autoAdvance,
+  } = props;
   // The backs for choice options; an edited back replaces the old one.
   const [pool, setPool] = useState(props.pool);
   const [editing, setEditing] = useState<Editing>();
@@ -646,9 +680,11 @@ export function Round(
         }
       : undefined,
   );
-  /** The session after an answer; a head in another stage brings its Next card from now. */
+  /** The session after an answer; a head in another stage (or Round done) shows from now. */
   const moveOn = (before: Session, next: Session) => {
-    if (next.pending[0] && next.pending[0].stage !== before.pending[0]?.stage) {
+    // Round done counts as a new stage too: its Back waits out a tap meant for Next.
+    const head = next.pending[0];
+    if (!head || head.stage !== before.pending[0]?.stage) {
       setStageShownAt(Date.now());
     }
     setSession(next);
@@ -719,6 +755,24 @@ export function Round(
   const board = onBoard && match && match.step.board.length > 0 ? match : undefined;
   const focus = roundFocus(session, step, board, introCard, nextStage, editing !== undefined);
   useFocusOnChange(root, focus.key, focus.selector);
+  // A right answer moves on by itself: the same save as Next, at most once per answer (keyed on
+  // primitives, so a failed save waits for Next rather than retrying itself).
+  const { answered, levelUp } = head && !editing ? shownAnswer(step, head, practice) : {};
+  const delay =
+    answered &&
+    advanceDelay({
+      tone: answered === 'wrong' ? 'wrong' : 'right',
+      levelUp,
+      on: autoAdvance,
+      held: step.held === true,
+    });
+  const advance = useRef(() => {});
+  advance.current = () =>
+    answered && void answerOnce(session, answered, step.answeredAt ?? Date.now());
+  useEffect(
+    () => (delay ? scheduleAdvance(delay, () => advance.current()) : undefined),
+    [delay, step.answeredAt],
+  );
   const view = (
     <RoundView
       session={session}
@@ -735,7 +789,7 @@ export function Round(
       onPick={(index, right) => {
         if (step.pick) return; // only the first pick counts
         play(answerCue(choiceOutcome(right)));
-        setStep(withPick(step, index, Date.now()));
+        setStep(withPick(step, index, Date.now(), right));
       }}
       onSubmit={(text) => {
         const head = session.pending[0];
@@ -749,10 +803,12 @@ export function Round(
         // An answer still saving would move the head on under the form.
         if (answerOnce.busy() || !head) return;
         setError(undefined); // an earlier answer's error isn't about the edit
+        setStep({ ...step, held: true }); // so Cancel returns to an answer that waits for Next
         setEditing({ card: head.card, outcome, at: step.answeredAt ?? Date.now() });
       }}
+      onHold={() => step.answeredAt !== undefined && !step.held && setStep({ ...step, held: true })}
       onGrade={(outcome) => void answerOnce(session, outcome, Date.now(), answerCue(outcome))}
-      onExit={() => onExit(pendingReasks(session))}
+      onExit={() => exitReady(session, stageShownAt, Date.now()) && onExit(pendingReasks(session))}
       nextStage={
         nextStage !== undefined
           ? {

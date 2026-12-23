@@ -230,6 +230,11 @@ Recall · +1 step** (+2 steps when it jumps two levels), and VoiceOver reads it 
 focus lands on Next. A wrong answer never shows one, nor a word asked again after a miss, nor
 practice, which saves nothing.
 
+A right answer moves on by itself after about a second (a typo counts as right; two seconds when the
+level chip shows), so you needn't tap Next. A wrong answer waits for Next, so the right one can be
+read. A tap on the answer panel during the pause holds it there, so Edit word stays in reach, and so
+does opening Edit word. **Move on after a right answer** in Settings turns this off.
+
 **Edit word** sits under Next in the answer panel of a multiple-choice or typing question. It opens
 the same form for that card. Save keeps the answer you gave (it counts as given, right or wrong; in Keep going's practice nothing is recorded, as usual) and
 the next card follows; Cancel goes back to the answer panel. If you missed the word, it's asked again
@@ -258,7 +263,10 @@ in [docs/starter-decks.md](docs/starter-decks.md).
 +) and whether accents must match in typed answers (an on/off switch, default off). **Sounds** (off
 by default) plays a short tone with each right or wrong answer and at the end of a round, and a
 sample as it's turned on; every result is still shown on screen. Tones are meant to follow the
-iPhone's silent switch on iOS 17 and later. Each change is saved as it's made. Raising the new-cards
+iPhone's silent switch on iOS 17 and later. **Move on after a right answer** (on by default) lets a
+right answer move on by itself after a pause; turn it off to wait for Next every time. A web page
+can't tell that VoiceOver is on, so with VoiceOver, turn it off so each result is read in full
+before the next card. Each change is saved as it's made. Raising the new-cards
 count adds the extra new words to today straight away, up to the new count (Keep going's words
 count towards it): they join today's new words and the rounds regroup (a day with nothing due gets
 them as its round), or come as a **More new words** row once the day is done, so the day

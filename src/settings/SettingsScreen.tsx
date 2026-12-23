@@ -69,6 +69,20 @@ export function SettingsView({ settings, onChange, onBack, addError }: SettingsV
             onChange={(sound) => onChange({ ...settings, sound })}
           />
         </li>
+        <li class="settings-row">
+          <div class="settings-row__text">
+            <span id="advance-label">Move on after a right answer</span>
+            <p id="advance-hint" class="settings-row__hint">
+              With VoiceOver, turn this off so each result is read before the next card.
+            </p>
+          </div>
+          <Switch
+            checked={settings.autoAdvance}
+            labelledBy="advance-label"
+            describedBy="advance-hint"
+            onChange={(autoAdvance) => onChange({ ...settings, autoAdvance })}
+          />
+        </li>
       </ul>
       {addError && (
         <p class="inline-alert" role="alert">

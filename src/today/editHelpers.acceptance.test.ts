@@ -155,7 +155,7 @@ describe('editedPool (plan step 1)', () => {
 
 describe('roundFocus while editing (plan step 1)', () => {
   const SESSION: Session = { pending: [{ card: A, reask: false }], missed: 0 };
-  const PICKED: Step = { revealed: false, pick: { index: 0 } };
+  const PICKED: Step = { revealed: false, pick: { index: 0, right: true } };
   const TYPED: Step = { revealed: false, typed: { text: 'x', result: 'wrong' } };
   const ANSWERED = { key: 'q|front:a|false|answered', selector: '[data-focus="next"]' };
 

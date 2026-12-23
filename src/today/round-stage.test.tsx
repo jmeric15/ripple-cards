@@ -6,7 +6,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { stylesheets } from './fixtures';
 import type { MatchStep } from './matching';
 import * as RoundModule from './Round';
-import { introReady, Round, RoundView, roundFocus, withTyped, type Step } from './Round';
+import { exitReady, introReady, Round, RoundView, roundFocus, withTyped, type Step } from './Round';
 import type { Session } from './session';
 
 // Acceptance, plan.md Step 2 (stage and question transition), plan.md:21-25.
@@ -113,7 +113,11 @@ describe('.round-stage (plan.md:23, :25)', () => {
 
   // plan.md:25 "the same across a pick, a typed answer, a matching tap and an error"
   it.each<[string, Extra, Extra]>([
-    ['a pick', { game: 'choice' }, { game: 'choice', step: { ...FRESH, pick: { index: 1 } } }],
+    [
+      'a pick',
+      { game: 'choice' },
+      { game: 'choice', step: { ...FRESH, pick: { index: 1, right: true } } },
+    ],
     ['a typed answer', { game: 'typing' }, { game: 'typing', step: withTyped(FRESH, 'x', A, 0) }],
     ['a reveal', { game: 'flip' }, { game: 'flip', step: { ...FRESH, revealed: true } }],
     [
@@ -226,5 +230,17 @@ describe('introReady', () => {
     [5_000, true],
   ])('%i ms after the card appeared → %s', (elapsed, ready) => {
     expect(introReady(1_000, 1_000 + elapsed)).toBe(ready);
+  });
+});
+
+// 6.9 review: a right answer can move on just as Next is tapped, and Round done's Back sits there.
+describe('exitReady', () => {
+  it.each([
+    [session([A, false]), 0, true],
+    [session(), 0, false],
+    [session(), 239, false],
+    [session(), 240, true],
+  ])('session %#, %i ms after Round done showed: %s', (pending, elapsed, ready) => {
+    expect(exitReady(pending, 1_000, 1_000 + elapsed)).toBe(ready);
   });
 });
