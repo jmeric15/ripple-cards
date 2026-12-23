@@ -218,8 +218,8 @@ function ReadyDay(props: ReadyDayProps) {
 }
 
 /**
- * The whole deck's words by level (archived cards left out): a bar from Meet on the left to Master on
- * the right, and each level's count over its name. VoiceOver skips both and reads one phrase instead.
+ * The whole deck's words by level (archived cards left out): five tiles from Meet to Master, each the
+ * level's count on its colour over its name. VoiceOver skips the tiles and reads one phrase instead.
  * Last, after that phrase, the button that opens the Journey screen.
  */
 function DeckProgress({ cards, onJourney }: { cards: StoredCard[]; onJourney: () => void }) {
@@ -230,18 +230,6 @@ function DeckProgress({ cards, onJourney }: { cards: StoredCard[]; onJourney: ()
     count: counts[i],
     css: levelCss((i + 1) as Level),
   }));
-  // Each fill reaches from the left edge to the end of its level, Meet on top: one scaleX apiece.
-  let reach = 0;
-  const fills = levels.map(({ css, count }) => {
-    reach += count;
-    return (
-      <span
-        key={css}
-        class={`deck-progress__fill deck-progress__fill--${css}`}
-        style={{ transform: `scaleX(${reach / total})` }}
-      />
-    );
-  });
   return (
     <section class="card deck-progress" aria-labelledby="deck-progress-title">
       <div class="deck-progress__head">
@@ -250,17 +238,11 @@ function DeckProgress({ cards, onJourney }: { cards: StoredCard[]; onJourney: ()
         </h2>
         <span class="deck-progress__total">{`${total} ${total === 1 ? 'word' : 'words'}`}</span>
       </div>
-      <div class="deck-progress__bar" aria-hidden="true">
-        {fills.reverse()}
-      </div>
-      <div class="deck-progress__grid" aria-hidden="true">
+      <div class="deck-progress__tiles" aria-hidden="true">
         {levels.map(({ name, count, css }) => (
-          <span key={css} class="deck-progress__level">
-            <span class="deck-progress__count">
-              <span class={`deck-progress__key deck-progress__key--${css}`} />
-              {count}
-            </span>
-            <span class="deck-progress__name">{name}</span>
+          <span key={css} class="level-tile">
+            <span class={`level-tile__count level-tile__count--${css}`}>{count}</span>
+            <span class="level-tile__name">{name}</span>
           </span>
         ))}
       </div>

@@ -118,7 +118,7 @@ main {
   text-align: left;
 }
 
-/* The deck's words by level under the rounds: a title row, the bar, then a count over each level. */
+/* The deck's words by level under the rounds: a title row, then a tile for each level. */
 .deck-progress {
   display: flex;
   flex-direction: column;
@@ -139,70 +139,73 @@ main {
   color: var(--color-text-muted);
 }
 
-.deck-progress__bar {
-  position: relative;
-}
-
-/* Every fill starts at the left edge; later ones sit on top. The track and easing are the round bar's. */
-.deck-progress__fill {
-  position: absolute;
-  inset: 0;
-}
-
 /* Each 3:1 or more on the page and card in light and dark (a level chip's dot sits on the card's
-   colour even in the tinted answer panel). Neighbours differ mostly by hue, which is fine: the bar
-   only repeats the counts under it. */
-.deck-progress__fill--meet,
-.deck-progress__key--meet,
+   colour even in the tinted answer panel). */
+.level-tile__count--meet,
 .level-chip--meet .level-chip__dot {
   background: var(--color-border);
 }
 
-.deck-progress__fill--recognise,
-.deck-progress__key--recognise,
+.level-tile__count--recognise,
 .level-chip--recognise .level-chip__dot {
   background: var(--color-level-recognise);
 }
 
-.deck-progress__fill--build,
-.deck-progress__key--build,
+.level-tile__count--build,
 .level-chip--build .level-chip__dot {
   background: var(--color-level-build);
 }
 
-.deck-progress__fill--recall,
-.deck-progress__key--recall,
+.level-tile__count--recall,
 .level-chip--recall .level-chip__dot {
   background: var(--color-level-recall);
 }
 
-.deck-progress__fill--master,
-.deck-progress__key--master,
+.level-tile__count--master,
 .level-chip--master .level-chip__dot {
   background: var(--color-level-master);
 }
 
-.deck-progress__grid {
+.deck-progress__tiles {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1);
   text-align: center;
 }
 
-/* At a large text size a long name hyphenates (or breaks) rather than clips. */
-.deck-progress__level {
+/* Centred, so the count stays a square rather than stretching to its column. */
+.level-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: var(--space-1);
   min-width: 0;
 }
 
-.deck-progress__count {
+/* Minimum sizes, not fixed ones: a 4-digit count or large text grows the square instead of
+   clipping. 20 px bold is large text, so white on the level colours needs 3:1, not 4.5:1. */
+.level-tile__count {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-md);
+  color: var(--color-on-tile);
   font-size: var(--text-lg);
   font-weight: 800;
-  white-space: nowrap;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--color-shadow) 18%, transparent);
 }
 
-.deck-progress__name {
+/* White on dark mode's bright Master gold is 1.6:1; ink is 9.6:1 (4.3:1 on light's deeper gold).
+   Two classes, so it wins over the rule above whatever the order. */
+.level-tile__count.level-tile__count--master {
+  color: var(--color-on-accent);
+}
+
+/* At a large text size a long name breaks rather than clips. */
+.level-tile__name {
   max-width: 100%;
   font-size: var(--text-xs);
   color: var(--color-text-muted);
@@ -210,18 +213,8 @@ main {
   hyphens: auto;
 }
 
-/* The level's colour beside its count, matching its stretch of the bar. */
-.deck-progress__key {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: var(--space-1);
-  border-radius: 50%;
-  vertical-align: middle;
-}
-
-/* A level as a dot in its colour and its name in body text: white text on the level colours would
-   fall under 4.5:1. */
+/* A level as a dot in its colour and its name in body text: white body-size text on the level
+   colours would fall under 4.5:1 (the tiles' counts are large text, so 3:1 is enough there). */
 .level-chip {
   display: inline-flex;
   align-items: center;
@@ -1005,9 +998,8 @@ textarea.field-input {
   flex: 1;
 }
 
-/* The round's bar and the deck's bar on Today: one track, one easing. */
-.round-progress,
-.deck-progress__bar {
+/* The round's bar: one track, one easing. */
+.round-progress {
   height: 12px;
   border-radius: 999px;
   background: var(--color-track);
@@ -1020,8 +1012,7 @@ textarea.field-input {
   height: 100%;
 }
 
-.round-progress__fill,
-.deck-progress__fill {
+.round-progress__fill {
   transform-origin: left;
   transition: transform var(--motion-slow) var(--motion-ease-out);
 }
@@ -1044,8 +1035,7 @@ textarea.field-input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .round-progress__fill,
-  .deck-progress__fill {
+  .round-progress__fill {
     transition: none;
   }
 }
