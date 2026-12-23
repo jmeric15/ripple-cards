@@ -91,8 +91,9 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads each stop as one item, such as "Brook — Stop 4 · 21 steps to go", and the
       stops are not buttons.
 - [ ] On a day when nothing is due, the short path shows just the stop reached and the next stop.
-- [ ] On a finished day the line is green from the gold ✓ through every round to the flag; back
-      from a round with right answers, "+N steps today" on the card grows.
+- [ ] On a finished day with no extra round open, the line is green from the gold ✓ (once a stop
+      is reached) through every round to the flag; back from a round with right answers, "+N steps
+      today" on the card grows.
 - [ ] After a round that passes a stop, Today shows "You reached Drop today" (or the stop passed)
       under the streak, in light and dark, and VoiceOver reads it; it's gone the next day.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;

@@ -411,7 +411,7 @@ function TodayBody(props: TodayBodyProps) {
           </button>
         )}
       </Band>
-      {/* Keyed by place: names repeat ("Review", "Review"). */}
+      {/* Keyed by index, not place (a reached stop shifts places): names repeat. */}
       <JourneyPath
         steps={stepsOf(cards)}
         rows={[
