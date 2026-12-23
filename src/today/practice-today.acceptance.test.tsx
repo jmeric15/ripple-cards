@@ -290,11 +290,12 @@ describe('Keep going card with Practise (plan step 2, D2)', () => {
     expect(practise).toBeGreaterThan(learn);
   });
 
-  it('styles Practise as a secondary full-width button', () => {
+  // M7 T1.2: outlined (ghost), not teal: teal is for progress.
+  it('styles Practise as a ghost full-width button', () => {
     const button = practiseButton(today(4, REVIEWED)) as unknown as VNode<{ class?: string }>;
     expect(button, 'the Practise button').toBeDefined();
     expect(classes(button as never)).toEqual(
-      expect.arrayContaining(['btn', 'btn--secondary', 'btn--block']),
+      expect.arrayContaining(['btn', 'btn--ghost', 'btn--block']),
     );
   });
 

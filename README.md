@@ -62,7 +62,7 @@ until tomorrow, so a finished checklist stays finished; the one exception is a f
 an empty app, which gets today's new cards.
 
 Today has no app bar, so its content starts at the top of the screen; the other screens keep the
-"Ripple" bar, which slides in and out with them. Today opens with a teal band: the date, "Today" and
+"Ripple" bar, which slides in and out with them. Today opens with its band, plain on the page: the date, "Today" and
 the streak. On Day complete a card in the band says **Day complete!** and confetti bursts from it.
 Under the band, the **Today's job** card holds the day: its count, "14 of 30 cards · about 12 min
 left", the rounds' rows, and at its foot one big button that opens the round to do next:
@@ -146,7 +146,7 @@ more at the end of its round, without changing its schedule. A round whose cards
 drops off the list. Left open, the app moves to the new day at midnight, or when
 it comes back to the foreground.
 
-A streak in the teal band counts the days in a row with the checklist finished. Today
+A streak pill in the band counts the days in a row with the checklist finished. Today
 counts once it's finished. A day you didn't open counts only if nothing was due or new that day.
 
 Every round ends with a round summary: how many cards, how many were right first time, and how
@@ -245,8 +245,8 @@ Search matches the word or its meaning, ignoring case, accents and punctuation (
 practice and shows "Archived …" with **Undo** under the search field; archived words sit in their
 own section with **Unarchive**. Words are never deleted: an archived word keeps its history.
 
-**Starter decks** (on an empty Today, and on Import): Spanish basics, French basics and World
-capitals, 40 cards each, shipped in the app so they work offline. One tap on an empty Today adds a
+**Starter decks** (on an empty Today, and on Import, each an outlined button): Spanish basics,
+French basics and World capitals, 40 cards each, shipped in the app so they work offline. One tap on an empty Today adds a
 deck and shows its first round. A word you already have only gets the deck's name as a tag; its
 wording, progress and archived state don't change. Sources, licence and the answer convention are
 in [docs/starter-decks.md](docs/starter-decks.md).

@@ -40,8 +40,15 @@ mode (Settings → Display & Brightness).
 - [ ] Today looks right in light and dark: the band, the streak, and the Today's job card with its
       round rows, their game colours and icons; the card is as wide as the band.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
-- [ ] Today's teal band (date, "Today", the streak pill) looks right in light and dark; on a day
-      still open it holds only those, and on Day complete its white card says so (milestone 7).
+- [ ] Today's band (date, "Today", the streak pill on the card colour) sits plain on the light grey
+      page, with no fill, in light and dark; on a day still open it holds only those, and on Day
+      complete its white card says so (milestone 7).
+- [ ] Milestone 7, light mode: the status-bar area at the top matches the grey page (no white strip
+      above it), in the installed app.
+- [ ] Milestone 7: the Day complete card's ledge and the confetti look right on the grey page, in
+      light and dark.
+- [ ] Milestone 7: other screens' cards stand off the light grey page (Round, Stats, Import,
+      Backup, Settings, Word list, Journey).
 - [ ] Milestone 7: the **Today's job** card under the band looks right in light and dark: its
       title, "N of M cards · about N min left", the rows, and the big button at its foot.
 - [ ] That button reads "Start Round 1" on a fresh day, "Continue Round 2" part-way through Round 2,
@@ -100,8 +107,8 @@ mode (Settings → Display & Brightness).
       it fits at 320 pt and large text; VoiceOver reads it after the level counts.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
       VoiceOver reads its title, the line and "Learn N new words".
-- [ ] With reviewed words, the card also shows a teal **Practise N weak words** under Learn (or on
-      its own once no new word is left), in light and dark.
+- [ ] With reviewed words, the card also shows an outlined **Practise N weak words** under Learn
+      (or on its own once no new word is left), in light and dark.
 
 ## Journey
 
@@ -295,8 +302,9 @@ mode (Settings → Display & Brightness).
       the report shows them Added, and Today then has new words. (iOS may turn `-` into `–`
       as you type; both work.)
 - [ ] Milestone 5: VoiceOver reads the box as "One word per line, text field".
-- [ ] Milestone 5: on an empty Today, **Start with a deck** shows three teal buttons, each with
-      its name and "40 cards", readable in light and dark.
+- [ ] Milestone 5: on an empty Today, **Start with a deck** shows three outlined buttons, each with
+      its name and "40 cards", readable in light and dark (milestone 7: outlined, not teal).
+- [ ] Milestone 7: on Import, the starter deck buttons are outlined too, in light and dark.
 - [ ] Milestone 5: one tap on **Spanish basics** shows Today with its first round (10 new words)
       within a second or two.
 - [ ] Milestone 5: in airplane mode, a starter deck still adds (it's in the app, not downloaded).

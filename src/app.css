@@ -247,18 +247,15 @@ main {
   border-radius: 50%;
 }
 
-/* Today's band: teal edge with white text (6.1:1), holding the date, the streak and, on Day complete
-   or a nothing-due day, its card. Nothing clips it, so the confetti can spill past its edges. */
+/* Today's band: the date, "Today" and the streak, plain on the page (no fill: teal is for progress),
+   over the Day complete or nothing-due card. Nothing clips it, so the confetti can spill past it. */
 .today-band {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   align-self: stretch;
   box-sizing: border-box;
-  padding: var(--space-4);
-  border-radius: 32px;
-  background: var(--color-secondary-edge);
-  color: var(--color-on-secondary);
+  color: var(--color-text);
   text-align: start;
 }
 
@@ -275,6 +272,10 @@ main {
 .today-band__title {
   margin: 0;
   white-space: nowrap;
+}
+
+.today-band__date {
+  color: var(--color-text-muted);
 }
 
 .today-band__title {
@@ -354,12 +355,14 @@ main {
   color: var(--color-on-tile);
 }
 
-/* A pill in the band: an outline, not a fill, so its white text keeps the band's 6.1:1. */
+/* A pill on the card colour with a hairline edge (decoration, so no 3:1 needed); ink text. */
 .today-streak {
   flex: none;
   margin: 0;
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-on-secondary);
+  border: 2px solid var(--color-divider);
+  background: var(--color-surface);
+  color: var(--color-text);
   border-radius: var(--radius-pill);
   font-size: var(--text-sm);
   font-weight: 700;
@@ -448,8 +451,7 @@ textarea.field-input {
   align-self: stretch;
 }
 
-/* A starter deck: its name, then its card count at the far end. White on teal passes only as large
-   text (3.7:1), so the count keeps the button's size and weight rather than going smaller. */
+/* A starter deck: its name, then its card count at the far end, at the button's size and weight. */
 .deck-button {
   justify-content: space-between;
 }

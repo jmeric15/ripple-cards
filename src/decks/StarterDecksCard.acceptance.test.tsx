@@ -16,13 +16,14 @@ describe('StarterDecksCard', () => {
 
   // plan.md step 4: "one secondary block button per deck … its name, with 'N cards' from
   // deck.cards.length as a second line (<span class="deck-button__count">)"
-  it('has one secondary block button per deck, with its name and card count', () => {
+  // M7 T1.2: an outlined (ghost) block button, as secondary actions on Today are; teal is for progress.
+  it('has one ghost block button per deck, with its name and card count', () => {
     const all = buttons(card());
     expect(all).toHaveLength(STARTER_DECKS.length);
     all.forEach((button, i) => {
       const deck = STARTER_DECKS[i];
       const cls = String((button.props as { class?: string }).class);
-      expect(cls).toMatch(/\bbtn--secondary\b/);
+      expect(cls).toMatch(/\bbtn--ghost\b/);
       expect(cls).toMatch(/\bbtn--block\b/);
       expect(text(button)).toContain(deck.name);
       expect(byClass(button, 'deck-button__count').map((el) => text(el).trim())).toEqual([
