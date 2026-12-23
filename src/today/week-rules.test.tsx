@@ -45,6 +45,16 @@ describe('Today so far and This week rules', () => {
     expect(shown(elements(behind, 'week__record')[0]).trim()).toBe(
       '10 cards since Monday; 11 more for your best week yet (record: 20).',
     );
+    // A tie isn't a new best: 16 + 4 = 20 still needs 1 more.
+    const tied = render(answered, [rec('2026-02-23', 20), rec('2026-03-09', 16)]);
+    expect(shown(elements(tied, 'week__record')[0]).trim()).toBe(
+      '20 cards since Monday; 1 more for your best week yet (record: 20).',
+    );
+    // One card so far reads "1 card": a fresh day (nothing today) plus Monday's 1.
+    const one = render(fresh, [rec('2026-02-23', 20), rec('2026-03-09', 1)]);
+    expect(shown(elements(one, 'week__record')[0]).trim()).toBe(
+      '1 card since Monday; 20 more for your best week yet (record: 20).',
+    );
     const ahead = render(answered, [rec('2026-02-23', 20), rec('2026-03-09', 17)]);
     expect(shown(elements(ahead, 'week__record')[0]).trim()).toBe(
       'Best week yet: 21 cards since Monday.',
