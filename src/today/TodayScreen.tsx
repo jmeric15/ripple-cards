@@ -25,6 +25,7 @@ import { localDayKey, nextLocalMidnight, todayDate } from '../schedule/day';
 import {
   bestStreak,
   dayNumber,
+  answeredCount,
   GROWTH_VIEWBOX,
   growthPath,
   keyDate,
@@ -32,6 +33,7 @@ import {
   rightAnswers,
   startDay,
 } from '../progress/history';
+import { stepsToday } from '../progress/journey';
 import { StatTile } from '../design/StatTile';
 import { NEW_PER_DAY_DEFAULT, tomorrowCount } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
@@ -444,8 +446,29 @@ function TodayBody(props: TodayBodyProps) {
           onPractise={onPractise}
         />
       )}
+      {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} />}
       {complete && <Tomorrow count={tomorrowCount(cards, now, newPerDay)} />}
     </>
+  );
+}
+
+/** Today's own numbers, once the day has an answer: cards answered, right answers, steps. */
+function TodaySoFar({ day, cards }: { day: DayRecord; cards: StoredCard[] }) {
+  const count = answeredCount(day);
+  return (
+    <section class="card today-so-far" aria-labelledby="today-so-far-title">
+      <div class="card-head">
+        <h2 id="today-so-far-title" class="card-head__title">
+          Today so far
+        </h2>
+        <span class="card-head__count">{`${count} ${count === 1 ? 'card' : 'cards'}`}</span>
+      </div>
+      <ul class="stat-tiles">
+        <StatTile value={String(rightAnswers([day]))} label="right answers" />
+        {/* Journey's "+N today": levels gained, since words levelled up isn't stored per day. */}
+        <StatTile value={String(stepsToday(day, cards))} label="steps today" />
+      </ul>
+    </section>
   );
 }
 
