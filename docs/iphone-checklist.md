@@ -40,14 +40,19 @@ mode (Settings → Display & Brightness).
 - [ ] Today looks right in light and dark: the band's card, streak, and round rows with their game colours and
       icons.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
-- [ ] Today's teal band (date, "Today", the streak pill) and the white card in it look right in light
-      and dark: "N of M" and the time left, with no ring, Pip or steps pill (milestone 7).
-- [ ] The band's big button reads "Start Round 1" on a fresh day, "Continue Round 2" part-way through
-      Round 2, and opens that round; on Day complete there's no button and the confetti bursts from
-      the middle of the card without being cut off at its edge.
-- [ ] On a 320pt-wide phone (an SE, or Display Zoom) the band's card reads well at default and large
-      text, and nothing runs off the card.
-- [ ] After a long break, a 3-digit count like "120 of 150" fits the card at 375pt and 320pt.
+- [ ] Today's teal band (date, "Today", the streak pill) looks right in light and dark; on a day
+      still open it holds only those, and on Day complete its white card says so (milestone 7).
+- [ ] Milestone 7: the **Today's job** card under the band looks right in light and dark: its
+      title, "N of M cards · about N min left", the rows, and the big button at its foot.
+- [ ] That button reads "Start Round 1" on a fresh day, "Continue Round 2" part-way through Round 2,
+      and opens that round; on Day complete there's no button and the confetti bursts from the
+      middle of the band's card without being cut off at its edge.
+- [ ] On a 320pt-wide phone (an SE, or Display Zoom) the band and the Today's job card read well at
+      default and large text, and nothing runs off either card.
+- [ ] Milestone 7: at large Dynamic Type the Today's job head wraps (the count under the title), the
+      rows grow, and nothing truncates.
+- [ ] After a long break, a 3-digit count like "120 of 150 cards" fits the Today's job head at 375pt
+      and 320pt.
 - [ ] Today's tiles sit 3 columns wide in light and dark, each tile's coloured icon square clear in
       dark too (Settings' grey is the faintest), and every tile is easy to tap.
 - [ ] On a 320pt-wide phone, a long label like "Restore a backup" wraps inside its tile; a wrapped row
@@ -60,8 +65,8 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads each round's line, then its node as "Start round N" (or "Continue round N").
 - [ ] With Keep going's extra rounds, their rows follow the day's, with nodes in their game colours.
 - [ ] On a 320pt-wide phone and at large text, each row's words wrap and its node stays in place.
-- [ ] VoiceOver reads the day's count, "14 of 30", once, and doesn't read the visible "Today" in the
-      band.
+- [ ] VoiceOver reads "Today's job", then the day's count, "14 of 30 cards", once, and doesn't read
+      the visible "Today" in the band.
 - [ ] Milestone 4: up to three rounds, **Round 1**, **Round 2**, **Round 3**, each with its number in
       its node, "14 cards" and a small icon per game, in light and dark.
 - [ ] Milestone 4: VoiceOver reads a row as one phrase ("Round 1 — 6 cards, Multiple choice,
