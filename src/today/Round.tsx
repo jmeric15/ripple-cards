@@ -193,6 +193,8 @@ export function roundFocus(
     if (boardDone(match.step)) return { key: `${key}|done`, selector: target('next') };
     return { key, selector: target('board') };
   }
+  // A re-mark removes the button that had focus: Next takes it, with the new status.
+  if (step.typed?.overruled) return { key: `${key}|overruled`, selector: target('next') };
   if (step.typed || step.pick) return { key: `${key}|answered`, selector: target('next') };
   if (step.revealed) return { key: `${key}|revealed`, selector: target('answer') };
   return { key, selector: target('question') };
@@ -268,6 +270,8 @@ interface RoundViewProps {
   onEdit?: (outcome: Outcome) => void;
   /** A tap on the answer panel: the answer waits for Next. */
   onHold?: () => void;
+  /** "I was right" on a typed miss: Next then records it as known but hard. */
+  onOverrule?: () => void;
   /** A flip card graded; its tone plays with the answer, once per grade. */
   onGrade: (outcome: Outcome) => void;
   onExit: () => void;
@@ -476,6 +480,7 @@ export function RoundView({
   onAnswer,
   onEdit,
   onHold,
+  onOverrule,
   onGrade,
   onExit,
   nextStage,
@@ -565,6 +570,8 @@ export function RoundView({
             onNext={onAnswered(onAnswer)}
             onEdit={onEdit && onAnswered(onEdit)}
             onHold={onHold}
+            // A re-ask saves nothing and never comes back, so there's nothing to re-mark.
+            onOverrule={head.reask ? undefined : onOverrule}
           />
         )}
         {question.kind === 'choice' && (
@@ -850,6 +857,12 @@ export function Round(
         setEditing({ card: head.card, outcome, at: step.answeredAt ?? Date.now() });
       }}
       onHold={() => step.answeredAt !== undefined && !step.held && setStep({ ...step, held: true })}
+      onOverrule={() => {
+        // A Next already saving wins: its save would otherwise drop the re-mark unseen.
+        if (step.typed?.result !== 'wrong' || answerOnce.busy()) return;
+        // Held, so the panel waits for Next whatever auto-advance says.
+        setStep({ ...step, typed: { ...step.typed, result: 'typo', overruled: true }, held: true });
+      }}
       onGrade={(outcome) => void answerOnce(session, outcome, Date.now(), answerCue(outcome))}
       onExit={() => exitReady(session, stageShownAt, Date.now()) && onExit(pendingReasks(session))}
       nextStage={
