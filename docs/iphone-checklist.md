@@ -227,8 +227,9 @@ mode (Settings → Display & Brightness).
       next D days" (fits at 320 pt, light and dark); no new words, and Keep going says they wait.
       The word list shows the rest as "Catching up". The next day takes the next 50.
 - [ ] Milestone 8: a word missed for the sixth time shows the nudge "You keep missing this word. A
-      rewrite or a hint often helps." above Edit word. On a typed miss at 320 pt the status, the
-      nudge, I was right, Next and Edit word all fit without crowding, in light and dark.
+      rewrite or a hint often helps." just above the button that edits the word. On a typed miss at
+      320 pt the status, the nudge, I was right, Next and that button all fit without crowding, in
+      light and dark.
 
 ## Flip cards
 
