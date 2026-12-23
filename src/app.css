@@ -377,7 +377,8 @@ main {
 }
 
 /* A pill on the card colour with a hairline edge (decoration, so no 3:1 needed); ink text. */
-.today-streak {
+.today-streak,
+.today-job__run {
   flex: none;
   margin: 0;
   padding: var(--space-1) var(--space-2);
@@ -387,6 +388,11 @@ main {
   border-radius: var(--radius-pill);
   font-size: var(--text-sm);
   font-weight: 700;
+}
+
+/* The day's best run, a pill under the rows: as wide as its words, not the card. */
+.today-job__run {
+  align-self: flex-start;
 }
 
 /* Inline boxes ignore transforms, so the pop needs a box of its own. */
@@ -1487,6 +1493,11 @@ textarea.field-input {
   font-weight: 700;
   /* "14 days" on one line: a two-tile card is about 113px a tile on a 320pt phone. */
   white-space: nowrap;
+}
+
+/* A run, in coral as on the round result: large text, so 3:1 on the card is enough. */
+.stat-tile--run .stat-tile__value {
+  color: var(--color-primary);
 }
 
 .forecast {

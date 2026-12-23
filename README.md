@@ -76,8 +76,10 @@ left", the rounds' rows, and at its foot one big button that opens the round to 
 **Continue Round 2** for a round already begun, else **Start Round N** for the first not done. On
 Day complete the count reads "30 of 30 cards" and the button goes. Under Start, three shortcuts
 open Words (the Word list), Add (a word) and Stats; on a day with nothing due they sit under the
-band. Under the job, once the day has an answer, **Today so far** shows the cards answered today,
-the right answers and the steps today (Journey's "+N today"). Then **This week** draws a bar for
+band. Once a right answer starts a run, the job card says **Best run so far: N** under the rows:
+the longest run of right first answers today, in the order given. Under the job, once the day has
+an answer, **Today so far** shows the cards answered today, the right answers, the steps today
+(Journey's "+N today") and the best run (in coral). Then **This week** draws a bar for
 each of the last 7 days, today's in coral, with "N cards in the last 7 days" (VoiceOver reads one
 sentence, "Cards per day, last 7 days: Thu 12, …, Today 9"); the bars grow in once, not with Reduce
 Motion. Once a calendar week (Monday to Sunday) is complete, a gold line under the bars sets this
