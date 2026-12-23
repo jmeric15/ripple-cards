@@ -77,7 +77,9 @@ export async function loadToday(
         tx,
         writes.map((record) => () => days.put(record)),
       ),
-      days.getAll(IDBKeyRange.upperBound(dayKey)),
+      // Async, so a read on a transaction a failed put already aborted rejects (and Promise.all
+      // handles the put's rejection too) instead of throwing while this array is built.
+      (async () => days.getAll(IDBKeyRange.upperBound(dayKey)))(),
     ]);
     return {
       status: 'ready',
