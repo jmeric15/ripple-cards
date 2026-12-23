@@ -526,7 +526,7 @@ function roundRow(props: {
           </span>
         </button>
       )}
-      {/* The hidden dash and comma keep "Round 1 — Multiple choice, Typing, 11 cards" one phrase
+      {/* The hidden dash and comma keep "Round 1 — Choice · Typing, 11 cards" one phrase
           for VoiceOver. */}
       <span class="round-row__text">
         <span class="round-row__name">{row.name}</span>
