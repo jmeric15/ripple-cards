@@ -44,6 +44,14 @@ mode (Settings → Display & Brightness).
 - [ ] Today's band (date, "Today", the streak pill on the card colour) sits plain on the light grey
       page, with no fill, in light and dark; on a day still open it holds only those, and on Day
       complete its white card says so (milestone 7).
+- [ ] Since you started sits under the band, before Today's job (on a nothing-due day, before the
+      shortcuts), as a teal card in light and dark: the words-met count pops in once (not with
+      Reduce Motion), three white tiles read right answers, mastered and best streak; VoiceOver reads
+      the "Since you started" heading, and the count with "words met" as one phrase ("1,206 words
+      met"), not two stops. At 320 pt a 4-digit count and the line both fit (the line
+      wraps below), nothing cut off.
+- [ ] Two full weeks after the first day record, the growth line appears beside the count and
+      VoiceOver reads it as "Words met by week since …".
 - [ ] The band's date line ends "· day N", N counting from the first stored day record (that day is
       day 1; days before the update that added day records aren't counted, so N may be lower than
       the days you've really used Ripple), and goes up by one the next day.

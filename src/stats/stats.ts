@@ -26,6 +26,10 @@ export function levelCounts(cards: StoredCard[]): number[] {
   return counts;
 }
 
+/** Active words met: answered at least once, so above Meet (the first level). */
+export const wordsMet = (cards: StoredCard[]): number =>
+  levelCounts(cards).reduce((sum, count, i) => (i === 0 ? sum : sum + count), 0);
+
 /**
  * Reviews due on each of the next FORECAST_DAYS local days, today first, with overdue cards
  * counted today. New cards aren't forecast: the daily cap decides when they come.

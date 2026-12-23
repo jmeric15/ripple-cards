@@ -22,12 +22,22 @@ import {
   savedAgo,
 } from '../backup/lastBackup';
 import { localDayKey, nextLocalMidnight, todayDate } from '../schedule/day';
-import { dayNumber, startDay } from '../progress/history';
+import {
+  bestStreak,
+  dayNumber,
+  GROWTH_VIEWBOX,
+  growthPath,
+  keyDate,
+  metByWeek,
+  rightAnswers,
+  startDay,
+} from '../progress/history';
+import { StatTile } from '../design/StatTile';
 import { NEW_PER_DAY_DEFAULT, tomorrowCount } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
-import { levelCounts } from '../stats/stats';
+import { levelCounts, wordsMet } from '../stats/stats';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
@@ -176,7 +186,7 @@ function ReadyDay(props: ReadyDayProps) {
           cards={state.cards}
           active={active}
           streak={state.streak}
-          start={startDay(state.days ?? [])}
+          days={state.days ?? []}
           newPerDay={newPerDay}
           celebrate={props.celebrate === true}
           onStart={onStart}
@@ -278,8 +288,8 @@ interface TodayBodyProps {
   cards: StoredCard[];
   active: number;
   streak: number;
-  /** The first day record's key, for "day N"; none before the first. */
-  start: string | undefined;
+  /** Every day record up to today, oldest first: "day N" and Since you started. */
+  days: DayRecord[];
   newPerDay: number;
   celebrate: boolean;
   onStart: (index: number) => void;
@@ -298,7 +308,8 @@ interface TodayBodyProps {
 
 // Checked in order, so the count only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
-  const { day, cards, active, streak, start, newPerDay, celebrate, onStart } = props;
+  const { day, cards, active, streak, days, newPerDay, celebrate, onStart } = props;
+  const start = startDay(days);
   const { onStartExtra, onLearnMore, onPractise, onImport, learnError } = props;
   const shortcuts = (page: boolean) => (
     <Shortcuts
@@ -348,6 +359,7 @@ function TodayBody(props: TodayBodyProps) {
             </div>
           </div>
         </Band>
+        <SinceStarted days={days} cards={cards} now={now} />
         {shortcuts(true)}
       </>
     );
@@ -381,6 +393,7 @@ function TodayBody(props: TodayBodyProps) {
           </div>
         )}
       </Band>
+      <SinceStarted days={days} cards={cards} now={now} />
       <section class="card today-job" aria-labelledby="today-job-title">
         <div class="today-job__head">
           <h2 id="today-job-title" class="today-job__title">
@@ -665,6 +678,60 @@ function Tile(props: { label: string; sub?: string; onClick: () => void }) {
         </>
       )}
     </button>
+  );
+}
+
+const count = (n: number) => n.toLocaleString('en-GB');
+
+/**
+ * Since you started: words met, a growth line by week once two full weeks exist, then right
+ * answers, mastered and best streak. Nothing before the first day record or the first word met.
+ */
+function SinceStarted({
+  days,
+  cards,
+  now,
+}: {
+  days: DayRecord[];
+  cards: StoredCard[];
+  now: number;
+}) {
+  const start = startDay(days);
+  const met = wordsMet(cards);
+  if (!start || met === 0) return null;
+  const todayKey = localDayKey(now);
+  const weeks = metByWeek(days, todayKey);
+  return (
+    <section class="card since" aria-labelledby="since-title">
+      <h2 id="since-title" class="since__kicker">
+        {`Since you started · ${keyDate(start, { day: 'numeric', month: 'short' })}`}
+      </h2>
+      <div class="since__head">
+        <p class="since__met">
+          <span class="since__count motion-pop">{count(met)}</span> words met
+        </p>
+        {weeks.length > 0 && <GrowthLine weeks={weeks} start={start} />}
+      </div>
+      <ul class="stat-tiles since__tiles">
+        <StatTile value={count(rightAnswers(days))} label="right answers" />
+        <StatTile value={count(levelCounts(cards).at(-1) ?? 0)} label="mastered" />
+        <StatTile value={count(bestStreak(days, cards, todayKey))} label="best streak" />
+      </ul>
+    </section>
+  );
+}
+
+/** Words met at the end of each full week, as a line VoiceOver reads as one sentence. */
+function GrowthLine({ weeks, start }: { weeks: number[]; start: string }) {
+  const { line, area } = growthPath(weeks);
+  const label =
+    `Words met by week since ${keyDate(start, { day: 'numeric', month: 'long' })}: ` +
+    `${count(weeks[0])} in week 1, ${count(weeks.at(-1)!)} in week ${weeks.length}`;
+  return (
+    <svg class="since__line" role="img" aria-label={label} viewBox={GROWTH_VIEWBOX}>
+      <path class="since__area" d={area} />
+      <path class="since__stroke" d={line} />
+    </svg>
   );
 }
 

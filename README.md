@@ -34,7 +34,9 @@ light and dark mode. A Vite plugin (`src/design/themePlugin.ts`) writes them int
 CSS variables and as the theme-color tags, and the web manifest reads the same palette, so a
 colour change is a one-file edit (`public/icon.svg` is the one exception: an SVG file can't read
 the tokens). `src/design/tokens.test.ts` checks every text and graphic colour pair against the
-WCAG contrast minimums in both modes.
+WCAG contrast minimums in both modes. The `growth*` tones (a teal tint, its edge, ink and line) are the
+Since you started card's progress colours; `src/design/growth-tokens.acceptance.test.ts` checks
+their pairs.
 
 Type uses `ui-rounded`, which is SF Pro Rounded on iPhone, so there is no web font to download.
 Dark mode has its own palette, designed rather than inverted.
@@ -65,7 +67,11 @@ Today has no app bar, so its content starts at the top of the screen; the other 
 "Ripple" bar, which slides in and out with them. Today opens with its band, plain on the page: the date, "Today" and
 the streak. The date line also counts the days since the first stored day record (the first day Today
 was opened with cards, or the earliest day a restored backup holds), that day being day 1: "Wednesday 23 December · day 82". On Day complete a card in the band says **Day complete!** and confetti bursts from it.
-Under the band, the **Today's job** card holds the day: its count, "14 of 30 cards · about 12 min
+Under the band, once a word has been met, **Since you started** (a teal card, dated from the first
+day record: "SINCE YOU STARTED · 13 DEC") shows the words met in large type, three tiles (right
+answers, mastered words and the best streak), and, once two full weeks have passed, a growth line of
+the words met by the end of each week (VoiceOver reads it as one sentence, "Words met by week since
+13 December: 4 in week 1, 30 in week 3"). Then the **Today's job** card holds the day: its count, "14 of 30 cards · about 12 min
 left", the rounds' rows, and at its foot one big button that opens the round to do next:
 **Continue Round 2** for a round already begun, else **Start Round N** for the first not done. On
 Day complete the count reads "30 of 30 cards" and the button goes. Under Start, three shortcuts
