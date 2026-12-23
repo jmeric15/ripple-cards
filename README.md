@@ -163,8 +163,8 @@ day's card and the streak number pops as it ticks up, plus a short buzz where th
 vibrate (Chrome on Android; iPhone Safari can't). With Reduce Motion on there is no confetti, pop or
 buzz.
 Under "Day complete!", a line counts the new words answered today, Keep going's included: "3 new
-words learnt today". That "learnt" means met and answered; the Today counts and Stats call a word
-learnt once its gap reaches 21 days.
+words met today": met means introduced and answered; Stats calls a word learnt once its gap
+reaches 21 days.
 
 **Keep going**: once the day is complete, a card under the rows offers more new words beyond the
 day's cap: **Learn N new words** (up to 10, or as many as are left) opens a round of

@@ -352,7 +352,7 @@ function TodayBody(props: TodayBodyProps) {
   const total = rounds.reduce((sum, round) => sum + round.total, 0);
   const complete = day !== undefined && roundsComplete(day, cards);
   const extras = day ? keepGoingRounds(day, cards) : [];
-  const learntToday = day ? newWordsAnswered(day) : 0;
+  const metToday = day ? newWordsAnswered(day) : 0;
   // Offered once the day is done and no extra round is open; the same pick the button adds.
   const more = complete ? keepGoingPick(day, cards, KEEP_GOING_SIZE) : [];
   const weak = complete && keepGoingOpen(day, cards) ? weakCards(cards, KEEP_GOING_SIZE).length : 0;
@@ -368,9 +368,9 @@ function TodayBody(props: TodayBodyProps) {
             {celebrate && <Confetti />}
             <div class="today-hero__text">
               <h2 class="today-complete">Day complete!</h2>
-              {learntToday > 0 && (
+              {metToday > 0 && (
                 <p class="today-complete__note">
-                  {`${learntToday} new ${learntToday === 1 ? 'word' : 'words'} learnt today`}
+                  {`${metToday} new ${metToday === 1 ? 'word' : 'words'} met today`}
                 </p>
               )}
             </div>
