@@ -1,6 +1,7 @@
 import { Fragment, type ComponentChildren, type VNode } from 'preact';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CardFormScreen } from '../cards/CardForm';
+import { advanceDelay } from './AnswerPanel';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round, roundFocus, RoundView, type Step } from './Round';
 import { buttons, classes, elements, text } from './testVnodes';
@@ -231,6 +232,7 @@ describe('"I was right": the plan rules', () => {
     await tap(render, I_WAS_RIGHT);
     const step = (roundView(render()).props as unknown as { step: Step }).step;
     expect(step.held).toBe(true);
+    expect(advanceDelay({ tone: 'right', on: true, held: step.held === true })).toBeUndefined();
     expect(
       roundFocus({ pending: [{ card: TWO[0], reask: false }], missed: 0 }, step, undefined),
     ).toEqual({ key: 'q|k0|false|overruled', selector: '[data-focus="next"]' });

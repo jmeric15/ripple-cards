@@ -257,8 +257,8 @@ practice, which saves nothing.
 
 A right answer moves on by itself after about a second (a typo counts as right; two seconds when the
 level chip shows), so you needn't tap Next. A wrong answer waits for Next, so the right one can be
-read, and so does one re-marked with I was right. A tap on the answer panel during the pause holds it there, so Edit word stays in reach, and so
-does opening Edit word. **Move on after a right answer** in Settings turns this off.
+read; so does one re-marked with **I was right**. A tap on the answer panel during the pause holds
+it there, so Edit word stays in reach, and so does opening Edit word. **Move on after a right answer** in Settings turns this off.
 
 **Edit word** sits under Next in the answer panel of a multiple-choice or typing question. It opens
 the same form for that card. Save keeps the answer you gave (it counts as given, right or wrong; in Keep going's practice nothing is recorded, as usual) and
