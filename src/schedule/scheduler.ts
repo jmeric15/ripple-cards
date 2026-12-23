@@ -38,6 +38,10 @@ const RATINGS: Record<Outcome, Grade> = {
   right: Rating.Good,
 };
 
+/** Whether a card's first answer of the day counts as right: anything answered but wrong. */
+export const countsRight = (outcome: Outcome | undefined): boolean =>
+  outcome !== undefined && outcome !== 'wrong';
+
 /** Every outcome, e.g. for a backup's error message. */
 export const OUTCOMES = Object.keys(RATINGS) as Outcome[];
 
