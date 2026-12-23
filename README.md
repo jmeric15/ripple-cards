@@ -39,8 +39,7 @@ WCAG contrast minimums in both modes.
 Type uses `ui-rounded`, which is SF Pro Rounded on iPhone, so there is no web font to download.
 Dark mode has its own palette, designed rather than inverted.
 
-Only `transform` and `opacity` animate, so motion stays smooth on a phone; the progress ring's
-stroke is the one exception. Every animation has a still version for the phone's Reduce Motion
+Only `transform` and `opacity` animate, so motion stays smooth on a phone. Every animation has a still version for the phone's Reduce Motion
 setting. `src/design/motion-rules.test.ts` checks both rules across the CSS.
 
 Shared components live in `src/design`. UI icons are copied from Phosphor (MIT licence, in
@@ -63,13 +62,11 @@ until tomorrow, so a finished checklist stays finished; the one exception is a f
 an empty app, which gets today's new cards.
 
 Today has no app bar, so its content starts at the top of the screen; the other screens keep the
-"Ripple" bar, which slides in and out with them. Today opens with a teal band: the date, "Today" and the streak, then a card with Pip inside the
-day's ring, "14 of 30", "cards today · about 12 min left" and, once today's answers have gained
-some, **+14 steps today** (and **You reached Drop today** when they passed a stop). Under the card
+"Ripple" bar, which slides in and out with them. Today opens with a teal band: the date, "Today" and the streak, then a card with the day's count,
+"14 of 30", and "cards today · about 12 min left". Under the card
 one big button opens the round to do next: **Continue Round 2** for a round already begun, else
-**Start Round N** for the first not done. On Day complete the card says **Day complete!**, the
-glow and confetti play round the ring, and the button goes. On a narrow phone the ring sits above
-the text. At the bottom are six tiles in a 3×2
+**Start Round N** for the first not done. On Day complete the card says **Day complete!**,
+confetti bursts from it, and the button goes. At the bottom are six tiles in a 3×2
 grid: Add a word, Word list, Stats, Backup, Import cards, Settings, each with its own colour behind
 a white icon. With no words yet, or every word archived, Restore a backup takes Backup's place and
 the short last row is centred.
@@ -122,10 +119,8 @@ and archived words still count. The steps lead past named stops: Drop (20 steps)
 (120), Brook (200), Pond (300), Lake (420), River (560), Bay (720), Sea (880) and Ocean (1,050), then
 Ocean 2, Ocean 3 and on, every 150 steps. At 10 new words a day the first stop comes on about day 3
 and the next every few days. On the path they read like "Stream — Stop 3 · reached" and "Brook —
-Stop 4 · 21 steps to go". The steps gained since the day began show on the card as **+14 steps
-today**, once there are some. On a day
-your answers pass a stop, Today says **You reached Brook today** under the streak, the highest stop
-passed, for the rest of that day (deleting a word that day can take it away again).
+Stop 4 · 21 steps to go". The steps gained since the day began show on **Your journey** as
+**+14 today**, once there are some.
 
 The flag opens **Your journey**, a screen with your steps and a bar from the last stop reached to
 the next (with "+14 today" once today's answers have gained some), what a step is, the five word
@@ -153,7 +148,7 @@ more at the end of its round, without changing its schedule. A round whose cards
 drops off the list. Left open, the app moves to the new day at midnight, or when
 it comes back to the foreground.
 
-A streak under the progress ring counts the days in a row with the checklist finished. Today
+A streak in the teal band counts the days in a row with the checklist finished. Today
 counts once it's finished. A day you didn't open counts only if nothing was due or new that day.
 
 Every round ends with a round summary: how many cards, how many were right first time, and how
@@ -163,10 +158,10 @@ round's answers pass a stop, Round done opens on that moment instead: Pip cheeri
 on a teal band, "Stop 4 · 200 steps", **You reached Brook** and the next stop. Each stop is
 celebrated once, by the round that passes it. Practice levels nothing up, so it shows neither.
 
-Finishing the round that completes the day shows "Day complete!": once the ring has filled, a gold
-glow fades in around it, confetti bursts out from the ring, Pip hops and the streak number pops as
-it ticks up, plus a short buzz where the browser can vibrate (Chrome on Android; iPhone Safari
-can't). With Reduce Motion on the glow is simply there, and there is no confetti, hop, pop or buzz.
+Finishing the round that completes the day shows "Day complete!": confetti bursts out from the
+day's card and the streak number pops as it ticks up, plus a short buzz where the browser can
+vibrate (Chrome on Android; iPhone Safari can't). With Reduce Motion on there is no confetti, pop or
+buzz.
 Under "Day complete!", a line counts the new words answered today, Keep going's included: "3 new
 words learnt today". That "learnt" means met and answered; the Today counts and Stats call a word
 learnt once its gap reaches 21 days.
@@ -175,7 +170,7 @@ learnt once its gap reaches 21 days.
 day's cap: **Learn N new words** (up to 10, or as many as are left) opens a round of
 them at once, introduced and played like any New words round. It stays on Today as a **More new
 words** row; leave it with some words answered and its Continue picks it up again, and the card comes back once it's
-finished. The day stays done: the ring, the streak and "Day complete!" don't change, and leaving
+finished. The day stays done: the streak and "Day complete!" don't change, and leaving
 the round doesn't celebrate again. Each word you learn this way comes back for later reviews like
 any other, so it adds to the days ahead. A day with nothing due has no checklist to finish, so it
 offers no Keep going.
@@ -185,7 +180,7 @@ words you find hardest, least stable first (ties: the most missed), words from t
 included. Each is asked as multiple choice, then a **Next: Typing** card marks the change and
 each is typed. A miss is asked once more, in the same way, at the end of its pass: a
 multiple-choice miss comes back before the typed pass. Nothing is saved: no schedule, log entry
-or answer, so the ring, the streak, Stats and the counts stay as they were, and Round done counts
+or answer, so the streak, Stats and the counts stay as they were, and Round done counts
 answers rather than cards. The card hides only once there's no new word left and no word has been
 reviewed yet.
 

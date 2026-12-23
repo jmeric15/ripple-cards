@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 // Acceptance, plan.md:76-77 (Step 4): "README's celebration paragraph mentions the burst from the
-// ring, the glow, the streak pop and the round summary."
+// ring, the glow, the streak pop and the round summary." M7 T1.5a-1: the ring and its glow left
+// Today, so the burst comes from the day's card.
 const { readFileSync } = (await import('node:fs' as string)) as {
   readFileSync: (path: URL, encoding: 'utf8') => string;
 };
@@ -10,8 +11,7 @@ const paragraphs = readme.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, ' '));
 
 describe('README (plan.md:76-77)', () => {
   it.each([
-    ['the burst from the ring', /\bburst[^.]*\bring\b|\bring\b[^.]*\bburst/i],
-    ['the glow', /\bglow/i],
+    ['the burst from the card', /\bburst[^.]*\bcard\b|\bcard\b[^.]*\bburst/i],
     [
       'the streak pop',
       /\bstreak\b[^.]*\b(pops?|ticks? up)\b|\b(pops?|ticks? up)\b[^.]*\bstreak\b/i,
