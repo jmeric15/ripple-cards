@@ -194,4 +194,25 @@ describe('matching in a round (plan.md step 2)', () => {
     await flush();
     expect(saved()).toEqual([[DAY, 'k0', 'right']]);
   });
+  // M7 T2.3a: board matches reach the round's result too (the tap path keeps their outcomes).
+  it('a round matched right throughout ends "3 right in a row"', async () => {
+    const render = mount(CARDS.slice(0, 3), { game: 'matching' });
+    await tapAll(render, ['word k0', 'meaning k0', 'word k1', 'meaning k1']);
+    let tree = await tapAll(render, ['word k2', 'meaning k2']);
+    expect(saved(), 'two board matches saved').toEqual([
+      [DAY, 'k0', 'recognised'],
+      [DAY, 'k1', 'recognised'],
+    ]);
+    const next = elements(tree).find((el) => el.props['data-focus'] === 'next');
+    (next!.props.onClick as () => void)();
+    tree = render();
+    button(tree, 'Show answer')!.props.onClick?.();
+    vi.advanceTimersByTime(2_000);
+    button(render(), 'Knew it')!.props.onClick?.();
+    await flush();
+    const wins = elements(render()).filter((el) => classes(el).includes('round-wins__tile--run'));
+    expect(wins.map((el) => text(el.props.children).replace(/\s+/g, ' '))).toEqual([
+      '3 right in a row',
+    ]);
+  });
 });
