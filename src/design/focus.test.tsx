@@ -12,7 +12,7 @@ import type { TodayState } from '../today/todayActions';
 import { focusDue } from './focus';
 
 // Sources: plan.md:12-25 (focusDue; screen targets carry data-focus="screen" and tabIndex -1;
-// Today's hidden h2 first in a Fragment that every branch returns), :37, :74-77 (step 1).
+// Today's hidden h1 (h2 before M7) first in a Fragment that every branch returns), :37, :74-77 (step 1).
 const CARD = { key: 'a', front: 'gato', back: 'cat', tags: [], archived: false, createdAt: 1 };
 // The opening tag of the element whose text starts with `text`.
 const openTag = (html: string, text: string) =>

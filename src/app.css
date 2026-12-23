@@ -403,7 +403,7 @@ main {
   display: inline-block;
 }
 
-/* The day's headline: bigger than the top bar's title, in the colour of a right answer. */
+/* The day's headline: a step above the band's text, in the colour of a right answer. */
 .today-complete {
   margin: 0;
   font-size: var(--text-2xl);

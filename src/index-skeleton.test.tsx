@@ -8,12 +8,6 @@ const appInnerHtml = (): string =>
   (/<div id="app">([\s\S]*?)<\/div>\s*<script\b/.exec(html)?.[1] ?? '').trim();
 
 describe('index.html launch skeleton', () => {
-  // M7 T1.1: Today, the first screen, has no app bar, so neither does the skeleton.
-  it('holds no top bar and no heading', () => {
-    expect(appInnerHtml()).not.toContain('top-bar');
-    expect(appInnerHtml()).not.toMatch(/<h1\b/);
-  });
-
   // Preact reuses the skeleton's nodes only if App's first element is the same one.
   it("is an empty <main>, App's outer element", () => {
     expect(appInnerHtml()).toBe('<main></main>');
