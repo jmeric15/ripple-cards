@@ -91,13 +91,14 @@ Every card due today stays in the day.
 
 Each card's game is fixed when the day's queue is built, and the rounds come from that queue, so
 answering a card never moves it to another row that day (raising New cards per day can regroup
-them; nothing answered is lost). Each row reads like **Round 2 · 14 cards**, with a small icon for
-each of its games (VoiceOver reads their names), and on a heavy day a guess at its time ("about 6
-min", from 5 minutes up). Each row ends in its node: a finished round is a green ✓, the round to
-do now is coral, and the rest are outlined with their number. Tap a node to start or continue its
-round.
+them; nothing answered is lost). Each row starts with its mark, then **Round 2** over a small icon
+for each of its games (VoiceOver reads their names), and on the right what's left: "14 cards", with
+a guess at its time on a heavy day ("about 6 min", from 5 minutes up). A finished round's mark is a
+green ✓ and its right side says how many cards were right first time, like "9 of 11 right"; the
+round to do now has a coral ring and the rest a grey one, each with its number. Tap a mark to start
+or continue its round.
 
-A round with some cards answered says "3 of 8 left", and its node is **Continue** (VoiceOver: "Continue round 2"). Continue asks the cards
+A round with some cards answered says "3 of 8 left", and its mark is **Continue** (VoiceOver: "Continue round 2"). Continue asks the cards
 you haven't answered, then the ones you missed that were still waiting to be asked again when you
 pressed Stop; those are kept for today only, and only while the app stays open. Asking a miss again
 never changes its schedule, so once every card in a round is answered the row is done and any miss
