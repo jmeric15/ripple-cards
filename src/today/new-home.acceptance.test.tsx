@@ -102,8 +102,12 @@ describe('the band (plan Decisions "Band", R1-5)', () => {
     expect(page.match(headings)).toHaveLength(1);
   });
 
-  it('holds the ring card', () => {
-    expect(one(html(MID), 'today-band')).toContain('today-hero');
+  // M7 T1.5b-1: an open day's band holds only the date, Today and the streak; the count and the
+  // Start button are on the Today's job card after it.
+  it("holds no card on an open day; Today's job follows it", () => {
+    const page = html(MID);
+    expect(one(page, 'today-band')).not.toContain('today-hero');
+    expect(page.indexOf('today-job')).toBeGreaterThan(page.indexOf('today-band'));
   });
 
   it('no streak pill at 0 days', () => {
@@ -111,15 +115,16 @@ describe('the band (plan Decisions "Band", R1-5)', () => {
   });
 });
 
-describe('the day\'s card (plan Decisions "Ring card", R1-10; M7 T1.5a-1)', () => {
-  it('"14 of 30" is seen once, as the card\'s count', () => {
+// M7 T1.5b-1: the count is on the Today's job card's head.
+describe('the day\'s count (plan Decisions "Ring card", R1-10; M7 T1.5a-1, T1.5b-1)', () => {
+  it('"14 of 30" is seen once, as the job card\'s count', () => {
     const page = html(MID);
     expect(count(shown(page), '14 of 30')).toBe(1);
-    expect(shown(one(page, 'today-hero__count'))).toBe('14 of 30');
+    expect(shown(one(page, 'today-job__count'))).toMatch(/^14 of 30 cards\b/);
   });
 
-  it('reads "cards today · about 3 min left" (16 reviews × 8 s = 128 s)', () => {
-    expect(shown(one(html(MID), 'today-hero'))).toContain('cards today · about 3 min left');
+  it('reads "14 of 30 cards · about 3 min left" (16 reviews × 8 s = 128 s)', () => {
+    expect(shown(one(html(MID), 'today-job__count'))).toBe('14 of 30 cards · about 3 min left');
   });
 });
 
@@ -138,8 +143,10 @@ describe('the primary button (plan Decisions "Primary button", R1-10)', () => {
     expect(shown(one(html(s), 'today-start'))).toBe(label);
   });
 
-  it('is in the band, once', () => {
-    expect(one(html(MID), 'today-band')).toContain('today-start');
+  // M7 T1.5b-1: moved from the band to the foot of the Today's job card.
+  it("is on the Today's job card, once", () => {
+    expect(one(html(MID), 'today-job')).toContain('today-start');
+    expect(one(html(MID), 'today-band')).not.toContain('today-start');
   });
 
   it('keeps a 44px touch target (no smaller height on .today-start)', () => {

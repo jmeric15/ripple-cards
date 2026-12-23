@@ -62,11 +62,12 @@ until tomorrow, so a finished checklist stays finished; the one exception is a f
 an empty app, which gets today's new cards.
 
 Today has no app bar, so its content starts at the top of the screen; the other screens keep the
-"Ripple" bar, which slides in and out with them. Today opens with a teal band: the date, "Today" and the streak, then a card with the day's count,
-"14 of 30", and "cards today · about 12 min left". Under the card
-one big button opens the round to do next: **Continue Round 2** for a round already begun, else
-**Start Round N** for the first not done. On Day complete the card says **Day complete!**,
-confetti bursts from it, and the button goes. At the bottom are six tiles in a 3×2
+"Ripple" bar, which slides in and out with them. Today opens with a teal band: the date, "Today" and
+the streak. On Day complete a card in the band says **Day complete!** and confetti bursts from it.
+Under the band, the **Today's job** card holds the day: its count, "14 of 30 cards · about 12 min
+left", the rounds' rows, and at its foot one big button that opens the round to do next:
+**Continue Round 2** for a round already begun, else **Start Round N** for the first not done. On
+Day complete the count reads "30 of 30 cards" and the button goes. At the bottom are six tiles in a 3×2
 grid: Add a word, Word list, Stats, Backup, Import cards, Settings, each with its own colour behind
 a white icon. With no words yet, or every word archived, Restore a backup takes Backup's place and
 the short last row is centred.

@@ -254,8 +254,8 @@ main {
   border-radius: 50%;
 }
 
-/* Today's band: teal edge with white text (6.1:1), holding the date, the streak, the day's card
-   and its button. Nothing clips it, so the confetti can spill past its edges. */
+/* Today's band: teal edge with white text (6.1:1), holding the date, the streak and, on Day complete
+   or a nothing-due day, its card. Nothing clips it, so the confetti can spill past its edges. */
 .today-band {
   display: flex;
   flex-direction: column;
@@ -290,7 +290,7 @@ main {
   line-height: 1.05;
 }
 
-/* The day's card: the count and time left, or Day complete. Positioned for the confetti burst. */
+/* The band's card: Day complete, or nothing due. Positioned for the confetti burst. */
 .today-hero {
   position: relative;
   display: flex;
@@ -318,19 +318,9 @@ main {
   margin: 0;
 }
 
-.today-hero__count {
-  font-size: var(--text-2xl);
-  font-weight: 800;
-  line-height: 1.1;
-}
-
 .today-hero__title {
   font-size: var(--text-xl);
   font-weight: 800;
-}
-
-.today-hero__left {
-  color: var(--color-text-muted);
 }
 
 /* Journey's steps gained today: ink on the gold tint (tested 4.5:1). */
@@ -1092,6 +1082,34 @@ textarea.field-input {
 .journey-title {
   margin: var(--space-4) 0 0;
   font-size: var(--text-lg);
+}
+
+/* Today's job: the rounds, their count and the Start button, on one card. */
+.today-job {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-3);
+  text-align: start;
+}
+
+/* The count wraps under the title at large text rather than squeezing it. */
+.today-job__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.today-job__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.today-job__count {
+  color: var(--color-text-muted);
 }
 
 /* Today's rounds: one row each, its text then its node. */

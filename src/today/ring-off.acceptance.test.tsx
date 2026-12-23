@@ -64,10 +64,11 @@ describe('no ring, glow or steps line on Today (plan Step 2)', () => {
 // plan.md:15-17 Step 2: 'the count "14 of 30" and "cards today · about N min left" stay and the
 // count is no longer aria-hidden (the ring that named it is gone)'. plan.md:48: "on an open
 // day today-hero__count isn't aria-hidden and 'N of M' appears once".
+// M7 T1.5b-1: the count moved to the Today's job card's head as "5 of 20 cards · about N min left".
 describe('open day: the count is the progress (plan Step 2)', () => {
-  it('today-hero__count shows "5 of 20" and is not hidden from VoiceOver', () => {
-    const counter = one(html(OPEN), 'today-hero__count');
-    expect(shown(counter)).toBe('5 of 20');
+  it('today-job__count shows "5 of 20 cards" and is not hidden from VoiceOver', () => {
+    const counter = one(html(OPEN), 'today-job__count');
+    expect(shown(counter)).toMatch(/^5 of 20 cards\b/);
     expect(counter).not.toMatch(/^<[^>]*aria-hidden="true"/);
   });
 
@@ -77,9 +78,9 @@ describe('open day: the count is the progress (plan Step 2)', () => {
     expect(page).not.toMatch(/aria-label="5 of 20"/);
   });
 
-  it('keeps "cards today" and the Start button', () => {
+  it('keeps the time left and the Start button', () => {
     const page = html(OPEN);
-    expect(shown(one(page, 'today-hero'))).toContain('cards today');
+    expect(shown(one(page, 'today-job__count'))).toMatch(/about \d+ min left$/);
     expect(page).toContain('today-start');
   });
 });
@@ -89,11 +90,12 @@ describe('open day: the count is the progress (plan Step 2)', () => {
 // relative } ... its --motion-slow delay (it waited for the ring's fill) is dropped". plan.md:48:
 // "on Day complete no count shows, 'Day complete!' does, and the confetti is inside .today-hero".
 describe('Day complete (plan Step 2)', () => {
-  it('"Day complete!" shows and no "N of M" count does', () => {
+  // M7 T1.5b-1: the hero shows no count; the Today's job card keeps "20 of 20 cards" (the design).
+  it('"Day complete!" shows and the hero has no "N of M" count', () => {
     const page = html(COMPLETE, true);
     expect(shown(one(page, 'today-hero'))).toContain('Day complete!');
     expect(page).not.toContain('today-hero__count');
-    expect(shown(page)).not.toMatch(/\b20 of 20\b/);
+    expect(shown(one(page, 'today-hero'))).not.toMatch(/\b20 of 20\b/);
   });
 
   it('the confetti bursts inside .today-hero, only when celebrating', () => {

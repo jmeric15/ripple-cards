@@ -61,7 +61,8 @@ const D20 = letters(20);
 const ROUND_1 = 'a c e g i k m o q s';
 const ROUND_2 = 'b d f h j l n p r t';
 const DONE = 'Day complete!';
-const countOf = (markup: string) => /class="today-hero__count">([^<]*)</.exec(markup)?.[1];
+// M7 T1.5b-1a: the count moved to the Today's job card's head, "11 of 20 cards · about N min left".
+const countOf = (markup: string) => /class="today-job__count">(\d+ of \d+) cards/.exec(markup)?.[1];
 const rows = (markup: string) =>
   shown(markup)
     // 6.7a: a done row's ✓ node follows its text.
@@ -72,7 +73,8 @@ const starts = (markup: string) =>
   markup.match(/aria-label="(Start|Continue) round \d+"/g)?.length ?? 0;
 
 describe('TodayView rounds', () => {
-  // The count sums over rounds (none shows once the day is done, M7 T1.5a-1); "Day complete!"
+  // The count sums over rounds (on the job card, still there once the day is done, M7 T1.5b-1a);
+  // "Day complete!"
   // only when every round is.
   // 20 cards → a c e … s / b d f … t: with a and all of round 2 answered → round 1 "9 of 10 left",
   // round 2 done with no Start, count 11 of 20
@@ -87,7 +89,7 @@ describe('TodayView rounds', () => {
       1,
     ],
     ['a single round', 'a b c', 'a', 'Round 1 — 2 of 3 left', '1 of 3', 1],
-    ['every round done', D20, D20, 'Round 1 — done · Round 2 — done', undefined, 0],
+    ['every round done', D20, D20, 'Round 1 — done · Round 2 — done', '20 of 20', 0],
   ])('%s', (_, queue, answered, want, count, startCount) => {
     const page = html(ready(queue, day(queue, answeredAll(answered))));
     expect(rows(page)).toBe(want);
