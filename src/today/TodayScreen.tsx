@@ -26,6 +26,7 @@ import {
   bestStreak,
   dayNumber,
   answeredCount,
+  bestRun,
   GROWTH_VIEWBOX,
   growthPath,
   keyDate,
@@ -381,6 +382,8 @@ function TodayBody(props: TodayBodyProps) {
   const hero = heroRound(rounds);
   const extraNow = heroRound(extras);
   const minutes = minutesLeft(rounds);
+  // Today's answers in the order given (keys are never integer-like, so the object keeps it).
+  const run = day ? bestRun(Object.values(day.answered)) : 0;
   return (
     <>
       <Band now={now} streak={streak} start={start} ticks={complete && celebrate}>
@@ -430,6 +433,7 @@ function TodayBody(props: TodayBodyProps) {
             }),
           )}
         </ul>
+        {run > 0 && <p class="today-job__run">{`Best run so far: ${run}`}</p>}
         {hero && (
           <button
             type="button"
@@ -450,15 +454,15 @@ function TodayBody(props: TodayBodyProps) {
           onPractise={onPractise}
         />
       )}
-      {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} />}
+      {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} run={run} />}
       {day && <ThisWeek days={days} todayKey={day.day} />}
       {complete && <Tomorrow count={tomorrowCount(cards, now, newPerDay)} />}
     </>
   );
 }
 
-/** Today's own numbers, once the day has an answer: cards answered, right answers, steps. */
-function TodaySoFar({ day, cards }: { day: DayRecord; cards: StoredCard[] }) {
+/** Today's own numbers, once the day has an answer: cards, right answers, steps, best run. */
+function TodaySoFar({ day, cards, run }: { day: DayRecord; cards: StoredCard[]; run: number }) {
   const count = answeredCount(day);
   return (
     <section class="card today-so-far" aria-labelledby="today-so-far-title">
@@ -472,6 +476,7 @@ function TodaySoFar({ day, cards }: { day: DayRecord; cards: StoredCard[] }) {
         <StatTile value={String(rightAnswers([day]))} label="right answers" />
         {/* Journey's "+N today": levels gained, since words levelled up isn't stored per day. */}
         <StatTile value={String(stepsToday(day, cards))} label="steps today" />
+        <StatTile value={String(run)} label="best run" tone="run" />
       </ul>
     </section>
   );

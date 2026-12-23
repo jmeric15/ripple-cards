@@ -52,6 +52,9 @@ mode (Settings → Display & Brightness).
       wraps below), nothing cut off.
 - [ ] Today so far appears under Today's job after the first answer of the day (not before), with
       the cards answered, right answers and steps today; it matches Journey's "+N today".
+- [ ] After a round with right answers in a row, Today's job card shows the "Best run so far: N"
+      pill under the rows (as wide as its words, in light and dark), and Today so far's third tile
+      reads N "best run" in coral; both match the longest run in the rounds played today.
 - [ ] This week sits under Today so far, before Tomorrow, in light and dark: seven bars, today's
       coral and the rest grey, each count sitting right on top of its bar; a day with no answers
       is flat. The bars grow in once (not with Reduce Motion); VoiceOver reads the bars as one
