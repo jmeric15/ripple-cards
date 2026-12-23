@@ -50,8 +50,8 @@ describe('completeRuns and currentStreak (plan Step 1)', () => {
     expect(currentStreak(days, CARDS, T)).toBe(2);
   });
 
-  // "a missed day (missing key) vs an idle back-filled day"
-  it('a missing day splits the runs; an idle back-filled day joins them', () => {
+  // "a missed day (missing key) vs an idle back-filled day"; M8 6.4b: one missed day in any 7 is forgiven and adds nothing.
+  it('a missing day is forgiven and adds nothing; an idle back-filled day counts', () => {
     const around = (gap: DayRecord[]) => [
       done('2026-03-05'),
       done('2026-03-06'),
@@ -59,19 +59,17 @@ describe('completeRuns and currentStreak (plan Step 1)', () => {
       done('2026-03-08'),
       done('2026-03-09'),
     ];
-    expect(completeRuns(around([]), CARDS, T)).toEqual([
-      { end: '2026-03-06', length: 2 },
-      { end: '2026-03-09', length: 2 },
-    ]);
+    expect(completeRuns(around([]), CARDS, T)).toEqual([{ end: '2026-03-09', length: 4 }]);
     const joined = completeRuns(around([idle('2026-03-07')]), CARDS, T);
     expect(joined).toEqual([{ end: '2026-03-09', length: 5 }]);
   });
 
-  // "take the run ending today or yesterday": a run ending the day before yesterday is no streak
-  it('streak is 0 when the last run ended before yesterday', () => {
+  // "take the run ending today or yesterday"; M8 6.4b: one missed day in any 7 is forgiven and adds nothing. A run ending the day
+  // before yesterday still stands while today is unfinished: finishing today forgives yesterday
+  it('a run ending the day before yesterday stands while today is unfinished', () => {
     const days = [done('2026-03-07'), done('2026-03-08'), open(T)];
     expect(completeRuns(days, CARDS, T)).toEqual([{ end: '2026-03-08', length: 2 }]);
-    expect(currentStreak(days, CARDS, T)).toBe(0);
+    expect(currentStreak(days, CARDS, T)).toBe(2);
   });
 });
 

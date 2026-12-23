@@ -117,18 +117,20 @@ describe('loadToday streak: counting stored days', () => {
     expect(await loadToday(NOW)).toMatchObject({ status: 'ready', streak: 4 });
   });
 
-  // plan.md:68 "a gap day → counts only after the gap": 03-07 missing, so 03-05/06 don't count
-  it('counts only the days after a missing day', async () => {
+  // plan.md:68 "a gap day → counts only after the gap"; M8 6.4b: one missed day in any 7 is forgiven and adds nothing.
+  // 03-07 missing is forgiven, so 03-05/06 count too: 4
+  it('forgives a single missing day', async () => {
     const past = ['2026-03-05', '2026-03-06', '2026-03-08', '2026-03-09'].map(finished);
     await seed([A_TODAY], [...past, rec(TODAY, ['a'])]);
-    expect(await loadToday(NOW)).toMatchObject({ streak: 2 });
+    expect(await loadToday(NOW)).toMatchObject({ streak: 4 });
   });
 
-  // plan.md:69 "an incomplete past day breaks": 03-08 left "b" unanswered
-  it('stops at an unfinished past day', async () => {
+  // plan.md:69 "an incomplete past day breaks"; M8 6.4b: one missed day in any 7 is forgiven and adds nothing.
+  // 03-08 left "b" unanswered and is forgiven: 2
+  it('forgives a single unfinished past day', async () => {
     const days = [finished('2026-03-07'), rec('2026-03-08', ['b']), finished('2026-03-09')];
     await seed([A_TODAY, due('b', LATER_TODAY)], [...days, rec(TODAY, ['a'])]);
-    expect(await loadToday(NOW)).toMatchObject({ streak: 1 });
+    expect(await loadToday(NOW)).toMatchObject({ streak: 2 });
   });
 
   // plan.md:14–15 day complete = every *live* card answered: an archived card and a re-keyed one
@@ -253,10 +255,11 @@ describe('loadToday streak: days the app was not opened', () => {
       gap: GAP,
     },
     {
-      // M8 6.4a: due on the last gap day, so only that day is missed
-      name: '1 ms before the start of today breaks it',
+      // M8 6.4a: due on the last gap day, so only that day is missed; 6.4b: yesterday's miss is
+      // forgivable while today is unfinished, so the streak stands at 3
+      name: '1 ms before the start of today misses only yesterday',
       at: START_OF_TODAY - 1,
-      streak: 0,
+      streak: 3,
       gap: ['2026-03-07', '2026-03-08'],
     },
   ])('a card due $name', async ({ at, streak, gap }) => {
@@ -297,11 +300,12 @@ describe('loadToday streak: London daylight saving', () => {
   // A card due 23:30 GMT on 03-28 fell due on a gap day; "now − 24h", or the next midnight
   // (2026-03-29 23:00 UTC) − 24h, would wrongly call the gap idle. Due at 00:00 GMT is idle.
   it.each([
-    // M8 6.4a: 03-27 had nothing due, so only 03-28 is missed
+    // M8 6.4a: 03-27 had nothing due, so only 03-28 is missed; 6.4b: forgivable while today is
+    // unfinished, so 2
     {
-      name: '23:30 on the gap day breaks it',
+      name: '23:30 on the gap day misses only that day',
       at: Date.UTC(2026, 2, 28, 23, 30),
-      streak: 0,
+      streak: 2,
       gap: ['2026-03-27'],
     },
     {

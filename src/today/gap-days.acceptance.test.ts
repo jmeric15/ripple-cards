@@ -70,13 +70,14 @@ describe('loadToday: gap days judged one by one (plan step 1)', () => {
   // Gap 03-07, 03-08, 03-09 after a finished 03-06; one card falls due on one gap day. The days
   // before it had nothing due or new, so each is done (request.md:83 "judged day by day"); the
   // busy day and the ones after it were missed (request.md:83 "not finished is a miss").
+  // M8 6.4b: a miss on the last gap day alone (yesterday) is forgivable while today is unfinished
   it.each([
-    { name: 'the last gap day', on: 9, filled: ['2026-03-07', '2026-03-08'] },
-    { name: 'the middle gap day', on: 8, filled: ['2026-03-07'] },
-    { name: 'the first gap day', on: 7, filled: [] },
-  ])('fills only the idle days before a card due on $name', async ({ on, filled }) => {
+    { name: 'the last gap day', on: 9, filled: ['2026-03-07', '2026-03-08'], streak: 3 },
+    { name: 'the middle gap day', on: 8, filled: ['2026-03-07'], streak: 0 },
+    { name: 'the first gap day', on: 7, filled: [], streak: 0 },
+  ])('fills only the idle days before a card due on $name', async ({ on, filled, streak }) => {
     await seed([due('a', noonJst(on))], [finished('2026-03-06')]);
-    expect(await loadToday(NOW)).toMatchObject({ status: 'ready', streak: 0 });
+    expect(await loadToday(NOW)).toMatchObject({ status: 'ready', streak });
     const stored = await storedDays();
     expect(stored.map((d) => d.day)).toEqual(['2026-03-06', ...filled, TODAY]);
     expect(stored.slice(1, -1)).toEqual(filled.map(idle));
@@ -94,11 +95,11 @@ describe('loadToday: gap days judged one by one (plan step 1)', () => {
   });
 
   // plan.md:40-41 best streak includes the idle prefix: finished 03-05, 03-06 + idle 03-07, 03-08,
-  // then 03-09 missed (card due) → best 4, current 0
+  // then 03-09 missed (card due) → best 4; current 4 since M8 6.4b (yesterday's miss forgivable)
   it('counts the idle days before a missed one in the best streak', async () => {
     await seed([due('a', noonJst(9))], [finished('2026-03-05'), finished('2026-03-06')]);
     const state = await loadToday(NOW);
-    expect(state).toMatchObject({ status: 'ready', streak: 0 });
+    expect(state).toMatchObject({ status: 'ready', streak: 4 });
     if (state.status !== 'ready' || !state.days) throw new Error('not ready');
     expect(bestStreak(state.days, state.cards, TODAY)).toBe(4);
   });
@@ -108,7 +109,8 @@ describe('loadToday: gap days judged one by one (plan step 1)', () => {
   it('judges each gap day by its own local day across a DST change', async () => {
     pinZone('Europe/London');
     await seed([due('a', Date.UTC(2026, 2, 28, 23, 30))], [finished('2026-03-26')]);
-    expect(await loadToday(Date.UTC(2026, 2, 29, 11))).toMatchObject({ streak: 0 });
+    // M8 6.4b: 03-28's miss is forgivable while today is unfinished: 03-26 + 03-27
+    expect(await loadToday(Date.UTC(2026, 2, 29, 11))).toMatchObject({ streak: 2 });
     const keys = (await storedDays()).map((d) => d.day);
     expect(keys).toEqual(['2026-03-26', '2026-03-27', '2026-03-29']);
   });

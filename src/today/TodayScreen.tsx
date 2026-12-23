@@ -48,6 +48,7 @@ import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
 import { keepReasks, rekeyKept, type KeptReasks } from './session';
+import { streakFreeze, type StreakFreeze } from './streak';
 import {
   GAME_SHORT_NAMES,
   KIND_NAMES,
@@ -353,11 +354,13 @@ function TodayBody(props: TodayBodyProps) {
     );
   }
   const now = Date.now();
+  // The loaded day, as the pill's streak is: after midnight both wait for the reload.
+  const freeze = streakFreeze(days, cards, day?.day ?? localDayKey(now));
   const rounds = day ? todayRounds(day, cards) : [];
   if (rounds.length === 0) {
     return (
       <>
-        <Band now={now} streak={streak} start={start}>
+        <Band now={now} streak={streak} freeze={freeze} start={start}>
           <div class="today-hero">
             <Pip pose="sleepy" size={96} />
             <div class="today-hero__text">
@@ -386,7 +389,7 @@ function TodayBody(props: TodayBodyProps) {
   const run = day ? bestRun(Object.values(day.answered)) : 0;
   return (
     <>
-      <Band now={now} streak={streak} start={start} ticks={complete && celebrate}>
+      <Band now={now} streak={streak} freeze={freeze} start={start} ticks={complete && celebrate}>
         {complete && (
           <div class="today-hero">
             {/* Behind the text, so the pieces fly out from the middle of the card. */}
@@ -713,6 +716,14 @@ function Streak({ days, ticks = false }: { days: number; ticks?: boolean }) {
   );
 }
 
+/** Why a streak survived a missed day; nothing when none was missed. */
+function Forgiven({ forgiven, pending }: StreakFreeze) {
+  const line = pending
+    ? "Finish today and yesterday's miss is forgiven"
+    : forgiven > 0 && `${forgiven} missed ${forgiven === 1 ? 'day' : 'days'} forgiven`;
+  return line ? <p class="today-band__forgiven">{line}</p> : null;
+}
+
 /** The shortcut buttons, each an icon in its colour (`--{css}` modifier) over its label. */
 const SHORTCUTS = [
   { label: 'Words', icon: 'cards', css: 'words', action: 'onWords' },
@@ -825,6 +836,8 @@ function GrowthLine({ weeks, start }: { weeks: number[]; start: string }) {
 function Band(props: {
   now: number;
   streak: number;
+  /** The streak's forgiven misses, for the line under it (streakFreeze). */
+  freeze: StreakFreeze;
   start?: string;
   ticks?: boolean;
   children?: ComponentChildren;
@@ -844,6 +857,7 @@ function Band(props: {
         </div>
         <Streak days={props.streak} ticks={props.ticks} />
       </div>
+      {props.streak > 0 && <Forgiven {...props.freeze} />}
       {props.children}
     </div>
   );
