@@ -1,8 +1,7 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import { decls, parse, splitReducedMotion, values } from '../design/testReading';
 import type { StoredCard } from '../storage/db';
-import { elements, props, shown, stylesheets } from './fixtures';
+import { elements, props, shown } from './fixtures';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -74,13 +73,6 @@ const hiddenText = (markup: string): string[] =>
     }
     return shown(markup.slice(m.index, end));
   });
-
-const scale = (fill: string) => /transform:\s*scaleX\(([^)]*)\)/.exec(fill)?.[1];
-/** The scaleX of each `.deck-progress__fill`, sorted ascending (stacking order is the code's choice). */
-const fills = (markup: string) =>
-  elements(markup, 'deck-progress__fill')
-    .map(scale)
-    .sort((a, b) => Number(a) - Number(b));
 
 // 8 active cards, worked by hand: Meet a b; Recognise c (gap 0) d (2.99); Build e (3) f (6.99);
 // Recall g (7); Master h (21). One archived card per level must not count.
@@ -188,92 +180,8 @@ describe('Your words card on Today (plan.md Step 3)', () => {
   });
 });
 
-describe('Ladder bar (plan.md Step 3)', () => {
-  // plan.md Design: five fills stacked from the left; Meet meet/total, Recognise (meet+rec)/total,
-  // ... Master 1. By hand for 2/2/2/1/1 of 8: 0.25, 0.5, 0.75, 0.875, 1 (plan.md Step 3, R1 C6).
-  it('scales the five fills to 0.25, 0.5, 0.75, 0.875 and 1 for a 2/2/2/1/1 deck', () => {
-    expect(fills(html(ready(EIGHT)))).toEqual(['0.25', '0.5', '0.75', '0.875', '1']);
-  });
-
-  // plan.md Design colours: Meet = border, then level-recognise/build/recall/master, each fill one
-  // colour; read from the fill's classes' CSS rules or its inline style.
-  it('paints each fill in its level colour', () => {
-    const rules = parse(splitReducedMotion(stylesheets()).outside);
-    const paint = (fill: string) => {
-      const classes = /class="([^"]*)"/.exec(fill)?.[1].split(/\s+/) ?? [];
-      const inline = /style="([^"]*)"/.exec(fill)?.[1] ?? '';
-      return [
-        inline,
-        ...classes.flatMap((c) => [
-          ...values(rules, `.${c}`, 'background'),
-          ...values(rules, `.${c}`, 'background-color'),
-        ]),
-      ].join(' ');
-    };
-    const byScale = new Map(
-      elements(html(ready(EIGHT)), 'deck-progress__fill').map((f) => [scale(f), paint(f)]),
-    );
-    expect(byScale.get('0.25')).toContain('var(--color-border)');
-    expect(byScale.get('0.5')).toContain('var(--color-level-recognise)');
-    expect(byScale.get('0.75')).toContain('var(--color-level-build)');
-    expect(byScale.get('0.875')).toContain('var(--color-level-recall)');
-    expect(byScale.get('1')).toContain('var(--color-level-master)');
-  });
-
-  it('fills everything for an all-Meet deck and only Master for an all-Master deck', () => {
-    expect(fills(html(ready([card('a'), card('b'), card('c')])))).toEqual([
-      '1',
-      '1',
-      '1',
-      '1',
-      '1',
-    ]);
-    expect(fills(html(ready([card('a', 21), card('b', 60)])))).toEqual(['0', '0', '0', '0', '1']);
-  });
-
-  // plan.md Design: "Bar aria-hidden"; the hidden phrase carries the numbers
-  it('hides the bar from VoiceOver and has no progressbar role', () => {
-    const found = section(html(ready(EIGHT)));
-    expect(elements(found, 'deck-progress__fill')).toHaveLength(5);
-    expect(withoutHidden(found)).not.toContain('deck-progress__fill');
-    expect(found).not.toContain('role="progressbar"');
-  });
-});
-
-describe('Ladder styles (plan.md Step 3)', () => {
-  const css = stylesheets();
-  const rules = parse(splitReducedMotion(css).outside);
-  const reduced = parse(splitReducedMotion(css).reduced);
-  const FILL = '.deck-progress__fill';
-
-  // request.md:8 transform-only motion; plan.md: transform-origin, transition carry over
-  it('eases the fills by transform only, from the left edge', () => {
-    expect(values(rules, FILL, 'transform-origin')).toContain('left');
-    const transitions = decls(rules, (s) => s.startsWith('.deck-progress'))
-      .filter(([p]) => p === 'transition' || p === 'transition-property')
-      .map(([, v]) => v);
-    expect(transitions.length).toBeGreaterThan(0);
-    for (const t of transitions)
-      expect(t).toMatch(/^transform\b(?![^,]*,\s*(?!transform|opacity))/);
-  });
-
-  // request.md:8 Reduce Motion respected
-  it('turns the fill transition off under Reduce Motion', () => {
-    expect(values(reduced, FILL, 'transition')).toContain('none');
-  });
-
-  // plan.md Step 3 "segment/legend/grid rules replacing the learnt/learning rules"
-  it('drops the learnt / in progress rules', () => {
-    expect(css).not.toMatch(/deck-progress__(?:fill|key)--(?:learnt|learning|new)\b/);
-  });
-
-  // plan.md Design "Legend at 390 px": names may wrap (overflow-wrap: anywhere), columns min-width 0
-  it('lets level names wrap rather than clip', () => {
-    const ladder = decls(rules, (s) => s.startsWith('.deck-progress'));
-    expect(ladder).toContainEqual(['overflow-wrap', 'anywhere']);
-    expect(ladder).toContainEqual(['min-width', '0']);
-  });
-});
+// M7 T1.5b-2: the bar and its styles gave way to five level tiles; level-tiles.acceptance pins
+// them (order, counts, colours, ink, sizes, wrapping, no motion).
 
 describe('Ladder while Today reloads (plan.md Step 3)', () => {
   // plan.md A2: inside the inert .today-body while reloading

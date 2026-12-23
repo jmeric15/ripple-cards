@@ -105,8 +105,8 @@ pressed Stop; those are kept for today only, and only while the app stays open. 
 never changes its schedule, so once every card in a round is answered the row is done and any miss
 still waiting is dropped.
 
-Under the rows, **Your words** shows the whole deck (archived cards left out) by level, as a bar and a
-count over each level's name. A word's level comes from the gap its last answer gave it:
+Under the rows, **Your words** shows the whole deck (archived cards left out) by level, as five tiles:
+each level's count on its colour over its name. A word's level comes from the gap its last answer gave it:
 **Meet** (never answered), **Recognise** (a gap under 3 days), **Build** (3 days or more), **Recall**
 (7 days or more: the words reviewed by typing) and **Master** (21 days or more: learnt, the "Mature"
 count in Stats). Build words play as Recognise words do, for now. Master stays at 0 for your first
