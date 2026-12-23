@@ -78,14 +78,13 @@ describe('the node to do now (Step 1 `now`, R1-5, R1-7)', () => {
     expect(kinds(state)).toEqual(expected);
   });
 
-  it("the now node's arc is an aria-hidden svg, and the page keeps exactly one .progress-ring", () => {
+  it("the now node's arc is an aria-hidden svg", () => {
     const page = html(MID);
     const now = node(rowsOf(page)[1]);
     expect(now).toMatch(/<svg\b[^>]*aria-hidden="true"/);
     expect(now).toContain('stroke-dasharray');
     expect(now).not.toContain('progressbar');
     expect(now).not.toMatch(/<div\b/);
-    expect(elements(page, 'progress-ring')).toHaveLength(1);
   });
 });
 

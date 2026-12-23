@@ -21,11 +21,11 @@ const tiles = (markup: string) =>
   [...nav(markup).matchAll(/<button\b[^>]*>.*?<\/button>/g)].map((m) => m[0]);
 
 describe('hero (plan.md Step 3)', () => {
-  it('.today-hero holds Pip and the progress ring', () => {
+  // M7 T1.5a-1: the ring and Pip left the card; the count stays.
+  it(".today-hero holds the day's count", () => {
     const hero = elements(html(ready(deck(9))), 'today-hero');
     expect(hero).toHaveLength(1);
-    expect(hero[0]).toMatch(/aria-label="Pip\b/);
-    expect(hero[0]).toContain('role="progressbar"');
+    expect(hero[0]).toContain('today-hero__count');
   });
 });
 

@@ -118,10 +118,10 @@ describe('TodayView', () => {
     expect(page).not.toContain('NaN');
   });
 
-  // review finding 4: a card answered and archived since leaves the ring's total and its done count
-  it('leaves an archived answered card out of the ring', () => {
+  // review finding 4: a card answered and archived since leaves the day's total and its done count
+  it('leaves an archived answered card out of the count', () => {
     const page = html(ready('a! b c', day('a b c', { a: 'right' })));
-    expect(page).toContain('aria-label="0 of 2"');
+    expect(page).toContain('>0 of 2<');
     expect(shown(page)).toContain('Round 1 — 2 cards');
   });
 

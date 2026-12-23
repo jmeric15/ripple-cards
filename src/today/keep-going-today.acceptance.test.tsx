@@ -152,14 +152,13 @@ describe('extra rows (D6)', () => {
   const state = today(6, dayOf([keys(6).slice(2), ['k6', 'k7']], keys(6).slice(2)));
 
   // 6.7b: the next stop closes the list after the extras.
-  it('follow the day rows in the same list, named More new words, ring and heading unchanged', () => {
+  it('follow the day rows in the same list, named More new words, heading unchanged', () => {
     const markup = html(state);
     const [list] = elements(markup, 'round-list');
     expect(shown(list)).toMatch(
       /Round 1 — done , Multiple choice .*More new words — done · Matching pairs .*More new words — 2 left · Multiple choice Drop — Stop 1 · 20 steps to go$/,
     );
     expect(markup.match(/aria-label="Start[^"]*"/g)).toEqual(['aria-label="Start extra round 2"']);
-    expect(markup).toContain('aria-label="2 of 2"');
     expect(shown(markup)).toContain('Day complete!');
   });
 });

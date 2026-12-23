@@ -329,10 +329,9 @@ describe('Keep going card with Practise (plan step 2, D2)', () => {
   });
 
   // request.md:7 "never unticking the day": the Practise offer leaves Day complete as it was
-  it('leaves "Day complete!" and the full ring as they were', () => {
+  it('leaves "Day complete!" as it was', () => {
     const markup = html(today(0, REVIEWED));
     expect(shown(markup)).toContain('Day complete!');
-    expect(markup).toContain('aria-label="2 of 2"');
   });
 });
 

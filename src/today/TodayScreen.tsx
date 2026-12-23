@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren, VNode } from 'preact';
 import { Pip } from '../design/Pip';
-import { ProgressRing, ringArc } from '../design/ProgressRing';
+import { ringArc } from '../design/ProgressRing';
 import { Confetti } from '../design/Confetti';
 import { Icon, type IconName } from '../design/Icon';
 import { celebrateHaptic } from '../design/haptics';
@@ -10,7 +10,7 @@ import { TopBar } from '../design/TopBar';
 import { CardFormScreen } from '../cards/CardForm';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
-import { journey, stepCount, stepsToday, stopReached, type Stop } from '../progress/journey';
+import { journey, stepCount, type Stop } from '../progress/journey';
 import { JourneyScreen } from '../progress/JourneyScreen';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
@@ -90,7 +90,7 @@ interface TodayViewProps {
   deckBusy?: boolean;
   /** Why the last starter deck couldn't be added, shown under the decks. */
   deckError?: string;
-  /** Just back from the round that completed the day: Pip bounces. */
+  /** Just back from the round that completed the day: the confetti bursts. */
   celebrate?: boolean;
   /** While state reloads: the last day shown, kept on screen (inert) so nothing flashes. */
   previous?: ReadyToday;
@@ -166,7 +166,7 @@ function ReadyDay(props: ReadyDayProps) {
   const { onWords = () => {}, onJourney = () => {} } = props;
   const active = state.cards.filter((card) => !card.archived).length;
   return (
-    // The same wrapper loaded or reloading, so the ring animates to fresh values, never remounts.
+    // The same wrapper loaded or reloading, so nothing remounts while fresh values arrive.
     <div class="today-body" inert={reloading} aria-busy={reloading ? 'true' : undefined}>
       <section class="today">
         <TodayBody
@@ -299,7 +299,7 @@ interface TodayBodyProps {
   learnError: string | undefined;
 }
 
-// Checked in order, so the ring only ever sees a day with at least one live card.
+// Checked in order, so the count only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
   const { day, cards, active, streak, newPerDay, celebrate, onStart } = props;
   const { onStartExtra, onLearnMore, onPractise, onImport, learnError, onJourney } = props;
@@ -340,7 +340,6 @@ function TodayBody(props: TodayBodyProps) {
             <div class="today-hero__text">
               <p class="today-hero__title">Nothing due today</p>
               <p class="muted">{nothingDueNote(cards, newPerDay, now)}</p>
-              <DayGains day={day} cards={cards} />
             </div>
           </div>
         </Band>
@@ -364,27 +363,8 @@ function TodayBody(props: TodayBodyProps) {
     <>
       <Band now={now} streak={streak} ticks={complete && celebrate}>
         <div class="today-hero">
-          {/* Always here, so the ring never remounts and its arc eases to the new value. */}
-          <div class="today-hero__ring">
-            {complete && (
-              <span
-                class={celebrate ? 'today-hero__glow today-hero__glow--in' : 'today-hero__glow'}
-                aria-hidden="true"
-              />
-            )}
-            {/* Behind the ring, so the pieces fly out from under its edge. */}
-            {complete && celebrate && <Confetti />}
-            <ProgressRing value={done / total} size={112} stroke={12} label={`${done} of ${total}`}>
-              {/* The ring's name already says the count; Pip is decoration here. */}
-              <span aria-hidden="true">
-                <Pip
-                  pose={complete ? 'cheering' : 'happy'}
-                  size={56}
-                  animate={complete && celebrate}
-                />
-              </span>
-            </ProgressRing>
-          </div>
+          {/* Behind the text, so the pieces fly out from the middle of the card. */}
+          {complete && celebrate && <Confetti />}
           <div class="today-hero__text">
             {complete ? (
               <>
@@ -397,14 +377,12 @@ function TodayBody(props: TodayBodyProps) {
               </>
             ) : (
               <>
-                {/* Read once already, as the ring's name. */}
-                <p class="today-hero__count" aria-hidden="true">{`${done} of ${total}`}</p>
+                <p class="today-hero__count">{`${done} of ${total}`}</p>
                 <p class="today-hero__left">
                   {minutes > 0 ? `cards today · about ${minutes} min left` : 'cards today'}
                 </p>
               </>
             )}
-            <DayGains day={day} cards={cards} />
           </div>
         </div>
         {hero && (
@@ -675,7 +653,7 @@ function nodeClass(now: boolean, game: Game | undefined): string {
   return ['round-row__node', kind, game && `round-row__node--${game}`].filter(Boolean).join(' ');
 }
 
-/** The now node's ring: how much of the round is answered, drawn like the day's ring. */
+/** The now node's ring: how much of the round is answered. */
 function NowArc({ value }: { value: number }) {
   const { radius, circumference, offset, centre } = ringArc(value, NOW_SIZE, NOW_STROKE);
   return (
@@ -803,22 +781,6 @@ function Band(props: {
       </div>
       {props.children}
     </div>
-  );
-}
-
-/**
- * The steps gained today, and the highest stop they passed, from the steps the day started with;
- * nothing before any.
- */
-function DayGains({ day, cards }: { day: DayRecord | undefined; cards: StoredCard[] }) {
-  const gained = stepsToday(day, cards);
-  if (gained === 0 || day?.stepsAtStart === undefined) return null;
-  const stop = stopReached(day.stepsAtStart, day.stepsAtStart + gained);
-  return (
-    <>
-      <p class="today-steps">+{stepCount(gained)} today</p>
-      {stop && <p class="today-stop">You reached {stop.name} today</p>}
-    </>
   );
 }
 
