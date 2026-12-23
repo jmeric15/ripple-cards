@@ -1,8 +1,15 @@
 import { describeError } from '../import/importActions';
 import { localDayKey } from '../schedule/day';
 import { assertNewPerDay, buildDailyQueue } from '../schedule/queue';
-import { bestFrom, bestLevel, stepsOf, typingKeys, type LevelRise } from '../schedule/stage';
-import { nextSchedule, type Outcome } from '../schedule/scheduler';
+import {
+  bestFrom,
+  bestLevel,
+  stepsOf,
+  typingKeys,
+  type Level,
+  type LevelRise,
+} from '../schedule/stage';
+import { nextSchedule, type Outcome, type Schedule } from '../schedule/scheduler';
 import { readSettings } from '../settings/settings';
 import { getDb } from '../storage/connection';
 import {
@@ -32,8 +39,20 @@ export interface Rise extends LevelRise {
   word: string;
 }
 
+/**
+ * What undoAnswer needs to take back one saved answer: where it was saved, what the card and day
+ * held before it, and the saved schedule's lastReview (so a later answer to the card is spotted).
+ */
+export interface UndoToken {
+  dayKey: string;
+  key: string;
+  logKey: number;
+  before: { schedule?: Schedule; best?: Level; complete?: true };
+  lastReview: number;
+}
+
 export type AnswerResult =
-  { ok: true; day: DayRecord; rise?: Rise } | { ok: false; message: string };
+  { ok: true; day: DayRecord; rise?: Rise; undo?: UndoToken } | { ok: false; message: string };
 
 /**
  * Today's record, every stored card, every day record up to today and the streak. The first open of a day with an active card
@@ -119,19 +138,27 @@ export async function recordAnswer(
     const next = { ...day, answered: { ...day.answered, [key]: outcome } };
     const schedule = nextSchedule(card.schedule, outcome, now);
     const best = bestFrom(card, outcome, schedule);
+    let logKey = 0;
     await commitWrites(tx, [
       () => tx.objectStore('cards').put({ ...card, schedule, best }),
       () =>
         tx
           .objectStore('reviewLog')
-          .add({ cardKey: key, day: dayKey, at: now, outcome, due: schedule.due }),
+          .add({ cardKey: key, day: dayKey, at: now, outcome, due: schedule.due })
+          .then((added) => (logKey = added)),
       () => tx.objectStore('days').put(next),
     ]);
     const from = bestLevel(card);
+    const before = {
+      ...(card.schedule && { schedule: card.schedule }),
+      ...(card.best !== undefined && { best: card.best }),
+      ...(day.complete && { complete: day.complete }),
+    };
     return {
       ok: true,
       day: next,
       ...(best > from && { rise: { word: card.front, from, to: best } }),
+      undo: { dayKey, key, logKey, before, lastReview: schedule.lastReview },
     };
   } catch (error) {
     return { ok: false, message: describeError('save the answer', error) };
