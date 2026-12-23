@@ -13,7 +13,7 @@ import { JourneyScreen } from '../progress/JourneyScreen';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
-import { ImportScreen } from '../import/ImportScreen';
+import { ImportScreen, plural } from '../import/ImportScreen';
 import { BackupScreen } from '../backup/BackupScreen';
 import {
   BACKUP_REMINDER_DAYS,
@@ -465,7 +465,7 @@ function TodaySoFar({ day, cards }: { day: DayRecord; cards: StoredCard[] }) {
         <h2 id="today-so-far-title" class="card-head__title">
           Today so far
         </h2>
-        <span class="card-head__count">{`${count} ${count === 1 ? 'card' : 'cards'}`}</span>
+        <span class="card-head__count">{plural(count, 'card')}</span>
       </div>
       <ul class="stat-tiles">
         <StatTile value={String(rightAnswers([day]))} label="right answers" />
@@ -490,7 +490,7 @@ function ThisWeek({ days, todayKey }: { days: DayRecord[]; todayKey: string }) {
         <h2 id="week-title" class="card-head__title">
           This week
         </h2>
-        <span class="card-head__count">{`${total} ${total === 1 ? 'card' : 'cards'} in the last 7 days`}</span>
+        <span class="card-head__count">{`${plural(total, 'card')} in the last 7 days`}</span>
       </div>
       <div class="week__bars" role="img" aria-label={`Cards per day, last 7 days: ${label}`}>
         {bars.map((bar) => (
@@ -520,7 +520,7 @@ function WeekRecord({ days, todayKey }: { days: DayRecord[]; todayKey: string })
   const line =
     sofar > record
       ? `Best week yet: ${sofar} cards since Monday.`
-      : `${sofar} ${sofar === 1 ? 'card' : 'cards'} since Monday; ${toGo} more for your best week yet (record: ${record}).`;
+      : `${plural(sofar, 'card')} since Monday; ${toGo} more for your best week yet (record: ${record}).`;
   return (
     <p class="week__record">
       <Icon name="trophy" />
