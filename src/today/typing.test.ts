@@ -84,3 +84,36 @@ describe('checkTyped', () => {
     expect(checkTyped(typed, back)).toBe(want);
   });
 });
+
+// M8 plan step 1: the edges of the alternatives rule (Gate 1 Q1 and plan review F1, F2, F7).
+describe('checkTyped alternatives', () => {
+  it.each([
+    ['dg', 'dog, hound', 'wrong'], // a slip against a part under 5 letters
+    ['hund', 'dog, hound', 'typo'], // a slip against one 5-letter part
+    ['dog hound', 'dog, hound', 'right'], // the whole back typed in full
+    ['a', '(a/b) c', 'wrong'], // a separator inside brackets doesn't split
+    ['c', '(a/b) c', 'right'], // the brackets may be left out
+    ['leave', '(to) go out, (to) leave', 'right'], // bracketed words aren't counted
+    ['b two', 'a) one / b) two', 'right'], // a stray ")" doesn't hide the "/"
+    ['ae', 'a (b (c) d) e', 'right'], // nested brackets go with their outer span
+    ['run', 'run (fast (very))', 'right'],
+    ['run', 'run (fast / slow', 'wrong'], // an unclosed "(" hides the rest
+    ['dog', 'dog,', 'right'],
+    ['dog', 'dog /', 'right'],
+    ['x', '/', 'wrong'],
+    ['', 'dog, hound', 'wrong'],
+    ['1', '1,000', 'wrong'], // a comma between digits is a number (code review C1)
+    ['3', '3,5', 'wrong'],
+    ['10', '10,000 steps', 'wrong'],
+    ['1', '1, 2', 'right'], // spaced, it still splits
+    ['1', '1/2', 'right'], // a slash between digits still splits (code review round 2)
+    ['2', '1;2', 'right'],
+  ])('%j for back %j → %s', (typed, back, want) => {
+    expect(checkTyped(typed, back)).toBe(want);
+  });
+
+  it('applies the accents setting to each part', () => {
+    expect(checkTyped('cafe', 'café / coffee', true)).toBe('wrong');
+    expect(checkTyped('cafe', 'café / coffee')).toBe('right');
+  });
+});

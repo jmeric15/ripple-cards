@@ -30,7 +30,8 @@ the code, all rights are reserved by default.
 
 ## Answer convention
 
-A word that's well known is typed in full, and alternative answers aren't accepted yet. So:
+A word that's well known is typed in full. Typing accepts alternatives ("dog, hound"), but each
+starter card keeps one plain answer, so multiple choice never shows a list. So:
 
 - English backs have no article and no "to": "eat", "house", "thank you".
 - Fronts keep their article ("el perro", "la maison"), so gender is learnt with the word.

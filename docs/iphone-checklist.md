@@ -201,6 +201,9 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads the result line; focusing Next doesn't raise the keyboard, and VoiceOver reads
       the result with Next.
 - [ ] With **Accents must match** on, "camion" for "camión" shows "Almost" (one slip); off, it counts as right.
+- [ ] Milestone 8: add a word whose back is "dog, hound"; typing "hound" counts as right, and the
+      result still shows the whole back. "Hello, how are you" doesn't accept "how are you" alone;
+      "(to) run" accepts "run". Multiple choice still shows "dog, hound" as one option.
 
 ## Flip cards
 
