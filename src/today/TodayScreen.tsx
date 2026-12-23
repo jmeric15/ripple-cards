@@ -19,6 +19,7 @@ import {
   BACKUP_REMINDER_DAYS,
   backupDue as isBackupDue,
   readLastBackupAt,
+  savedAgo,
 } from '../backup/lastBackup';
 import { nextLocalMidnight, todayDate } from '../schedule/day';
 import { NEW_PER_DAY_DEFAULT } from '../schedule/queue';
@@ -64,6 +65,8 @@ interface TodayViewProps {
   onRetry: () => void;
   /** No backup for BACKUP_REMINDER_DAYS: show the reminder. */
   backupDue: boolean;
+  /** When this phone last saved a backup (epoch ms), for the Backup tile's sub-line. */
+  lastBackupAt?: number;
   onBackup: () => void;
   onSettings: () => void;
   /** The new-cards-per-day setting, for the empty-day note. */
@@ -183,6 +186,9 @@ function ReadyDay(props: ReadyDayProps) {
           deckBusy={deckBusy}
           deckError={deckError}
           learnError={learnError}
+          onWords={onWords}
+          onAddWord={onAddWord}
+          onStats={onStats}
         />
         {backupDue && (
           <div class="card" role="note">
@@ -194,24 +200,22 @@ function ReadyDay(props: ReadyDayProps) {
           </div>
         )}
         {active > 0 && <DeckProgress cards={state.cards} onJourney={onJourney} />}
-        <div class="today-nav">
-          <Tile icon="plus" colour="add" label="Add a word" onClick={onAddWord} />
+        <nav class="today-nav" aria-label="More">
+          {active === 0 && <Tile label="Add a word" onClick={onAddWord} />}
           {/* Also with every card archived: the list is the only way to bring them back. */}
-          {state.cards.length > 0 && (
-            <Tile icon="cards" colour="words" label="Word list" onClick={onWords} />
+          {active === 0 && state.cards.length > 0 && <Tile label="Word list" onClick={onWords} />}
+          {active > 0 ? (
+            <Tile
+              label="Backup"
+              sub={savedAgo(props.lastBackupAt, Date.now())}
+              onClick={onBackup}
+            />
+          ) : (
+            <Tile label="Restore a backup" onClick={onBackup} />
           )}
-          {active > 0 && (
-            <>
-              <Tile icon="chart-bar" colour="stats" label="Stats" onClick={onStats} />
-              <Tile icon="floppy-disk" colour="backup" label="Backup" onClick={onBackup} />
-            </>
-          )}
-          {active === 0 && (
-            <Tile icon="floppy-disk" colour="backup" label="Restore a backup" onClick={onBackup} />
-          )}
-          <Tile icon="upload-simple" colour="import" label="Import cards" onClick={onImport} />
-          <Tile icon="gear-six" colour="settings" label="Settings" onClick={onSettings} />
-        </div>
+          <Tile label="Import cards" onClick={onImport} />
+          <Tile label="Settings" onClick={onSettings} />
+        </nav>
       </section>
     </div>
   );
@@ -283,12 +287,23 @@ interface TodayBodyProps {
   deckBusy: boolean | undefined;
   deckError: string | undefined;
   learnError: string | undefined;
+  onWords: () => void;
+  onAddWord: () => void;
+  onStats: () => void;
 }
 
 // Checked in order, so the count only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
   const { day, cards, active, streak, newPerDay, celebrate, onStart } = props;
   const { onStartExtra, onLearnMore, onPractise, onImport, learnError } = props;
+  const shortcuts = (page: boolean) => (
+    <Shortcuts
+      page={page}
+      onWords={props.onWords}
+      onAddWord={props.onAddWord}
+      onStats={props.onStats}
+    />
+  );
   if (cards.length === 0) {
     return (
       <>
@@ -329,6 +344,7 @@ function TodayBody(props: TodayBodyProps) {
             </div>
           </div>
         </Band>
+        {shortcuts(true)}
       </>
     );
   }
@@ -400,6 +416,7 @@ function TodayBody(props: TodayBodyProps) {
             {`${hero.action} Round ${hero.index + 1}`}
           </button>
         )}
+        {shortcuts(false)}
       </section>
       {(more.length > 0 || weak > 0) && (
         <KeepGoing
@@ -587,26 +604,61 @@ function Streak({ days, ticks = false }: { days: number; ticks?: boolean }) {
   );
 }
 
-/** The tile colours, each a `tile*` token in both themes (tokens.ts). */
-type TileColour = 'add' | 'words' | 'stats' | 'backup' | 'import' | 'settings';
+/** The shortcut buttons, each an icon in its colour (`--{css}` modifier) over its label. */
+const SHORTCUTS = [
+  { label: 'Words', icon: 'cards', css: 'words', action: 'onWords' },
+  { label: 'Add', icon: 'plus', css: 'add', action: 'onAddWord' },
+  { label: 'Stats', icon: 'chart-bar', css: 'stats', action: 'onStats' },
+] as const;
 
-/** A Today tile: its icon white on a square of its own colour, the label under it. */
-function Tile(props: { icon: IconName; colour: TileColour; label: string; onClick: () => void }) {
+/**
+ * Words, Add and Stats under Start. `page`: the row sits on the page rather than in the job card,
+ * so each chip takes the card colour and an edge to stand off it.
+ */
+function Shortcuts(props: {
+  page: boolean;
+  onWords: () => void;
+  onAddWord: () => void;
+  onStats: () => void;
+}) {
+  return (
+    <nav
+      class={`today-shortcuts${props.page ? ' today-shortcuts--page' : ''}`}
+      aria-label="Shortcuts"
+    >
+      {SHORTCUTS.map(({ label, icon, css, action }) => (
+        <button
+          key={css}
+          type="button"
+          class={`btn btn--shortcut btn--shortcut--${css}`}
+          onClick={props[action]}
+        >
+          <span class="btn--shortcut__icon" aria-hidden="true">
+            <Icon name={icon} />
+          </span>
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+/** A tile in Today's bottom grid: its label, and a muted sub-line VoiceOver reads after a comma. */
+function Tile(props: { label: string; sub?: string; onClick: () => void }) {
   return (
     <button type="button" class="btn btn--tile" onClick={props.onClick}>
-      <span
-        class="today-tile__icon"
-        style={{ '--tile-colour': `var(--color-tile-${props.colour})` }}
-        aria-hidden="true"
-      >
-        <Icon name={props.icon} />
-      </span>
       {props.label}
+      {props.sub && (
+        <>
+          <span class="visually-hidden">, </span>
+          <span class="today-tile__sub">{props.sub}</span>
+        </>
+      )}
     </button>
   );
 }
 
-/** Today's teal band: the date, "Today" and the streak, over any card it holds (`children`). */
+/** Today's band: the date, "Today" and the streak, over any card it holds (`children`). */
 function Band(props: {
   now: number;
   streak: number;
@@ -990,6 +1042,7 @@ export function TodayScreen() {
         onSettings={() => setMode({ screen: 'settings' })}
         previous={lastReady.current}
         // Read on every render, so coming back from a saved backup clears the reminder.
+        lastBackupAt={readLastBackupAt()}
         backupDue={
           onScreen?.status === 'ready' &&
           isBackupDue(readLastBackupAt(), onScreen.cards, Date.now())

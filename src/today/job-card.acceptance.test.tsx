@@ -150,14 +150,20 @@ describe("the Today's job card (plan Step 2)", () => {
     ['fresh', FRESH_11, 'Start Round 1'],
     ['part-done round 1', PART_8, 'Continue Round 1'],
     ['round 1 done, round 2 begun', OPEN_THREE, 'Continue Round 2'],
-  ])("%s: Start is the card's last element, with its label unchanged", (_, state, label) => {
-    const card = jobCard(html(state));
-    const starts = elements(card, 'today-start');
-    expect(starts, 'one .today-start in the card').toHaveLength(1);
-    expect(starts[0]).toMatch(/^<button\b[^>]*class="btn btn--block today-start"/);
-    expect(text(starts[0])).toBe(label);
-    expect(card.endsWith(`${starts[0]}</section>`)).toBe(true);
-  });
+  ])(
+    "%s: Start ends the card's day, then the shortcuts, with its label unchanged",
+    (_, state, label) => {
+      const card = jobCard(html(state));
+      const starts = elements(card, 'today-start');
+      expect(starts, 'one .today-start in the card').toHaveLength(1);
+      expect(starts[0]).toMatch(/^<button\b[^>]*class="btn btn--block today-start"/);
+      expect(text(starts[0])).toBe(label);
+      // M7 T1.3: the shortcuts row (Words, Add, Stats) follows Start as the card's last element.
+      expect(card).toMatch(
+        new RegExp(`today-start"[^]*?</button><nav class="today-shortcuts"[^]*</nav></section>$`),
+      );
+    },
+  );
 
   it.each([
     ['fresh', FRESH_11, 0],

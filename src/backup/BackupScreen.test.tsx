@@ -111,7 +111,8 @@ describe('Today wiring', () => {
     ['only archived cards', [card('x', true)], 0],
   ])('with %s shows the expected number of Backup buttons', (_, cards, count) => {
     const backupButton = new RegExp(
-      String.raw`<button\b[^>]*class="[^"]*\bbtn--tile\b[^"]*"[^>]*>\s*${OPTIONAL_ICON}\s*Backup\s*</button>`,
+      // M7 T1.3: the tile carries a sub-line after a hidden ", " ("Backup, never saved").
+      String.raw`<button\b[^>]*class="[^"]*\bbtn--tile\b[^"]*"[^>]*>\s*${OPTIONAL_ICON}\s*Backup\s*(<span\b[^>]*>[^<]*</span>\s*)*</button>`,
       'g',
     );
     expect(today(ready(cards)).match(backupButton)?.length ?? 0).toBe(count);

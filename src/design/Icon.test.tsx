@@ -93,7 +93,8 @@ describe('button labels unchanged (request.md:82)', () => {
     [
       'Today with cards',
       today([card('a'), card('b')]),
-      ['Back up now', 'Stats', 'Backup', 'Import cards', 'Settings'],
+      // M7 T1.3: Backup's tile carries its sub-line ("Backup, never saved").
+      ['Back up now', 'Stats', 'Import cards', 'Settings'],
     ],
     [
       'Today without cards',
@@ -143,6 +144,8 @@ describe('button labels unchanged (request.md:82)', () => {
 });
 
 // Plan step 4 rule: a button that opens Stats, Backup, Import or Settings shows that screen's icon.
+// M7 T1.3 retired it for Today's bottom tiles (the design's tiles carry no icon); the Stats shortcut
+// and the backup reminder keep theirs.
 describe('which buttons carry which icon (plan step 4)', () => {
   const iconOf = (html: string, text: string) => {
     const hit = buttons(html).find(([, inner]) => label(inner) === text);
@@ -153,11 +156,7 @@ describe('which buttons carry which icon (plan step 4)', () => {
   };
   it.each([
     ['Stats', 'chart-bar', today([card('a')])],
-    ['Backup', 'floppy-disk', today([card('a')])],
     ['Back up now', 'floppy-disk', today([card('a')])],
-    ['Restore a backup', 'floppy-disk', today([])],
-    ['Import cards', 'upload-simple', today([])],
-    ['Settings', 'gear-six', today([])],
   ])('Today: %s shows %s', (text, icon, html) => {
     expect(iconOf(html, text)).toBe(icon);
   });

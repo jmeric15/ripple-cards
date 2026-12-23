@@ -1,3 +1,4 @@
+import { localDayKey } from '../schedule/day';
 import type { StoredCard } from '../storage/db';
 
 /** Days without a backup before Today reminds you to save one. */
@@ -39,4 +40,19 @@ export function backupDue(lastBackupAt: number | undefined, cards: StoredCard[],
   if (active.length === 0) return false;
   const since = lastBackupAt ?? Math.min(...active.map((card) => card.createdAt));
   return now - since >= BACKUP_REMINDER_DAYS * DAY_MS;
+}
+
+/**
+ * When this phone last saved a backup, in words for the Backup tile: "never saved", "saved today",
+ * "saved yesterday" or "saved N days ago", in local calendar days (not 24-hour blocks). A backup
+ * "in the future" (the clock moved back) reads as today.
+ */
+export function savedAgo(lastBackupAt: number | undefined, now: number): string {
+  if (lastBackupAt === undefined) return 'never saved';
+  // Calendar keys compared in UTC, so a 23- or 25-hour DST day still counts as one day.
+  const days = Math.round(
+    (Date.parse(localDayKey(now)) - Date.parse(localDayKey(lastBackupAt))) / DAY_MS,
+  );
+  if (days <= 0) return 'saved today';
+  return days === 1 ? 'saved yesterday' : `saved ${days} days ago`;
 }
