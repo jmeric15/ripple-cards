@@ -91,6 +91,12 @@ export const palette = {
     ...LEVELS,
     ...ON_TILE,
     levelMaster: SPARKLE_LIGHT,
+    // Since you started: a teal tint card (progress), its ink and line 4.5:1 / 3:1 on the tint; the
+    // edge is decoration.
+    growthTint: '#e8f6f4',
+    growthEdge: '#cdeae6',
+    growthInk: TEAL_EDGE,
+    growthLine: TEAL,
   },
   // Designed, not inverted: a lighter surface and a divider edge show depth; shadows are black,
   // so nothing glows.
@@ -131,6 +137,10 @@ export const palette = {
     ...LEVELS,
     ...ON_TILE,
     levelMaster: GOLD,
+    growthTint: '#13292b',
+    growthEdge: '#1d4442',
+    growthInk: '#5fd4c8',
+    growthLine: '#4fd1c5',
   },
 } as const;
 
