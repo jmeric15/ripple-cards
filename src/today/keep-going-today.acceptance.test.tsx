@@ -210,7 +210,7 @@ describe('TodayScreen Keep going flow (B1, C3, D7)', () => {
       hooks.owned = false;
     }
     hooks.effects.splice(0).forEach((run) => run());
-    return { key: tree.props.screenKey, screen: tree.props.children as Shown };
+    return { key: tree.props.name, screen: tree.props.children as Shown };
   };
   const settle = async () => {
     for (let n = 0; n < 3; n++) {

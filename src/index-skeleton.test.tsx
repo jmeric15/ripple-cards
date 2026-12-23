@@ -35,12 +35,12 @@ describe('index.html launch skeleton', () => {
   });
 });
 
-describe('App with the top bar', () => {
-  // plan.md:24 "App tests keep h1 'Ripple'"; one h1 per page, so the bar replaces the old heading.
-  it('renders exactly one h1, reading Ripple, inside the top bar', () => {
+describe('App at launch', () => {
+  // M7 T1.1: one h1 per page; at launch that is Today's, and Today has no app bar.
+  it("renders exactly one h1, Today's, and no top bar", () => {
     const app = renderToString(<App />);
     const h1s = [...app.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
-    expect(h1s.map(([, inner]) => inner.replace(/<[^>]+>/g, '').trim())).toEqual(['Ripple']);
-    expect(app).toMatch(/<header\b[^>]*class="top-bar"[^>]*>\s*<h1\b/);
+    expect(h1s.map(([, inner]) => inner.replace(/<[^>]+>/g, '').trim())).toEqual(['Today']);
+    expect(app).not.toContain('top-bar');
   });
 });

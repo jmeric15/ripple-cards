@@ -91,9 +91,9 @@ describe('the band (plan Decisions "Band", R1-5)', () => {
     expect(page.indexOf('today-band')).toBeLessThan(page.indexOf('round-list'));
   });
 
-  it('the visible "Today" is aria-hidden; the hidden h2 stays first and the only Today heading', () => {
+  it('the visible "Today" is aria-hidden; the hidden h1 stays first and the only Today heading', () => {
     const page = html(MID);
-    expect(page).toMatch(/^<h2 class="visually-hidden"[^>]*>Today<\/h2>/);
+    expect(page).toMatch(/^<h1 class="visually-hidden"[^>]*>Today<\/h1>/);
     expect(one(page, 'today-band')).toMatch(
       /<(\w+)\b[^>]*aria-hidden="true"[^>]*>\s*Today\s*<\/\1>/,
     );
