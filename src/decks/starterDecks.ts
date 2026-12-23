@@ -6,7 +6,7 @@ export interface StarterDeck {
 }
 
 // Written for Ripple, not copied from a published list (docs/starter-decks.md). Backs have no
-// comma, slash or brackets: typing needs the whole back, and alternatives aren't accepted yet.
+// comma, slash or brackets: one plain answer each, so a typed answer is never half an option.
 export const STARTER_DECKS: readonly StarterDeck[] = [
   {
     id: 'spanish',

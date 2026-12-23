@@ -149,11 +149,15 @@ the next stop past it). Back returns to Today.
   easier than recalling it, so the card comes back sooner than after a typed answer), and a wrong
   pick as "didn't know". With fewer backs, these rounds are flip cards: "Knew it" and "Didn't
   know".
-- **Typing**: type the back. Case, accents, punctuation and spaces are ignored ("x ray" matches
-  "x-ray"), unless Settings says accents must match. й always counts as its own letter (as in
-  Russian); ё matches е unless accents must match. In an answer of 5 or more letters, one slip (a missing, extra, wrong or swapped letter)
-  counts as known but hard; anything else that doesn't match counts as "didn't know". A right
-  typed answer counts as known.
+- **Typing**: type the back. A back with alternatives accepts any one of them: parts split by `/`
+  or `;`, or by commas when each part is one or two words ("dog, hound", "to run, to jog", but not
+  "Hello, how are you"), and words in brackets may be left out ("(to) run" accepts "run"). A slash
+  always splits, so "km/h" also accepts "h"; a separator inside brackets doesn't. Otherwise case,
+  accents, other punctuation and spaces are ignored ("x ray" matches "x-ray"), unless Settings says
+  accents must match. й always counts as its own letter (as in Russian); ё matches е unless accents
+  must match. Against a part of 5 or more letters, one slip (a missing, extra, wrong or swapped
+  letter) counts as known but hard; anything else that doesn't match counts as "didn't know". A
+  right typed answer counts as known.
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once: a match as
   known but hard, as for multiple choice; a missed card comes back at the end as a flip card, where "Knew it" counts as known. The last card on a board that still counts could be found
