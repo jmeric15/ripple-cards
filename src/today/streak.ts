@@ -122,11 +122,17 @@ export function currentStreak(days: DayRecord[], cards: StoredCard[], todayKey: 
  * The current streak's forgiven misses (settled ones only), and whether it stands only because
  * finishing today will forgive yesterday's miss.
  */
+export interface StreakFreeze {
+  forgiven: number;
+  pending: boolean;
+}
+
+/** The current streak's StreakFreeze; none forgiven and not pending once it's broken. */
 export function streakFreeze(
   days: DayRecord[],
   cards: StoredCard[],
   todayKey: string,
-): { forgiven: number; pending: boolean } {
+): StreakFreeze {
   const current = currentRun(days, cards, todayKey);
   return { forgiven: current?.run.forgiven.length ?? 0, pending: current?.pending ?? false };
 }
