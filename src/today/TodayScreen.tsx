@@ -21,7 +21,8 @@ import {
   readLastBackupAt,
   savedAgo,
 } from '../backup/lastBackup';
-import { nextLocalMidnight, todayDate } from '../schedule/day';
+import { localDayKey, nextLocalMidnight, todayDate } from '../schedule/day';
+import { dayNumber, startDay } from '../progress/history';
 import { NEW_PER_DAY_DEFAULT, tomorrowCount } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
@@ -175,6 +176,7 @@ function ReadyDay(props: ReadyDayProps) {
           cards={state.cards}
           active={active}
           streak={state.streak}
+          start={startDay(state.days ?? [])}
           newPerDay={newPerDay}
           celebrate={props.celebrate === true}
           onStart={onStart}
@@ -276,6 +278,8 @@ interface TodayBodyProps {
   cards: StoredCard[];
   active: number;
   streak: number;
+  /** The first day record's key, for "day N"; none before the first. */
+  start: string | undefined;
   newPerDay: number;
   celebrate: boolean;
   onStart: (index: number) => void;
@@ -294,7 +298,7 @@ interface TodayBodyProps {
 
 // Checked in order, so the count only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
-  const { day, cards, active, streak, newPerDay, celebrate, onStart } = props;
+  const { day, cards, active, streak, start, newPerDay, celebrate, onStart } = props;
   const { onStartExtra, onLearnMore, onPractise, onImport, learnError } = props;
   const shortcuts = (page: boolean) => (
     <Shortcuts
@@ -335,7 +339,7 @@ function TodayBody(props: TodayBodyProps) {
   if (rounds.length === 0) {
     return (
       <>
-        <Band now={now} streak={streak}>
+        <Band now={now} streak={streak} start={start}>
           <div class="today-hero">
             <Pip pose="sleepy" size={96} />
             <div class="today-hero__text">
@@ -361,7 +365,7 @@ function TodayBody(props: TodayBodyProps) {
   const minutes = minutesLeft(rounds);
   return (
     <>
-      <Band now={now} streak={streak} ticks={complete && celebrate}>
+      <Band now={now} streak={streak} start={start} ticks={complete && celebrate}>
         {complete && (
           <div class="today-hero">
             {/* Behind the text, so the pieces fly out from the middle of the card. */}
@@ -664,10 +668,11 @@ function Tile(props: { label: string; sub?: string; onClick: () => void }) {
   );
 }
 
-/** Today's band: the date, "Today" and the streak, over any card it holds (`children`). */
+/** Today's band: the date (and "day N"), "Today" and the streak, over any card it holds. */
 function Band(props: {
   now: number;
   streak: number;
+  start?: string;
   ticks?: boolean;
   children?: ComponentChildren;
 }) {
@@ -675,7 +680,10 @@ function Band(props: {
     <div class="today-band">
       <div class="today-band__top">
         <div>
-          <p class="today-band__date">{todayDate(props.now)}</p>
+          <p class="today-band__date">
+            {todayDate(props.now) +
+              (props.start ? ` · day ${dayNumber(props.start, localDayKey(props.now))}` : '')}
+          </p>
           {/* The hidden h1 above is the heading VoiceOver lands on. */}
           <p class="today-band__title" aria-hidden="true">
             Today

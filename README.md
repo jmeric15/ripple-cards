@@ -63,7 +63,8 @@ an empty app, which gets today's new cards.
 
 Today has no app bar, so its content starts at the top of the screen; the other screens keep the
 "Ripple" bar, which slides in and out with them. Today opens with its band, plain on the page: the date, "Today" and
-the streak. On Day complete a card in the band says **Day complete!** and confetti bursts from it.
+the streak. The date line also counts the days since the first stored day record (the first day Today
+was opened with cards, or the earliest day a restored backup holds), that day being day 1: "Wednesday 23 December · day 82". On Day complete a card in the band says **Day complete!** and confetti bursts from it.
 Under the band, the **Today's job** card holds the day: its count, "14 of 30 cards · about 12 min
 left", the rounds' rows, and at its foot one big button that opens the round to do next:
 **Continue Round 2** for a round already begun, else **Start Round N** for the first not done. On

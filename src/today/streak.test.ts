@@ -309,8 +309,8 @@ describe('loadToday streak: London daylight saving', () => {
 
 describe('loadToday streak: failures', () => {
   // plan.md:78–79 "a failing days store read gives the error state with no unhandled rejection";
-  // plan.md:38–39 the walk reads `days` with openCursor
-  it('returns the error state when the days cursor fails', async () => {
+  // plan.md:38–39 the walk reads `days`; M7 T2.1a reads every record with getAll
+  it('returns the error state when the days read fails', async () => {
     await seed([A_TODAY], [finished('2026-03-09'), rec(TODAY, ['a'])]);
     const db = await getDb();
     const open = db.transaction.bind(db);
@@ -320,7 +320,7 @@ describe('loadToday streak: failures', () => {
       tx.objectStore = (name: string) => {
         const store = objectStore(name);
         if (name === 'days') {
-          store.openCursor = () => {
+          store.getAll = () => {
             tx.abort();
             return Promise.reject(new DOMException('forced', 'UnknownError')) as never;
           };

@@ -1,9 +1,8 @@
-import { localDayKey } from '../schedule/day';
+import { DAY_MS, daysBetween, localDayKey } from '../schedule/day';
 import type { StoredCard } from '../storage/db';
 
 /** Days without a backup before Today reminds you to save one. */
 export const BACKUP_REMINDER_DAYS = 14;
-const DAY_MS = 86_400_000;
 // When this phone last saved a backup. A fact about the phone, not the data, so it lives outside
 // IndexedDB and outside the backup file; iOS clears it together with the app's other storage.
 const KEY = 'ripple.lastBackupAt';
@@ -49,10 +48,7 @@ export function backupDue(lastBackupAt: number | undefined, cards: StoredCard[],
  */
 export function savedAgo(lastBackupAt: number | undefined, now: number): string {
   if (lastBackupAt === undefined) return 'never saved';
-  // Calendar keys compared in UTC, so a 23- or 25-hour DST day still counts as one day.
-  const days = Math.round(
-    (Date.parse(localDayKey(now)) - Date.parse(localDayKey(lastBackupAt))) / DAY_MS,
-  );
+  const days = daysBetween(localDayKey(lastBackupAt), localDayKey(now));
   if (days <= 0) return 'saved today';
   return days === 1 ? 'saved yesterday' : `saved ${days} days ago`;
 }

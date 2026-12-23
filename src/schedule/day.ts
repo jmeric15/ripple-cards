@@ -33,6 +33,14 @@ export function addDays(key: string, n: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** One day in ms, for 24-hour spans (calendar days go by key: daysBetween, addDays). */
+export const DAY_MS = 86_400_000;
+
+/** Whole calendar days from key `from` to key `to` (negative when `to` is earlier): both keys read
+ * as UTC midnights, so a 23- or 25-hour DST day still counts as one. */
+export const daysBetween = (from: string, to: string): number =>
+  Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+
 /** The day as Today's band shows it: "Tuesday 22 December". */
 export const todayDate = (now: number): string =>
   new Date(now).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
