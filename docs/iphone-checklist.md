@@ -88,8 +88,8 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 6: under **Your journey**, the path starts at the last stop reached (a gold ✓, once
       you have 20 steps) and ends at the next stop (a dashed gold square with a flag, "N steps to
       go"), in light and dark; the Your words card ends at the level counts.
-- [ ] VoiceOver reads each stop as one item, such as "Brook — Stop 4 · 21 steps to go", and the
-      stops are not buttons.
+- [ ] VoiceOver reads each stop as one item, such as "Brook — Stop 4 · 21 steps to go"; the
+      reached stop is not a button, and the flag reads "Open your journey, button".
 - [ ] On a day when nothing is due, the short path shows just the stop reached and the next stop.
 - [ ] On a finished day with no extra round open, the line is green from the gold ✓ (once a stop
       is reached) through every round to the flag; back from a round with right answers, "+N steps
@@ -100,6 +100,19 @@ mode (Settings → Display & Brightness).
       VoiceOver reads its title, the line and "Learn N new words".
 - [ ] With reviewed words, the card also shows a teal **Practise N weak words** under Learn (or on
       its own once no new word is left), in light and dark.
+
+## Journey
+
+- [ ] Milestone 6: tapping the flag at the end of Today's path opens **Your journey**; Back returns
+      to Today, with VoiceOver starting again at the top of Today (as from Stats).
+- [ ] The screen looks right in light and dark: the steps, the gold bar from the last stop to the
+      next with both ends named, the five levels with their coloured chips and counts, and the stops
+      (gold ✓ reached, coral ring next, grey ahead) with their stems, green below reached stops.
+- [ ] The counts in Word levels match the Your words card on Today, and the bar's fill matches the
+      steps between the two stops.
+- [ ] VoiceOver reads the title, the steps and "N steps to …", the levels, the stops (each one
+      item, "Stream, 120 steps · reached"), then Back; it skips the bar and the markers.
+- [ ] On a 320pt-wide phone and at large text, nothing runs off the screen.
 
 ## Buttons and icons
 
