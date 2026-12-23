@@ -29,7 +29,7 @@ export function localDayKey(now: number): string {
  * Throws a RangeError unless `key` names a real date. */
 export function localKeyStart(key: string): number {
   const [y, m, d] = (/^(\d{4})-(\d{2})-(\d{2})$/.exec(key) ?? []).slice(1).map(Number);
-  const start = y === undefined ? NaN : new Date(y, m - 1, d).getTime();
+  const start = new Date(y, m - 1, d).getTime();
   if (Number.isNaN(start) || localDayKey(start) !== key) {
     throw new RangeError(`Expected a day key YYYY-MM-DD, got ${key}`);
   }

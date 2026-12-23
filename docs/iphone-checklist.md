@@ -218,8 +218,8 @@ mode (Settings → Display & Brightness).
       on the last Next doesn't undo; a tap after brings that card back, and answering it again shows
       Round done with the new counts.
 - [ ] Milestone 8: finish today's checklist, then don't open the app for three days with a word
-      falling due on the third. On the fourth day the streak is 0, and Stats' best streak counts
-      the finished day plus the two days before the word fell due.
+      falling due on the third (best on a fresh run). On the fourth day the streak is 0, and Stats'
+      best streak includes the two days before the word fell due.
 
 ## Flip cards
 

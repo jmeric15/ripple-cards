@@ -134,7 +134,11 @@ describe('localKeyStart (plan step 1)', () => {
   });
 
   // plan.md:18-19 "Throws a RangeError on a malformed key"
-  it.each(['', 'not-a-day', '2026/03/10'])('throws a RangeError for %j', (key) => {
-    expect(() => localKeyStart(key)).toThrow(RangeError);
-  });
+  // Gate 1 (request.md): a well-formed key that is not a real date throws too
+  it.each(['', 'not-a-day', '2026/03/10', '2026-02-30', '2026-13-01'])(
+    'throws a RangeError for %j',
+    (key) => {
+      expect(() => localKeyStart(key)).toThrow(RangeError);
+    },
+  );
 });
