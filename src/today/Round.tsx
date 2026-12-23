@@ -214,22 +214,34 @@ export function withPick(step: Step, index: number, now: number, right: boolean)
   return { ...step, pick: { index, right }, answeredAt: now };
 }
 
+/** A word missed this many times (its schedule's lapses) gets a nudge to rewrite it. */
+export const LEECH_LAPSES = 6;
+
 /**
- * What Next records for the head's answered question, and the level chip the panel shows with it:
- * RoundView draws them and Round times the move on from them, so the two can't disagree.
+ * What Next records for the head's answered question, the level chip the panel shows with it,
+ * and whether the miss shown brings the word to LEECH_LAPSES: RoundView draws them and Round times
+ * the move on from them, so the two can't disagree.
  */
 export function shownAnswer(
   step: Step,
   head: Session['pending'][number],
   practice: boolean,
-): { answered?: Outcome; levelUp?: LevelRise } {
+): { answered?: Outcome; levelUp?: LevelRise; leech: boolean } {
   const answered = step.typed?.result ?? (step.pick && choiceOutcome(step.pick.right));
   // Re-asks and practice save nothing, so they raise nothing.
   const levelUp =
     answered && step.answeredAt !== undefined && !practice && !head.reask
       ? levelRise(head.card, answered, step.answeredAt)
       : undefined;
-  return { answered, levelUp };
+  // The miss shown is saved on Next, so it counts (practice saves nothing). A re-ask's card may or
+  // may not hold the round's earlier miss, and that miss already showed the nudge.
+  const lapses = head.card.schedule?.lapses;
+  const leech =
+    answered === 'wrong' &&
+    !head.reask &&
+    lapses !== undefined &&
+    lapses + (practice ? 0 : 1) >= LEECH_LAPSES;
+  return { answered, levelUp, leech };
 }
 
 /** The step once `text` is typed for `card` at `now`; only the first answer to a question counts. */
