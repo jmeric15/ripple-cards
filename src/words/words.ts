@@ -1,4 +1,4 @@
-import { addDays, localDayKey, nextLocalMidnight } from '../schedule/day';
+import { addDays, localDayKey, localKeyStart, nextLocalMidnight } from '../schedule/day';
 import { dayKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { normaliseTyped } from '../today/typing';
 
@@ -23,13 +23,16 @@ export function searchWords(cards: StoredCard[], query: string) {
 /**
  * When `card` is next asked: "Today" (in today's queue or a Keep going round, not yet answered),
  * "New", else "Tomorrow", "In N days" or a date. A card due today but not in today's queue (fixed
- * at the day's first open) only joins tomorrow's. With no record yet (every card was archived),
- * Today's next open stores one with every due card, so a card due by tonight says Today.
+ * at the day's first open) only joins tomorrow's; one overdue before the day began, and not in
+ * it, waits for a later day's catch-up share: "Catching up". With no record yet (every card was
+ * archived), Today's next open stores one with every due card, so a card due by tonight says
+ * Today.
  */
 export function nextReview(card: StoredCard, day: DayRecord | undefined, now: number): string {
   if (day && dayKeys(day).includes(card.key) && !(card.key in day.answered)) return 'Today';
   if (!card.schedule) return 'New';
   if (!day && card.schedule.due < nextLocalMidnight(now)) return 'Today';
+  if (day && card.schedule.due < localKeyStart(day.day)) return 'Catching up';
   const at = Math.max(card.schedule.due, nextLocalMidnight(now));
   const today = localDayKey(now);
   const key = localDayKey(at);

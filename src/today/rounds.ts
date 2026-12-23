@@ -1,4 +1,5 @@
-import { backlogged, byKey, newInImportOrder } from '../schedule/queue';
+import { localKeyStart } from '../schedule/day';
+import { backlogged, byKey, heldBack, newInImportOrder } from '../schedule/queue';
 import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { backPool, gameFor } from './choice';
 import { MATCH_MIN } from './matching';
@@ -158,10 +159,19 @@ export function keepGoingRounds(day: DayRecord, cards: StoredCard[]): TodayRound
 }
 
 /**
+ * Overdue cards waiting for a later day's catch-up (heldBack): due before `day` began and not in
+ * it. 0 for a day built before the catch-up cap, which took every overdue card.
+ */
+export const catchUpLeft = (day: DayRecord, cards: StoredCard[]): number =>
+  heldBack(cards, localKeyStart(day.day), new Set(dayKeys(day)));
+
+/**
  * Keep going's next words: the first `size` new cards in import order that today hasn't taken
- * (not in the queue or an extra round). The one rule for the button's count and the round added.
+ * (not in the queue or an extra round); none while overdue cards wait (catchUpLeft). The one rule
+ * for the button's count, the round added and raising New per day.
  */
 export function nextExtraKeys(day: DayRecord, cards: StoredCard[], size: number): string[] {
+  if (catchUpLeft(day, cards) > 0) return [];
   const taken = new Set(dayKeys(day));
   return newInImportOrder(cards)
     .filter((card) => !taken.has(card.key))
@@ -174,7 +184,7 @@ export function nextExtraKeys(day: DayRecord, cards: StoredCard[], size: number)
  * to the cap counting Keep going's, join today's new words, or come as one more extra round on a
  * finished day, so the day stays ticked (a day with nothing in its queue isn't finished: it
  * takes them as its New words). Lowering, a backlogged day (by its stored reviews, as
- * when it was built) or no word left returns `day` itself.
+ * when it was built), overdue cards still waiting or no word left returns `day` itself.
  */
 export function withNewCap(day: DayRecord, cards: StoredCard[], newPerDay: number): DayRecord {
   const taken = day.newCards.length + (day.extraRounds ?? []).flat().length;

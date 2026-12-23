@@ -267,6 +267,13 @@ main {
   gap: var(--space-3);
 }
 
+/* Today's job after time away: how the overdue cards are being spread. Small and muted. */
+.today-job__catch-up {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
 /* Under the streak: why a missed day didn't break it. Small and muted, no motion. */
 .today-band__forgiven {
   margin: var(--space-1) 0 0;
