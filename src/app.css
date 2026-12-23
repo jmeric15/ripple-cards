@@ -1127,8 +1127,6 @@ textarea.field-input {
 /* A node: a button (reset here) for a round still to play, a span once done. */
 .round-row__node {
   flex: none;
-  position: relative;
-  z-index: 1;
   display: grid;
   place-items: center;
   width: 64px;
