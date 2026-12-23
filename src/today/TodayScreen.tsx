@@ -567,7 +567,7 @@ function KeepGoing(props: {
         </button>
       )}
       {weak > 0 && (
-        <button type="button" class="btn btn--secondary btn--block" onClick={onPractise}>
+        <button type="button" class="btn btn--ghost btn--block" onClick={onPractise}>
           <Icon name="cards" />
           {`Practise ${weak} weak ${weak === 1 ? 'word' : 'words'}`}
         </button>

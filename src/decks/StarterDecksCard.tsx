@@ -18,7 +18,7 @@ export function StarterDecksCard({
           <button
             key={deck.id}
             type="button"
-            class="btn btn--secondary btn--block deck-button"
+            class="btn btn--ghost btn--block deck-button"
             aria-label={`${deck.name}, ${count}`}
             disabled={busy}
             onClick={() => onAdd(deck)}

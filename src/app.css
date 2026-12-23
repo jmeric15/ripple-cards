@@ -451,8 +451,7 @@ textarea.field-input {
   align-self: stretch;
 }
 
-/* A starter deck: its name, then its card count at the far end. White on teal passes only as large
-   text (3.7:1), so the count keeps the button's size and weight rather than going smaller. */
+/* A starter deck: its name, then its card count at the far end, at the button's size and weight. */
 .deck-button {
   justify-content: space-between;
 }
