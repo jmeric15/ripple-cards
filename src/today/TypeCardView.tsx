@@ -16,6 +16,8 @@ interface TypeCardViewProps {
   /** Stops the pause before a right answer moves on by itself. */
   onHold?: () => void;
   onEdit?: () => void;
+  /** "I was right": re-marks a typed miss as known but hard; given only where that may happen. */
+  onOverrule?: () => void;
 }
 
 /**
@@ -36,6 +38,11 @@ const STATUS = {
   wrong: (back: string) => `Not quite — the answer is ${back}`,
 };
 
+const statusOf = (typed: TypedAnswer, back: string) =>
+  typed.overruled
+    ? `Marked right (known but hard) — the answer is ${back}`
+    : STATUS[typed.result](back);
+
 /** A type-the-answer card: the front and a text box, then the result panel with Next. */
 export function TypeCardView({
   card,
@@ -45,7 +52,10 @@ export function TypeCardView({
   onNext,
   onHold,
   onEdit,
+  onOverrule,
 }: TypeCardViewProps) {
+  // A blank submit is a skip, not an answer that could have been right.
+  const canOverrule = onOverrule && typed?.result === 'wrong' && typed.text.trim() !== '';
   return (
     <>
       <div class="card flip-card">
@@ -78,7 +88,7 @@ export function TypeCardView({
           typed && {
             // A typo is accepted, so it reads as right: "Almost — the answer is …".
             tone: typed.result === 'wrong' ? 'wrong' : 'right',
-            status: STATUS[typed.result](card.back),
+            status: statusOf(typed, card.back),
           }
         }
         levelUp={levelUp}
@@ -87,6 +97,11 @@ export function TypeCardView({
         onEdit={onEdit}
       >
         {typed && typed.result !== 'right' && <p class="muted">You typed: {typed.text}</p>}
+        {canOverrule && (
+          <button type="button" class="btn btn--ghost btn--block" onClick={onOverrule}>
+            I was right
+          </button>
+        )}
         {card.example && <p>{card.example}</p>}
         {card.notes && <p class="muted">{card.notes}</p>}
       </AnswerPanel>

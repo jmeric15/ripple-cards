@@ -204,6 +204,10 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 8: add a word whose back is "dog, hound"; typing "hound" counts as right, and the
       result still shows the whole back. "Hello, how are you" doesn't accept "how are you" alone;
       "(to) run" accepts "run". Multiple choice still shows "dog, hound" as one option.
+- [ ] Milestone 8: type a wrong answer; **I was right** shows under "You typed". Tap it: the panel
+      turns green, says "Marked right (known but hard)", stays until Next (also with Move on after
+      a right answer on), and VoiceOver lands on Next and reads the new status. The word isn't asked
+      again at the end of the round. A blank answer and a word asked again show no button.
 
 ## Flip cards
 

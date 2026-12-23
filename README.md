@@ -158,7 +158,9 @@ the next stop past it). Back returns to Today.
   accents must match. й always counts as its own letter (as in Russian); ё matches е unless accents
   must match. Against a part of 5 or more letters, one slip (a missing, extra, wrong or swapped
   letter) counts as known but hard; anything else that doesn't match counts as "didn't know". A
-  right typed answer counts as known.
+  right typed answer counts as known. After a typed miss (not a blank one, nor a word asked again),
+  **I was right** marks it known but hard instead: it counts as right first time, as a slip does,
+  and it isn't asked again.
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once: a match as
   known but hard, as for multiple choice; a missed card comes back at the end as a flip card, where "Knew it" counts as known. The last card on a board that still counts could be found
@@ -255,8 +257,8 @@ practice, which saves nothing.
 
 A right answer moves on by itself after about a second (a typo counts as right; two seconds when the
 level chip shows), so you needn't tap Next. A wrong answer waits for Next, so the right one can be
-read. A tap on the answer panel during the pause holds it there, so Edit word stays in reach, and so
-does opening Edit word. **Move on after a right answer** in Settings turns this off.
+read; so does one re-marked with **I was right**. A tap on the answer panel during the pause holds
+it there, so Edit word stays in reach, and so does opening Edit word. **Move on after a right answer** in Settings turns this off.
 
 **Edit word** sits under Next in the answer panel of a multiple-choice or typing question. It opens
 the same form for that card. Save keeps the answer you gave (it counts as given, right or wrong; in Keep going's practice nothing is recorded, as usual) and

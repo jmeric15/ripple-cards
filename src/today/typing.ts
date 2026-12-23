@@ -48,6 +48,8 @@ export type TypedResult = 'right' | 'typo' | 'wrong';
 export interface TypedAnswer {
   text: string;
   result: TypedResult;
+  /** A miss the user re-marked with "I was right": its result became `typo` (known but hard). */
+  overruled?: true;
 }
 
 /**
