@@ -1,14 +1,17 @@
 import type { StoredCard } from '../storage/db';
-import { assertTime, nextLocalMidnight } from './day';
+import { assertTime, localDayStart, nextLocalMidnight } from './day';
 import { typingKeys } from './stage';
 
 export const NEW_PER_DAY_DEFAULT = 10;
 export const NEW_PER_DAY_MAX = 50;
 // Project plan: no new cards on a day when due reviews exceed this many times the cap.
 const BACKLOG_FACTOR = 10;
+/** After time away, at most this many overdue cards (due before the day's start) join a day. */
+export const CATCH_UP_PER_DAY = 50;
 
 export interface DailyQueue {
-  /** Keys of cards due before the next local midnight, oldest due first. Uncapped. */
+  /** Keys of cards due before the next local midnight, oldest due first: every card due today,
+   * and at most CATCH_UP_PER_DAY overdue ones. */
   reviews: string[];
   /** Keys of new cards to introduce today, in the order they were imported. */
   newCards: string[];
@@ -39,8 +42,19 @@ export function assertNewPerDay(newPerDay: number): void {
 }
 
 /**
- * Today's cards: due reviews first, then up to `newPerDay` new cards, or none when the review
- * backlog is high. Throws a RangeError if `now` isn't a finite time or `newPerDay` isn't a whole
+ * Active cards due before `dayStart` that `taken` (a stored day's keys) doesn't hold: the overdue
+ * cards a catch-up left for later days. While any wait, no new words join.
+ */
+export const heldBack = (cards: StoredCard[], dayStart: number, taken: Set<string>): number =>
+  cards.filter(
+    (card) =>
+      !card.archived && card.schedule && card.schedule.due < dayStart && !taken.has(card.key),
+  ).length;
+
+/**
+ * Today's cards: due reviews first (every card due today, and at most CATCH_UP_PER_DAY overdue
+ * ones, most overdue first), then up to `newPerDay` new cards, or none while overdue cards wait or
+ * the review backlog is high. Throws a RangeError if `now` isn't a finite time or `newPerDay` isn't a whole
  * number from 0 to NEW_PER_DAY_MAX.
  */
 export function buildDailyQueue(cards: StoredCard[], now: number, newPerDay: number): DailyQueue {
@@ -48,12 +62,18 @@ export function buildDailyQueue(cards: StoredCard[], now: number, newPerDay: num
   assertNewPerDay(newPerDay);
   const active = cards.filter((card) => !card.archived);
   const endOfToday = nextLocalMidnight(now);
-  const reviews = active
+  const startOfToday = localDayStart(now);
+  const due = active
     .filter((card) => card.schedule && card.schedule.due < endOfToday)
     .sort((a, b) => a.schedule!.due - b.schedule!.due || byKey(a, b));
-  const newCards = backlogged(reviews.length, newPerDay)
-    ? []
-    : newInImportOrder(active).slice(0, newPerDay);
+  const overdue = due.filter((card) => card.schedule!.due < startOfToday).length;
+  // Sorted by due, so the overdue cards come first: drop those past the day's share.
+  const reviews = due.filter((_, i) => i < CATCH_UP_PER_DAY || i >= overdue);
+  const catchingUp = overdue > CATCH_UP_PER_DAY;
+  const newCards =
+    catchingUp || backlogged(reviews.length, newPerDay)
+      ? []
+      : newInImportOrder(active).slice(0, newPerDay);
   const reviewKeys = reviews.map((card) => card.key);
   return {
     reviews: reviewKeys,

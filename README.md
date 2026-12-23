@@ -58,8 +58,9 @@ rough guide. Three short screens follow, about rounds, stages and "done for toda
 word, Restore a backup and Import cards. It's shown only once, finished or skipped.
 
 The first time Ripple opens each day (local midnight to midnight), it fixes that day's queue:
-every card due today, then up to the day's number of new cards (10 unless changed in Settings)
-in import order (none on a day with a big review backlog). Cards imported later that day wait
+every card due today (after time away, at most 50 of the overdue ones), then up to the day's
+number of new cards (10 unless changed in Settings) in import order (none on a day with a big
+review backlog, or while overdue cards wait). Cards imported later that day wait
 until tomorrow, so a finished checklist stays finished; the one exception is a first import into
 an empty app, which gets today's new cards.
 
@@ -97,7 +98,12 @@ choice, then typing, then new words, and a **Next: Typing** or **Next: New words
 change. New words go to the last rounds in groups of at least 4, enough for a matching board, so
 on a day of 30 cards 10 new words make 5 + 5 in the last two rounds; the reviews then even out the
 rounds' sizes.
-Every card due today stays in the day.
+Every card that falls due today stays in the day; after time away, at most 50 overdue cards join
+each day, most overdue first, and the rest wait for the days after by the same rule. While any
+wait, no new words come: not in the day's queue, not by raising New per day, and not as extra
+words once the day is done (that card says "New words wait until you've caught up."). Today's job
+says how it's going:
+"Catching up: 50 today, the rest over the next 3 days".
 
 - **Review, multiple choice**: cards whose last gap was under 7 days.
 - **Review, typing**: cards whose gap has grown to 7 days or more, including learnt cards (21 days or
@@ -224,7 +230,7 @@ pose without moving.
 **Stats** (from Today) shows the streak and how many answers were right over the last 30 days.
 Hard answers (a right pick or match, a one-slip typed answer) count as right. It also counts cards by state: new, learning (an
 interval under 21 days) or mature (21 days or more). Below that are the reviews due on each of
-the next 7 days, and a heatmap of answers per day over the last 12 weeks, each group in its own
+the next 7 days (today's counts every overdue card, even those waiting to catch up), and a heatmap of answers per day over the last 12 weeks, each group in its own
 card. Between the counts and the forecast, **Words learnt** charts how many words were learnt (a
 gap of 21 days or more) at the end of each day over the last 30 days, with how much that changed;
 until a word gets there it says the chart starts flat. It's rebuilt from the answers saved since
@@ -280,7 +286,7 @@ New words already shown before their round stay shown. If another tab has change
 Undo says so and goes.
 
 **Word list** (Words on Today, or a tile once every word is archived) lists
-every word with its meaning, its next review (Today, New, Tomorrow, In N days, or a date) and its
+every word with its meaning, its next review (Today, New, Catching up, Tomorrow, In N days, or a date) and its
 level as a coloured chip under it (Meet, Recognise, Build, Recall or Master). The chip shows the
 level now, as Your words counts it: after a word is forgotten it can be below the best level that
 already counted for steps.

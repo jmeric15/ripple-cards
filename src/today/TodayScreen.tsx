@@ -39,7 +39,7 @@ import {
 } from '../progress/history';
 import { stepsToday } from '../progress/journey';
 import { StatTile } from '../design/StatTile';
-import { NEW_PER_DAY_DEFAULT, tomorrowCount } from '../schedule/queue';
+import { CATCH_UP_PER_DAY, NEW_PER_DAY_DEFAULT, tomorrowCount } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
@@ -55,6 +55,7 @@ import {
   extraRoundAt,
   keepGoingRounds,
   keepGoingOpen,
+  catchUpLeft,
   keepGoingPick,
   newWordsAnswered,
   openExtraRound,
@@ -381,6 +382,7 @@ function TodayBody(props: TodayBodyProps) {
   const metToday = day ? newWordsAnswered(day) : 0;
   // Offered once the day is done and no extra round is open; the same pick the button adds.
   const more = complete ? keepGoingPick(day, cards, KEEP_GOING_SIZE) : [];
+  const catchUp = day ? catchUpLeft(day, cards) : 0;
   const weak = complete && keepGoingOpen(day, cards) ? weakCards(cards, KEEP_GOING_SIZE).length : 0;
   const hero = heroRound(rounds);
   const extraNow = heroRound(extras);
@@ -415,6 +417,7 @@ function TodayBody(props: TodayBodyProps) {
             {`${done} of ${total} cards` + (minutes > 0 ? ` · about ${minutes} min left` : '')}
           </span>
         </div>
+        {catchUp > 0 && <CatchUp today={day?.reviews.length ?? 0} left={catchUp} />}
         {/* Keyed by index: names repeat. */}
         <ul class="round-list">
           {rounds.map((round, index) =>
@@ -448,10 +451,11 @@ function TodayBody(props: TodayBodyProps) {
         )}
         {shortcuts(false)}
       </section>
-      {(more.length > 0 || weak > 0) && (
+      {(more.length > 0 || weak > 0 || (complete && catchUp > 0 && keepGoingOpen(day, cards))) && (
         <KeepGoing
           words={more.length}
           weak={weak}
+          catchingUp={catchUp > 0}
           error={learnError}
           onLearnMore={onLearnMore}
           onPractise={onPractise}
@@ -672,12 +676,17 @@ function KeepGoing(props: {
   error: string | undefined;
   onLearnMore: () => void;
   onPractise: () => void;
+  /** Overdue cards still wait for a catch-up share, so no new words are offered. */
+  catchingUp: boolean;
 }) {
-  const { words, weak, error, onLearnMore, onPractise } = props;
+  const { words, weak, error, onLearnMore, onPractise, catchingUp } = props;
   const noun = words === 1 ? 'word' : 'words';
   const learnNote = `Learn ${words} more new ${noun}, scheduled like any others.`;
   let note = `Practise ${PRACTISE_NOTE}`;
   if (words > 0) note = weak > 0 ? `${learnNote} Or practise ${PRACTISE_NOTE}` : learnNote;
+  if (catchingUp) {
+    note = `New words wait until you've caught up.${weak > 0 ? ` Practise ${PRACTISE_NOTE}` : ''}`;
+  }
   return (
     <section class="card keep-going" aria-labelledby="keep-going-title">
       <h3 id="keep-going-title" class="keep-going__title">
@@ -703,6 +712,13 @@ function KeepGoing(props: {
       )}
     </section>
   );
+}
+
+/** After time away: today's catch-up share and how many more days the rest takes. */
+function CatchUp({ today, left }: { today: number; left: number }) {
+  const days = Math.ceil(left / CATCH_UP_PER_DAY);
+  const over = days === 1 ? 'the next day' : `the next ${days} days`;
+  return <p class="today-job__catch-up">{`Catching up: ${today} today, the rest over ${over}`}</p>;
 }
 
 /** The streak line; nothing before the first complete day. `ticks`: the number pops in. */

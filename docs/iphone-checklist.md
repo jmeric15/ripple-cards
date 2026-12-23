@@ -222,6 +222,10 @@ mode (Settings → Display & Brightness).
       two days before the word fell due, under it "Finish today and yesterday's miss is forgiven";
       after finishing, it reads "1 missed day forgiven" (fits at 320 pt, light and dark). Missing
       two days in a row ends the streak.
+- [ ] Milestone 8: with more than 50 overdue words (e.g. a restored old backup, or weeks away), the
+      day takes 50 of them plus today's; Today's job reads "Catching up: N today, the rest over the
+      next D days" (fits at 320 pt, light and dark); no new words, and Keep going says they wait.
+      The word list shows the rest as "Catching up". The next day takes the next 50.
 
 ## Flip cards
 
