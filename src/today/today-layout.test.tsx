@@ -14,7 +14,7 @@ const html = (state: TodayState) => renderToString(<TodayView {...props(state)} 
 const nav = (markup: string) => {
   const found = elements(markup, 'today-nav');
   expect(found, 'one .today-nav').toHaveLength(1);
-  expect(found[0]).toMatch(/^<div\b/);
+  expect(found[0]).toMatch(/^<nav\b/); // M7 T1.3: a nav labelled "More"
   return found[0];
 };
 const tiles = (markup: string) =>
@@ -34,7 +34,8 @@ describe('secondary tiles (plan.md Step 3)', () => {
     [
       'a ready day',
       deck(9),
-      ['Add a word', 'Word list', 'Stats', 'Backup', 'Import cards', 'Settings'],
+      // M7 T1.3: Word list, Add and Stats moved under Start (shortcuts.acceptance).
+      ['Backup, never saved', 'Import cards', 'Settings'],
     ],
     ['no cards', [], ['Add a word', 'Restore a backup', 'Import cards', 'Settings']],
     [
@@ -42,9 +43,10 @@ describe('secondary tiles (plan.md Step 3)', () => {
       deck(3, { archived: true }),
       ['Add a word', 'Word list', 'Restore a backup', 'Import cards', 'Settings'],
     ],
-  ] as const)('%s: div.today-nav holds the tiles in order', (_, cards, want) => {
+  ] as const)('%s: nav.today-nav holds the tiles in order', (_, cards, want) => {
     const found = tiles(html(ready([...cards])));
-    expect(found.map(shown)).toEqual(want);
+    // `shown` spaces out tags; VoiceOver joins Backup's hidden ", " to its label.
+    expect(found.map((tile) => shown(tile).replace(' ,', ','))).toEqual(want);
     for (const tile of found) expect(tile).toMatch(/class="[^"]*\bbtn--tile\b/);
   });
 

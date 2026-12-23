@@ -29,29 +29,33 @@ const ACTIVE = [card('perro', false), card('gato', true)];
 const ARCHIVED = [card('perro', true), card('gato', true)];
 
 describe('the Word list tile (plan step 5)', () => {
-  // "`cards` icon, second after Add a word. It's shown whenever there's any card, including when
-  // all are archived."
-  it.each([
-    ['active cards', ACTIVE],
-    ['every card archived', ARCHIVED],
-  ])('is the second tile, with the cards icon, with %s', (_, cards) => {
-    const [first, second] = navButtons(ready(cards));
+  // "shown whenever there's any card, including when all are archived". M7 T1.3: with active
+  // cards it is the shortcut "Words" (cards icon) under Start; with every card archived, a tile.
+  it('is the shortcut "Words", with the cards icon, with active cards, and calls onWords', () => {
+    const onWords = vi.fn();
+    const row = byClass(
+      TodayView(props(ready(ACTIVE), { onWords } as Partial<Props>)),
+      'today-shortcuts',
+    );
+    const [words] = buttons(row);
+    expect(text(words).trim()).toBe('Words');
+    expect(iconOf(words.props.children)).toBe('cards');
+    words.props.onClick?.();
+    expect(onWords).toHaveBeenCalledTimes(1);
+  });
+
+  it('is the second tile with every card archived, and calls onWords', () => {
+    const onWords = vi.fn();
+    const [first, second] = navButtons(ready(ARCHIVED), { onWords } as Partial<Props>);
     expect(text(first).trim()).toBe('Add a word');
     expect(text(second).trim()).toBe('Word list');
     expect(classes(second as never)).toContain('btn--tile');
-    expect(iconOf(second.props.children)).toBe('cards');
+    second.props.onClick?.();
+    expect(onWords).toHaveBeenCalledTimes(1);
   });
 
   it('is not shown with no cards', () => {
     expect(navButtons(ready([])).map((b) => text(b).trim())).not.toContain('Word list');
-  });
-
-  it('calls onWords when tapped', () => {
-    const onWords = vi.fn();
-    navButtons(ready(ACTIVE), { onWords } as Partial<Props>)
-      .find((b) => text(b).trim() === 'Word list')
-      ?.props.onClick?.();
-    expect(onWords).toHaveBeenCalledTimes(1);
   });
 });
 

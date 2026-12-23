@@ -158,7 +158,8 @@ describe('Today wiring', () => {
       />,
     );
   const statsButton = new RegExp(
-    String.raw`<button\b[^>]*class="[^"]*\bbtn--tile\b[^"]*"[^>]*>\s*${OPTIONAL_ICON}\s*Stats\s*</button>`,
+    // M7 T1.3: Stats is a shortcut under Start, its icon in a span of its own.
+    String.raw`<button\b[^>]*class="[^"]*\bbtn--shortcut\b[^"]*"[^>]*>\s*(<span\b[^>]*>\s*)?${OPTIONAL_ICON}\s*(</span>\s*)?Stats\s*</button>`,
     'g',
   );
 

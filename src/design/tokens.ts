@@ -21,16 +21,8 @@ const LEVELS = {
   levelBuild: GAMES.gameTyping,
   levelRecall: TEAL,
 } as const;
-// Today's tiles: one colour per tile, the same in both themes, each holding a white icon (3:1 or more).
-const TILES = {
-  onTile: WHITE,
-  tileAdd: CORAL,
-  tileWords: GAMES.gameChoice,
-  tileStats: GAMES.gameTyping,
-  tileBackup: TEAL,
-  tileImport: '#d97a00',
-  tileSettings: SLATE,
-} as const;
+// White on the level tiles' colours (3:1 or more), the same in both themes.
+const ON_TILE = { onTile: WHITE } as const;
 // Gold deep enough for 3:1 on white: Pip's sparkles and the light Master level.
 const SPARKLE_LIGHT = '#b07d00';
 // The darker ledge under a button, so it reads as a key you can press.
@@ -97,7 +89,7 @@ export const palette = {
     ...PIP,
     ...GAMES,
     ...LEVELS,
-    ...TILES,
+    ...ON_TILE,
     levelMaster: SPARKLE_LIGHT,
   },
   // Designed, not inverted: a lighter surface and a divider edge show depth; shadows are black,
@@ -137,7 +129,7 @@ export const palette = {
     ...PIP,
     ...GAMES,
     ...LEVELS,
-    ...TILES,
+    ...ON_TILE,
     levelMaster: GOLD,
   },
 } as const;

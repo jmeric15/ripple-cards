@@ -23,24 +23,22 @@ const ONE = { key: 'a', front: 'a', back: 'b', tags: [], archived: false, create
 const navButtons = (state: TodayState) => buttons(byClass(TodayView(props(state)), 'today-nav'));
 
 describe('Add a word on Today', () => {
-  // plan.md:53 "a tile with the `plus` icon, first in `.today-nav`, shown with and without cards"
-  it.each([
-    ['no cards', ready([])],
-    ['cards', ready([ONE])],
-  ])('is the first tile, with the plus icon, with %s', (_, state) => {
-    const [first] = navButtons(state);
+  // plan.md:53 "a tile ... first in `.today-nav`, shown with and without cards". M7 T1.3: with
+  // active cards it is the shortcut "Add" (plus icon) under Start; with none, still the first tile.
+  it('is the first tile with no cards', () => {
+    const [first] = navButtons(ready([]));
     expect(text(first).trim()).toBe('Add a word');
     expect(classes(first as never)).toContain('btn--tile');
-    expect(iconOf(first.props.children)).toBe('plus');
   });
 
-  // request.md:239 (Gate 1, answer 1) "The Add tile calls `onAddWord`"
-  it('calls onAddWord when the tile is tapped', () => {
+  it('is the shortcut "Add", with the plus icon, with cards, and calls onAddWord', () => {
     const onAddWord = vi.fn();
-    const nav = byClass(TodayView(props(ready([ONE]), { onAddWord })), 'today-nav');
-    buttons(nav)
-      .find((b) => text(b).trim() === 'Add a word')
-      ?.props.onClick?.();
+    const add = buttons(
+      byClass(TodayView(props(ready([ONE]), { onAddWord })), 'today-shortcuts'),
+    )[1];
+    expect(text(add).trim()).toBe('Add');
+    expect(iconOf(add.props.children)).toBe('plus');
+    add.props.onClick?.();
     expect(onAddWord).toHaveBeenCalledTimes(1);
   });
 

@@ -69,8 +69,8 @@ h3 {
   padding: var(--space-2) var(--space-4);
 }
 
-/* A grid tile: a card with its icon above the label, which may wrap on a narrow phone. Ink on the
-   surface, so the label can be small; the edge is the 3:1 border, so it still reads as a key. */
+/* A grid tile: a card with its label (and any sub-line under it), which may wrap on a narrow phone.
+   Ink on the surface, so the label can be small; the edge is the 3:1 border, so it reads as a key. */
 .btn--tile {
   flex-direction: column;
   min-height: 72px;
@@ -80,10 +80,28 @@ h3 {
   font-weight: 700;
   background: var(--color-surface);
   color: var(--color-text);
-  border: 1px solid var(--color-border);
+  border: 2px solid var(--color-border);
   --btn-edge: var(--color-border);
   /* A pill this tall reads as an oval; tiles take the card corner instead. */
   border-radius: var(--radius-lg);
+}
+
+/* A chip: ink on the track tint (13:1 light, 11.8:1 dark), its icon above the label. The padding
+   is small so a 320 pt card's third (~74px) keeps "Words" whole. */
+.btn--shortcut {
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-track);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  box-shadow: none;
 }
 
 /* Full width: the one action of a panel. */
