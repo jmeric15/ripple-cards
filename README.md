@@ -92,13 +92,9 @@ Each card's game is fixed when the day's queue is built, and the rounds come fro
 answering a card never moves it to another row that day (raising New cards per day can regroup
 them; nothing answered is lost). Each row reads like **Round 2 · 14 cards**, with a small icon for
 each of its games (VoiceOver reads their names), and on a heavy day a guess at its time ("about 6
-min", from 5 minutes up). The rounds sit on a winding path, their nodes left and right in turn:
-a finished round is a green ✓, the round to do now is coral inside a ring of its progress, and the
-rest are outlined with their number. Tap a node to start or continue its round. Under the heading
-**Your journey**, the path starts at the last stop reached, a gold ✓, and ends at the next stop, a
-flag with the steps left (the stops are below); on a day with nothing due the path is just those
-two stops. Tap the flag to open your journey. The line is solid green below the stop
-reached and below each finished round, and dashed elsewhere.
+min", from 5 minutes up). Each row ends in its node: a finished round is a green ✓, the round to
+do now is coral, and the rest are outlined with their number. Tap a node to start or continue its
+round.
 
 A round with some cards answered says "3 of 8 left", and its node is **Continue** (VoiceOver: "Continue round 2"). Continue asks the cards
 you haven't answered, then the ones you missed that were still waiting to be asked again when you
@@ -111,18 +107,17 @@ count over each level's name. A word's level comes from the gap its last answer 
 **Meet** (never answered), **Recognise** (a gap under 3 days), **Build** (3 days or more), **Recall**
 (7 days or more: the words reviewed by typing) and **Master** (21 days or more: learnt, the "Mature"
 count in Stats). Build words play as Recognise words do, for now. Master stays at 0 for your first
-three weeks.
+three weeks. At the foot of the card, **Your journey** opens the Journey screen.
 
-The path's stops count steps. A word earns one step for each level it
+The journey's stops count steps. A word earns one step for each level it
 reaches above Meet, each level once and only by a right answer (a wrong one never takes a step back),
 and archived words still count. The steps lead past named stops: Drop (20 steps), Puddle (60), Stream
 (120), Brook (200), Pond (300), Lake (420), River (560), Bay (720), Sea (880) and Ocean (1,050), then
 Ocean 2, Ocean 3 and on, every 150 steps. At 10 new words a day the first stop comes on about day 3
-and the next every few days. On the path they read like "Stream — Stop 3 · reached" and "Brook —
-Stop 4 · 21 steps to go". The steps gained since the day began show on **Your journey** as
+and the next every few days. The steps gained since the day began show on **Your journey** as
 **+14 today**, once there are some.
 
-The flag opens **Your journey**, a screen with your steps and a bar from the last stop reached to
+The Your journey button opens **Your journey**, a screen with your steps and a bar from the last stop reached to
 the next (with "+14 today" once today's answers have gained some), what a step is, the five word
 levels (what each means, the game it plays and how many of your words are at it), and the stops:
 each one reached with a gold ✓, the next with the steps to go, and the rest up to Ocean (or on to

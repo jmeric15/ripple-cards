@@ -54,14 +54,12 @@ mode (Settings → Display & Brightness).
       may be a little taller than the one above.
 - [ ] With 4 or 5 tiles (no words yet, or all archived) the short last row is centred, with no hole.
 - [ ] VoiceOver reads only the label of each tile ("Import cards, button"), not its icon.
-- [ ] Today's rounds sit on a winding path in light and dark: the line solid green below each finished
-      round, dashed elsewhere, with the dashes even across rows; done nodes green with a ✓, the now node
-      coral in its ring, the rest outlined.
+- [ ] Milestone 7: Today's rounds are plain rows in light and dark, each ending in its node, the
+      nodes lined up on the right: done green with a ✓, the now node coral, the rest outlined.
 - [ ] Tapping a node starts or continues its round; each node is easy to tap.
 - [ ] VoiceOver reads each round's line, then its node as "Start round N" (or "Continue round N").
-- [ ] With Keep going's extra rounds the path carries on through their nodes, in their game colours.
-- [ ] On a 320pt-wide phone and at large text, the words beside each node wrap and the line still
-      meets every node's centre.
+- [ ] With Keep going's extra rounds, their rows follow the day's, with nodes in their game colours.
+- [ ] On a 320pt-wide phone and at large text, each row's words wrap and its node stays in place.
 - [ ] VoiceOver reads the day's count, "14 of 30", once, and doesn't read the visible "Today" in the
       band.
 - [ ] Milestone 4: up to three rounds, **Round 1**, **Round 2**, **Round 3**, each with its number in
@@ -87,14 +85,8 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads the title, "N words", then one phrase ("14 Meet, 3 Recognise, 13 Build, 2
       Recall, 10 Master") and skips the bar and the columns.
 - [ ] Back from a round, the bar slides to its new width; with Reduce Motion on, it jumps there.
-- [ ] Milestone 6: under **Your journey**, the path starts at the last stop reached (a gold ✓, once
-      you have 20 steps) and ends at the next stop (a dashed gold square with a flag, "N steps to
-      go"), in light and dark; the Your words card ends at the level counts.
-- [ ] VoiceOver reads each stop as one item, such as "Brook — Stop 4 · 21 steps to go"; the
-      reached stop is not a button, and the flag reads "Open your journey, button".
-- [ ] On a day when nothing is due, the short path shows just the stop reached and the next stop.
-- [ ] On a finished day with no extra round open, the line is green from the gold ✓ (once a stop
-      is reached) through every round to the flag.
+- [ ] Milestone 7: the Your words card ends with a **Your journey** button, in light and dark, and
+      it fits at 320 pt and large text; VoiceOver reads it after the level counts.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
       VoiceOver reads its title, the line and "Learn N new words".
 - [ ] With reviewed words, the card also shows a teal **Practise N weak words** under Learn (or on
@@ -102,7 +94,7 @@ mode (Settings → Display & Brightness).
 
 ## Journey
 
-- [ ] Milestone 6: tapping the flag at the end of Today's path opens **Your journey**; Back returns
+- [ ] Milestone 7: tapping **Your journey** on the Your words card opens **Your journey**; Back returns
       to Today, with VoiceOver starting again at the top of Today (as from Stats).
 - [ ] The screen looks right in light and dark: the steps, the gold bar from the last stop to the
       next with both ends named, the five levels with their coloured chips and counts, and the stops

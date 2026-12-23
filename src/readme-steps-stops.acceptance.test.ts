@@ -24,16 +24,6 @@ const stepsText = () =>
     .filter((sentence) => /\bsteps?\b/i.test(sentence))
     .join(' ');
 const checklist = readFileSync(new URL('../docs/iphone-checklist.md', import.meta.url), 'utf8');
-/** The checklist's "## Today" items, each flattened to one line. */
-const todayChecks = () => {
-  const start = checklist.indexOf('\n## Today\n');
-  const end = checklist.indexOf('\n## ', start + 1);
-  return checklist
-    .slice(start, end < 0 ? undefined : end)
-    .split(/\n(?=- \[ \])/)
-    .filter((item) => item.startsWith('- [ ]'))
-    .map(flat);
-};
 const STOP_NAMES = [
   'Drop',
   'Puddle',
@@ -74,26 +64,11 @@ describe('README Today: steps and stops (plan step 3)', () => {
   });
 });
 
-describe('iPhone checklist Today: the journey line (plan step 3)', () => {
-  const lineChecks = () => todayChecks().filter((c) => /steps? to|reached/i.test(c));
-
-  it('checks the line looks right in light and dark', () => {
-    expect(
-      lineChecks().some((c) => /light and dark/i.test(c)),
-      'no light/dark check',
-    ).toBe(true);
-  });
-
+// M7 T1.5a-2 took the journey line and its stops off Today: no Today checks for it remain.
+describe('iPhone checklist: the steps gained today (plan step 3)', () => {
   // M7 T1.5a-1: the day's gains moved from Today's card to Your journey.
   it('checks "+N today" grows after a round', () => {
     const found = flat(checklist).includes('"+N today" on Your journey grows');
     expect(found, 'no "+N today" grows after a round check').toBe(true);
-  });
-
-  it('checks a nothing-due day still shows the line', () => {
-    expect(
-      lineChecks().some((c) => /nothing (is )?due/i.test(c)),
-      'no nothing-due check',
-    ).toBe(true);
   });
 });
