@@ -152,7 +152,8 @@ the next stop past it). Back returns to Today.
 - **Typing**: type the back. A back with alternatives accepts any one of them: parts split by `/`
   or `;`, or by commas when each part is one or two words ("dog, hound", "to run, to jog", but not
   "Hello, how are you"), and words in brackets may be left out ("(to) run" accepts "run"). A slash
-  always splits, so "km/h" also accepts "h"; a separator inside brackets doesn't. Otherwise case,
+  always splits, so "km/h" also accepts "h"; a separator inside brackets, or a comma inside a number
+  ("1,000"), doesn't. Otherwise case,
   accents, other punctuation and spaces are ignored ("x ray" matches "x-ray"), unless Settings says
   accents must match. й always counts as its own letter (as in Russian); ё matches е unless accents
   must match. Against a part of 5 or more letters, one slip (a missing, extra, wrong or swapped

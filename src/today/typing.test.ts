@@ -102,6 +102,10 @@ describe('checkTyped alternatives', () => {
     ['dog', 'dog /', 'right'],
     ['x', '/', 'wrong'],
     ['', 'dog, hound', 'wrong'],
+    ['1', '1,000', 'wrong'], // a comma between digits is a number (code review C1)
+    ['3', '3,5', 'wrong'],
+    ['10', '10,000 steps', 'wrong'],
+    ['1', '1, 2', 'right'], // spaced, it still splits
   ])('%j for back %j → %s', (typed, back, want) => {
     expect(checkTyped(typed, back)).toBe(want);
   });

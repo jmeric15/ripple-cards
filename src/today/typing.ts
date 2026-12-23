@@ -70,19 +70,24 @@ export function checkTyped(typed: string, back: string, accentsMustMatch = false
 // ("Hello, how are you"); bracketed words don't count ("(to) go out, (to) leave").
 const COMMA_PART_MAX_WORDS = 2;
 
+const isDigit = (char: string | undefined) => char !== undefined && char >= '0' && char <= '9';
+
 /**
- * Splits `text` at each `separator` character outside round brackets. Depth never drops below 0,
- * so a stray ")" ("a) one / b) two") doesn't hide later separators; an unclosed "(" hides the rest.
+ * Splits `text` at each `separator` character outside round brackets, except between two digits
+ * ("1,000", "3,5" are numbers, not alternatives). Depth never drops below 0, so a stray ")"
+ * ("a) one / b) two") doesn't hide later separators; an unclosed "(" hides the rest.
  */
 function splitOutsideBrackets(text: string, separators: string): string[] {
+  const chars = [...text];
   const pieces = [''];
   let depth = 0;
-  for (const char of text) {
+  chars.forEach((char, i) => {
     if (char === '(') depth += 1;
     else if (char === ')') depth = Math.max(0, depth - 1);
-    if (depth === 0 && separators.includes(char)) pieces.push('');
+    const inNumber = isDigit(chars[i - 1]) && isDigit(chars[i + 1]);
+    if (depth === 0 && separators.includes(char) && !inNumber) pieces.push('');
     else pieces[pieces.length - 1] += char;
-  }
+  });
   return pieces.map((piece) => piece.trim());
 }
 
