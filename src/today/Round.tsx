@@ -253,6 +253,8 @@ interface RoundViewProps {
    * practice), for Round done's summary.
    */
   started: { at: number; cards: number; steps?: number; newWords?: number };
+  /** When Round done appeared (Round's stageShownAt), for its elapsed time. */
+  doneAt?: number;
   /** A round of the day's name ("Round 2") for Round done; none for extras and practice. */
   title?: string;
   /** The words this round's saved answers levelled up. */
@@ -359,6 +361,9 @@ export function RoundDone({
   title,
   newWords = 0,
   outcomes = [],
+  doneAt,
+  error,
+  onUndo,
 }: {
   /** Cards this session answered; none (a round opened already done) shows no result. */
   cards: number;
@@ -377,9 +382,14 @@ export function RoundDone({
   newWords?: number;
   /** The session's saved outcomes in answer order: its best run. */
   outcomes?: Outcome[];
+  /** When Round done appeared, so a later re-render (a refused undo) keeps the time; none, now. */
+  doneAt?: number;
+  /** Why the last action failed (a refused undo). */
+  error?: string;
+  /** Takes back the last saved answer; given only while there is one. */
+  onUndo?: () => void;
 }) {
-  // Nothing on Round done changes state, so this renders once, as the round ends.
-  const elapsed = Date.now() - startedAt;
+  const elapsed = (doneAt ?? Date.now()) - startedAt;
   const gained = rises.reduce((sum, rise) => sum + rise.to - rise.from, 0);
   const stop =
     stepsAtStart === undefined ? undefined : stopReached(stepsAtStart, stepsAtStart + gained);
@@ -436,10 +446,16 @@ export function RoundDone({
           </ul>
         </div>
       )}
+      <RoundError error={error} />
       <div class="round-actions">
         <button type="button" class="btn btn--block" onClick={onExit}>
           Back to today
         </button>
+        {onUndo && (
+          <button type="button" class="btn btn--ghost btn--block" onClick={onUndo}>
+            Undo last answer
+          </button>
+        )}
       </div>
     </section>
   );
@@ -475,6 +491,7 @@ export function RoundView({
   session,
   total,
   started,
+  doneAt,
   title,
   rises,
   outcomes,
@@ -512,6 +529,9 @@ export function RoundView({
         title={title}
         newWords={started.newWords}
         outcomes={outcomes}
+        doneAt={doneAt}
+        error={error}
+        onUndo={onUndo}
       />
     );
   }
@@ -878,6 +898,8 @@ export function Round(
       session={session}
       total={practice ? started.cards : cardCount}
       started={started}
+      // 0 for a round opened already done: harmless, as Round done then shows no result.
+      doneAt={stageShownAt}
       title={props.title}
       rises={rises}
       outcomes={outcomes}
@@ -919,7 +941,12 @@ export function Round(
       onUndo={
         // Not on a board in play: its matches are saved on the tap and can't be undone.
         lastSaved && !board
-          ? () => !answerOnce.busy() && !tapOnce.busy() && void undoOnce(lastSaved)
+          ? () =>
+              // On Round done, Undo sits where Next was: a double tap on Next mustn't undo it.
+              exitReady(session, stageShownAt, Date.now()) &&
+              !answerOnce.busy() &&
+              !tapOnce.busy() &&
+              void undoOnce(lastSaved)
           : undefined
       }
       onExit={() => exitReady(session, stageShownAt, Date.now()) && onExit(pendingReasks(session))}
