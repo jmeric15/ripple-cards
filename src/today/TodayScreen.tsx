@@ -82,7 +82,7 @@ interface TodayViewProps {
   onAddWord?: () => void;
   /** Opens the Word list. */
   onWords?: () => void;
-  /** Opens the Journey screen (the flag at the end of the path). */
+  /** Opens the Journey screen (the Your journey button on the Your words card). */
   onJourney?: () => void;
   /** No cards yet: adds a starter deck (see StarterDecksCard). */
   onAddDeck?: (deck: StarterDeck) => void;
@@ -196,7 +196,7 @@ function ReadyDay(props: ReadyDayProps) {
             </button>
           </div>
         )}
-        {active > 0 && <DeckProgress cards={state.cards} />}
+        {active > 0 && <DeckProgress cards={state.cards} onJourney={onJourney} />}
         <div class="today-nav">
           <Tile icon="plus" colour="add" label="Add a word" onClick={onAddWord} />
           {/* Also with every card archived: the list is the only way to bring them back. */}
@@ -223,8 +223,9 @@ function ReadyDay(props: ReadyDayProps) {
 /**
  * The whole deck's words by level (archived cards left out): a bar from Meet on the left to Master on
  * the right, and each level's count over its name. VoiceOver skips both and reads one phrase instead.
+ * Last, after that phrase, the button that opens the Journey screen.
  */
-function DeckProgress({ cards }: { cards: StoredCard[] }) {
+function DeckProgress({ cards, onJourney }: { cards: StoredCard[]; onJourney: () => void }) {
   const counts = levelCounts(cards);
   const total = counts.reduce((sum, count) => sum + count, 0);
   const levels = LEVEL_NAMES.map((name, i) => ({
@@ -269,6 +270,13 @@ function DeckProgress({ cards }: { cards: StoredCard[] }) {
       <p class="visually-hidden">
         {levels.map(({ name, count }) => `${count} ${name}`).join(', ')}
       </p>
+      <button
+        type="button"
+        class="btn btn--ghost btn--block deck-progress__journey"
+        onClick={onJourney}
+      >
+        Your journey
+      </button>
     </section>
   );
 }

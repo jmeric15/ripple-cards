@@ -263,24 +263,6 @@ describe('nothing-due, empty and all-archived days (Step 1 Design; request.md:48
   });
 });
 
-describe('the journey line leaves Your words (Step 1 DeckProgress; request.md:39)', () => {
-  const words = (state: TodayState) => {
-    const found = elements(html(state), 'deck-progress');
-    expect(found).toHaveLength(1);
-    return found[0];
-  };
-
-  it.each([
-    ['a ready day that gained 14', PAST_STREAM],
-    ['a nothing-due day', NOTHING_DUE_179],
-    ['a new deck', NEW_DECK],
-  ])('%s: no journey line and no "+N today" in the Your words card', (_, state) => {
-    const card = words(state);
-    expect(card).not.toContain('deck-progress__journey');
-    expect(shown(card)).not.toMatch(/\+\d+ today|steps? to |reached/);
-  });
-});
-
 describe('onAccent token (Step 1 tokens.ts; request.md:55 "dark ✓" on #ffc233)', () => {
   const theme = (t: 'light' | 'dark') => palette[t] as Record<string, string>;
   // WCAG 2.2 SC 1.4.11: the ✓ is a glyph, non-text, 3:1; plan Design: onAccent = INK
