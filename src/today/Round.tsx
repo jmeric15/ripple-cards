@@ -755,8 +755,8 @@ export function Round(
   const [lastSaved, setLastSaved] = useState<LastSaved>();
   // Bumped by a refused undo: its button goes, so focus moves on instead of falling to the page.
   const [refusals, setRefusals] = useState(0);
-  // Takes back the last saved answer. Every answer handler waits on it, so nothing is saved
-  // under a session it is about to rewind.
+  // Takes back the last saved answer. Every answer handler ignores taps while it runs, so
+  // nothing is saved under a session it is about to rewind.
   const undoOnce = useMemo(
     () =>
       oneAtATime(async (saved: LastSaved) => {
@@ -970,6 +970,8 @@ export function Round(
     setPool((backs) => editedPool(backs, edit.card.back, card.back));
     if (key !== card.key) props.onEdited?.(key, card.key);
     setSession(next); // first, so even a dropped answer leaves the session on the new key
+    // Undo would rewind to a session from before the edit, which asks the card's old key.
+    setLastSaved(undefined);
     const result = await answerOnce(next, edit.outcome, edit.at, undefined, card.key);
     if (result && !result.error) {
       setEditing(undefined);

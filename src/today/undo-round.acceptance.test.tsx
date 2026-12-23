@@ -1,5 +1,6 @@
 import { Fragment, type ComponentChildren, type VNode } from 'preact';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
+import { CardFormScreen } from '../cards/CardForm';
 import { useFocusOnChange } from '../design/focus';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round, RoundView } from './Round';
@@ -127,15 +128,16 @@ const onStage = (tree: ComponentChildren): string => {
   if (button(tree, 'Show answer')) return `flip ${word}`;
   return `other ${word}`;
 };
-/** The RoundView vnode Round renders (host elements and fragments walked), for its handlers. */
-const findView = (node: ComponentChildren): VNode | undefined => {
+/** The vnode of `type` Round renders (host elements and fragments walked), for its handlers. */
+const findOf = (node: ComponentChildren, type: unknown): VNode | undefined => {
   if (node == null || typeof node !== 'object') return undefined;
-  if (Array.isArray(node)) return node.map(findView).find(Boolean);
+  if (Array.isArray(node)) return node.map((n) => findOf(n, type)).find(Boolean);
   const vnode = node as VNode<{ children?: ComponentChildren }>;
-  if (vnode.type === RoundView) return vnode;
+  if (vnode.type === type) return vnode;
   const walk = typeof vnode.type === 'string' || vnode.type === Fragment;
-  return walk ? findView(vnode.props.children) : undefined;
+  return walk ? findOf(vnode.props.children, type) : undefined;
 };
+const findView = (node: ComponentChildren) => findOf(node, RoundView);
 type Handlers = {
   onSubmit: (s: string) => void;
   matching?: { onTap: (tile: { side: string; key: string }) => void };
@@ -184,6 +186,8 @@ const tapUndo = async (render: Render) => {
 const saved = () => vi.mocked(recordAnswer).mock.calls.map((c) => [c[1], c[2]]);
 const tokenOf = async (call: number) =>
   ((await vi.mocked(recordAnswer).mock.results[call].value) as { undo: UndoToken }).undo;
+const findForm = (node: ComponentChildren) => findOf(node, CardFormScreen) as VNode<FormProps>;
+type FormProps = { onSaved: (c: StoredCard, from?: string) => Promise<void>; onCancel: () => void };
 const focusKey = () => vi.mocked(useFocusOnChange).mock.calls.at(-1)?.[1];
 /** A promise the test settles: a save or an undo held in flight. */
 const held = () => {
@@ -400,5 +404,20 @@ describe('Undo the last answer (plan steps 1–2)', () => {
       ['k0', 'recognised'],
       ['k1', 'recognised'],
     ]);
+  });
+
+  // Code review round 1: an edit re-keys the card on screen; rewinding to a session from before
+  // the edit would ask the old key, whose answer then saves nothing.
+  it('an edited word whose answer failed to save ends Undo', async () => {
+    const render = one('choice', 3);
+    await answerNext(render);
+    await answer(render);
+    button(render(), 'Edit word')!.props.onClick?.();
+    vi.mocked(recordAnswer).mockResolvedValueOnce({ ok: false, message: 'Disk full' });
+    const form = findForm(render());
+    await form.props.onSaved({ ...card('k1'), key: 'k1b' }, 'k1');
+    await flush();
+    findForm(render()).props.onCancel();
+    expect(undoButton(render())).toBeUndefined();
   });
 });
