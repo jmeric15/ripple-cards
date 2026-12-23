@@ -100,8 +100,9 @@ on a day of 30 cards 10 new words make 5 + 5 in the last two rounds; the reviews
 rounds' sizes.
 Every card that falls due today stays in the day; after time away, at most 50 overdue cards join
 each day, most overdue first, and the rest wait for the days after by the same rule. While any
-wait, no new words come: not in the day's queue, not by raising New per day, not from Keep going,
-whose card says "New words wait until you've caught up." Today's job says how it's going:
+wait, no new words come: not in the day's queue, not by raising New per day, and not as extra
+words once the day is done (that card says "New words wait until you've caught up."). Today's job
+says how it's going:
 "Catching up: 50 today, the rest over the next 3 days".
 
 - **Review, multiple choice**: cards whose last gap was under 7 days.
