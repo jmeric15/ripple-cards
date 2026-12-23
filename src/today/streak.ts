@@ -39,26 +39,39 @@ export async function idleGapDays(
   return gap;
 }
 
+/** A run of consecutive complete days: its last day's key and how many days it holds. */
+export interface CompleteRun {
+  end: string;
+  length: number;
+}
+
 /**
- * The number of consecutive complete days ending today, read newest first and stopping at the
- * first gap or unfinished day. An unfinished today neither counts nor breaks the run; a record
- * dated after today (clock set back) is ignored.
+ * Runs of consecutive complete days in `days` (sorted by key), oldest first. A record dated after
+ * `todayKey` (clock set back) is ignored, and an unfinished today neither counts nor breaks a run;
+ * a missing day or an unfinished past day ends one. The one streak walk: today's streak and the
+ * best streak both read it.
  */
-export async function readStreak(
-  days: DaysCursor,
-  todayKey: string,
+export function completeRuns(
+  days: DayRecord[],
   cards: StoredCard[],
-): Promise<number> {
-  let streak = 0;
-  let expected = todayKey;
-  let cursor = await days.openCursor(IDBKeyRange.upperBound(todayKey), 'prev');
-  for (; cursor; cursor = await cursor.continue()) {
-    const complete = dayComplete(cursor.value, cards);
-    if (cursor.key === todayKey && !complete) continue;
-    if (expected === todayKey && cursor.key !== todayKey) expected = addDays(todayKey, -1);
-    if (cursor.key !== expected || !complete) break;
-    streak++;
-    expected = addDays(expected, -1);
+  todayKey: string,
+): CompleteRun[] {
+  const runs: CompleteRun[] = [];
+  for (const day of days) {
+    if (day.day > todayKey || !dayComplete(day, cards)) continue;
+    const last = runs.at(-1);
+    if (last && addDays(last.end, 1) === day.day)
+      runs[runs.length - 1] = { end: day.day, length: last.length + 1 };
+    else runs.push({ end: day.day, length: 1 });
   }
-  return streak;
+  return runs;
+}
+
+/**
+ * Today's streak: the run of complete days ending today, or yesterday while today is unfinished;
+ * 0 once a day has been missed.
+ */
+export function currentStreak(days: DayRecord[], cards: StoredCard[], todayKey: string): number {
+  const last = completeRuns(days, cards, todayKey).at(-1);
+  return last && last.end >= addDays(todayKey, -1) ? last.length : 0;
 }

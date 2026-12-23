@@ -13,10 +13,17 @@ import {
   type StoredCard,
 } from '../storage/db';
 import { KEEP_GOING_SIZE, keepGoingPick, withNewCap } from './rounds';
-import { dayComplete, idleGapDays, readStreak } from './streak';
+import { currentStreak, dayComplete, idleGapDays } from './streak';
 
 export type TodayState =
-  | { status: 'ready'; day: DayRecord | undefined; cards: StoredCard[]; streak: number }
+  | {
+      status: 'ready';
+      day: DayRecord | undefined;
+      cards: StoredCard[];
+      streak: number;
+      /** Every day record up to today, oldest first; absent in states built without history. */
+      days?: DayRecord[];
+    }
   | { status: 'error'; message: string };
 
 /** A word's best level raised by a saved answer, for Round done's "levelled up" list. */
@@ -29,7 +36,7 @@ export type AnswerResult =
   { ok: true; day: DayRecord; rise?: Rise } | { ok: false; message: string };
 
 /**
- * Today's record, every stored card and the streak. The first open of a day with an active card
+ * Today's record, every stored card, every day record up to today and the streak. The first open of a day with an active card
  * stores its queue, and later imports don't change it; with none there's no record yet, so a first
  * import still gets today's new cards. A record from before stages gets its `typing` list, and one
  * from before journey steps its `stepsAtStart`.
@@ -63,16 +70,22 @@ export async function loadToday(
     if (day && day.stepsAtStart === undefined) day = { ...day, stepsAtStart: stepsOf(cards) };
     if (day && !day.complete && dayComplete(day, cards)) day = { ...day, complete: true };
     if (day && day !== stored) writes.push(day);
-    // The puts are issued first and the streak read before the commit is awaited: the
+    // The puts are issued first and the records read before the commit is awaited: the
     // transaction closes once nothing is pending, and the read must see the new records.
-    const [, streak] = await Promise.all([
+    const [, history] = await Promise.all([
       commitWrites(
         tx,
         writes.map((record) => () => days.put(record)),
       ),
-      readStreak(days, dayKey, cards),
+      days.getAll(IDBKeyRange.upperBound(dayKey)),
     ]);
-    return { status: 'ready', day, cards, streak };
+    return {
+      status: 'ready',
+      day,
+      cards,
+      streak: currentStreak(history, cards, dayKey),
+      days: history,
+    };
   } catch (error) {
     return { status: 'error', message: describeError("load today's cards", error) };
   }
