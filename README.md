@@ -266,6 +266,14 @@ the next card follows; Cancel goes back to the answer panel. If you missed the w
 later as you edited it. Editing a word keeps its history. A word from a file whose front you change
 gets an id of its own, so re-importing the old file brings the old front back as a new card.
 
+**Undo** sits at the end of a round's header, beside the progress bar, once an answer in the round
+has been saved. It takes back the last answer: the card's next review date and level go back to what
+they were, its log entry and the day's answer for it are removed, and the card is asked again from
+the start (a missed card's re-ask goes too). It's there until the next answer, and not on a matching
+board (each match saves at once) nor in Keep going's practice (nothing is saved there). New words
+already shown before their round stay shown. If another tab has changed the card since, Undo says so
+and goes.
+
 **Word list** (Words on Today, or a tile once every word is archived) lists
 every word with its meaning, its next review (Today, New, Tomorrow, In N days, or a date) and its
 level as a coloured chip under it (Meet, Recognise, Build, Recall or Master). The chip shows the

@@ -208,6 +208,12 @@ mode (Settings → Display & Brightness).
       turns green, says "Marked right (known but hard)", stays until Next (also with Move on after
       a right answer on), and VoiceOver lands on Next and reads the new status. The word isn't asked
       again at the end of the round. A blank answer and a word asked again show no button.
+- [ ] Milestone 8: after a saved answer, **Undo** shows at the right of the round's header (it fits
+      at 320 pt beside the bar, in light and dark). After a right answer that moved on by itself,
+      Undo asks that card again with no answer shown; after a miss, the word isn't asked again at the
+      end of the round. VoiceOver reads "Undo last answer", and after the tap lands on the question.
+      Stats is unchanged after Undo and the same answer given again. No Undo on a matching board or
+      in Keep going's practice.
 
 ## Flip cards
 
