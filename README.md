@@ -331,6 +331,12 @@ can't share the file download it instead. The file (`ripple-backup-<date>.ripple
 every card (with each word's best level so far), day and answer. After 14 days without a backup,
 Today shows a reminder.
 
+Today also asks once at two milestones, 50 words met and a 7-day streak, with a card in the
+reminder's place: **Save a backup** opens Backup, and **Not now** also hides the 14-day reminder
+for the rest of that day. Each milestone asks only once, both on one card if they arrive together,
+and not at all if a backup was saved in the last 7 days. Restoring a backup counts as one saved on
+the date the backup was made, so restoring an old one can bring the card up.
+
 To restore, open **Backup** (or **Restore a backup** on an empty Today) in the installed app and
 choose **Restore from a backup**. Ripple checks the file, shows what it holds next to what the
 phone holds now, and replaces everything only after you tap **Replace everything**. A backup saved by an

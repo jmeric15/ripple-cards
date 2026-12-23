@@ -392,6 +392,9 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads "Save a backup" and "Restore" as headings.
 - [ ] After the milestone 6 update, answer a card, Save a backup, restore it: nothing is lost.
 - [ ] Restoring a backup saved before the update still works (cards, days and answers all back).
+- [ ] Milestone 8: with 50 words met or a 7-day streak and no backup in the last 7 days, Today shows
+      one backup card (light and dark, 320 pt) in the 14-day reminder's place. **Save a backup**
+      opens Backup; **Not now** hides it and the 14-day reminder until tomorrow. It never comes back.
 
 ## Settings
 
