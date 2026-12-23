@@ -88,12 +88,14 @@ mode (Settings → Display & Brightness).
 - [ ] The first open after updating to milestone 3 may regroup today's rows once; they don't change
       again that day.
 - [ ] Pip shows happy on a normal day and sleepy when nothing is due.
-- [ ] Under the rows, the **Your words** card (a grey Meet, blue Recognise, purple Build, teal
-      Recall and gold Master bar, then a count over each level's name) looks right in light and
-      dark; no name is cut off, and the counts add up to the "N words" beside the title.
+- [ ] Milestone 7: under the rows, the **Your words** card shows five tiles (grey Meet, blue
+      Recognise, purple Build, teal Recall, gold Master), each its count over the level's name, in
+      light and dark; Master's count is dark ink in dark mode (and in light); no name is cut off,
+      and the counts add up to the "N words" beside the title.
 - [ ] VoiceOver reads the title, "N words", then one phrase ("14 Meet, 3 Recognise, 13 Build, 2
-      Recall, 10 Master") and skips the bar and the columns.
-- [ ] Back from a round, the bar slides to its new width; with Reduce Motion on, it jumps there.
+      Recall, 10 Master") and skips the tiles.
+- [ ] On a 320 pt phone, a 4-digit count (1000 words at one level) and large text grow the tile
+      rather than clip it; a 4-digit count may touch the next tile.
 - [ ] Milestone 7: the Your words card ends with a **Your journey** button, in light and dark, and
       it fits at 320 pt and large text; VoiceOver reads it after the level counts.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
