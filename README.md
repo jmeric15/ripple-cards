@@ -99,7 +99,7 @@ a finished round is a green ✓, the round to do now is coral inside a ring of i
 rest are outlined with their number. Tap a node to start or continue its round. Under the heading
 **Your journey**, the path starts at the last stop reached, a gold ✓, and ends at the next stop, a
 flag with the steps left (the stops are below); on a day with nothing due the path is just those
-two stops. The line is solid green below the stop
+two stops. Tap the flag to open your journey. The line is solid green below the stop
 reached and below each finished round, and dashed elsewhere.
 
 A round with some cards answered says "3 of 8 left", and its node is **Continue** (VoiceOver: "Continue round 2"). Continue asks the cards
@@ -125,6 +125,12 @@ Stop 4 · 21 steps to go". The steps gained since the day began show on the card
 today**, once there are some. On a day
 your answers pass a stop, Today says **You reached Brook today** under the streak, the highest stop
 passed, for the rest of that day (deleting a word that day can take it away again).
+
+The flag opens **Your journey**, a screen with your steps and a bar from the last stop reached to
+the next (with "+14 today" once today's answers have gained some), what a step is, the five word
+levels (what each means, the game it plays and how many of your words are at it), and the stops:
+each one reached with a gold ✓, the next with the steps to go, and the rest up to Ocean (or on to
+the next stop past it). Back returns to Today.
 
 - **Multiple choice** (when the deck has at least 4 different backs): pick the back from 4 options,
   the other 3 taken from other cards. A right pick counts as known but hard (spotting an answer is

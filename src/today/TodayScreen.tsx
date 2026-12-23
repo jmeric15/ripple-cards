@@ -10,6 +10,7 @@ import { CardFormScreen } from '../cards/CardForm';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
 import { journey, stepCount, stepsToday, stopReached, type Stop } from '../progress/journey';
+import { JourneyScreen } from '../progress/JourneyScreen';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
@@ -80,6 +81,8 @@ interface TodayViewProps {
   onAddWord?: () => void;
   /** Opens the Word list. */
   onWords?: () => void;
+  /** Opens the Journey screen (the flag at the end of the path). */
+  onJourney?: () => void;
   /** No cards yet: adds a starter deck (see StarterDecksCard). */
   onAddDeck?: (deck: StarterDeck) => void;
   /** A starter deck is being added: its buttons are disabled. */
@@ -159,7 +162,7 @@ function ReadyDay(props: ReadyDayProps) {
   const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
   const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
-  const { onWords = () => {} } = props;
+  const { onWords = () => {}, onJourney = () => {} } = props;
   const active = state.cards.filter((card) => !card.archived).length;
   return (
     // The same wrapper loaded or reloading, so the ring animates to fresh values, never remounts.
@@ -176,6 +179,7 @@ function ReadyDay(props: ReadyDayProps) {
           onStartExtra={onStartExtra}
           onLearnMore={onLearnMore}
           onPractise={onPractise}
+          onJourney={onJourney}
           onImport={onImport}
           onAddDeck={onAddDeck}
           deckBusy={deckBusy}
@@ -286,6 +290,7 @@ interface TodayBodyProps {
   onStartExtra: (index: number) => void;
   onLearnMore: () => void;
   onPractise: () => void;
+  onJourney: () => void;
   onImport: () => void;
   onAddDeck: (deck: StarterDeck) => void;
   deckBusy: boolean | undefined;
@@ -296,7 +301,7 @@ interface TodayBodyProps {
 // Checked in order, so the ring only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
   const { day, cards, active, streak, newPerDay, celebrate, onStart } = props;
-  const { onStartExtra, onLearnMore, onPractise, onImport, learnError } = props;
+  const { onStartExtra, onLearnMore, onPractise, onImport, learnError, onJourney } = props;
   if (cards.length === 0) {
     return (
       <>
@@ -339,7 +344,7 @@ function TodayBody(props: TodayBodyProps) {
           </div>
         </Band>
         {/* No rounds: the path is just the last stop reached and the next. */}
-        <JourneyPath steps={stepsOf(cards)} rows={[]} />
+        <JourneyPath steps={stepsOf(cards)} rows={[]} onJourney={onJourney} />
       </>
     );
   }
@@ -414,6 +419,7 @@ function TodayBody(props: TodayBodyProps) {
       {/* Keyed by index, not place (a reached stop shifts places): names repeat. */}
       <JourneyPath
         steps={stepsOf(cards)}
+        onJourney={onJourney}
         rows={[
           ...rounds.map(
             (round, index) => (place: number) =>
@@ -510,7 +516,12 @@ const NOW_STROKE = 8;
  * The winding path: the last stop reached (if any), then `rows` (each drawn at its place, so the
  * zig-zag counts the stops), then the next stop with its steps to go. A <ul> in reading order.
  */
-function JourneyPath({ steps, rows }: { steps: number; rows: ((place: number) => VNode)[] }) {
+function JourneyPath(props: {
+  steps: number;
+  rows: ((place: number) => VNode)[];
+  onJourney: () => void;
+}) {
+  const { steps, rows, onJourney } = props;
   const { reached, next, toNext } = journey(steps);
   const first = reached ? 1 : 0;
   return (
@@ -519,17 +530,19 @@ function JourneyPath({ steps, rows }: { steps: number; rows: ((place: number) =>
       <ul class="round-list">
         {reached && stopRow({ stop: reached, place: 0 })}
         {rows.map((row, index) => row(first + index))}
-        {stopRow({ stop: next, toGo: toNext, place: first + rows.length })}
+        {stopRow({ stop: next, toGo: toNext, place: first + rows.length, onJourney })}
       </ul>
     </>
   );
 }
 
 /**
- * A stop on the path: reached (a gold ✓) or, with `toGo`, the next one (a flag). Not a button: it
- * opens nothing yet. Always first or last on the path, so it draws only the half that joins it on.
+ * A stop on the path: reached (a gold ✓), or with `toGo` the next one, whose flag is the button
+ * that opens the Journey screen. Always first or last on the path, so it draws only the half that
+ * joins it on.
  */
-function stopRow({ stop, toGo, place }: { stop: Stop; toGo?: number; place: number }) {
+function stopRow(props: { stop: Stop; place: number; toGo?: number; onJourney?: () => void }) {
+  const { stop, toGo, place, onJourney } = props;
   const next = toGo !== undefined;
   const meta = toGo === undefined ? 'reached' : `${stepCount(toGo)} to go`;
   const right = place % 2 === 1;
@@ -542,9 +555,20 @@ function stopRow({ stop, toGo, place }: { stop: Stop; toGo?: number; place: numb
         <span class="visually-hidden"> — </span>
         <span class="round-row__meta">{`Stop ${stop.number} · ${meta}`}</span>
       </span>
-      <span class="round-row__node path-stop__node" aria-hidden="true">
-        {next ? <FlagMark /> : '✓'}
-      </span>
+      {next ? (
+        <button
+          type="button"
+          class="round-row__node path-stop__node"
+          aria-label="Open your journey"
+          onClick={onJourney}
+        >
+          <FlagMark />
+        </button>
+      ) : (
+        <span class="round-row__node path-stop__node" aria-hidden="true">
+          ✓
+        </span>
+      )}
       <PathLink right={right} first={place === 0} last={next} />
     </li>
   );
@@ -882,6 +906,7 @@ type Mode =
   | { screen: 'add' }
   | { screen: 'words' }
   | { screen: 'stats' }
+  | { screen: 'journey' }
   | { screen: 'backup' }
   | { screen: 'settings' }
   | { screen: 'round'; index: number }
@@ -902,6 +927,9 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
     return { name: 'stats', cards: state.cards, streak: state.streak } as const;
   }
   if (mode.screen === 'backup' && state?.status === 'ready') return { name: 'backup' } as const;
+  if (mode.screen === 'journey' && state?.status === 'ready') {
+    return { name: 'journey', cards: state.cards, day: state.day } as const;
+  }
   if (mode.screen === 'words' && state?.status === 'ready') {
     return { name: 'words', cards: state.cards, day: state.day } as const;
   }
@@ -1108,6 +1136,14 @@ export function TodayScreen() {
         onBack={() => setMode({ screen: 'today' })}
       />
     );
+  } else if (shown.name === 'journey') {
+    screen = (
+      <JourneyScreen
+        cards={shown.cards}
+        day={shown.day}
+        onBack={() => setMode({ screen: 'today' })}
+      />
+    );
   } else if (showsWelcome(onScreen, welcomed)) {
     // Inside the today screen key, so the welcome doesn't slide in on launch or out on Skip.
     screen = (
@@ -1138,6 +1174,7 @@ export function TodayScreen() {
         deckError={deckError}
         onImport={() => setMode({ screen: 'import' })}
         onStats={() => setMode({ screen: 'stats' })}
+        onJourney={() => setMode({ screen: 'journey' })}
         onBackup={() => setMode({ screen: 'backup' })}
         onSettings={() => setMode({ screen: 'settings' })}
         previous={lastReady.current}
