@@ -21,6 +21,12 @@ import {
   readLastBackupAt,
   savedAgo,
 } from '../backup/lastBackup';
+import {
+  backupPrompt,
+  dismissBackupPrompt,
+  reminderSnoozed,
+  type Milestone,
+} from '../backup/backupPrompt';
 import { localDayKey, nextLocalMidnight, todayDate } from '../schedule/day';
 import {
   bestStreak,
@@ -83,8 +89,14 @@ interface TodayViewProps {
   onImport: () => void;
   onStats: () => void;
   onRetry: () => void;
-  /** No backup for BACKUP_REMINDER_DAYS: show the reminder. */
+  /** No backup for BACKUP_REMINDER_DAYS: show the reminder (unless a milestone prompt shows). */
   backupDue: boolean;
+  /** Milestones reached and not yet seen: one card asks for a backup, in the reminder's place. */
+  backupPrompt?: Milestone[];
+  /** The milestone card's Save a backup. */
+  onPromptBackup?: () => void;
+  /** The milestone card's Not now. */
+  onPromptNotNow?: () => void;
   /** When this phone last saved a backup (epoch ms), for the Backup tile's sub-line. */
   lastBackupAt?: number;
   onBackup: () => void;
@@ -179,8 +191,37 @@ interface ReadyDayProps extends Omit<TodayViewProps, 'state' | 'onRetry' | 'prev
   reloading?: boolean;
 }
 
+const MILESTONE_LINES: Record<Milestone, string> = {
+  words50: '50 words met',
+  streak7: 'a 7-day streak',
+};
+
+/** One card for every milestone reached and not yet seen; it names the threshold, not a count. */
+function BackupPrompt(props: {
+  milestones: Milestone[];
+  onBackup?: () => void;
+  onNotNow?: () => void;
+}) {
+  const { milestones } = props;
+  const label = milestones.length > 1 ? 'Milestones' : 'Milestone';
+  return (
+    <div class="card backup-prompt" role="note">
+      <p>{`${label}: ${milestones.map((m) => MILESTONE_LINES[m]).join(' and ')}.`}</p>
+      <p>iOS can clear app data, so save a backup now and then.</p>
+      <button type="button" class="btn btn--block" onClick={props.onBackup}>
+        <Icon name="floppy-disk" />
+        Save a backup
+      </button>
+      <button type="button" class="btn btn--ghost btn--block" onClick={props.onNotNow}>
+        Not now
+      </button>
+    </div>
+  );
+}
+
 function ReadyDay(props: ReadyDayProps) {
   const { state, onStart, onImport, onStats, backupDue, onBackup, onSettings, reloading } = props;
+  const prompt = props.backupPrompt ?? [];
   const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
   const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
@@ -211,14 +252,22 @@ function ReadyDay(props: ReadyDayProps) {
           onAddWord={onAddWord}
           onStats={onStats}
         />
-        {backupDue && (
-          <div class="card" role="note">
-            <p>{`No backup in ${BACKUP_REMINDER_DAYS} days. iOS can clear app data, so save a copy.`}</p>
-            <button type="button" class="btn" onClick={onBackup}>
-              <Icon name="floppy-disk" />
-              Back up now
-            </button>
-          </div>
+        {prompt.length > 0 ? (
+          <BackupPrompt
+            milestones={prompt}
+            onBackup={props.onPromptBackup}
+            onNotNow={props.onPromptNotNow}
+          />
+        ) : (
+          backupDue && (
+            <div class="card" role="note">
+              <p>{`No backup in ${BACKUP_REMINDER_DAYS} days. iOS can clear app data, so save a copy.`}</p>
+              <button type="button" class="btn" onClick={onBackup}>
+                <Icon name="floppy-disk" />
+                Back up now
+              </button>
+            </div>
+          )
         )}
         {active > 0 && <DeckProgress cards={state.cards} onJourney={onJourney} />}
         <nav class="today-nav" aria-label="More">
@@ -1057,6 +1106,8 @@ export function TodayScreen() {
   const [kept, setKept] = useState<KeptReasks>({ day: '', keys: [] });
   // Bumped when Keep going's card goes away under the finger (no word left), so focus has a home.
   const [focusHeading, setFocusHeading] = useState(0);
+  // The backup prompt's flags live in localStorage: a dismissal bumps this to show it at once.
+  const [, setPromptDismissals] = useState(0);
   const [welcomed, setWelcomed] = useState(() => readSettings().welcomed);
   const shown = screenFor(mode, state);
   // Display only: decisions below still read `state`, which is cleared on every return so a Start
@@ -1218,6 +1269,18 @@ export function TodayScreen() {
     );
   } else {
     const day = state?.status === 'ready' ? state.day : undefined;
+    // From what's on screen, as the reminder is, so neither flickers while the day reloads.
+    const ready = onScreen?.status === 'ready' ? onScreen : undefined;
+    const now = Date.now();
+    // Read on every render, so coming back from a saved backup clears the reminder and the prompt.
+    const lastBackupAt = readLastBackupAt();
+    // The loaded day, as the pill and band use: after midnight it waits for the reload.
+    const shownDay = ready?.day?.day ?? localDayKey(now);
+    const prompt = ready ? backupPrompt({ ...ready, lastBackupAt, now }) : [];
+    const dismissPrompt = (snooze: boolean) => {
+      dismissBackupPrompt(prompt, shownDay, { snooze });
+      setPromptDismissals((n) => n + 1);
+    };
     screen = (
       <TodayView
         state={state}
@@ -1239,12 +1302,18 @@ export function TodayScreen() {
         onBackup={() => setMode({ screen: 'backup' })}
         onSettings={() => setMode({ screen: 'settings' })}
         previous={lastReady.current}
-        // Read on every render, so coming back from a saved backup clears the reminder.
-        lastBackupAt={readLastBackupAt()}
+        lastBackupAt={lastBackupAt}
         backupDue={
-          onScreen?.status === 'ready' &&
-          isBackupDue(readLastBackupAt(), onScreen.cards, Date.now())
+          ready !== undefined &&
+          !reminderSnoozed(shownDay) &&
+          isBackupDue(lastBackupAt, ready.cards, now)
         }
+        backupPrompt={prompt}
+        onPromptBackup={() => {
+          dismissPrompt(false);
+          setMode({ screen: 'backup' });
+        }}
+        onPromptNotNow={() => dismissPrompt(true)}
         onRetry={() => {
           setState(undefined);
           setAttempt((n) => n + 1);
