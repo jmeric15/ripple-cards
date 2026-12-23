@@ -1,4 +1,4 @@
-import { addDays, localDayStart } from '../schedule/day';
+import { addDays, localKeyStart } from '../schedule/day';
 import { buildDailyQueue } from '../schedule/queue';
 import { queueKeys, type DayRecord, type DaysCursor, type StoredCard } from '../storage/db';
 import { liveCards, todayProgress } from './session';
@@ -14,26 +14,28 @@ export function dayComplete(day: DayRecord, cards: StoredCard[]): boolean {
 }
 
 /**
- * Empty, complete records for the days between the latest record before `todayKey` and today,
- * when every one of them had nothing due or new; otherwise none (the gap breaks the streak).
- * Call it only when building today's record: nothing has been answered since the last record, so
- * the cards' schedules are still what they were on those days, and the last gap day's queue (the
- * fullest, as cards only fall due) is empty exactly when every gap day's was. Cards imported
- * before today's first load count as new there, and a long idle gap writes one small record per
- * day.
+ * Empty, complete records for the days between the latest record before `todayKey` and today
+ * that had nothing due or new, each judged by its own queue; a day with something left stays
+ * without a record (missed). Those are the gap's first days: a day's reviews only grow with the
+ * day, and its new cards are the same each day unless a backlog holds them back, which takes
+ * reviews. Call it only when building today's record: nothing has been answered since the last
+ * record, so the cards' schedules are still what they were on those days. (An answer given on a
+ * gap day without a fresh load, the app left open past midnight, can make that day look idle.)
+ * Cards imported before today's first load count as new there, and a long idle gap writes one
+ * small record per day.
  */
 export async function idleGapDays(
   days: DaysCursor,
   todayKey: string,
   cards: StoredCard[],
-  now: number,
   newPerDay: number,
 ): Promise<DayRecord[]> {
   const last = await days.openCursor(IDBKeyRange.upperBound(todayKey, true), 'prev');
-  const { reviews, newCards } = buildDailyQueue(cards, localDayStart(now) - 1, newPerDay);
-  if (!last || reviews.length > 0 || newCards.length > 0) return [];
+  if (!last) return [];
   const gap: DayRecord[] = [];
   for (let key = addDays(last.key, 1); key < todayKey; key = addDays(key, 1)) {
+    const { reviews, newCards } = buildDailyQueue(cards, localKeyStart(key), newPerDay);
+    if (reviews.length > 0 || newCards.length > 0) break;
     gap.push({ day: key, reviews: [], newCards: [], answered: {}, complete: true });
   }
   return gap;
