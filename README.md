@@ -67,10 +67,12 @@ the streak. On Day complete a card in the band says **Day complete!** and confet
 Under the band, the **Today's job** card holds the day: its count, "14 of 30 cards · about 12 min
 left", the rounds' rows, and at its foot one big button that opens the round to do next:
 **Continue Round 2** for a round already begun, else **Start Round N** for the first not done. On
-Day complete the count reads "30 of 30 cards" and the button goes. At the bottom are six tiles in a 3×2
-grid: Add a word, Word list, Stats, Backup, Import cards, Settings, each with its own colour behind
-a white icon. With no words yet, or every word archived, Restore a backup takes Backup's place and
-the short last row is centred.
+Day complete the count reads "30 of 30 cards" and the button goes. Under Start, three shortcuts
+open Words (the Word list), Add (a word) and Stats; on a day with nothing due they sit under the
+band. At the bottom are plain tiles: Backup, which says when this phone last saved one ("saved N
+days ago", or "never saved"), Import cards and Settings. With no words yet, or every word archived,
+there are no shortcuts; the tiles are Add a word, Word list (with archived words), Restore a backup,
+Import cards and Settings, and the short last row is centred.
 
 The checklist is a learning path: the game depends on how well each card is known. Today's cards
 are shared over up to three mixed rounds of about 10 cards or more (under 20 cards make one round,
@@ -214,7 +216,7 @@ nothing is offered for archiving. Pasted cards get
 an id of their own (`app-…`), so a later file import never offers to archive them, and a file row
 with the same front updates them without cutting them off from their history.
 
-**Add a word** (a tile on Today) opens a form with Word, Meaning, Example and Notes; Word and
+**Add a word** (Add on Today) opens a form with Word, Meaning, Example and Notes; Word and
 Meaning are needed. A word that's already on the phone is refused with its name, and an archived
 one says to bring it back from the Word list. A word added once today's queue exists
 joins from tomorrow; on a Today with no queue yet, it joins straight away.
@@ -235,7 +237,7 @@ the next card follows; Cancel goes back to the answer panel. If you missed the w
 later as you edited it. Editing a word keeps its history. A word from a file whose front you change
 gets an id of its own, so re-importing the old file brings the old front back as a new card.
 
-**Word list** (a tile on Today, shown whenever you have any words, even if all are archived) lists
+**Word list** (Words on Today, or a tile once every word is archived) lists
 every word with its meaning, its next review (Today, New, Tomorrow, In N days, or a date) and its
 level as a coloured chip under it (Meet, Recognise, Build, Recall or Master). The chip shows the
 level now, as Your words counts it: after a word is forgotten it can be below the best level that

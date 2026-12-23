@@ -60,12 +60,16 @@ mode (Settings → Display & Brightness).
       rows grow, and nothing truncates.
 - [ ] After a long break, a 3-digit count like "120 of 150 cards" fits the Today's job head at 375pt
       and 320pt.
-- [ ] Today's tiles sit 3 columns wide in light and dark, each tile's coloured icon square clear in
-      dark too (Settings' grey is the faintest), and every tile is easy to tap.
+- [ ] Milestone 7: under Start, the Words, Add and Stats shortcuts sit three across in light and
+      dark, each icon in its colour; on a nothing-due day they sit under the band, outlined.
+- [ ] Milestone 7: on a 320 pt phone no shortcut label breaks mid-word, inside the card or not.
+- [ ] Milestone 7: the bottom tiles (Backup "saved N days ago", Import cards, Settings) are plain
+      white tiles with a grey edge, 3 columns wide in light and dark, and easy to tap.
+- [ ] Milestone 7: VoiceOver reads "Backup, saved 2 days ago, button" (or "Backup, never saved").
 - [ ] On a 320pt-wide phone, a long label like "Restore a backup" wraps inside its tile; a wrapped row
       may be a little taller than the one above.
 - [ ] With 4 or 5 tiles (no words yet, or all archived) the short last row is centred, with no hole.
-- [ ] VoiceOver reads only the label of each tile ("Import cards, button"), not its icon.
+- [ ] VoiceOver reads only the label of each shortcut ("Stats, button"), not its icon.
 - [ ] Milestone 7: Today's rounds are rows on the Today's job card in light and dark, each starting
       with its mark: done green with a ✓, the round to do now in a coral ring, the rest in a grey
       ring; the right side says "11 cards", "3 of 8 left" or, once done, "9 of 11 right".
