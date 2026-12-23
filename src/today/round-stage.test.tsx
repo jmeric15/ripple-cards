@@ -233,19 +233,14 @@ describe('introReady', () => {
   });
 });
 
-// Code review r1 #1 (6.9): a right answer on the last card can move on just as Next is tapped, and
-// Round done's Back sits where Next was.
+// 6.9 review: a right answer can move on just as Next is tapped, and Round done's Back sits there.
 describe('exitReady', () => {
-  const card = { key: 'k', front: 'f', back: 'b', tags: [], archived: false, createdAt: 1 };
-  const LEFT: Session = { pending: [{ card, reask: false }], missed: 0 };
-  const DONE: Session = { pending: [], missed: 0 };
-
   it.each([
-    [LEFT, 0, true],
-    [DONE, 0, false],
-    [DONE, 239, false],
-    [DONE, 240, true],
-  ])('session %#, %i ms after Round done showed: %s', (session, elapsed, ready) => {
-    expect(exitReady(session, 1_000, 1_000 + elapsed)).toBe(ready);
+    [session([A, false]), 0, true],
+    [session(), 0, false],
+    [session(), 239, false],
+    [session(), 240, true],
+  ])('session %#, %i ms after Round done showed: %s', (pending, elapsed, ready) => {
+    expect(exitReady(pending, 1_000, 1_000 + elapsed)).toBe(ready);
   });
 });
