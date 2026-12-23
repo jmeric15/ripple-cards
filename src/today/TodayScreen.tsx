@@ -300,7 +300,7 @@ function TodayBody(props: TodayBodyProps) {
     <Shortcuts
       page={page}
       onWords={props.onWords}
-      onAdd={props.onAddWord}
+      onAddWord={props.onAddWord}
       onStats={props.onStats}
     />
   );
@@ -607,7 +607,7 @@ function Streak({ days, ticks = false }: { days: number; ticks?: boolean }) {
 /** The shortcut buttons, each an icon in its colour (`--{css}` modifier) over its label. */
 const SHORTCUTS = [
   { label: 'Words', icon: 'cards', css: 'words', action: 'onWords' },
-  { label: 'Add', icon: 'plus', css: 'add', action: 'onAdd' },
+  { label: 'Add', icon: 'plus', css: 'add', action: 'onAddWord' },
   { label: 'Stats', icon: 'chart-bar', css: 'stats', action: 'onStats' },
 ] as const;
 
@@ -618,7 +618,7 @@ const SHORTCUTS = [
 function Shortcuts(props: {
   page: boolean;
   onWords: () => void;
-  onAdd: () => void;
+  onAddWord: () => void;
   onStats: () => void;
 }) {
   return (

@@ -100,8 +100,14 @@ h3 {
   color: var(--color-text);
   font-size: var(--text-sm);
   font-weight: 700;
+  text-align: center;
   overflow-wrap: anywhere;
   box-shadow: none;
+}
+
+/* No edge to drop onto: a small dip instead of .btn's 4px fall. */
+.btn--shortcut:active {
+  transform: translateY(2px);
 }
 
 /* Full width: the one action of a panel. */
