@@ -72,10 +72,6 @@ describe('README Today: steps and stops (plan step 3)', () => {
     for (let i = 1; i < at.length; i++) expect(at[i]).toBeGreaterThan(at[i - 1]);
     expect(text).toMatch(/Ocean 2/);
   });
-
-  it('describes the line on Today with "+N today"', () => {
-    expect(section('Today')).toMatch(/reached · [^.]*\bsteps? to [^.]*· \+\w+ today/);
-  });
 });
 
 describe('iPhone checklist Today: the journey line (plan step 3)', () => {
@@ -90,7 +86,7 @@ describe('iPhone checklist Today: the journey line (plan step 3)', () => {
 
   it('checks "+N today" grows after a round', () => {
     const found = lineChecks().some(
-      (c) => /\+N today/.test(c) && /round/i.test(c) && /grow|goes up|rises|more/i.test(c),
+      (c) => /\+N (steps )?today/.test(c) && /round/i.test(c) && /grow|goes up|rises|more/i.test(c),
     );
     expect(found, 'no "+N today" grows after a round check').toBe(true);
   });

@@ -96,8 +96,11 @@ them; nothing answered is lost). Each row reads like **Round 2 · 14 cards**, wi
 each of its games (VoiceOver reads their names), and on a heavy day a guess at its time ("about 6
 min", from 5 minutes up). The rounds sit on a winding path, their nodes left and right in turn:
 a finished round is a green ✓, the round to do now is coral inside a ring of its progress, and the
-rest are outlined with their number. Tap a node to start or continue its round. The line is solid
-green below each finished round and dashed elsewhere.
+rest are outlined with their number. Tap a node to start or continue its round. Under the heading
+**Your journey**, the path starts at the last stop reached, a gold ✓, and ends at the next stop, a
+flag with the steps left (the stops are below); on a day with nothing due the path is just those
+two stops. The line is solid green below the stop
+reached and below each finished round, and dashed elsewhere.
 
 A round with some cards answered says "3 of 8 left", and its node is **Continue** (VoiceOver: "Continue round 2"). Continue asks the cards
 you haven't answered, then the ones you missed that were still waiting to be asked again when you
@@ -112,13 +115,14 @@ count over each level's name. A word's level comes from the gap its last answer 
 count in Stats). Build words play as Recognise words do, for now. Master stays at 0 for your first
 three weeks.
 
-Under the levels, one line tracks your journey in steps. A word earns one step for each level it
+The path's stops count steps. A word earns one step for each level it
 reaches above Meet, each level once and only by a right answer (a wrong one never takes a step back),
 and archived words still count. The steps lead past named stops: Drop (20 steps), Puddle (60), Stream
 (120), Brook (200), Pond (300), Lake (420), River (560), Bay (720), Sea (880) and Ocean (1,050), then
 Ocean 2, Ocean 3 and on, every 150 steps. At 10 new words a day the first stop comes on about day 3
-and the next every few days. The line reads like **Stream reached · 21 steps to Brook · +14 today**;
-"+N today" counts the steps gained since the day began, and shows once there are some. On a day
+and the next every few days. On the path they read like "Stream — Stop 3 · reached" and "Brook —
+Stop 4 · 21 steps to go". The steps gained since the day began show on the card as **+14 steps
+today**, once there are some. On a day
 your answers pass a stop, Today says **You reached Brook today** under the streak, the highest stop
 passed, for the rest of that day (deleting a word that day can take it away again).
 

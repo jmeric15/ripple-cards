@@ -85,12 +85,15 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads the title, "N words", then one phrase ("14 Meet, 3 Recognise, 13 Build, 2
       Recall, 10 Master") and skips the bar and the columns.
 - [ ] Back from a round, the bar slides to its new width; with Reduce Motion on, it jumps there.
-- [ ] Under the levels, the journey line ("20 steps to Drop" on a new deck, later "Drop reached ·
-      N steps to Puddle") looks right in light and dark and doesn't run off the card.
-- [ ] Back from a round with right answers, the line ends "· +N today" (after "N steps to …"), and
-      the number grows after each round.
-- [ ] On a day when nothing is due, the Your words card still shows the line with steps to the
-      next stop.
+- [ ] Milestone 6: under **Your journey**, the path starts at the last stop reached (a gold ✓, once
+      you have 20 steps) and ends at the next stop (a dashed gold square with a flag, "N steps to
+      go"), in light and dark; the Your words card ends at the level counts.
+- [ ] VoiceOver reads each stop as one item, such as "Brook — Stop 4 · 21 steps to go", and the
+      stops are not buttons.
+- [ ] On a day when nothing is due, the short path shows just the stop reached and the next stop.
+- [ ] On a finished day with no extra round open, the line is green from the gold ✓ (once a stop
+      is reached) through every round to the flag; back from a round with right answers, "+N steps
+      today" on the card grows.
 - [ ] After a round that passes a stop, Today shows "You reached Drop today" (or the stop passed)
       under the streak, in light and dark, and VoiceOver reads it; it's gone the next day.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
