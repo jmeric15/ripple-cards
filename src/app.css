@@ -1165,6 +1165,7 @@ textarea.field-input {
   color: var(--color-growth-ink);
 }
 
+/* 160px: GROWTH_VIEWBOX's width at 1:1 (history.ts). */
 .since__line {
   flex: 0 1 160px;
   max-width: 100%;

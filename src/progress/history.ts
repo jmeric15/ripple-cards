@@ -45,24 +45,30 @@ export function metByWeek(days: DayRecord[], todayKey: string): number[] {
   return Array.from({ length: full }, (_, w) => weeks.filter((first) => first <= w).length);
 }
 
-// The growth line's box: points run from x 0 to LINE_RIGHT, values from LINE_BOTTOM up to LINE_TOP.
-const LINE_RIGHT = 156;
-const LINE_TOP = 4;
-const LINE_BOTTOM = 70;
+// The growth line's box, and an inset on every side so the stroke's round ends aren't clipped.
+const LINE_WIDTH = 160;
+const LINE_HEIGHT = 74;
+const LINE_INSET = 4;
+const LINE_LEFT = LINE_INSET;
+const LINE_RIGHT = LINE_WIDTH - LINE_INSET;
+const LINE_TOP = LINE_INSET;
+const LINE_BOTTOM = LINE_HEIGHT - LINE_INSET;
+/** The SVG viewBox growthPath draws in. */
+export const GROWTH_VIEWBOX = `0 0 ${LINE_WIDTH} ${LINE_HEIGHT}`;
 
 /**
- * SVG path data for the growth line over a 160 × 74 box: the line through `points`, scaled to the
+ * SVG path data for the growth line in GROWTH_VIEWBOX: the line through `points`, scaled to the
  * largest (all zero lies flat on the bottom), and the area under it.
  */
 export function growthPath(points: number[]): { line: string; area: string } {
   const max = Math.max(...points);
-  const step = points.length > 1 ? LINE_RIGHT / (points.length - 1) : 0;
+  const step = points.length > 1 ? (LINE_RIGHT - LINE_LEFT) / (points.length - 1) : 0;
   const y = (value: number) =>
     max > 0 ? LINE_BOTTOM - ((LINE_BOTTOM - LINE_TOP) * value) / max : LINE_BOTTOM;
   const line = points
-    .map((value, i) => `${i === 0 ? 'M' : 'L'}${round(i * step)} ${round(y(value))}`)
+    .map((value, i) => `${i === 0 ? 'M' : 'L'}${round(LINE_LEFT + i * step)} ${round(y(value))}`)
     .join(' ');
-  return { line, area: `${line} L${LINE_RIGHT} ${LINE_BOTTOM} L0 ${LINE_BOTTOM} Z` };
+  return { line, area: `${line} L${LINE_RIGHT} ${LINE_BOTTOM} L${LINE_LEFT} ${LINE_BOTTOM} Z` };
 }
 
 const round = (n: number) => Math.round(n * 10) / 10;

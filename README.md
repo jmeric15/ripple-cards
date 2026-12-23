@@ -35,7 +35,8 @@ CSS variables and as the theme-color tags, and the web manifest reads the same p
 colour change is a one-file edit (`public/icon.svg` is the one exception: an SVG file can't read
 the tokens). `src/design/tokens.test.ts` checks every text and graphic colour pair against the
 WCAG contrast minimums in both modes. The `growth*` tones (a teal tint, its edge, ink and line) are the
-Since you started card's progress colours.
+Since you started card's progress colours; `src/design/growth-tokens.acceptance.test.ts` checks
+their pairs.
 
 Type uses `ui-rounded`, which is SF Pro Rounded on iPhone, so there is no web font to download.
 Dark mode has its own palette, designed rather than inverted.

@@ -25,6 +25,7 @@ import { localDayKey, nextLocalMidnight, todayDate } from '../schedule/day';
 import {
   bestStreak,
   dayNumber,
+  GROWTH_VIEWBOX,
   growthPath,
   keyDate,
   metByWeek,
@@ -727,7 +728,7 @@ function GrowthLine({ weeks, start }: { weeks: number[]; start: string }) {
     `Words met by week since ${keyDate(start, { day: 'numeric', month: 'long' })}: ` +
     `${count(weeks[0])} in week 1, ${count(weeks.at(-1)!)} in week ${weeks.length}`;
   return (
-    <svg class="since__line" role="img" aria-label={label} viewBox="0 0 160 74">
+    <svg class="since__line" role="img" aria-label={label} viewBox={GROWTH_VIEWBOX}>
       <path class="since__area" d={area} />
       <path class="since__stroke" d={line} />
     </svg>
