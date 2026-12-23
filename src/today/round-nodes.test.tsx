@@ -77,14 +77,15 @@ describe('node colours and CSS', () => {
     expect(contrast(theme.onSuccess, theme.success)).toBeGreaterThanOrEqual(3);
   });
 
-  it('the node button is reset, 64px, and a done node is success with onSuccess', () => {
+  // M7 T1.5b-1: a 44 px hit area round a 32 px disc (was a 64 px node).
+  it('the node button is reset, 44px, and a done node is success with onSuccess', () => {
     const reset = decls(rules, (s) => s === '.round-row__node').map(([p]) =>
       p.replace(/-(color|family)$/, ''),
     );
     expect(reset).toEqual(
       expect.arrayContaining(['border', 'background', 'padding', 'font', 'color']),
     );
-    expect(on('.round-row__node', 'width')).toEqual(['64px']);
+    expect(on('.round-row__node', 'width')).toEqual(['44px']);
     expect(on('.round-row__node--done', 'background').join()).toContain('var(--color-success)');
     expect(on('.round-row__node--done', 'color')).toContain('var(--color-on-success)');
   });

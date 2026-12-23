@@ -162,10 +162,12 @@ describe("Today's rows (plan step 3)", () => {
     );
   });
 
-  it('says "done", with a ✓ badge and no button, on a finished row', () => {
+  // M7 T1.5b-1: a finished row shows "N of M right"; "done" is said to VoiceOver only.
+  it('says "N of M right", with a ✓ badge and no button, on a finished row', () => {
     const round1 = ['m0', 'm1', 'm2', 'm3', 'm4', 'm5', 'm8', 'm11', 't1', 't4'];
     const state = today({ ...SEED, answered: round1 });
-    expect(seen(state)[0]).toMatch(/Round 1 .*done/);
+    expect(seen(state)[0]).toMatch(/Round 1 .*\d+ of \d+ right$/);
+    expect(hidden(state)[0]).toContain('done, ');
     expect(text(numberBadge(rowNodes(state)[0])).trim()).toBe('✓');
     expect(labels(state)).not.toContain('Start round 1');
     expect(labels(state)).toEqual(expect.arrayContaining(['Start round 2', 'Start round 3']));
@@ -230,8 +232,8 @@ describe("Today's rows (plan step 3)", () => {
     const state = today({ ...SEED, answered, extraRounds: [keys('x', 5), keys('x', 2, 5)] });
     const rows = rowMarkup(state).map(shown);
     expect(rows.slice(3)).toEqual([
-      expect.stringMatching(/More new words — 5 left · Matching pairs$/),
-      expect.stringMatching(/More new words — 2 left · Multiple choice$/),
+      expect.stringMatching(/More new words — Matching pairs , 5 left$/),
+      expect.stringMatching(/More new words — Multiple choice , 2 left$/),
     ]);
     expect(labels(state)).toEqual(
       expect.arrayContaining(['Start extra round 1', 'Start extra round 2']),

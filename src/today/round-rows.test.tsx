@@ -57,34 +57,39 @@ describe('round rows (plan.md Step 2, M4)', () => {
   it('an open row ends with a Start button labelled "Start round N" after its text', () => {
     const row = rowsOf(html(day(THREE)))[1];
     const button = row.indexOf('<button');
-    expect(button).toBeGreaterThan(row.indexOf('Round 2'));
+    // M7 T1.5b-1: the node comes first in the row (DOM order = visual order).
+    expect(button).toBeLessThan(row.indexOf('Round 2'));
     expect(row.slice(button)).toMatch(/^<button\b[^>]*aria-label="Start round 2"/);
   });
 
-  it('a done row has a ✓ node after the done meta, and no button', () => {
+  // M7 T1.5b-1: the ✓ comes first; the status says "done, 11 of 11 right" on the right.
+  it('a done row has a ✓ node before its text, and no button', () => {
     const row = rowsOf(html(day(THREE, ROUND_3)))[2];
     expect([node(row).kind, shown(node(row).inner)]).toEqual(['done', '✓']);
     expect(row).not.toContain('<button');
-    expect(shown(row)).toBe('Round 3 — done , Multiple choice, Typing, New words ✓');
+    expect(shown(row)).toBe(
+      '✓ Round 3 — Multiple choice, Typing, New words , done, 10 of 10 right',
+    );
   });
 
   it('keeps the stripped row text, the games named for VoiceOver', () => {
     expect(rowsOf(html(day(THREE))).map(shown)).toEqual([
-      'Round 1 — 11 cards , Multiple choice, Typing 1',
-      'Round 2 — 11 cards , Multiple choice, Typing, New words 2',
-      'Round 3 — 10 cards , Multiple choice, Typing, New words 3',
+      '1 Round 1 — Multiple choice, Typing , 11 cards',
+      '2 Round 2 — Multiple choice, Typing, New words , 11 cards',
+      '3 Round 3 — Multiple choice, Typing, New words , 10 cards',
     ]);
-    expect(shown(rowsOf(html(day(FLIP)))[0])).toBe('Round 1 — 11 cards , Flip cards, Typing 1');
+    expect(shown(rowsOf(html(day(FLIP)))[0])).toBe('1 Round 1 — Flip cards, Typing , 11 cards');
   });
 });
 
 // 6.7a: a Keep going round's node takes its game's colour (the number badges are gone).
+// M7 T1.5b-1: on its 32 px disc, inside the 44 px node.
 describe('node colours come from the game tokens (plan.md Step 1-2)', () => {
   const rules = parse(stylesheets());
   it.each(['choice', 'typing', 'matching', 'flip'])('.round-row__node--%s', (game) => {
     // tokensToCss kebab-cases gameChoice → --color-game-choice.
     expect(tokensToCss()).toContain(`--color-game-${game}:`);
-    const sel = `.round-row__node--${game}`;
+    const sel = `.round-row__node--${game} .round-row__disc`;
     const bg = [...values(rules, sel, 'background'), ...values(rules, sel, 'background-color')];
     expect(bg.join(' ')).toContain(`var(--color-game-${game})`);
   });

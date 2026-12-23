@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import type { TodayState } from './todayActions';
+import { elements } from './fixtures';
 import { TodayView } from './TodayScreen';
 
 // Sources: plan.md Step 2 (one checklist row per round, its labels, Start's aria-label and
@@ -61,19 +62,25 @@ const D20 = letters(20);
 const ROUND_1 = 'a c e g i k m o q s';
 const ROUND_2 = 'b d f h j l n p r t';
 const DONE = 'Day complete!';
-// M7 T1.5b-1a: the count moved to the Today's job card's head, "11 of 20 cards · about N min left".
+// M7 T1.5b-1: the count moved to the Today's job card's head, "11 of 20 cards · about N min left".
 const countOf = (markup: string) => /class="today-job__count">(\d+ of \d+) cards/.exec(markup)?.[1];
+// M7 T1.5b-1: each row's name, then its status on the right (a done row: "done, N of M right").
 const rows = (markup: string) =>
-  shown(markup)
-    // 6.7a: a done row's ✓ node follows its text.
-    .match(/Round \d+ — (\d+ cards?|\d+ of \d+ left|done)/g)
-    ?.join(' · ');
+  elements(markup, 'round-row')
+    .filter((row) => row.startsWith('<li'))
+    .map((row) => {
+      const [name, status] = ['round-row__name', 'round-row__status'].map((c) =>
+        shown(elements(row, c)[0]).trim(),
+      );
+      return `${name} — ${status.replace(' ,', ',')}`;
+    })
+    .join(' · ');
 // M3 PR 8: a part-done round's button is Continue; both open the round.
 const starts = (markup: string) =>
   markup.match(/aria-label="(Start|Continue) round \d+"/g)?.length ?? 0;
 
 describe('TodayView rounds', () => {
-  // The count sums over rounds (on the job card, still there once the day is done, M7 T1.5b-1a);
+  // The count sums over rounds (on the job card, still there once the day is done, M7 T1.5b-1);
   // "Day complete!"
   // only when every round is.
   // 20 cards → a c e … s / b d f … t: with a and all of round 2 answered → round 1 "9 of 10 left",
@@ -84,12 +91,19 @@ describe('TodayView rounds', () => {
       'one round done',
       D20,
       `a ${ROUND_2}`,
-      'Round 1 — 9 of 10 left · Round 2 — done',
+      'Round 1 — 9 of 10 left · Round 2 — done, 10 of 10 right',
       '11 of 20',
       1,
     ],
     ['a single round', 'a b c', 'a', 'Round 1 — 2 of 3 left', '1 of 3', 1],
-    ['every round done', D20, D20, 'Round 1 — done · Round 2 — done', '20 of 20', 0],
+    [
+      'every round done',
+      D20,
+      D20,
+      'Round 1 — done, 10 of 10 right · Round 2 — done, 10 of 10 right',
+      '20 of 20',
+      0,
+    ],
   ])('%s', (_, queue, answered, want, count, startCount) => {
     const page = html(ready(queue, day(queue, answeredAll(answered))));
     expect(rows(page)).toBe(want);
