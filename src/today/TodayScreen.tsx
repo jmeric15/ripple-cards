@@ -364,29 +364,51 @@ function TodayBody(props: TodayBodyProps) {
   return (
     <>
       <Band now={now} streak={streak} ticks={complete && celebrate}>
-        <div class="today-hero">
-          {/* Behind the text, so the pieces fly out from the middle of the card. */}
-          {complete && celebrate && <Confetti />}
-          <div class="today-hero__text">
-            {complete ? (
-              <>
-                <h2 class="today-complete">Day complete!</h2>
-                {learntToday > 0 && (
-                  <p class="today-complete__note">
-                    {`${learntToday} new ${learntToday === 1 ? 'word' : 'words'} learnt today`}
-                  </p>
-                )}
-              </>
-            ) : (
-              <>
-                <p class="today-hero__count">{`${done} of ${total}`}</p>
-                <p class="today-hero__left">
-                  {minutes > 0 ? `cards today · about ${minutes} min left` : 'cards today'}
+        {complete && (
+          <div class="today-hero">
+            {/* Behind the text, so the pieces fly out from the middle of the card. */}
+            {celebrate && <Confetti />}
+            <div class="today-hero__text">
+              <h2 class="today-complete">Day complete!</h2>
+              {learntToday > 0 && (
+                <p class="today-complete__note">
+                  {`${learntToday} new ${learntToday === 1 ? 'word' : 'words'} learnt today`}
                 </p>
-              </>
-            )}
+              )}
+            </div>
           </div>
+        )}
+      </Band>
+      <section class="card today-job" aria-labelledby="today-job-title">
+        <div class="today-job__head">
+          <h2 id="today-job-title" class="today-job__title">
+            Today's job
+          </h2>
+          <span class="today-job__count">
+            {`${done} of ${total} cards` + (minutes > 0 ? ` · about ${minutes} min left` : '')}
+          </span>
         </div>
+        {/* Keyed by index: names repeat. */}
+        <ul class="round-list">
+          {rounds.map((round, index) =>
+            roundRow({
+              key: `round-${index}`,
+              round,
+              row: todayRow(round, index + 1),
+              onStart: () => onStart(index),
+              now: index === hero?.index,
+            }),
+          )}
+          {extras.map((round, index) =>
+            roundRow({
+              key: `extra-${index}`,
+              round,
+              row: extraRow(round, index + 1),
+              onStart: () => onStartExtra(index),
+              now: hero === undefined && index === extraNow?.index,
+            }),
+          )}
+        </ul>
         {hero && (
           <button
             type="button"
@@ -396,28 +418,7 @@ function TodayBody(props: TodayBodyProps) {
             {`${hero.action} Round ${hero.index + 1}`}
           </button>
         )}
-      </Band>
-      {/* Keyed by index: names repeat. */}
-      <ul class="round-list">
-        {rounds.map((round, index) =>
-          roundRow({
-            key: `round-${index}`,
-            round,
-            row: todayRow(round, index + 1),
-            onStart: () => onStart(index),
-            now: index === hero?.index,
-          }),
-        )}
-        {extras.map((round, index) =>
-          roundRow({
-            key: `extra-${index}`,
-            round,
-            row: extraRow(round, index + 1),
-            onStart: () => onStartExtra(index),
-            now: hero === undefined && index === extraNow?.index,
-          }),
-        )}
-      </ul>
+      </section>
       {(more.length > 0 || weak > 0) && (
         <KeepGoing
           words={more.length}
@@ -605,12 +606,12 @@ function Tile(props: { icon: IconName; colour: TileColour; label: string; onClic
   );
 }
 
-/** Today's teal band: the date, "Today" and the streak, over the day's card (`children`). */
+/** Today's teal band: the date, "Today" and the streak, over any card it holds (`children`). */
 function Band(props: {
   now: number;
   streak: number;
   ticks?: boolean;
-  children: ComponentChildren;
+  children?: ComponentChildren;
 }) {
   return (
     <div class="today-band">

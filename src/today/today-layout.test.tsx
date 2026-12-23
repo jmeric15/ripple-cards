@@ -21,11 +21,11 @@ const tiles = (markup: string) =>
   [...nav(markup).matchAll(/<button\b[^>]*>.*?<\/button>/g)].map((m) => m[0]);
 
 describe('hero (plan.md Step 3)', () => {
-  // M7 T1.5a-1: the ring and Pip left the card; the count stays.
-  it(".today-hero holds the day's count", () => {
-    const hero = elements(html(ready(deck(9))), 'today-hero');
-    expect(hero).toHaveLength(1);
-    expect(hero[0]).toContain('today-hero__count');
+  // M7 T1.5b-1: an open day has no hero card; the count is on the Today's job card.
+  it("an open day's count is on the Today's job card, not a hero", () => {
+    const page = html(ready(deck(9)));
+    expect(elements(page, 'today-hero')).toEqual([]);
+    expect(elements(page, 'today-job')[0]).toContain('today-job__count');
   });
 });
 
