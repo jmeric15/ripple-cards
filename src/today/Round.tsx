@@ -680,7 +680,7 @@ export function Round(
         }
       : undefined,
   );
-  /** The session after an answer; a head in another stage brings its Next card from now. */
+  /** The session after an answer; a head in another stage (or Round done) shows from now. */
   const moveOn = (before: Session, next: Session) => {
     // Round done counts as a new stage too: its Back waits out a tap meant for Next.
     const head = next.pending[0];
