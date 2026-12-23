@@ -1,6 +1,6 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import { decls, parse } from '../design/testReading';
+import { decls, parse, splitReducedMotion } from '../design/testReading';
 import { deck, elements, props, ready, shown, stylesheets } from './fixtures';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
@@ -81,4 +81,11 @@ describe('tile grid CSS (plan.md Step 3)', () => {
   it('.btn--tile stacks icon above label', () => {
     expect(new Map(decls(rules, (s) => s === '.btn--tile')).get('flex-direction')).toBe('column');
   });
+});
+
+// M7 T1.3 review: .btn--shortcut:active has .btn:active's specificity, so it only wins placed later.
+it('a pressed shortcut dips 2px: its rule comes after .btn:active', () => {
+  const rules = parse(splitReducedMotion(stylesheets()).outside);
+  const last = (selector: string) => rules.findLastIndex((r) => r.selectors.includes(selector));
+  expect(last('.btn--shortcut:active')).toBeGreaterThan(last('.btn:active'));
 });
