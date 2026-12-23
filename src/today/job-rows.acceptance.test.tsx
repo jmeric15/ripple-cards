@@ -183,19 +183,19 @@ describe('rows: mark, text, status (plan Step 2)', () => {
 describe('VoiceOver reads each row as one phrase (plan Step 2)', () => {
   it('today rows: games then status, a done row says "done, 9 of 11 right"', () => {
     expect(rowsOf(html(OPEN_THREE)).map(voice)).toEqual([
-      'Round 1 — Multiple choice, Typing, done, 9 of 11 right',
-      'Round 2 — Multiple choice, Typing, New words, 8 of 11 left',
-      'Round 3 — Multiple choice, Typing, New words, 10 cards',
+      'Round 1 — Choice · Typing, done, 9 of 11 right',
+      'Round 2 — Choice · Typing · New, 8 of 11 left',
+      'Round 3 — Choice · Typing · New, 10 cards',
     ]);
   });
 
-  it('a fresh single round: "Round 1 — Multiple choice, 11 cards"', () => {
-    expect(voice(rowsOf(html(FRESH_11))[0])).toBe('Round 1 — Multiple choice, 11 cards');
+  it('a fresh single round: "Round 1 — Choice, 11 cards"', () => {
+    expect(voice(rowsOf(html(FRESH_11))[0])).toBe('Round 1 — Choice, 11 cards');
   });
 
   it.each([
-    ['open', EXTRA_OPEN, 'More new words — Matching pairs, 4 left'],
-    ['done', EXTRA_DONE, 'More new words — Matching pairs, done, 3 of 4 right'],
+    ['open', EXTRA_OPEN, 'More new words — Matching, 4 left'],
+    ['done', EXTRA_DONE, 'More new words — Matching, done, 3 of 4 right'],
   ])('an extra row, %s: its full phrase', (_, state, expected) => {
     expect(voice(rowsOf(html(state)).at(-1)!)).toBe(expected);
   });

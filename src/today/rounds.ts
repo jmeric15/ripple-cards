@@ -32,7 +32,7 @@ function splitInto<T>(items: T[], count: number): T[][] {
 
 export type Game = 'choice' | 'flip' | 'typing' | 'matching';
 
-/** Each game's name, as rows and the round's Next cards show it. */
+/** Each game's name, as the round's Next cards and Journey show it. */
 export const GAME_NAMES: Record<Game, string> = {
   choice: 'Multiple choice',
   flip: 'Flip cards',
@@ -42,6 +42,18 @@ export const GAME_NAMES: Record<Game, string> = {
 
 /** The names of new words' stage and of Keep going's rows. */
 export const KIND_NAMES = { new: 'New words', extra: 'More new words' } as const;
+
+/** Each game's short name, as round rows list them: "Choice · Typing · New". */
+export const GAME_SHORT_NAMES: Record<Game, string> = {
+  choice: 'Choice',
+  flip: 'Flip',
+  typing: 'Typing',
+  matching: 'Matching',
+};
+
+/** A stage's short name on a round row: its game's, or New for new words shown before their game. */
+export const stageShortName = (stage: Stage): string =>
+  stage.intro ? 'New' : GAME_SHORT_NAMES[stage.game];
 
 /** A stage's name: its game's, or New words for new words shown before their game. */
 export const stageName = (stage: Stage): string =>

@@ -93,8 +93,8 @@ Every card due today stays in the day.
 
 Each card's game is fixed when the day's queue is built, and the rounds come from that queue, so
 answering a card never moves it to another row that day (raising New cards per day can regroup
-them; nothing answered is lost). Each row starts with its mark, then **Round 2** over a small icon
-for each of its games (VoiceOver reads their names), and on the right what's left: "14 cards", with
+them; nothing answered is lost). Each row starts with its mark, then **Round 2** over its games in
+play order, in short words ("Choice · Typing · New"; a More new words round names its one game), and on the right what's left: "14 cards", with
 a guess at its time on a heavy day ("about 6 min", from 5 minutes up). A finished round's mark is a
 green ✓ and its right side says how many cards were right first time, like "9 of 11 right"; the
 round of the day to do now has a coral ring and the rest a grey one, each with its number (a More

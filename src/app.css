@@ -1235,17 +1235,6 @@ textarea.field-input {
   color: var(--color-text-muted);
 }
 
-/* The round's games, small icons in a line. */
-.round-row__games {
-  display: inline-flex;
-  gap: var(--space-1);
-}
-
-.round-row__games .icon {
-  width: 16px;
-  height: 16px;
-}
-
 /* What's left or how many were right: on the right, wrapping (never more than 45% of the row) at
    320 pt or large text, so the name keeps its room. */
 .round-row__status {

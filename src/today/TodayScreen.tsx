@@ -32,7 +32,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
 import { keepReasks, rekeyKept, type KeptReasks } from './session';
 import {
-  GAME_NAMES,
+  GAME_SHORT_NAMES,
   KIND_NAMES,
   extraRoundAt,
   keepGoingRounds,
@@ -46,7 +46,7 @@ import {
   roundsComplete,
   KEEP_GOING_SIZE,
   ESTIMATE_MIN_SECONDS,
-  stageName,
+  stageShortName,
   todayRounds,
   heroRound,
   minutesLeft,
@@ -438,7 +438,8 @@ interface RowLook {
   /** An extra round's game, which colours its node; none for a round of the day. */
   game?: Game;
   mark: ComponentChildren;
-  games: ComponentChildren;
+  /** Its games' short names: "Choice · Typing · New". */
+  games: string;
   /** What's left while open ("11 cards", "3 of 8 left"); shown on the right. */
   left: string;
 }
@@ -454,21 +455,11 @@ function todayRow(round: TodayRound, n: number): RowLook {
   const cards = `${round.total} ${round.total === 1 ? 'card' : 'cards'}`;
   const heavy = round.estimate >= ESTIMATE_MIN_SECONDS;
   const time = heavy ? ` · about ${Math.round(round.estimate / 60)} min` : '';
-  const games = (
-    <>
-      <span class="round-row__games" aria-hidden="true">
-        {round.stages.map((stage, i) => (
-          <Icon key={i} name={stage.intro ? 'plus' : GAME_ICONS[stage.game]} />
-        ))}
-      </span>
-      <span class="visually-hidden">{round.stages.map(stageName).join(', ')}</span>
-    </>
-  );
   return {
     name: `Round ${n}`,
     which: `round ${n}`,
     mark: n,
-    games,
+    games: round.stages.map(stageShortName).join(' · '),
     left: roundLeft(round, cards) + time,
   };
 }
@@ -481,7 +472,7 @@ function extraRow(round: TodayRound, n: number): RowLook {
     which: `extra round ${n}`,
     game,
     mark: <Icon name={GAME_ICONS[game]} />,
-    games: GAME_NAMES[game],
+    games: GAME_SHORT_NAMES[game],
     left: roundLeft(round, `${round.total} left`),
   };
 }

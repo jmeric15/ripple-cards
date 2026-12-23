@@ -38,7 +38,8 @@ mode (Settings → Display & Brightness).
 ## Today
 
 - [ ] Today looks right in light and dark: the band, the streak, and the Today's job card with its
-      round rows, their game colours and icons; the card is as wide as the band.
+      round rows, their game colours and their games in words ("Choice · Typing · New"); the card
+      is as wide as the band.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
 - [ ] Today's band (date, "Today", the streak pill on the card colour) sits plain on the light grey
       page, with no fill, in light and dark; on a day still open it holds only those, and on Day
@@ -77,7 +78,8 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 7: on a 320pt-wide phone (and at large text) a row's status on the right and a long
       "More new words" name both fit, wrapping onto more lines without truncating.
 - [ ] VoiceOver reads each round's mark as "Start round N" (or "Continue round N"), then its line:
-      "Round 1 — Multiple choice, Typing, done, 9 of 11 right" for a finished one.
+      "Round 1 — Choice · Typing, done, 9 of 11 right" for a finished one, the games as separate
+      words with a pause between them (not run together, and no "dot" read out).
 - [ ] With Keep going's extra rounds, their rows follow the day's, with nodes in their game colours.
 - [ ] On a 320pt-wide phone and at large text, each row's words wrap and its mark stays in place.
 - [ ] VoiceOver reads "Today's job", then the day's count, "14 of 30 cards", once, and doesn't read

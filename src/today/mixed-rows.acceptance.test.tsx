@@ -1,7 +1,6 @@
-import type { ComponentChildren, VNode } from 'preact';
+import type { VNode } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Icon } from '../design/Icon';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { elements as htmlElements, props, shown, stylesheets } from './fixtures';
 import type { Stage } from './session';
@@ -106,16 +105,6 @@ const rowNodes = (state: TodayState) =>
     (el) => el.type === 'li' && classes(el).includes('round-row'),
   );
 /** The Icon names under `node`, in order. */
-const icons = (node: ComponentChildren): string[] => {
-  if (node == null || typeof node !== 'object') return [];
-  if (Array.isArray(node)) return node.flatMap(icons);
-  const vnode = node as VNode<{ name?: string; children?: ComponentChildren }>;
-  if (vnode.type === Icon) return [vnode.props.name!];
-  if (typeof vnode.type === 'function') {
-    return icons((vnode.type as (p: object) => ComponentChildren)(vnode.props));
-  }
-  return icons(vnode.props.children);
-};
 // 6.7a: the number sits in the node's disc (aria-hidden); a done row's node is the ✓ itself.
 const numberBadge = (row: ElementNode) =>
   elements(row.props.children).find(
@@ -184,30 +173,16 @@ describe("Today's rows (plan step 3)", () => {
     expect(stylesheets()).toMatch(/\.round-row__node\b[^{]*\{/);
   });
 
-  // amendment C2: one icon per stage, GAME_ICONS for review stages and `plus` for New words
+  // M7 T1.4: one short name per stage, in play order ("Choice · Typing · New"), shown and read.
   it.each([
-    [
-      'the seed day',
-      SEED,
-      [
-        ['list-checks', 'keyboard'],
-        ['list-checks', 'keyboard', 'plus'],
-        ['list-checks', 'keyboard', 'plus'],
-      ],
-    ],
-    ['a flip deck', { mc: 2, fresh: 3, sameBack: true }, [['cards', 'plus']]],
-    ['3 new words on choice', { mc: 17, fresh: 3 }, [['list-checks'], ['list-checks', 'plus']]],
-  ])('shows one icon per stage for %s', (_, spec, want) => {
-    expect(rowNodes(today(spec)).map((row) => icons(row.props.children))).toEqual(want);
-  });
-
-  // plan step 3 'visually-hidden ", Multiple choice, Typing, New words" (stageName)'
-  it('names the stages to VoiceOver only', () => {
-    const said = hidden(today(SEED));
-    expect(said[0]).toContain('Multiple choice, Typing');
-    expect(said[1]).toContain('Typing, New words');
-    expect(said[2]).toContain('New words');
-    expect(seen(today(SEED)).join()).not.toMatch(/Multiple choice|Typing|New words/);
+    ['the seed day', SEED, ['Choice · Typing', 'Choice · Typing · New', 'Choice · Typing · New']],
+    ['a flip deck', { mc: 2, fresh: 3, sameBack: true }, ['Flip · New']],
+    ['3 new words on choice', { mc: 17, fresh: 3 }, ['Choice', 'Choice · New']],
+  ])('names each stage in words for %s', (_, spec, want) => {
+    const metas = rowMarkup(today(spec)).map((row) =>
+      shown(htmlElements(row, 'round-row__meta')[0]),
+    );
+    expect(metas).toEqual(want);
   });
 
   // request.md:24 "a rough time estimate on heavy days"; amendment C1 threshold 300 s, rounded to
@@ -232,8 +207,8 @@ describe("Today's rows (plan step 3)", () => {
     const state = today({ ...SEED, answered, extraRounds: [keys('x', 5), keys('x', 2, 5)] });
     const rows = rowMarkup(state).map(shown);
     expect(rows.slice(3)).toEqual([
-      expect.stringMatching(/More new words — Matching pairs , 5 left$/),
-      expect.stringMatching(/More new words — Multiple choice , 2 left$/),
+      expect.stringMatching(/More new words — Matching , 5 left$/),
+      expect.stringMatching(/More new words — Choice , 2 left$/),
     ]);
     expect(labels(state)).toEqual(
       expect.arrayContaining(['Start extra round 1', 'Start extra round 2']),

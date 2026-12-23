@@ -41,7 +41,7 @@ describe('round rows (plan.md Step 2, M4)', () => {
     expect(rowsOf(html(day(THREE)))).toHaveLength(3);
   });
 
-  it('an open row has its number in its node, and one icon per game, aria-hidden', () => {
+  it('an open row has its number in its node, and its games in words', () => {
     const row = rowsOf(html(day(THREE)))[1];
     const n = node(row);
     expect([n.kind, shown(n.inner), n.inner.includes('aria-hidden="true"')]).toEqual([
@@ -49,9 +49,7 @@ describe('round rows (plan.md Step 2, M4)', () => {
       '2',
       true,
     ]);
-    const games = elements(row, 'round-row__games')[0];
-    expect(games).toContain('aria-hidden="true"');
-    expect(games.match(/<svg\b/g)).toHaveLength(3);
+    expect(shown(elements(row, 'round-row__meta')[0])).toBe('Choice · Typing · New');
   });
 
   it('an open row ends with a Start button labelled "Start round N" after its text', () => {
@@ -67,18 +65,16 @@ describe('round rows (plan.md Step 2, M4)', () => {
     const row = rowsOf(html(day(THREE, ROUND_3)))[2];
     expect([node(row).kind, shown(node(row).inner)]).toEqual(['done', '✓']);
     expect(row).not.toContain('<button');
-    expect(shown(row)).toBe(
-      '✓ Round 3 — Multiple choice, Typing, New words , done, 10 of 10 right',
-    );
+    expect(shown(row)).toBe('✓ Round 3 — Choice · Typing · New , done, 10 of 10 right');
   });
 
-  it('keeps the stripped row text, the games named for VoiceOver', () => {
+  it('keeps the stripped row text, the games named in words', () => {
     expect(rowsOf(html(day(THREE))).map(shown)).toEqual([
-      '1 Round 1 — Multiple choice, Typing , 11 cards',
-      '2 Round 2 — Multiple choice, Typing, New words , 11 cards',
-      '3 Round 3 — Multiple choice, Typing, New words , 10 cards',
+      '1 Round 1 — Choice · Typing , 11 cards',
+      '2 Round 2 — Choice · Typing · New , 11 cards',
+      '3 Round 3 — Choice · Typing · New , 10 cards',
     ]);
-    expect(shown(rowsOf(html(day(FLIP)))[0])).toBe('1 Round 1 — Flip cards, Typing , 11 cards');
+    expect(shown(rowsOf(html(day(FLIP)))[0])).toBe('1 Round 1 — Flip · Typing , 11 cards');
   });
 });
 
