@@ -57,7 +57,7 @@ const count = (markup: string, pattern: RegExp) => markup.match(pattern)?.length
 const START = /<button\b[^>]*aria-label="Start round \d+"/g;
 const INERT = /\sinert(?:=""|="true")?(?=[\s>])/;
 const BUSY = /\saria-busy="true"/;
-const HIDDEN_TODAY = /^<h2 class="visually-hidden"[^>]*>\s*Today\s*<\/h2>/;
+const HIDDEN_TODAY = /^<h1 class="visually-hidden"[^>]*>\s*Today\s*<\/h1>/;
 
 describe('TodayView reloading with the previous day (plan Step 1)', () => {
   const page = render({ previous });
@@ -80,10 +80,10 @@ describe('TodayView reloading with the previous day (plan Step 1)', () => {
     expect(page).not.toContain('Loading…');
   });
 
-  it('keeps the hidden "Today" h2 first and outside the wrapper', () => {
+  it('keeps the hidden "Today" h1 first and outside the wrapper', () => {
     expect(page).toMatch(HIDDEN_TODAY);
     // The rows' hidden dash is visually-hidden too; what must stay outside is the Today heading.
-    expect(body?.inner ?? '').not.toMatch(/<h2 class="visually-hidden"/);
+    expect(body?.inner ?? '').not.toMatch(/<h1 class="visually-hidden"/);
   });
 
   // plan line 13: "backupDue is computed from the day on screen" so the card doesn't pop in late

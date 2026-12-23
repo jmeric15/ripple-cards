@@ -18,8 +18,10 @@ mode (Settings → Display & Brightness).
 - [ ] The Home Screen icon is the brain on teal, with its darker outline. An icon added before
       milestone 2 only changes after a re-add: back up → remove the app → add it again → restore.
       Your cards come back.
-- [ ] Opening the app shows a teal launch screen with the brain, then the "Ripple" bar, in light and
-      dark mode.
+- [ ] Opening the app shows a teal launch screen with the brain, then Today with no "Ripple" bar
+      and no bar flashing up first, in light and dark mode.
+- [ ] Milestone 7: Today's band starts just under the status bar and isn't cramped by the notch or
+      Dynamic Island.
 - [ ] Launching in airplane mode shows the same launch screen, then Today.
 - [ ] Returning to Today never shows "Loading" text; the counts and ring animate to their new
       values.
@@ -362,6 +364,8 @@ mode (Settings → Display & Brightness).
 
 - [ ] Screens slide smoothly: forward from right to left, back the reverse; no sideways page pan.
 - [ ] VoiceOver reads only the new screen while the slide runs.
+- [ ] Milestone 7: opening Settings or Stats slides the "Ripple" bar in with the screen, and going
+      back slides it out with it; Today never shows the bar, not even for a moment.
 - [ ] Leaving a long screen you've scrolled down (Stats, an Import report): its lower part is
       cropped at once as it slides away. Tell me if it looks wrong.
 
@@ -382,7 +386,7 @@ Turn on Settings → Accessibility → Motion → Reduce Motion, then:
 
 ## iPhone SE (320 pt wide)
 
-- [ ] The top bar fits.
+- [ ] The "Ripple" bar fits on Settings and Stats.
 - [ ] Today's tiles and round rows fit.
 - [ ] Flip grades stack; **Next** and **Continue** are reachable.
 - [ ] No screen scrolls sideways.

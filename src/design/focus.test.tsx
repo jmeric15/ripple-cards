@@ -12,7 +12,7 @@ import type { TodayState } from '../today/todayActions';
 import { focusDue } from './focus';
 
 // Sources: plan.md:12-25 (focusDue; screen targets carry data-focus="screen" and tabIndex -1;
-// Today's hidden h2 first in a Fragment that every branch returns), :37, :74-77 (step 1).
+// Today's hidden h1 (h2 before M7) first in a Fragment that every branch returns), :37, :74-77 (step 1).
 const CARD = { key: 'a', front: 'gato', back: 'cat', tags: [], archived: false, createdAt: 1 };
 // The opening tag of the element whose text starts with `text`.
 const openTag = (html: string, text: string) =>
@@ -46,17 +46,17 @@ describe('screen focus targets', () => {
   });
 
   // plan.md:20-25, 76-77 Today: loading, error and ready each return a Fragment whose first child
-  // is the visually hidden h2 "Today", outside section.today
+  // is the visually hidden h1 "Today", outside section.today
   it.each([
     ['loading', undefined],
     ['error', { status: 'error', message: 'boom' }],
     ['ready', { status: 'ready', day: undefined, cards: [CARD], streak: 0 }],
-  ] as [string, TodayState | undefined][])('Today %s starts with the hidden h2', (_, state) => {
+  ] as [string, TodayState | undefined][])('Today %s starts with the hidden h1', (_, state) => {
     const props = { state, backupDue: false } as Parameters<typeof TodayView>[0];
     expect((TodayView(props) as VNode).type).toBe(Fragment);
-    const h2 = /^<h2\b[^>]*>Today<\/h2>/.exec(renderToString(h(TodayView, props)))?.[0] ?? '';
-    expect(isTarget(h2)).toBe(true);
-    expect(h2).toMatch(/class="[^"]*\bvisually-hidden\b/);
+    const h1 = /^<h1\b[^>]*>Today<\/h1>/.exec(renderToString(h(TodayView, props)))?.[0] ?? '';
+    expect(isTarget(h1)).toBe(true);
+    expect(h1).toMatch(/class="[^"]*\bvisually-hidden\b/);
   });
 
   // Gate 1 answer 1 (req: "focus the Stats heading"): every StatsView branch returns section.stats

@@ -9,9 +9,9 @@ const headingText = (html: string): string | undefined =>
     .trim();
 
 describe('app shell', () => {
-  // request.md:50-53 the approved plan (project-plan.md,
-  // titled "Ripple: ...") names the app Ripple.
-  it('renders a top-level heading naming the app Ripple', () => {
-    expect(headingText(renderToString(<App />))).toContain('Ripple');
+  // M7 T1.1 (request "no app bar on Today"): the app opens on Today, so its one top-level
+  // heading is Today's own; the "Ripple" bar heads the other screens.
+  it("renders Today's top-level heading at launch", () => {
+    expect(headingText(renderToString(<App />))).toBe('Today');
   });
 });

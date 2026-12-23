@@ -39,9 +39,9 @@ export function WelcomeView({ step, newPerDay, onGoal, onNext, onSkip }: Welcome
   const title = step === 'goal' ? 'Welcome to Ripple' : WALKTHROUGH[step].title;
   return (
     <section class="welcome">
-      <h2 class="screen-title" data-focus="screen" tabIndex={-1}>
+      <h1 class="screen-title" data-focus="screen" tabIndex={-1}>
         {title}
-      </h2>
+      </h1>
       {/* After the heading, where focus lands, so VoiceOver reads it next; shown above it. */}
       <p class="muted welcome__place">{place}</p>
       {step === 'goal' ? (

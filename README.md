@@ -62,7 +62,8 @@ in import order (none on a day with a big review backlog). Cards imported later 
 until tomorrow, so a finished checklist stays finished; the one exception is a first import into
 an empty app, which gets today's new cards.
 
-Today opens with a teal band: the date, "Today" and the streak, then a card with Pip inside the
+Today has no app bar, so its content starts at the top of the screen; the other screens keep the
+"Ripple" bar, which slides in and out with them. Today opens with a teal band: the date, "Today" and the streak, then a card with Pip inside the
 day's ring, "14 of 30", "cards today · about 12 min left" and, once today's answers have gained
 some, **+14 steps today** (and **You reached Drop today** when they passed a stop). Under the card
 one big button opens the round to do next: **Continue Round 2** for a round already begun, else

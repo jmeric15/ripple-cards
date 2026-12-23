@@ -1,7 +1,6 @@
 /**
- * The app's name and icon across the top of every screen. index.html carries the same markup as
- * its launch skeleton (a test keeps the two identical), so Preact reuses those nodes on first
- * render and the bar never redraws.
+ * The app's name and icon across the top of every screen but Today (and Welcome), drawn inside the
+ * screen's sliding layer by ScreenFrame.
  */
 export function TopBar() {
   return (

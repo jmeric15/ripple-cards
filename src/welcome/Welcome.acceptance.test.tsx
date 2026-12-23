@@ -31,13 +31,13 @@ afterEach(() => {
 
 describe('every welcome step (plan step 3)', () => {
   it.each(STEPS.map((step, i) => [step, i + 1] as const))(
-    '%s has one focusable h2.screen-title and says "%i of 4"',
+    '%s has one focusable h1.screen-title and says "%i of 4"',
     (step, n) => {
-      const h2 = all({ step }).filter((el) => el.type === 'h2');
-      expect(h2).toHaveLength(1);
-      expect(classes(h2[0])).toContain('screen-title');
-      expect(h2[0].props['data-focus']).toBe('screen');
-      expect(text(h2[0].props.children).trim()).not.toBe('');
+      const h1 = all({ step }).filter((el) => el.type === 'h1');
+      expect(h1).toHaveLength(1);
+      expect(classes(h1[0])).toContain('screen-title');
+      expect(h1[0].props['data-focus']).toBe('screen');
+      expect(text(h1[0].props.children).trim()).not.toBe('');
       expect(page({ step })).toContain(`${n} of 4`);
     },
   );
@@ -45,8 +45,8 @@ describe('every welcome step (plan step 3)', () => {
 
 describe('step 1, the daily goal (plan step 3)', () => {
   it('is headed "Welcome to Ripple"', () => {
-    const h2 = all().find((el) => el.type === 'h2');
-    expect(text(h2?.props.children).trim()).toBe('Welcome to Ripple');
+    const h1 = all().find((el) => el.type === 'h1');
+    expect(text(h1?.props.children).trim()).toBe('Welcome to Ripple');
   });
 
   // request.md:57 "the same setting as Settings": Settings' label is "New cards per day"

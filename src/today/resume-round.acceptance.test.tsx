@@ -354,7 +354,7 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
       hooks.owned = false;
     }
     hooks.effects.splice(0).forEach((run) => run());
-    return { key: tree.props.screenKey, screen: tree.props.children as Shown };
+    return { key: tree.props.name, screen: tree.props.children as Shown };
   };
   const settle = async () => {
     for (let n = 0; n < 3; n++) {

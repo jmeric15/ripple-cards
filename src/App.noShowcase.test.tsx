@@ -6,7 +6,7 @@ const html = renderToString(<App />);
 const button = (label: string) => new RegExp(`<button\\b[^>]*>\\s*${label}\\s*</button>`);
 
 // plan.md Step 1: "the app renders no showcase toggle and none of the showcase's demo text";
-// App renders `<main><TopBar /><TodayScreen /></main><UpdatePrompt />`; the bar holds the h1.
+// App renders `<main><TodayScreen /></main><UpdatePrompt />`; Today opens with no app bar (M7 T1.1).
 describe('app without the style showcase', () => {
   // plan.md Step 1: the showcase toggle and its Style/Progress/Pip buttons are deleted.
   it('renders no showcase toggle', () => {
@@ -27,8 +27,8 @@ describe('app without the style showcase', () => {
   });
 
   // plan.md Step 1 (App renders the heading and TodayScreen); request.md 7b Today screen.
-  it('keeps the Ripple heading and the Today loading state', () => {
-    expect(html).toMatch(/<h1[^>]*>(<img[^>]*>)?\s*Ripple\s*<\/h1>/);
+  it("keeps Today's heading and the Today loading state", () => {
+    expect(html).toMatch(/<h1[^>]*>\s*Today\s*<\/h1>/);
     // The loading status line, empty until loading has been slow (LOADING_DELAY_MS).
     expect(html.match(/<p\b[^>]*role="status"[^>]*>\s*<\/p>/g)).toHaveLength(1);
   });

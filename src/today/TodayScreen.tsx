@@ -6,6 +6,7 @@ import { Confetti } from '../design/Confetti';
 import { Icon, type IconName } from '../design/Icon';
 import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
+import { TopBar } from '../design/TopBar';
 import { CardFormScreen } from '../cards/CardForm';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
@@ -119,9 +120,9 @@ export function TodayView(props: TodayViewProps) {
   // The same first child in every branch, so Preact keeps the focused heading from loading to ready.
   return (
     <>
-      <h2 class="visually-hidden" data-focus="screen" tabIndex={-1}>
+      <h1 class="visually-hidden" data-focus="screen" tabIndex={-1}>
         Today
-      </h2>
+      </h1>
       <TodayContent {...props} />
     </>
   );
@@ -793,7 +794,7 @@ function Band(props: {
       <div class="today-band__top">
         <div>
           <p class="today-band__date">{todayDate(props.now)}</p>
-          {/* The hidden h2 above is the heading VoiceOver lands on. */}
+          {/* The hidden h1 above is the heading VoiceOver lands on. */}
           <p class="today-band__title" aria-hidden="true">
             Today
           </p>
@@ -1192,9 +1193,26 @@ export function TodayScreen() {
       />
     );
   }
+  return <ScreenFrame name={shown.name}>{screen}</ScreenFrame>;
+}
+
+/**
+ * The sliding layer for the screen called `name`. Today (and Welcome, shown under its name) sits at
+ * depth 0 with no app bar; every other screen is one deeper and carries the bar inside its layer, so
+ * the bar slides with it rather than popping in or out.
+ */
+export function ScreenFrame({ name, children }: { name: string; children: ComponentChildren }) {
+  const today = name === 'today';
   return (
-    <ScreenTransition screenKey={shown.name} depth={shown.name === 'today' ? 0 : 1}>
-      {screen}
+    <ScreenTransition screenKey={name} depth={today ? 0 : 1}>
+      {today ? (
+        children
+      ) : (
+        <>
+          <TopBar />
+          {children}
+        </>
+      )}
     </ScreenTransition>
   );
 }

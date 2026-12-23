@@ -12,10 +12,10 @@
     <title>Ripple</title>
   </head>
   <body>
-    <!-- Launch skeleton: what shows before the script runs. It is TopBar's markup exactly
-         (src/index-skeleton.test.tsx), so Preact reuses these nodes rather than redrawing. -->
+    <!-- Launch skeleton: what shows before the script runs. The app opens on Today, which has no
+         app bar, so it is App's empty <main> (src/index-skeleton.test.tsx), reused by Preact. -->
     <!-- prettier-ignore -->
-    <div id="app"><main><header class="top-bar"><h1 class="top-bar__title"><img class="top-bar__icon" src="%BASE_URL%icon.svg" alt="" width="32" height="32" />Ripple</h1></header></main></div>
+    <div id="app"><main></main></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
