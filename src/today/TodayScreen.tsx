@@ -208,11 +208,11 @@ function BackupPrompt(props: {
     <div class="card backup-prompt" role="note">
       <p>{`${label}: ${milestones.map((m) => MILESTONE_LINES[m]).join(' and ')}.`}</p>
       <p>iOS can clear app data, so save a backup now and then.</p>
-      <button type="button" class="btn" onClick={props.onBackup}>
+      <button type="button" class="btn btn--block" onClick={props.onBackup}>
         <Icon name="floppy-disk" />
         Save a backup
       </button>
-      <button type="button" class="btn btn--ghost" onClick={props.onNotNow}>
+      <button type="button" class="btn btn--ghost btn--block" onClick={props.onNotNow}>
         Not now
       </button>
     </div>
@@ -1272,9 +1272,11 @@ export function TodayScreen() {
     // From what's on screen, as the reminder is, so neither flickers while the day reloads.
     const ready = onScreen?.status === 'ready' ? onScreen : undefined;
     const now = Date.now();
+    // Read on every render, so coming back from a saved backup clears the reminder and the prompt.
+    const lastBackupAt = readLastBackupAt();
     // The loaded day, as the pill and band use: after midnight it waits for the reload.
     const shownDay = ready?.day?.day ?? localDayKey(now);
-    const prompt = ready ? backupPrompt({ ...ready, lastBackupAt: readLastBackupAt(), now }) : [];
+    const prompt = ready ? backupPrompt({ ...ready, lastBackupAt, now }) : [];
     const dismissPrompt = (snooze: boolean) => {
       dismissBackupPrompt(prompt, shownDay, { snooze });
       setPromptDismissals((n) => n + 1);
@@ -1300,12 +1302,11 @@ export function TodayScreen() {
         onBackup={() => setMode({ screen: 'backup' })}
         onSettings={() => setMode({ screen: 'settings' })}
         previous={lastReady.current}
-        // Read on every render, so coming back from a saved backup clears the reminder.
-        lastBackupAt={readLastBackupAt()}
+        lastBackupAt={lastBackupAt}
         backupDue={
           ready !== undefined &&
           !reminderSnoozed(shownDay) &&
-          isBackupDue(readLastBackupAt(), ready.cards, now)
+          isBackupDue(lastBackupAt, ready.cards, now)
         }
         backupPrompt={prompt}
         onPromptBackup={() => {
