@@ -1,6 +1,7 @@
-import { addDays, nextLocalMidnight } from '../schedule/day';
+import { addDays, mondayOf, nextLocalMidnight } from '../schedule/day';
 import { countsRight } from '../schedule/scheduler';
 import { cardStage, learntGap, LEVEL_NAMES, levelOf, type Stage } from '../schedule/stage';
+import { answeredCount } from '../progress/history';
 import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
 
 // The forecast and heatmap grids in app.css are laid out for these two counts.
@@ -87,17 +88,14 @@ export function accuracy(days: DayRecord[], todayKey: string) {
 
 /** The heatmap's first day: the Monday HEATMAP_WEEKS − 1 weeks before this week's Monday. */
 export function heatmapStart(todayKey: string): string {
-  const sinceMonday = (new Date(`${todayKey}T00:00:00Z`).getUTCDay() + 6) % 7;
-  return addDays(todayKey, -sinceMonday - 7 * (HEATMAP_WEEKS - 1));
+  return addDays(mondayOf(todayKey), -7 * (HEATMAP_WEEKS - 1));
 }
 
 /** Answers per day from heatmapStart to today, oldest first, each with a level from 0 (none) to
  * HEAT_LEVELS, relative to the busiest day shown. */
 export function heatmap(days: DayRecord[], todayKey: string) {
   const start = heatmapStart(todayKey);
-  const answers = new Map(
-    inWindow(days, start, todayKey).map((d) => [d.day, Object.keys(d.answered).length]),
-  );
+  const answers = new Map(inWindow(days, start, todayKey).map((d) => [d.day, answeredCount(d)]));
   const max = Math.max(0, ...answers.values());
   const cells = [];
   for (let day = start; day <= todayKey; day = addDays(day, 1)) {

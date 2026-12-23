@@ -33,6 +33,12 @@ export function addDays(key: string, n: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** The Monday of `key`'s week (weeks run Monday to Sunday), by key arithmetic. */
+export function mondayOf(key: string): string {
+  const sinceMonday = (new Date(`${key}T00:00:00Z`).getUTCDay() + 6) % 7;
+  return addDays(key, -sinceMonday);
+}
+
 /** One day in ms, for 24-hour spans (calendar days go by key: daysBetween, addDays). */
 export const DAY_MS = 86_400_000;
 
