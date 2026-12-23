@@ -50,6 +50,13 @@ mode (Settings → Display & Brightness).
       the "Since you started" heading, and the count with "words met" as one phrase ("1,206 words
       met"), not two stops. At 320 pt a 4-digit count and the line both fit (the line
       wraps below), nothing cut off.
+- [ ] Today so far appears under Today's job after the first answer of the day (not before), with
+      the cards answered, right answers and steps today; it matches Journey's "+N today".
+- [ ] This week sits under Today so far, before Tomorrow, in light and dark: seven bars, today's
+      coral and the rest grey, each count sitting right on top of its bar; a day with no answers
+      is flat. The bars grow in once (not with Reduce Motion); VoiceOver reads the bars as one
+      sentence, "Cards per day, last 7 days: …". After a full Monday-to-Sunday week, the gold
+      record line reads clearly with the trophy, and on a nothing-due day neither card shows.
 - [ ] Two full weeks after the first day record, the growth line appears beside the count and
       VoiceOver reads it as "Words met by week since …".
 - [ ] The band's date line ends "· day N", N counting from the first stored day record (that day is

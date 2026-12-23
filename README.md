@@ -76,7 +76,14 @@ left", the rounds' rows, and at its foot one big button that opens the round to 
 **Continue Round 2** for a round already begun, else **Start Round N** for the first not done. On
 Day complete the count reads "30 of 30 cards" and the button goes. Under Start, three shortcuts
 open Words (the Word list), Add (a word) and Stats; on a day with nothing due they sit under the
-band. At the bottom are plain tiles: Backup, which says when this phone last saved one ("saved N
+band. Under the job, once the day has an answer, **Today so far** shows the cards answered today,
+the right answers and the steps today (Journey's "+N today"). Then **This week** draws a bar for
+each of the last 7 days, today's in coral, with "N cards in the last 7 days" (VoiceOver reads one
+sentence, "Cards per day, last 7 days: Thu 12, …, Today 9"); the bars grow in once, not with Reduce
+Motion. Once a calendar week (Monday to Sunday) is complete, a gold line under the bars sets this
+week's cards since Monday against the best week: "40 cards since Monday; 107 more for your best week
+yet (record: 146)", then "Best week yet: 147 cards since Monday." On a day with nothing due neither
+card shows. At the bottom are plain tiles: Backup, which says when this phone last saved one ("saved N
 days ago", or "never saved"), Import cards and Settings. With no words yet, or every word archived,
 there are no shortcuts; the tiles are Add a word, Word list (with archived words), Restore a backup,
 Import cards and Settings, and the short last row is centred.

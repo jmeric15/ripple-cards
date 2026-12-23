@@ -118,12 +118,13 @@ describe('progress ring track, borders and feedback colours', () => {
       ),
     );
 
-  // WCAG 2.2 SC 1.4.11: a ghost button's edge is what shows it is a button (3:1).
+  // WCAG 2.2 SC 1.4.11: a ghost button's edge is what shows it is a button, and This week's bars
+  // (border, today's primary) are read as graphics (3:1).
   // SC 1.4.3: success and danger will label right and wrong answers as text (4.5:1).
-  it.each([...onPageAndCard(3, ['border']), ...onPageAndCard(4.5, ['success', 'danger'])])(
-    '%s: %s on %s is at least %s:1',
-    (theme, color, bg, minimum) => {
-      expect(contrast(palette[theme][color], palette[theme][bg])).toBeGreaterThanOrEqual(minimum);
-    },
-  );
+  it.each([
+    ...onPageAndCard(3, ['border', 'primary']),
+    ...onPageAndCard(4.5, ['success', 'danger']),
+  ])('%s: %s on %s is at least %s:1', (theme, color, bg, minimum) => {
+    expect(contrast(palette[theme][color], palette[theme][bg])).toBeGreaterThanOrEqual(minimum);
+  });
 });

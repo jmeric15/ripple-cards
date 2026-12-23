@@ -67,6 +67,7 @@ describe('tile grid CSS (plan.md Step 3)', () => {
     '.since',
     '.today-job',
     '.today-so-far',
+    '.week',
     '.today-tomorrow',
     '.deck-progress',
   ])('%s stretches to the full width', (sel) => {

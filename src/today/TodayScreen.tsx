@@ -30,8 +30,11 @@ import {
   growthPath,
   keyDate,
   metByWeek,
+  bestWeek,
   rightAnswers,
+  sinceMonday,
   startDay,
+  weekBars,
 } from '../progress/history';
 import { stepsToday } from '../progress/journey';
 import { StatTile } from '../design/StatTile';
@@ -447,6 +450,7 @@ function TodayBody(props: TodayBodyProps) {
         />
       )}
       {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} />}
+      {day && <ThisWeek days={days} todayKey={day.day} />}
       {complete && <Tomorrow count={tomorrowCount(cards, now, newPerDay)} />}
     </>
   );
@@ -469,6 +473,59 @@ function TodaySoFar({ day, cards }: { day: DayRecord; cards: StoredCard[] }) {
         <StatTile value={String(stepsToday(day, cards))} label="steps today" />
       </ul>
     </section>
+  );
+}
+
+/** Cards per day for the last 7 days, and the best-week record (calendar weeks) once there is one. */
+function ThisWeek({ days, todayKey }: { days: DayRecord[]; todayKey: string }) {
+  const bars = weekBars(days, todayKey);
+  const largest = Math.max(...bars.map((bar) => bar.count));
+  const total = bars.reduce((sum, bar) => sum + bar.count, 0);
+  const dayName = (key: string) =>
+    key === todayKey ? 'Today' : keyDate(key, { weekday: 'short' });
+  const label = bars.map((bar) => `${dayName(bar.key)} ${bar.count}`).join(', ');
+  return (
+    <section class="card week" aria-labelledby="week-title">
+      <div class="card-head">
+        <h2 id="week-title" class="card-head__title">
+          This week
+        </h2>
+        <span class="card-head__count">{`${total} ${total === 1 ? 'card' : 'cards'} in the last 7 days`}</span>
+      </div>
+      <div class="week__bars" role="img" aria-label={`Cards per day, last 7 days: ${label}`}>
+        {bars.map((bar) => (
+          <div key={bar.key} class="week__bar" aria-hidden="true">
+            <span class="week__track">
+              <span class="week__count">{bar.count}</span>
+              <span
+                class={bar.key === todayKey ? 'week__fill week__fill--today' : 'week__fill'}
+                style={{ '--h': largest === 0 ? 0 : bar.count / largest }}
+              />
+            </span>
+            <span class="week__day">{dayName(bar.key)}</span>
+          </div>
+        ))}
+      </div>
+      <WeekRecord days={days} todayKey={todayKey} />
+    </section>
+  );
+}
+
+/** The best-week line: cards since Monday against the best complete calendar week so far. */
+function WeekRecord({ days, todayKey }: { days: DayRecord[]; todayKey: string }) {
+  const record = bestWeek(days, todayKey);
+  if (record === undefined) return null;
+  const sofar = sinceMonday(days, todayKey);
+  const toGo = record - sofar + 1;
+  const line =
+    sofar > record
+      ? `Best week yet: ${sofar} cards since Monday.`
+      : `${sofar} ${sofar === 1 ? 'card' : 'cards'} since Monday; ${toGo} more for your best week yet (record: ${record}).`;
+  return (
+    <p class="week__record">
+      <Icon name="trophy" />
+      <span>{line}</span>
+    </p>
   );
 }
 
