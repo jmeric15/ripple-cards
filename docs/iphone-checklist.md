@@ -38,7 +38,8 @@ mode (Settings → Display & Brightness).
 ## Today
 
 - [ ] Today looks right in light and dark: the band, the streak, and the Today's job card with its
-      round rows, their game colours and icons; the card is as wide as the band.
+      round rows, their game colours and their games in words ("Choice · Typing · New"); the card
+      is as wide as the band.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
 - [ ] Today's band (date, "Today", the streak pill on the card colour) sits plain on the light grey
       page, with no fill, in light and dark; on a day still open it holds only those, and on Day
@@ -77,15 +78,16 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 7: on a 320pt-wide phone (and at large text) a row's status on the right and a long
       "More new words" name both fit, wrapping onto more lines without truncating.
 - [ ] VoiceOver reads each round's mark as "Start round N" (or "Continue round N"), then its line:
-      "Round 1 — Multiple choice, Typing, done, 9 of 11 right" for a finished one.
+      "Round 1 — Choice · Typing, done, 9 of 11 right" for a finished one, the games as separate
+      words with a pause between them (not run together, and no "dot" read out).
 - [ ] With Keep going's extra rounds, their rows follow the day's, with nodes in their game colours.
 - [ ] On a 320pt-wide phone and at large text, each row's words wrap and its mark stays in place.
 - [ ] VoiceOver reads "Today's job", then the day's count, "14 of 30 cards", once, and doesn't read
       the visible "Today" in the band.
 - [ ] Milestone 4: up to three rounds, **Round 1**, **Round 2**, **Round 3**, each with its number in
-      its node, "14 cards" and a small icon per game, in light and dark.
-- [ ] Milestone 4: VoiceOver reads a row as one phrase ("Round 1 — 6 cards, Multiple choice,
-      Typing"), then "Start round 1"; it doesn't read the icons.
+      its node, "14 cards" and its games in words, in light and dark.
+- [ ] Milestone 4: VoiceOver reads a row as one phrase ("Round 1 — Choice · Typing, 6 cards"),
+      then "Start round 1".
 - [ ] Milestone 4: on a heavy day a row adds "about N min"; it goes once the round is done.
 - [ ] Milestone 4: raising New cards per day can regroup the Round rows (or reopen a finished one);
       nothing answered is lost.
@@ -274,8 +276,10 @@ mode (Settings → Display & Brightness).
       the round. Leaving it shows a More new words row and no second celebration or confetti;
       "Day complete!" stays and the streak is unchanged.
 - [ ] Next day, words learnt with Keep going come back as reviews when due.
-- [ ] Day complete shows "N new words learnt today" under the title, and counts each Keep going
+- [ ] Day complete shows "N new words met today" under the title, and counts each Keep going
       word once it's answered.
+- [ ] Day complete shows a Tomorrow card, as wide as the job card, saying "About N cards"; the
+      next morning's Today holds about that many (more if you add words in between).
 - [ ] Practise: each weak word is asked as multiple choice, then typed (the keyboard opens for
       the typed pass); "Practice — nothing is saved" shows above the count, and Round done says
       answers. Back on Today the streak and the deck counts haven't moved.

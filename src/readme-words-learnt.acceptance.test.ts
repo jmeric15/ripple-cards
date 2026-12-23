@@ -35,9 +35,9 @@ describe('README: Words learnt (plan step 3)', () => {
     expect(fromCard(statsParagraph())).toMatch(pattern);
   });
 
-  // request.md "Day complete adds "N new words learnt today""
-  it('Today describes the "N new words learnt today" line', () => {
-    expect(readme).toMatch(/new words? learnt today/);
+  // request.md "Day complete adds "N new words learnt today""; M7 T1.4 says "met" on Today.
+  it('Today describes the "N new words met today" line', () => {
+    expect(readme).toMatch(/new words? met today/);
   });
 
   // D1 known mismatches: a card re-keyed by an import, a log restored from a v1 backup, clock skew
@@ -52,6 +52,6 @@ describe('README: Words learnt (plan step 3)', () => {
 describe('iPhone checklist (plan step 3)', () => {
   it('checks the Words learnt chart and the Day complete line', () => {
     expect(checklist).toMatch(/Words learnt/);
-    expect(checklist).toMatch(/new words? learnt today/);
+    expect(checklist).toMatch(/new words? met today/);
   });
 });

@@ -8,8 +8,8 @@ import { TodayView } from './TodayScreen';
 
 // Acceptance, plan.md step 2 (D4). request.md: "Day complete adds "N new words learnt today"
 // (today's new + extra cards answered today)"; C7 "keep the user's own wording "N new words learnt
-// today" (= new cards answered today, incl. extras)". Read through the module object so a missing
-// export fails its own test.
+// today" (= new cards answered today, incl. extras)"; M7 T1.4 says "met" on Today. Read through the
+// module object so a missing export fails its own test.
 const newWordsAnswered = (day: DayRecord) =>
   (rounds as unknown as { newWordsAnswered: (d: DayRecord) => number }).newWordsAnswered(day);
 
@@ -42,17 +42,17 @@ describe('newWordsAnswered (D4)', () => {
 });
 
 describe('Day complete line (D4)', () => {
-  it('shows "N new words learnt today" under "Day complete!"', () => {
+  it('shows "N new words met today" under "Day complete!"', () => {
     const markup = page(day(keys(6)));
     const [line] = note(markup);
     expect(line).toMatch(/^<p\b/);
-    expect(shown(line)).toBe('3 new words learnt today');
+    expect(shown(line)).toBe('3 new words met today');
     expect(markup.indexOf('today-complete__note')).toBeGreaterThan(markup.indexOf('Day complete!'));
   });
 
-  it('says "1 new word learnt today" for one', () => {
+  it('says "1 new word met today" for one', () => {
     const [line] = note(page(day([...keys(3), 'k3', 'k4'], { newCards: ['k3'], extraRounds: [] })));
-    expect(shown(line)).toBe('1 new word learnt today');
+    expect(shown(line)).toBe('1 new word met today');
   });
 
   // D4 "when the day is complete and N > 0": k2 unanswered, so the day isn't complete

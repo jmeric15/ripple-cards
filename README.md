@@ -92,14 +92,14 @@ Every card due today stays in the day.
   answered.
 
 Each card's game is fixed when the day's queue is built, and the rounds come from that queue, so
-answering a card never moves it to another row that day (raising New cards per day can regroup
-them; nothing answered is lost). Each row starts with its mark, then **Round 2** over a small icon
-for each of its games (VoiceOver reads their names), and on the right what's left: "14 cards", with
-a guess at its time on a heavy day ("about 6 min", from 5 minutes up). A finished round's mark is a
-green ✓ and its right side says how many cards were right first time, like "9 of 11 right"; the
-round of the day to do now has a coral ring and the rest a grey one, each with its number (a More
-new words round shows its game's icon on its game colour). Tap a mark to start or continue its
-round.
+answering a card never moves it to another row that day (raising New cards per day can regroup them;
+nothing answered is lost). Each row starts with its mark, then **Round 2** over its games in play
+order, in short words ("Choice · Typing · New"; a More new words round names its one game), and on
+the right what's left: "14 cards", with a guess at its time on a heavy day ("about 6 min", from 5
+minutes up). A finished round's mark is a green ✓ and its right side says how many cards were right
+first time, like "9 of 11 right"; the round of the day to do now has a coral ring and the rest a
+grey one, each with its number (a More new words round shows its game's icon on its game colour).
+Tap a mark to start or continue its round.
 
 A round with some cards answered says "3 of 8 left", and its mark is **Continue** (VoiceOver: "Continue round 2"). Continue asks the cards
 you haven't answered, then the ones you missed that were still waiting to be asked again when you
@@ -163,8 +163,10 @@ day's card and the streak number pops as it ticks up, plus a short buzz where th
 vibrate (Chrome on Android; iPhone Safari can't). With Reduce Motion on there is no confetti, pop or
 buzz.
 Under "Day complete!", a line counts the new words answered today, Keep going's included: "3 new
-words learnt today". That "learnt" means met and answered; the Today counts and Stats call a word
-learnt once its gap reaches 21 days.
+words met today": met means introduced and answered; Stats calls a word learnt once its gap
+reaches 21 days. A **Tomorrow** card under the day's job (and under Keep going) says how many cards
+tomorrow's queue would hold as things stand, reviews due by then plus its new words: "About 12
+cards", or "Nothing due tomorrow".
 
 **Keep going**: once the day is complete, a card under the rows offers more new words beyond the
 day's cap: **Learn N new words** (up to 10, or as many as are left) opens a round of

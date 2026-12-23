@@ -22,7 +22,7 @@ import {
   savedAgo,
 } from '../backup/lastBackup';
 import { nextLocalMidnight, todayDate } from '../schedule/day';
-import { NEW_PER_DAY_DEFAULT } from '../schedule/queue';
+import { NEW_PER_DAY_DEFAULT, tomorrowCount } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
@@ -32,7 +32,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
 import { keepReasks, rekeyKept, type KeptReasks } from './session';
 import {
-  GAME_NAMES,
+  GAME_SHORT_NAMES,
   KIND_NAMES,
   extraRoundAt,
   keepGoingRounds,
@@ -46,7 +46,7 @@ import {
   roundsComplete,
   KEEP_GOING_SIZE,
   ESTIMATE_MIN_SECONDS,
-  stageName,
+  stageShortName,
   todayRounds,
   heroRound,
   minutesLeft,
@@ -352,7 +352,7 @@ function TodayBody(props: TodayBodyProps) {
   const total = rounds.reduce((sum, round) => sum + round.total, 0);
   const complete = day !== undefined && roundsComplete(day, cards);
   const extras = day ? keepGoingRounds(day, cards) : [];
-  const learntToday = day ? newWordsAnswered(day) : 0;
+  const metToday = day ? newWordsAnswered(day) : 0;
   // Offered once the day is done and no extra round is open; the same pick the button adds.
   const more = complete ? keepGoingPick(day, cards, KEEP_GOING_SIZE) : [];
   const weak = complete && keepGoingOpen(day, cards) ? weakCards(cards, KEEP_GOING_SIZE).length : 0;
@@ -368,9 +368,9 @@ function TodayBody(props: TodayBodyProps) {
             {celebrate && <Confetti />}
             <div class="today-hero__text">
               <h2 class="today-complete">Day complete!</h2>
-              {learntToday > 0 && (
+              {metToday > 0 && (
                 <p class="today-complete__note">
-                  {`${learntToday} new ${learntToday === 1 ? 'word' : 'words'} learnt today`}
+                  {`${metToday} new ${metToday === 1 ? 'word' : 'words'} met today`}
                 </p>
               )}
             </div>
@@ -427,7 +427,22 @@ function TodayBody(props: TodayBodyProps) {
           onPractise={onPractise}
         />
       )}
+      {complete && <Tomorrow count={tomorrowCount(cards, now, newPerDay)} />}
     </>
+  );
+}
+
+/** Day complete's look ahead: how many cards tomorrow's queue would hold now. */
+function Tomorrow({ count }: { count: number }) {
+  const line =
+    count === 0 ? 'Nothing due tomorrow' : `About ${count} ${count === 1 ? 'card' : 'cards'}`;
+  return (
+    <section class="card today-tomorrow" aria-labelledby="today-tomorrow-title">
+      <h2 id="today-tomorrow-title" class="today-tomorrow__title">
+        Tomorrow
+      </h2>
+      <p>{line}</p>
+    </section>
   );
 }
 
@@ -438,7 +453,8 @@ interface RowLook {
   /** An extra round's game, which colours its node; none for a round of the day. */
   game?: Game;
   mark: ComponentChildren;
-  games: ComponentChildren;
+  /** Its games' short names: "Choice · Typing · New". */
+  games: string;
   /** What's left while open ("11 cards", "3 of 8 left"); shown on the right. */
   left: string;
 }
@@ -454,21 +470,11 @@ function todayRow(round: TodayRound, n: number): RowLook {
   const cards = `${round.total} ${round.total === 1 ? 'card' : 'cards'}`;
   const heavy = round.estimate >= ESTIMATE_MIN_SECONDS;
   const time = heavy ? ` · about ${Math.round(round.estimate / 60)} min` : '';
-  const games = (
-    <>
-      <span class="round-row__games" aria-hidden="true">
-        {round.stages.map((stage, i) => (
-          <Icon key={i} name={stage.intro ? 'plus' : GAME_ICONS[stage.game]} />
-        ))}
-      </span>
-      <span class="visually-hidden">{round.stages.map(stageName).join(', ')}</span>
-    </>
-  );
   return {
     name: `Round ${n}`,
     which: `round ${n}`,
     mark: n,
-    games,
+    games: round.stages.map(stageShortName).join(' · '),
     left: roundLeft(round, cards) + time,
   };
 }
@@ -481,7 +487,7 @@ function extraRow(round: TodayRound, n: number): RowLook {
     which: `extra round ${n}`,
     game,
     mark: <Icon name={GAME_ICONS[game]} />,
-    games: GAME_NAMES[game],
+    games: GAME_SHORT_NAMES[game],
     left: roundLeft(round, `${round.total} left`),
   };
 }
@@ -520,7 +526,7 @@ function roundRow(props: {
           </span>
         </button>
       )}
-      {/* The hidden dash and comma keep "Round 1 — Multiple choice, Typing, 11 cards" one phrase
+      {/* The hidden dash and comma keep "Round 1 — Choice · Typing, 11 cards" one phrase
           for VoiceOver. */}
       <span class="round-row__text">
         <span class="round-row__name">{row.name}</span>

@@ -289,7 +289,7 @@ const withExtra = (answered: string[]): TodayState => {
 };
 
 describe('Today rows: Start, Continue or done (plan step 1, D1)', () => {
-  const MC = 'Multiple choice';
+  const MC = 'Choice';
   it.each([
     // D1 "a round with done 0 keeps 'N left' and Start"
     ['a queue round not begun', ready(deck(4)), `Round 1 — ${MC} , 4 cards`, 'Start round 1'],
@@ -401,7 +401,7 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
   it('Continue reopens the round with the re-asks kept at Stop', async () => {
     const back = await stopRound(['k0'], today(['k0', 'k3']));
     expect(back.key).toBe('today');
-    expect(shown(todayHtml(back.screen))).toContain('Round 1 — Multiple choice , 2 of 4 left');
+    expect(shown(todayHtml(back.screen))).toContain('Round 1 — Choice , 2 of 4 left');
     click(back.screen, ariaIs('Continue round 1'));
     const again = render();
     expect(again.key).toBe('round-0');
@@ -421,7 +421,7 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
   it('a round with every card answered is done, with no Continue, despite kept re-asks', async () => {
     const back = await stopRound(['k0'], today(['k0', 'k1', 'k2', 'k3']));
     const markup = todayHtml(back.screen);
-    expect(shown(markup)).toContain('Round 1 — Multiple choice , done,');
+    expect(shown(markup)).toContain('Round 1 — Choice , done,');
     expect(rowButtons(markup)).toEqual([]);
   });
 
