@@ -158,6 +158,17 @@ describe('undoAnswer refuses a stale token, writing nothing (plan step 2)', () =
     await refuses(token);
   });
 
+  // Code review round 1: with the clock set back a day, another tab's answer on the earlier day
+  // keeps the same lastReview (nextSchedule answers at max(now, lastReview)); reps still grow.
+  it('the card was answered since with the clock set back', async () => {
+    const yesterday = localDayKey(NOW - DAY);
+    await seed();
+    await (await getDb()).put('days', { ...RECORD, day: yesterday });
+    const token = await answer('two');
+    expect(await recordAnswer(yesterday, 'two', 'right', NOW - DAY)).toMatchObject({ ok: true });
+    await refuses(token);
+  });
+
   it('the day record is gone', async () => {
     await seed();
     const token = await answer('two');

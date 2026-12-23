@@ -41,7 +41,8 @@ export interface Rise extends LevelRise {
 
 /**
  * What undoAnswer needs to take back one saved answer: where it was saved, what the card and day
- * held before it, and the saved schedule's lastReview (so a later answer to the card is spotted).
+ * held before it, and the saved schedule's lastReview and reps, so a later answer to the card is
+ * spotted (with the clock set back, a later answer can keep the same lastReview; reps still grow).
  */
 export interface UndoToken {
   dayKey: string;
@@ -49,6 +50,7 @@ export interface UndoToken {
   logKey: number;
   before: { schedule?: Schedule; best?: Level; complete?: true };
   lastReview: number;
+  reps: number;
 }
 
 export type AnswerResult =
@@ -158,7 +160,7 @@ export async function recordAnswer(
       ok: true,
       day: next,
       ...(best > from && { rise: { word: card.front, from, to: best } }),
-      undo: { dayKey, key, logKey, before, lastReview: schedule.lastReview },
+      undo: { dayKey, key, logKey, before, lastReview: schedule.lastReview, reps: schedule.reps },
     };
   } catch (error) {
     return { ok: false, message: describeError('save the answer', error) };
@@ -179,7 +181,8 @@ export async function undoAnswer(token: UndoToken): Promise<AnswerResult> {
       tx.objectStore('days').get(token.dayKey),
       tx.objectStore('reviewLog').get(token.logKey),
     ]);
-    if (!card || card.schedule?.lastReview !== token.lastReview) {
+    const saved = card?.schedule;
+    if (!card || saved?.lastReview !== token.lastReview || saved.reps !== token.reps) {
       throw new Error(`"${token.key}" has changed since that answer`);
     }
     if (!day || !(token.key in day.answered) || entry?.cardKey !== token.key) {
