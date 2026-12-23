@@ -104,7 +104,6 @@ const rowNodes = (state: TodayState) =>
   elements(TodayView(props(state))).filter(
     (el) => el.type === 'li' && classes(el).includes('round-row'),
   );
-/** The Icon names under `node`, in order. */
 // 6.7a: the number sits in the node's disc (aria-hidden); a done row's node is the ✓ itself.
 const numberBadge = (row: ElementNode) =>
   elements(row.props.children).find(
@@ -304,7 +303,7 @@ describe('docs (plan step 4)', () => {
 
   // plan step 4 checklist items; request.md:41 "add any new iPhone checks"
   it.each([
-    ['the Round N rows', (i: string) => /Round (\d|N)/.test(i) && /icon/i.test(i)],
+    ['the Round N rows', (i: string) => /Round (\d|N)/.test(i) && /games in words/i.test(i)],
     [
       'Next: New words with VoiceOver',
       (i: string) => /Next: New words/.test(i) && /VoiceOver/.test(i),

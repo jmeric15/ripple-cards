@@ -85,9 +85,9 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads "Today's job", then the day's count, "14 of 30 cards", once, and doesn't read
       the visible "Today" in the band.
 - [ ] Milestone 4: up to three rounds, **Round 1**, **Round 2**, **Round 3**, each with its number in
-      its node, "14 cards" and a small icon per game, in light and dark.
-- [ ] Milestone 4: VoiceOver reads a row as one phrase ("Round 1 — 6 cards, Multiple choice,
-      Typing"), then "Start round 1"; it doesn't read the icons.
+      its node, "14 cards" and its games in words, in light and dark.
+- [ ] Milestone 4: VoiceOver reads a row as one phrase ("Round 1 — Choice · Typing, 6 cards"),
+      then "Start round 1".
 - [ ] Milestone 4: on a heavy day a row adds "about N min"; it goes once the round is done.
 - [ ] Milestone 4: raising New cards per day can regroup the Round rows (or reopen a finished one);
       nothing answered is lost.

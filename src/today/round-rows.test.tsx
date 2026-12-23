@@ -7,7 +7,7 @@ import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
 // Acceptance, plan.md Step 2 (round rows), rows as of M4 PR 3b: a numbered badge, "Round N",
-// what's left, and the round's games as small icons (aria-hidden) and hidden names. Start keeps
+// what's left, and the round's games in short words (M7 T1.4: "Choice · Typing"). Start keeps
 // aria-label "Start round N". request.md: keep VoiceOver labels.
 
 const html = (state: TodayState) => renderToString(<TodayView {...props(state)} />);

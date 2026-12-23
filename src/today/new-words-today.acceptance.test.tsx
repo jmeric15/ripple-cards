@@ -6,9 +6,9 @@ import * as rounds from './rounds';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
-// Acceptance, plan.md step 2 (D4). request.md: "Day complete adds "N new words met today"
+// Acceptance, plan.md step 2 (D4). request.md: "Day complete adds "N new words learnt today"
 // (today's new + extra cards answered today)"; C7 "keep the user's own wording "N new words learnt
-// today" (= new cards answered today, incl. extras)". Read through the module object so a missing
+// today" (= new cards answered today, incl. extras)"; M7 T1.4 says "met" on Today. Read through the module object so a missing
 // export fails its own test.
 const newWordsAnswered = (day: DayRecord) =>
   (rounds as unknown as { newWordsAnswered: (d: DayRecord) => number }).newWordsAnswered(day);
