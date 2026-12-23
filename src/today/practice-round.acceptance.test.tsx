@@ -130,7 +130,8 @@ const fillClass = (tree: ComponentChildren) =>
     .flatMap(classes)
     .find((c) => c.startsWith('round-progress__fill--'));
 const summary = (tree: ComponentChildren) =>
-  text(ofClass(tree, 'round-summary')[0]?.props.children).replace(/\s+/g, ' ');
+  // M7 T2.3a: the summary tiles became the round result ("R / N … right first time").
+  text(ofClass(tree, 'round-result')[0]?.props.children).replace(/\s+/g, ' ');
 
 /** Answers what's on stage right or wrong, through the UI, then returns the next tree. */
 const answerOnStage = async (render: () => ComponentChildren, right: boolean) => {
@@ -350,14 +351,14 @@ describe('a practice round (plan step 1, D4)', () => {
   // D4 'Round done: "N cards" counts questions in practice ("16 answers" for 8 words)'; plan
   // step 1 'Round done "4 answers" for 2 words, and with one word missed in both passes "50%"'
   it.each([
-    ['all right', [true, true, true, true], '100% right first time'],
+    ['all right', [true, true, true, true], '4 / 4'],
     // M4 PR 2: k0's choice re-ask now comes before the typed pass.
-    ['k0 missed in both passes', [false, true, true, false, true, true], '50% right first time'],
+    ['k0 missed in both passes', [false, true, true, false, true, true], '2 / 4'],
   ])('ends on Round done, %s: 4 answers', async (_, answers, accuracy) => {
     const end = await play(mount(TWO, {}), answers);
     expect(onStage(end)).toBe('done');
-    expect(summary(end)).toContain('4 answers');
     expect(summary(end)).toContain(accuracy);
+    expect(summary(end)).toContain('answers right first time');
   });
 });
 
@@ -369,7 +370,7 @@ describe('normal rounds unchanged (plan step 1)', () => {
     const end = await play(render, [true, true]);
     expect(onStage(end)).toBe('done');
     expect(recordAnswer).toHaveBeenCalledTimes(2);
-    expect(summary(end)).toContain('2 cards');
+    expect(summary(end)).toMatch(/2 \/ 2\s*right first time/);
   });
 
   it('a review round still skips words answered today', () => {
@@ -394,14 +395,14 @@ describe('RoundDone unit (plan step 1, D4)', () => {
   // D4 "RoundDone gets unit?: [one, many] (default card/cards); practice passes ['answer',
   // 'answers']"; "16 answers" for 8 words
   it.each([
-    [16, ['answer', 'answers'], '16 answers'],
-    [1, ['answer', 'answers'], '1 answer'],
-    [3, undefined, '3 cards'],
-    [1, undefined, '1 card'],
+    [16, ['answer', 'answers'], '16 / 16 answers right first time'],
+    [1, ['answer', 'answers'], '1 / 1 answer right first time'],
+    [3, undefined, '3 / 3 right first time'],
+    [1, undefined, '1 / 1 right first time'],
   ] as [number, [string, string] | undefined, string][])(
     '%i with unit %j reads "%s"',
     (cards, unit, want) => {
-      expect(page(cards, unit)).toContain(`${want} 100%`);
+      expect(page(cards, unit)).toContain(want);
     },
   );
 });

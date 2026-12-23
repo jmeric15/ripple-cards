@@ -275,12 +275,13 @@ mode (Settings → Display & Brightness).
 
 ## Round done and Day complete
 
-- [ ] Round done: the summary rows rise in one by one as Pip bounces, and look right in light and
-      dark.
-- [ ] VoiceOver lands on "Round done" and reads each row as one phrase (for example "2 min 5 s to
-      finish").
-- [ ] After a round with right answers, the gold "N words levelled up · +M steps" box and its word
-      chips look right in light and dark, and the chips wrap on a narrow phone.
+- [ ] Round done: "ROUND N DONE" (Round 2 of the day says ROUND 2), the coral "9 / 11", "right
+      first time" and the time, then the tiles (right in a row coral, new words met teal, words
+      levelled up purple, each edged in its colour) pop in as Pip bounces, in light and dark; three
+      tiles fit side by side at 320 pt.
+- [ ] VoiceOver lands on "Round 2 done" and reads each tile as one phrase ("6 right in a row").
+- [ ] After a round with right answers, the "N words levelled up" tile and the gold "+M steps" box
+      with its word chips look right in light and dark, and the chips wrap on a narrow phone.
 - [ ] A round that passes a stop opens on "You reached Drop" (or the stop passed): Pip cheers in the
       gold circle as the glow fades in, on the teal band, in light and dark; one Pip only.
 - [ ] VoiceOver lands on "You reached …" first; swiping on reads the next stop, then Round done.
@@ -414,7 +415,7 @@ Turn on Settings → Accessibility → Motion → Reduce Motion, then:
       nodding or tilting.
 - [ ] A flip card turns instantly.
 - [ ] Matching: rows don't rise and missed tiles don't shake, but they still turn red.
-- [ ] Round done: rows are simply there, Pip doesn't bounce.
+- [ ] Round done: the score and tiles are simply there, Pip doesn't bounce.
 - [ ] You reached moment: the gold glow is simply there, Pip doesn't bounce.
 - [ ] Day complete: the gold glow is shown, nothing moves, no confetti.
 - [ ] The Settings switch knob jumps instead of sliding.

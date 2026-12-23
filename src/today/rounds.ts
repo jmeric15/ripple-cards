@@ -72,6 +72,9 @@ export interface TodayRound {
   estimate: number;
 }
 
+/** A round of the day's name, on its row, the Start button and its result: "Round 2". */
+export const roundName = (n: number) => `Round ${n}`;
+
 /** A new-words stage's game: matching, or the deck's `choice` game when too few for a board. */
 const newWordsGame = (choice: Game, cards: number): Game =>
   cards < MATCH_MIN ? choice : 'matching';

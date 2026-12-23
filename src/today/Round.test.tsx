@@ -152,8 +152,8 @@ describe('RoundView', () => {
         started: { at: Date.now(), cards: 3 },
       }),
     );
-    expect(page).toContain('3 cards');
-    expect(page).toContain('67% right first time');
+    // M7 T2.3a: the count and accuracy read as one score.
+    expect(shown(page)).toMatch(/2 \/ 3\s*right first time/);
   });
 
   // plan Step 1: "Back to today" leaves the round; the ghost "Stop" button exits mid-round

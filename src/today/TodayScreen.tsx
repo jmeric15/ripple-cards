@@ -59,6 +59,7 @@ import {
   practiceAt,
   weakCards,
   roundAt,
+  roundName,
   roundsComplete,
   KEEP_GOING_SIZE,
   ESTIMATE_MIN_SECONDS,
@@ -435,7 +436,7 @@ function TodayBody(props: TodayBodyProps) {
             class="btn btn--block today-start"
             onClick={() => onStart(hero.index)}
           >
-            {`${hero.action} Round ${hero.index + 1}`}
+            {`${hero.action} ${roundName(hero.index + 1)}`}
           </button>
         )}
         {shortcuts(false)}
@@ -568,7 +569,7 @@ function todayRow(round: TodayRound, n: number): RowLook {
   const heavy = round.estimate >= ESTIMATE_MIN_SECONDS;
   const time = heavy ? ` · about ${Math.round(round.estimate / 60)} min` : '';
   return {
-    name: `Round ${n}`,
+    name: roundName(n),
     which: `round ${n}`,
     mark: n,
     games: round.stages.map(stageShortName).join(' · '),
@@ -1110,6 +1111,7 @@ export function TodayScreen() {
         stages={running.round.stages}
         pool={running.pool}
         reasks={kept.day === running.day.day ? kept.keys : []}
+        title={mode.screen === 'round' ? roundName(mode.index + 1) : undefined}
         steps={state?.status === 'ready' ? stepsOf(state.cards) : undefined}
         onExit={exitRound}
         onEdited={editedInRound}
