@@ -106,6 +106,8 @@ describe('checkTyped alternatives', () => {
     ['3', '3,5', 'wrong'],
     ['10', '10,000 steps', 'wrong'],
     ['1', '1, 2', 'right'], // spaced, it still splits
+    ['1', '1/2', 'right'], // a slash between digits still splits (code review round 2)
+    ['2', '1;2', 'right'],
   ])('%j for back %j → %s', (typed, back, want) => {
     expect(checkTyped(typed, back)).toBe(want);
   });

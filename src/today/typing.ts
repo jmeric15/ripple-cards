@@ -73,8 +73,8 @@ const COMMA_PART_MAX_WORDS = 2;
 const isDigit = (char: string | undefined) => char !== undefined && char >= '0' && char <= '9';
 
 /**
- * Splits `text` at each `separator` character outside round brackets, except between two digits
- * ("1,000", "3,5" are numbers, not alternatives). Depth never drops below 0, so a stray ")"
+ * Splits `text` at each `separator` character outside round brackets, except a comma between two
+ * digits ("1,000", "3,5" are numbers, not alternatives). Depth never drops below 0, so a stray ")"
  * ("a) one / b) two") doesn't hide later separators; an unclosed "(" hides the rest.
  */
 function splitOutsideBrackets(text: string, separators: string): string[] {
@@ -84,7 +84,7 @@ function splitOutsideBrackets(text: string, separators: string): string[] {
   chars.forEach((char, i) => {
     if (char === '(') depth += 1;
     else if (char === ')') depth = Math.max(0, depth - 1);
-    const inNumber = isDigit(chars[i - 1]) && isDigit(chars[i + 1]);
+    const inNumber = char === ',' && isDigit(chars[i - 1]) && isDigit(chars[i + 1]);
     if (depth === 0 && separators.includes(char) && !inNumber) pieces.push('');
     else pieces[pieces.length - 1] += char;
   });
