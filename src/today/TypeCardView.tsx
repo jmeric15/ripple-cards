@@ -13,6 +13,8 @@ interface TypeCardViewProps {
   /** The level-up this answer gives, shown in the answer panel. */
   levelUp?: LevelRise;
   onNext: () => void;
+  /** Stops the pause before a right answer moves on by itself. */
+  onHold?: () => void;
   onEdit?: () => void;
 }
 
@@ -41,6 +43,7 @@ export function TypeCardView({
   onSubmit,
   levelUp,
   onNext,
+  onHold,
   onEdit,
 }: TypeCardViewProps) {
   return (
@@ -80,6 +83,7 @@ export function TypeCardView({
         }
         levelUp={levelUp}
         onNext={onNext}
+        onHold={onHold}
         onEdit={onEdit}
       >
         {typed && typed.result !== 'right' && <p class="muted">You typed: {typed.text}</p>}

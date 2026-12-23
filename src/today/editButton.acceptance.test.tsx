@@ -137,7 +137,7 @@ describe('RoundView onEdit gets the outcome Next would record (plan step 2)', ()
     ['a wrong pick', false, 'wrong'],
   ] as const)('choice: %s gives its outcome', (_, right, outcome) => {
     const [onEdit, onAnswer] = [vi.fn(), vi.fn()];
-    const pick = { index: right ? rightIndex() : (rightIndex() + 1) % 4 };
+    const pick = { index: right ? rightIndex() : (rightIndex() + 1) % 4, right };
     clickEdit(RoundView(props({ step: { revealed: false, pick }, onEdit, onAnswer })));
     expect(onEdit).toHaveBeenCalledWith(outcome);
     expect(onAnswer).not.toHaveBeenCalled();
@@ -164,7 +164,7 @@ describe('RoundView onEdit gets the outcome Next would record (plan step 2)', ()
   });
 
   it('shows no Edit word without onEdit', () => {
-    const step: Step = { revealed: false, pick: { index: 0 } };
+    const step: Step = { revealed: false, pick: { index: 0, right: true } };
     expect(editButtons(RoundView(props({ step })))).toHaveLength(0);
   });
 });

@@ -67,7 +67,13 @@ describe('Settings.sound (plan step 2)', () => {
   // plan step 2: settings saved before this PR have no `sound`, and read as off
   it('reads settings saved before this PR as off, keeping their other fields', () => {
     const old = readSettings(fakeStore('{"newPerDay":3,"accentsMustMatch":true}'));
-    expect(old).toEqual({ newPerDay: 3, accentsMustMatch: true, sound: false, welcomed: false });
+    expect(old).toEqual({
+      newPerDay: 3,
+      accentsMustMatch: true,
+      sound: false,
+      autoAdvance: true,
+      welcomed: false,
+    });
   });
 
   // plan step 2: "anything else (… wrong type) → false"
@@ -77,7 +83,13 @@ describe('Settings.sound (plan step 2)', () => {
 
   it.each([true, false])('reads back a saved sound of %s', (sound) => {
     const store = fakeStore();
-    const settings: Settings = { newPerDay: 7, accentsMustMatch: false, sound, welcomed: false };
+    const settings: Settings = {
+      newPerDay: 7,
+      accentsMustMatch: false,
+      sound,
+      autoAdvance: true,
+      welcomed: false,
+    };
     saveSettings(settings, store);
     expect(readSettings(store)).toEqual(settings);
     expect(JSON.parse(store.map.get(KEY) ?? '')).toEqual(settings);
@@ -96,10 +108,10 @@ const soundSwitch = (all: ElementNode[]) =>
 
 describe('the Sounds row (plan step 2)', () => {
   // request.md: "has a Settings switch"; plan step 2: a third li.settings-row
-  it('is the last row: "Sounds", its hint, and a switch', () => {
+  it('is the third row: "Sounds", its hint, and a switch', () => {
     const { tree, all } = view(DEFAULT_SETTINGS);
     const rows = byClass(tree, 'settings-row');
-    expect(rows.map((r) => r.type)).toEqual(['li', 'li', 'li']); // M4: Cards per round went
+    expect(rows.map((r) => r.type)).toEqual(['li', 'li', 'li', 'li']); // M4: Cards per round went; 6.9: Move on
     expect(text(rows[2])).toContain('Sounds');
     expect(text(rows[2])).toContain(HINT);
     expect(text(byId(all, 'sound-label'))).toBe('Sounds');
@@ -123,7 +135,13 @@ describe('the Sounds row (plan step 2)', () => {
 
   // plan step 2: the switch is "bound to settings.sound"; onChange sets only `sound`
   it.each([false, true])('a tap from %s flips only sound', (sound) => {
-    const settings: Settings = { newPerDay: 12, accentsMustMatch: true, sound, welcomed: false };
+    const settings: Settings = {
+      newPerDay: 12,
+      accentsMustMatch: true,
+      sound,
+      autoAdvance: true,
+      welcomed: false,
+    };
     const { tree, onChange } = view(settings);
     const sw = buttons(tree).find((b) => attr(b, 'aria-labelledby') === 'sound-label')!;
     sw.props.onClick?.();

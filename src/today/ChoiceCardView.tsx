@@ -13,6 +13,8 @@ interface ChoiceCardViewProps {
   /** The level-up this answer gives, shown in the answer panel. */
   levelUp?: LevelRise;
   onNext: () => void;
+  /** Stops the pause before a right answer moves on by itself. */
+  onHold?: () => void;
   onEdit?: () => void;
 }
 
@@ -25,6 +27,7 @@ export function ChoiceCardView({
   onPick,
   levelUp,
   onNext,
+  onHold,
   onEdit,
 }: ChoiceCardViewProps) {
   const done = picked !== undefined;
@@ -54,6 +57,7 @@ export function ChoiceCardView({
         result={done ? choiceResult(picked === answer, card.back) : undefined}
         levelUp={levelUp}
         onNext={onNext}
+        onHold={onHold}
         onEdit={onEdit}
       >
         {card.example && <p>{card.example}</p>}

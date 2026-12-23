@@ -18,12 +18,19 @@ const fakeStore = (stored?: object) => {
   };
 };
 const OLD = { newPerDay: 7, accentsMustMatch: true, sound: true, roundSize: 12 };
-const KEPT = { newPerDay: 7, accentsMustMatch: true, sound: true, welcomed: false };
+const KEPT = {
+  newPerDay: 7,
+  accentsMustMatch: true,
+  sound: true,
+  autoAdvance: true,
+  welcomed: false,
+}; // 6.9 added autoAdvance
 
 describe('Settings without roundSize (plan step 2)', () => {
-  it('DEFAULT_SETTINGS holds exactly newPerDay, accentsMustMatch, sound and welcomed', () => {
+  it('DEFAULT_SETTINGS holds exactly newPerDay, accentsMustMatch, sound, autoAdvance and welcomed', () => {
     expect(Object.keys(DEFAULT_SETTINGS).sort()).toEqual([
       'accentsMustMatch',
+      'autoAdvance',
       'newPerDay',
       'sound',
       'welcomed',
@@ -45,17 +52,18 @@ describe('Settings without roundSize (plan step 2)', () => {
   });
 });
 
-const ROWS = ['New cards per day', 'Accents must match', 'Sounds'];
+// 6.9 added the auto-advance row last.
+const ROWS = ['New cards per day', 'Accents must match', 'Sounds', 'Move on after a right answer'];
 
 describe('Settings screen (plan step 2, request.md:25)', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('shows three rows, New cards per day · Accents must match · Sounds', () => {
+  it('shows four rows, New cards per day · Accents must match · Sounds · Move on', () => {
     const tree = SettingsView({ settings: DEFAULT_SETTINGS, onChange: () => {}, onBack: () => {} });
     const rows = byClass(tree, 'settings-row').map((row) => text(row));
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(4);
     rows.forEach((row, i) => expect(row.startsWith(ROWS[i])).toBe(true));
     expect(text(tree)).not.toContain('Cards per round');
   });
@@ -64,6 +72,6 @@ describe('Settings screen (plan step 2, request.md:25)', () => {
     vi.stubGlobal('localStorage', fakeStore(OLD));
     const html = renderToString(<SettingsScreen onBack={() => {}} />);
     expect(html).not.toContain('Cards per round');
-    expect(html.match(/class="settings-row"/g)).toHaveLength(3);
+    expect(html.match(/class="settings-row"/g)).toHaveLength(4);
   });
 });

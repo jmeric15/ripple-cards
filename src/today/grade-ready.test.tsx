@@ -100,7 +100,7 @@ describe('RoundView ignores a grade before the card has turned (plan.md:49-56)',
   it("multiple choice's Next still answers at once (no revealedAt)", () => {
     const onAnswer = vi.fn();
     vi.setSystemTime(T);
-    const picked: Step = { revealed: false, pick: { index: 0 } };
+    const picked: Step = { revealed: false, pick: { index: 0, right: true } };
     press({ pool: POOL4, step: picked, onAnswer }, 'Next');
     expect(onAnswer.mock.calls).toHaveLength(1);
   });

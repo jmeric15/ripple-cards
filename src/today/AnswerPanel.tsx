@@ -23,19 +23,64 @@ interface AnswerPanelProps {
   onEdit?: () => void;
   /** The word's best level before and after this answer, when the answer raises it. */
   levelUp?: LevelRise;
+  /** Called on a tap or key press on a shown result: it stops the pause before moving on. */
+  onHold?: () => void;
   /** What else to show with the result: the example, notes, what was typed. */
   children?: ComponentChildren;
+}
+
+// A right answer moves on by itself after this pause; one that raised a level waits longer, so
+// its chip can be read (the panel's own slide-in takes part of the pause).
+export const ADVANCE_MS = 1200;
+export const ADVANCE_LEVEL_UP_MS = 2200;
+
+/**
+ * How long a shown result waits before moving on by itself, or undefined to wait for Next: a
+ * wrong answer, a held panel (tapped, or Edit word opened) and the setting off all wait.
+ */
+export function advanceDelay({
+  tone,
+  levelUp,
+  on,
+  held,
+}: {
+  tone: AnswerResult['tone'];
+  levelUp?: LevelRise;
+  on: boolean;
+  held: boolean;
+}): number | undefined {
+  if (!on || held || tone === 'wrong') return undefined;
+  return levelUp ? ADVANCE_LEVEL_UP_MS : ADVANCE_MS;
+}
+
+/** Calls `fire` once after `delay` ms; the returned function cancels it (harmless once fired). */
+export function scheduleAdvance(delay: number, fire: () => void): () => void {
+  const timer = setTimeout(fire, delay);
+  return () => clearTimeout(timer);
 }
 
 /**
  * The result of an answer, tinted right or wrong and pinned to the bottom of the round, with
  * Next. Always rendered, so iOS announces the status line when it fills in.
  */
-export function AnswerPanel({ result, levelUp, onNext, onEdit, children }: AnswerPanelProps) {
+export function AnswerPanel({
+  result,
+  levelUp,
+  onNext,
+  onEdit,
+  onHold,
+  children,
+}: AnswerPanelProps) {
   const tone = result?.tone;
+  // Only a shown result can be held: a tap before answering mustn't stop the next pause.
+  const hold = result && onHold ? () => onHold() : undefined;
   return (
     // The shared enter animation, so Reduce Motion turns it off too.
-    <div class={tone ? `answer-panel answer-panel--${tone} screen-enter` : 'answer-panel'}>
+    <div
+      class={tone ? `answer-panel answer-panel--${tone} screen-enter` : 'answer-panel'}
+      onPointerDown={hold}
+      onKeyDown={hold}
+    >
       <div class="answer-panel__head">
         {result && (
           // The status line says the result, so VoiceOver skips Pip.
