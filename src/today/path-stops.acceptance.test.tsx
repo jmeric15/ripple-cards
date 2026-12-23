@@ -143,7 +143,8 @@ describe('stop text and node (Step 1 stopRow; request.md:39, 47-48, 54-57; plan 
     expect(stopsOf(html(state)).map(readOf)).toEqual(want);
   });
 
-  it('a stop is its text (name, hidden " — ", meta), then an aria-hidden node; no button', () => {
+  // 6.8: the next stop's node became the Journey button; the reached stop's stays an aria-hidden span.
+  it('a stop is its text (name, hidden " — ", meta), then its node; only the flag is a button', () => {
     const stops = stopsOf(html(PAST_STREAM));
     expect(stops).toHaveLength(2);
     for (const li of stops) {
@@ -153,11 +154,12 @@ describe('stop text and node (Step 1 stopRow; request.md:39, 47-48, 54-57; plan 
       expect(elements(text, 'round-row__meta')).toHaveLength(1);
       expect(text).toMatch(/<span\b[^>]*class="visually-hidden"[^>]*> — <\/span>/);
       const node = elements(li, 'path-stop__node')[0] ?? '';
-      expect(openTag(node)).toMatch(/^<span\b/);
+      const next = kindOf(li) === 'next';
+      expect(openTag(node)).toMatch(next ? /^<button\b/ : /^<span\b/);
       expect(openTag(node)).toMatch(/\bround-row__node\b/);
-      expect(openTag(node)).toMatch(/aria-hidden="true"/);
+      expect(openTag(node)).toMatch(next ? /aria-label="Open your journey"/ : /aria-hidden="true"/);
       expect(li.indexOf('path-stop__node')).toBeGreaterThan(li.indexOf('round-row__text'));
-      expect(li).not.toContain('<button');
+      expect((li.match(/<button\b/g) ?? []).length).toBe(next ? 1 : 0);
       expect(openTag(li)).not.toMatch(/aria-hidden/);
     }
   });
@@ -241,12 +243,14 @@ describe('nothing-due, empty and all-archived days (Step 1 Design; request.md:48
       ['Stream — Stop 3 · reached', 'Brook — Stop 4 · 21 steps to go'],
     ],
     ['at 0 steps', NOTHING_DUE_0, ['Drop — Stop 1 · 20 steps to go']],
-  ])('a nothing-due day %s: the path is only the stops, with no button', (_, state, want) => {
+  ])('a nothing-due day %s: the path is only the stops; one button, the flag', (_, state, want) => {
     const page = html(state);
     expect(shown(page)).toContain('Nothing due today');
     expect(items(page).map(readOf)).toEqual(want);
     expect(items(page).every((li) => kindOf(li) !== 'round')).toBe(true);
-    expect(listOf(page)).not.toContain('<button');
+    expect(listOf(page).match(/<button\b[^>]*>/g)).toEqual([
+      expect.stringContaining('aria-label="Open your journey"'),
+    ]);
   });
 
   it.each([
