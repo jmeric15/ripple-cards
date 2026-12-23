@@ -12,6 +12,8 @@ interface ChoiceCardViewProps {
   onPick: (index: number) => void;
   /** The level-up this answer gives, shown in the answer panel. */
   levelUp?: LevelRise;
+  /** This miss brings the word to LEECH_LAPSES: the panel suggests rewriting it. */
+  leech?: boolean;
   onNext: () => void;
   /** Stops the pause before a right answer moves on by itself. */
   onHold?: () => void;
@@ -26,6 +28,7 @@ export function ChoiceCardView({
   picked,
   onPick,
   levelUp,
+  leech,
   onNext,
   onHold,
   onEdit,
@@ -56,6 +59,7 @@ export function ChoiceCardView({
       <AnswerPanel
         result={done ? choiceResult(picked === answer, card.back) : undefined}
         levelUp={levelUp}
+        leech={leech}
         onNext={onNext}
         onHold={onHold}
         onEdit={onEdit}

@@ -8,6 +8,8 @@ const ICONS = { right: 'check-circle', wrong: 'x-circle' } as const;
 // Pip's reaction to each tone: a proud nod, or an encouraging tilt.
 const POSES = { right: 'proud', wrong: 'encouraging' } as const;
 const PIP_SIZE = 64;
+// No count, so it stays true however many times the word has been missed.
+const LEECH_NUDGE = 'You keep missing this word. A rewrite or a hint often helps.';
 
 /** How an answer went: its tone, and the result in words, e.g. "Not quite — the answer is cat". */
 export interface AnswerResult {
@@ -23,6 +25,8 @@ interface AnswerPanelProps {
   onEdit?: () => void;
   /** The word's best level before and after this answer, when the answer raises it. */
   levelUp?: LevelRise;
+  /** A word missed again and again: with Edit word, a line suggests rewriting it. */
+  leech?: boolean;
   /** Called on a tap or key press on a shown result: it stops the pause before moving on. */
   onHold?: () => void;
   /** What else to show with the result: the example, notes, what was typed. */
@@ -66,6 +70,7 @@ export function scheduleAdvance(delay: number, fire: () => void): () => void {
 export function AnswerPanel({
   result,
   levelUp,
+  leech = false,
   onNext,
   onEdit,
   onHold,
@@ -111,6 +116,7 @@ export function AnswerPanel({
           >
             Next
           </button>
+          {onEdit && leech && <p class="answer-panel__leech">{LEECH_NUDGE}</p>}
           {onEdit && (
             <button type="button" class="btn btn--ghost btn--block" onClick={onEdit}>
               Edit word
