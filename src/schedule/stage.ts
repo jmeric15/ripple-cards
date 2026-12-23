@@ -1,7 +1,7 @@
 import { nextSchedule, type Outcome, type Schedule } from './scheduler';
 import type { StoredCard } from '../storage/db';
+import { DAY_MS } from './day';
 
-const DAY_MS = 86_400_000;
 /** An interval of this many days or more makes a card learnt (the usual "mature" mark). */
 export const MATURE_DAYS = 21;
 /** A review with an interval of this many days or more is typed; shorter ones are multiple choice. */

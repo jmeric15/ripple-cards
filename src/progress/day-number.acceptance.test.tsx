@@ -37,8 +37,9 @@ describe('day keys and the day number (plan Step 2)', () => {
     vi.stubEnv('TZ', 'Europe/London'); // clocks go forward on 29 March 2026
     expect(dayNumber('2026-03-28', '2026-03-30')).toBe(3);
     expect(dayNumber('2026-12-31', '2027-01-01')).toBe(2);
-    vi.unstubAllEnvs();
   });
+
+  afterEach(() => vi.unstubAllEnvs());
 });
 
 describe('the band shows "· day N" (plan Step 2)', () => {
