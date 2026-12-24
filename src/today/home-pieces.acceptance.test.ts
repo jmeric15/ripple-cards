@@ -33,6 +33,11 @@ describe('heroRound: which round the primary button opens (plan Step 1)', () => 
     expect(heroRound([DONE, PART, OPEN])).toEqual({ index: 1, action: 'Continue' });
   });
 
+  // Rows open any round, so two can be part-done (the 5-minute round's test pinned this once).
+  it('two part-done: Continue the first of them', () => {
+    expect(heroRound([PART, PART, OPEN])).toEqual({ index: 0, action: 'Continue' });
+  });
+
   it('a part-done round wins over an untouched earlier one', () => {
     expect(heroRound([OPEN, PART, OPEN])).toEqual({ index: 1, action: 'Continue' });
   });
