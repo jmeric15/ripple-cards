@@ -28,7 +28,7 @@ describe('answeredAt: the time of the first answer', () => {
   });
 
   it('a typed answer stamps the time it was given', () => {
-    expect(withTyped(FRESH, 'cat', CARD, 1000)).toEqual({
+    expect(withTyped(FRESH, 'cat', CARD.back, 1000)).toEqual({
       revealed: false,
       typed: { text: 'cat', result: 'right' },
       answeredAt: 1000,
@@ -36,7 +36,7 @@ describe('answeredAt: the time of the first answer', () => {
   });
 
   it('a second typed answer keeps the first and its time', () => {
-    const once = withTyped(FRESH, 'cat', CARD, 1000);
-    expect(withTyped(once, 'dog', CARD, 5000)).toBe(once);
+    const once = withTyped(FRESH, 'cat', CARD.back, 1000);
+    expect(withTyped(once, 'dog', CARD.back, 5000)).toBe(once);
   });
 });

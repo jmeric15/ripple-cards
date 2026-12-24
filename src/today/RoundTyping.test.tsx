@@ -103,11 +103,11 @@ describe('withTyped', () => {
     ['a slip in it', 'bakc-a', 'typo'],
     ['the front', 'front-a', 'wrong'],
   ] as const)('typing %s → %s', (_, typed, result) => {
-    expect(withTyped(step, typed, A, 0).typed).toEqual({ text: typed, result });
+    expect(withTyped(step, typed, A.back, 0).typed).toEqual({ text: typed, result });
   });
 
   it('keeps the first answer', () => {
-    const once = withTyped(step, 'back-a', A, 0);
-    expect(withTyped(once, 'nonsense', A, 0)).toBe(once);
+    const once = withTyped(step, 'back-a', A.back, 0);
+    expect(withTyped(once, 'nonsense', A.back, 0)).toBe(once);
   });
 });

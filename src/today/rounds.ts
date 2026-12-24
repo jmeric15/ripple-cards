@@ -5,6 +5,7 @@ import { dayGames, type ReviewGame } from '../schedule/stage';
 import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { backPool, gameFor } from './choice';
 import { MATCH_MIN } from './matching';
+import { gapOf } from './gap';
 import { suitsUnscramble } from './unscramble';
 import { liveCards, todayProgress, type Stage } from './session';
 import { dayComplete } from './streak';
@@ -17,7 +18,7 @@ const MAX_ROUNDS = 3;
 /** ... each of about this many cards or more. */
 const ROUND_MIN = 10;
 /** A cheap guess at a card's seconds, by stage: rows show it only from ESTIMATE_MIN_SECONDS. */
-const SECONDS = { review: 8, unscramble: 12, hint: 12, typing: 15, new: 20 } as const;
+const SECONDS = { review: 8, unscramble: 12, hint: 12, gap: 15, typing: 15, new: 20 } as const;
 export const ESTIMATE_MIN_SECONDS = 300;
 
 /** Splits `items` into `count` rounds, sizes within one, larger first. */
@@ -34,7 +35,7 @@ function splitInto<T>(items: T[], count: number): T[][] {
   return rounds;
 }
 
-export type Game = 'choice' | 'flip' | 'unscramble' | 'hint' | 'typing' | 'matching';
+export type Game = 'choice' | 'flip' | 'unscramble' | 'hint' | 'gap' | 'typing' | 'matching';
 
 /** Each game's name, as the round's Next cards and Journey show it. */
 export const GAME_NAMES: Record<Game, string> = {
@@ -42,6 +43,7 @@ export const GAME_NAMES: Record<Game, string> = {
   flip: 'Flip cards',
   unscramble: 'Unscramble',
   hint: 'Typing with a hint',
+  gap: 'Fill the gap',
   typing: 'Typing',
   matching: 'Matching pairs',
 };
@@ -55,6 +57,7 @@ export const GAME_SHORT_NAMES: Record<Game, string> = {
   flip: 'Flip',
   unscramble: 'Unscramble',
   hint: 'Hint',
+  gap: 'Gap',
   typing: 'Typing',
   matching: 'Matching',
 };
@@ -90,10 +93,10 @@ const newWordsGame = (choice: Game, cards: number): Game =>
 /** A stage's seconds a card (SECONDS). */
 const secondsFor = (stage: Stage): number => {
   if (stage.intro) return SECONDS.new;
-  if (stage.game === 'unscramble' || stage.game === 'hint' || stage.game === 'typing') {
-    return SECONDS[stage.game];
-  }
-  return SECONDS.review;
+  const { game } = stage;
+  return game === 'unscramble' || game === 'hint' || game === 'gap' || game === 'typing'
+    ? SECONDS[game]
+    : SECONDS.review;
 };
 
 /** A round of these stages over live cards, empty stages dropped, with its progress and estimate. */
@@ -108,23 +111,32 @@ function liveRound(day: DayRecord, lists: Stage[]): TodayRound {
   return { stages, cards: live, ...todayProgress(day, live), estimate };
 }
 
-/** The review stages a round plays, in order; 'choice' becomes flip cards for a small deck. */
+/** The stored games rounds deal reviews by, in order; 'choice' becomes flip cards for a small deck. */
 const REVIEW_STAGES = ['choice', 'unscramble', 'hint', 'typing'] as const satisfies ReviewGame[];
 
+/** The stages a round plays, in order: Fill the gap is a Recall (hint) review whose example has its word. */
+const PLAYED_STAGES = ['choice', 'unscramble', 'hint', 'gap', 'typing'] as const satisfies Game[];
+
 /**
- * The game a card plays: its own, except an unscramble whose back (as it is now: it may have been
- * edited today, even mid-round) makes no puzzle, which plays multiple choice. Rounds use it to
- * place reviews, and Round again per question, since an edit doesn't rebuild the stages.
+ * The game a card plays, from its card as it is now (it may have been edited today, even
+ * mid-round): an unscramble whose back makes no puzzle plays multiple choice; a Recall review
+ * whose example holds its word plays Fill the gap, and one that no longer does plays the hint
+ * game. Rounds use it to place reviews, and Round again per question, since an edit doesn't
+ * rebuild the stages.
  */
-export const playedGame = <G extends Game>(game: G, card: StoredCard | undefined): G | 'choice' =>
-  game === 'unscramble' && card && !suitsUnscramble(card.back) ? 'choice' : game;
+export function playedGame(game: Game, card: StoredCard | undefined): Game {
+  if (!card) return game;
+  if (game === 'unscramble' && !suitsUnscramble(card.back)) return 'choice';
+  if (game === 'hint' || game === 'gap') return gapOf(card) ? 'gap' : 'hint';
+  return game;
+}
 
 /**
  * Today's rounds: the stored queue shared over up to MAX_ROUNDS rounds of about ROUND_MIN cards or
  * more. New words go in blocks of at least MATCH_MIN (a matching board) to the last rounds, then
  * reviews, in stage order (multiple choice, unscramble, hint, typing), go one at a time to the round with the fewest cards so
  * far (ties: the earliest). Each round plays multiple choice (flip cards under 4 distinct backs),
- * unscramble, hint, typing, then its new words, introduced first. Cut from the stored queue, not the live
+ * unscramble, hint, Fill the gap, typing, then its new words, introduced first. Cut from the stored queue, not the live
  * cards, so a round keeps its cards all day: a card archived since leaves only its own stage (a
  * re-keyed one keeps its place under its new key), and an empty round is dropped. Raising New cards per day changes the queue, so the rows
  * can regroup; answers and kept misses are by card, so nothing is lost.
@@ -134,6 +146,11 @@ export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
   const games = dayGames(day);
   const live = new Map(cards.map((card) => [card.key, card]));
   const played = (key: string) => playedGame(games[key] ?? 'choice', live.get(key));
+  // Dealt as Recall whether or not it fills a gap, so an example edited between rounds can't
+  // move a card to another round; each round then splits its Recall cards by game.
+  const dealt = (key: string): ReviewGame =>
+    played(key) === 'choice' ? 'choice' : (games[key] ?? 'choice');
+  const recall = (stage: Game) => stage === 'hint' || stage === 'gap';
   const count = Math.min(
     MAX_ROUNDS,
     Math.max(1, Math.floor((day.reviews.length + day.newCards.length) / ROUND_MIN)),
@@ -151,19 +168,21 @@ export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
   const size = (r: (typeof rounds)[number]) =>
     Object.values(r.reviews).flat().length + r.fresh.length;
   const reviews = REVIEW_STAGES.flatMap((stage) =>
-    day.reviews.filter((key) => played(key) === stage),
+    day.reviews.filter((key) => dealt(key) === stage),
   );
   for (const key of reviews) {
     const smallest = rounds.reduce((min, r) => (size(r) < size(min) ? r : min));
-    smallest.reviews[played(key)].push(key);
+    smallest.reviews[dealt(key)].push(key);
   }
   return rounds
     .map((r) => {
       const fresh = liveCards(r.fresh, cards);
       return liveRound(day, [
-        ...REVIEW_STAGES.map((stage) => ({
+        ...PLAYED_STAGES.map((stage) => ({
           game: stage === 'choice' ? choice : stage,
-          cards: liveCards(r.reviews[stage], cards),
+          cards: liveCards(r.reviews[recall(stage) ? 'hint' : stage], cards).filter(
+            (card) => !recall(stage) || played(card.key) === stage,
+          ),
         })),
         { game: newWordsGame(choice, fresh.length), cards: fresh, intro: true },
       ]);
