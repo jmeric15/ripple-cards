@@ -37,6 +37,10 @@ export function isDeckName(raw: string): boolean {
 /** A card's deck. Stored names are already normalised (storedDeck), so this is a plain read. */
 export const deckOf = (card: StoredCard): string => card.deck ?? DEFAULT_DECK;
 
+/** Whether `card` is in the deck `name` names. */
+export const inDeck = (card: StoredCard, name: string): boolean =>
+  deckKey(deckOf(card)) === deckKey(name);
+
 /**
  * What to store for deck `name`: nothing for the default deck, else the normalised name. Throws
  * for a name that isn't a deck name, since a stored one would make every later backup unrestorable.
