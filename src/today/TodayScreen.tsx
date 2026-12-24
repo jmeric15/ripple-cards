@@ -7,7 +7,8 @@ import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { TopBar } from '../design/TopBar';
 import { CardFormScreen } from '../cards/CardForm';
-import { deckNames, isListedDeck, studiable } from '../decks/deck';
+import { isReverseKey, openCardsOf, withReverses } from '../cards/reverse';
+import { deckNames, isListedDeck } from '../decks/deck';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
 import { JourneyScreen } from '../progress/JourneyScreen';
@@ -245,6 +246,7 @@ function ReadyDay(props: ReadyDayProps) {
           day={state.day}
           cards={state.cards}
           paused={state.paused}
+          reverseDecks={state.reverseDecks}
           active={active}
           streak={state.streak}
           days={state.days ?? []}
@@ -377,6 +379,8 @@ interface TodayBodyProps {
   cards: StoredCard[];
   /** Decks left out of the open day: its rounds, counts and Keep going read the other cards. */
   paused: string[] | undefined;
+  /** Decks whose met words the open day and the streak also ask back to front. */
+  reverseDecks: string[] | undefined;
   active: number;
   streak: number;
   /** Every day record up to today, oldest first: "day N" and Since you started. */
@@ -401,8 +405,11 @@ interface TodayBodyProps {
 // Checked in order, so the count only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
   const { day, cards, active, streak, days, newPerDay, celebrate, onStart } = props;
-  // The open day's cards; streaks, steps and Your words read every card.
-  const open = studiable(cards, props.paused ?? []);
+  // The open day reads unpaused cards with their reverses; the streak every card with its reverses;
+  // steps, words met and Your words the stored words.
+  const reverseDecks = props.reverseDecks ?? [];
+  const open = openCardsOf(cards, props.paused ?? [], reverseDecks);
+  const streakCards = withReverses(cards, reverseDecks);
   const start = startDay(days);
   const { onStartExtra, onLearnMore, onPractise, onImport, learnError } = props;
   const shortcuts = (page: boolean) => (
@@ -441,7 +448,7 @@ function TodayBody(props: TodayBodyProps) {
   }
   const now = Date.now();
   // The loaded day, as the pill's streak is: after midnight both wait for the reload.
-  const freeze = streakFreeze(days, cards, day?.day ?? localDayKey(now));
+  const freeze = streakFreeze(days, streakCards, day?.day ?? localDayKey(now));
   const rounds = day ? todayRounds(day, open) : [];
   if (rounds.length === 0) {
     return (
@@ -456,7 +463,7 @@ function TodayBody(props: TodayBodyProps) {
           </div>
         </Band>
         <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
-        <SinceStarted days={days} cards={cards} now={now} />
+        <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
         {shortcuts(true)}
       </>
     );
@@ -493,7 +500,7 @@ function TodayBody(props: TodayBodyProps) {
           </div>
         )}
       </Band>
-      <SinceStarted days={days} cards={cards} now={now} />
+      <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
       <section class="card today-job" aria-labelledby="today-job-title">
         <div class="today-job__head">
           <h2 id="today-job-title" class="today-job__title">
@@ -908,10 +915,13 @@ const count = (n: number) => n.toLocaleString('en-GB');
 function SinceStarted({
   days,
   cards,
+  streakCards,
   now,
 }: {
   days: DayRecord[];
   cards: StoredCard[];
+  /** `cards` with the reverses the streak judges days by (TodayBody). */
+  streakCards: StoredCard[];
   now: number;
 }) {
   const start = startDay(days);
@@ -933,7 +943,7 @@ function SinceStarted({
       <ul class="stat-tiles since__tiles">
         <StatTile value={count(rightAnswers(days))} label="right answers" />
         <StatTile value={count(levelCounts(cards).at(-1) ?? 0)} label="mastered" />
-        <StatTile value={count(bestStreak(days, cards, todayKey))} label="best streak" />
+        <StatTile value={count(bestStreak(days, streakCards, todayKey))} label="best streak" />
       </ul>
     </section>
   );
@@ -992,10 +1002,12 @@ function nothingDueNote(cards: StoredCard[], newPerDay: number, now: number): st
   const active = cards.filter((card) => !card.archived);
   // Cards there are, but none open: they're archived or in a paused deck.
   if (active.length === 0) return 'Nothing to study while your decks are paused.';
-  if (active.some((card) => !card.schedule)) {
-    return newPerDay === 0
-      ? 'New cards per day is 0. Change it in Settings. Raising it adds new words today.'
-      : "New cards join tomorrow's queue.";
+  const waiting = active.filter((card) => !card.schedule);
+  if (waiting.length > 0) {
+    if (newPerDay > 0) return "New cards join tomorrow's queue.";
+    // Raising it adds new words today, never a new reverse card (nextExtraKeys).
+    const words = waiting.some((card) => !isReverseKey(card.key));
+    return `New cards per day is 0. Change it in Settings.${words ? ' Raising it adds new words today.' : ''}`;
   }
   const due = Math.min(...active.map((card) => card.schedule?.due ?? Infinity));
   // A card due today but not in today's queue (fixed at the day's first open) only joins tomorrow's.
