@@ -155,10 +155,10 @@ function dealOptions(right: string, others: string[], seed: string, reask: boole
   return { options, answer: options.indexOf(right) };
 }
 
-/** How a word looks at a glance: how many words, a capital first letter, any punctuation. */
+/** How a word looks at a glance: how many words, a capital first letter ("¿Qué?" too), any punctuation. */
 const shapeOf = (word: string) => {
   const text = word.normalize('NFC').trim();
-  return `${text.split(/\s+/u).length}|${/^\p{Lu}/u.test(text)}|${/\p{P}/u.test(text)}`;
+  return `${text.split(/\s+/u).length}|${/^\P{L}*\p{Lu}/u.test(text)}|${/\p{P}/u.test(text)}`;
 };
 
 /**
@@ -175,7 +175,8 @@ export function pickWordPool(card: StoredCard, fronts: FrontGroups): string[] {
   const passes = (word: string) =>
     isSingleAnswer(word) &&
     shapeOf(word) === shape &&
-    !gapOf({ front: word, example: card.example });
+    // Lower-cased: a word starting the sentence is in it too ("Кошка и собака дружат.").
+    !gapOf({ front: word.toLowerCase(), example: card.example?.toLowerCase() });
   const pool: string[] = [];
   for (const [group, words] of Object.entries(fronts)) {
     const meaning = group.slice(deck.length);

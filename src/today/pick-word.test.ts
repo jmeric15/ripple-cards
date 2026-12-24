@@ -81,6 +81,19 @@ describe('pickWordPool: the wrong options', () => {
     expect(poolOf(perro, [perro, ...SPANISH.slice(1)]).sort()).toEqual(['casa', 'mesa']);
   });
 
+  // 13.6a review round 2: a word starting the sentence is capitalised there.
+  it('leaves out a word in the sentence with a capital, as it starts it', () => {
+    const sobaka = word('собака', 'dog', 'Russian', 'Кошка и собака дружат.');
+    const russian = ['кошка', 'дом', 'стол', 'книга'].map((w, i) => word(w, `m${i}`, 'Russian'));
+    expect(poolOf(sobaka, [sobaka, ...russian]).sort()).toEqual(['дом', 'книга', 'стол']);
+  });
+
+  it('reads a capital after leading punctuation ("¿Qué?" is capitalised)', () => {
+    const como = word('¿Cómo?', 'how', 'Spanish', 'Dijo ¿Cómo? y se fue.');
+    const asks = [word('¿Qué?', 'what'), word('¿dónde?', 'where'), word('¿Quién?', 'who')];
+    expect(poolOf(como, [como, ...asks]).sort()).toEqual(['¿Qué?', '¿Quién?'].sort());
+  });
+
   it('never offers two options of punctuation alone, even for a word with punctuation', () => {
     const que = word('¿qué?', 'what', 'Spanish', 'Dijo ¿qué? y se fue.');
     const dots = [word('…', 'and so on'), word('…', 'ellipsis')];
