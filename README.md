@@ -192,8 +192,9 @@ the next stop past it). Back returns to Today.
   the example's words as tiles to tap into order, as Unscramble does with letters. Spaces and
   punctuation are placed for you, so a capital first word and the closing stop are clues, by design;
   a repeated word may go in either of its places. Words joined by an apostrophe or hyphen ("l'eau",
-  "x-ray") are one tile, and a long word wraps inside its tile. An example written without spaces
-  (Chinese, Japanese, Thai) reads as one word, so it keeps Unscramble. Graded as Unscramble: a right answer
+  "x-ray") are one tile, and a long word wraps inside its tile. In a script written without spaces
+  (Chinese, Japanese, Thai) each run between punctuation reads as one word, so most such examples
+  keep Unscramble. Graded as Unscramble: a right answer
   counts as known but hard; a miss shows the example. VoiceOver reads tiles as "Word perro".
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once: a match as

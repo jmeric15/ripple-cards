@@ -54,7 +54,7 @@ export function puzzleFor(back: string, seed: string): Puzzle {
  * A sentence's pieces in order: words (a letter or digit, then letters, marks and digits, joined by
  * an inner apostrophe or hyphen: "l'eau", "x-ray"), whitespace runs, and the other runs between
  * them (punctuation, ¿¡, emoji). A word starts with a letter or digit, so a stray mark (an emoji's
- * variation selector) stays with the text before it rather than dealing an invisible tile.
+ * variation selector) is placed text rather than an invisible tile.
  */
 const SENTENCE_PIECE =
   /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’-][\p{L}\p{M}\p{N}]+)*|\s+|[^\s\p{L}\p{N}]+/gu;

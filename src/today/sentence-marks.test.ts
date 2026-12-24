@@ -9,7 +9,7 @@ describe('sentencePuzzle and stray marks', () => {
     expect(puzzle.slots).toContainEqual({ fixed: '❤️' });
   });
 
-  it('keeps a combining mark after a space with the space-side text, not as a tile', () => {
+  it('places a combining mark after a space as text, not as a tile', () => {
     expect(sentencePuzzle('a ́b c', 's').letters).toEqual(['a', 'b', 'c']);
   });
 });
