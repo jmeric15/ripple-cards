@@ -682,6 +682,13 @@ textarea.field-input {
 }
 
 /* Typing: the answer box full width, large enough to read and tap. */
+/* Typing with a hint: "t _   g _   o _ _". pre-wrap keeps the wider gap between words. */
+.type-hint {
+  margin: 0;
+  font-size: var(--text-lg);
+  white-space: pre-wrap;
+}
+
 .typing {
   display: flex;
   flex-direction: column;

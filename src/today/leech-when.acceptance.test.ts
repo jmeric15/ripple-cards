@@ -30,7 +30,7 @@ const picked = (right: boolean): Step => ({
   answeredAt: NOW,
 });
 const leech = (step: Step, lapses: number | undefined, practice = false) =>
-  shownAnswer(step, { card: leechCard('k0', lapses), reask: false }, practice).leech;
+  shownAnswer(step, { card: leechCard('k0', lapses), reask: false }, practice, 'typing').leech; // M9 7.3: the game is passed in
 
 describe('shownAnswer leech (plan step 1)', () => {
   // request.md:104 "shown on the miss that reaches 6"
@@ -83,6 +83,6 @@ describe('shownAnswer leech (plan step 1)', () => {
   // Gate 1 (Unsettled, my recommendation): a re-ask shows no nudge, whatever its card's lapses
   it('a re-ask miss is no leech, even at 9 stored lapses', () => {
     const head = { card: leechCard('k0', 9), reask: true };
-    expect(shownAnswer(typed('wrong'), head, false).leech).toBe(false);
+    expect(shownAnswer(typed('wrong'), head, false, 'typing').leech).toBe(false);
   });
 });

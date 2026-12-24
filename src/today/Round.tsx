@@ -32,7 +32,7 @@ import {
 import { MatchBoardView } from './MatchBoardView';
 import { stageName, type Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
-import { checkTyped, type TypedAnswer } from './typing';
+import { checkTyped, firstAnswer, typedOutcome, type TypedAnswer } from './typing';
 import {
   answer,
   pendingReasks,
@@ -226,8 +226,11 @@ export function shownAnswer(
   step: Step,
   head: Session['pending'][number],
   practice: boolean,
+  game: Game,
 ): { answered?: Outcome; levelUp?: LevelRise; leech: boolean } {
-  const answered = step.typed?.result ?? (step.pick && choiceOutcome(step.pick.right));
+  const answered = step.typed
+    ? typedOutcome(step.typed.result, game === 'hint')
+    : step.pick && choiceOutcome(step.pick.right);
   // Re-asks and practice save nothing, so they raise nothing.
   const levelUp =
     answered && step.answeredAt !== undefined && !practice && !head.reask
@@ -324,6 +327,7 @@ interface NextStage {
 const STAGE_LINES: Record<Game, string> = {
   choice: 'Pick the answer for each word.',
   flip: 'Turn each card, then say how well you knew it.',
+  hint: 'Type the answer. Its first letter and length are shown.',
   typing: 'Type the answer for each word.',
   matching: 'Match each word to its answer.',
 };
@@ -552,7 +556,7 @@ export function RoundView({
     if (nextStage) return { kind: 'stage' } as const;
     if (intro) return { kind: 'intro' } as const;
     if (matching) return { kind: 'matching' } as const;
-    if (game === 'typing') return { kind: 'typing' } as const;
+    if (game === 'typing' || game === 'hint') return { kind: 'typing' } as const;
     if (game === 'matching') return { kind: 'flip' } as const;
     // Practice salts the seed, so its options aren't laid out as in today's own round.
     const seed = practice
@@ -563,7 +567,7 @@ export function RoundView({
   const cardOf = (key: string) => matching?.cards.find((card) => card.key === key);
   const { pick, typed } = step;
   // What Next records for an answered typing or choice question; Edit word fixes that same outcome.
-  const { answered, levelUp, leech } = shownAnswer(step, head, practice);
+  const { answered, levelUp, leech } = shownAnswer(step, head, practice, game);
   const onAnswered = (then: (outcome: Outcome) => void) => () => answered && then(answered);
   return (
     <section class="round">
@@ -607,6 +611,7 @@ export function RoundView({
           <TypeCardView
             key={`${head.card.key}|${head.reask}`}
             card={head.card}
+            hint={game === 'hint' ? firstAnswer(head.card.back) : undefined}
             typed={typed}
             onSubmit={onSubmit}
             levelUp={levelUp}
@@ -891,7 +896,8 @@ export function Round(
   useFocusOnChange(root, refusals ? `${focus.key}|refused${refusals}` : focus.key, focus.selector);
   // A right answer moves on by itself: the same save as Next, at most once per answer (keyed on
   // primitives, so a failed save waits for Next rather than retrying itself).
-  const { answered, levelUp } = head && !editing ? shownAnswer(step, head, practice) : {};
+  const { answered, levelUp } =
+    head && !editing ? shownAnswer(step, head, practice, head.game ?? game) : {};
   const delay =
     answered &&
     advanceDelay({

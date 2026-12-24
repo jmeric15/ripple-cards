@@ -1,3 +1,5 @@
+import type { Outcome } from '../schedule/scheduler';
+
 /** A one-edit slip counts as a typo (Hard) only in answers at least this long, once normalised. */
 export const TYPO_MIN_LENGTH = 5;
 
@@ -43,6 +45,10 @@ export function editDistance(a: string, b: string): number {
 }
 
 export type TypedResult = 'right' | 'typo' | 'wrong';
+
+/** What a typed answer records: a right answer typed with a hint is known but hard (Hard). */
+export const typedOutcome = (result: TypedResult, hinted: boolean): Outcome =>
+  hinted && result === 'right' ? 'recognised' : result;
 
 /** A typed answer and how it compared with the card's back. */
 export interface TypedAnswer {
