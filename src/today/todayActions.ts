@@ -1,3 +1,12 @@
+import {
+  baseKeyOf,
+  isReverseKey,
+  openCardsOf,
+  reverseOf,
+  storedForm,
+  studyCardOf,
+  withReverses,
+} from '../cards/reverse';
 import { describeError } from '../import/importActions';
 import { studiable } from '../decks/deck';
 import { localDayKey, localDayStart } from '../schedule/day';
@@ -34,6 +43,8 @@ export type TodayState =
       days?: DayRecord[];
       /** The paused decks the load left out of the day (openCards); absent = none. */
       paused?: string[];
+      /** The decks whose met words the day also asks back to front (openCards); absent = none. */
+      reverseDecks?: string[];
     }
   | { status: 'error'; message: string };
 
@@ -74,13 +85,15 @@ const ticked = (day: DayRecord, open: StoredCard[]): DayRecord =>
  * also decides which idle days count as complete; the back-fill uses the current value, not the
  * one in force during the gap. A raised setting reaches today through addNewToday, never here, so
  * an import later in the day doesn't change today's words. `paused` decks stay out of the open
- * day (its queue, idle gap days and tick); past days and the streak read every card. Never throws:
+ * day (its queue, idle gap days and tick); past days and the streak read every card. The words of
+ * `reverseDecks` also come back to front, in the open day and the streak alike. Never throws:
  * failures become the error state.
  */
 export async function loadToday(
   now: number,
   newPerDay = readSettings().newPerDay,
   paused = readSettings().pausedDecks,
+  reverseDecks = readSettings().reverseDecks,
 ): Promise<TodayState> {
   try {
     // One transaction, awaiting only IndexedDB, so two quick opens can't both build the queue.
@@ -90,7 +103,7 @@ export async function loadToday(
     const [cards, stored] = await Promise.all([tx.objectStore('cards').getAll(), days.get(dayKey)]);
     const writes: DayRecord[] = [];
     // The open day reads only unpaused decks; past days and the streak read every card.
-    const open = studiable(cards, paused);
+    const open = openCardsOf(cards, paused, reverseDecks);
     let day = stored;
     // Any active card, paused or not: an all-paused day gets an empty, complete record.
     if (!stored && cards.some((card) => !card.archived)) {
@@ -122,9 +135,10 @@ export async function loadToday(
       status: 'ready',
       day,
       cards,
-      streak: currentStreak(history, cards, dayKey),
+      streak: currentStreak(history, withReverses(cards, reverseDecks), dayKey),
       days: history,
       paused,
+      reverseDecks,
     };
   } catch (error) {
     return { status: 'error', message: describeError("load today's cards", error) };
@@ -133,9 +147,11 @@ export async function loadToday(
 
 /**
  * Saves a card's first answer of the day (schedule, best level, log entry, `answered`), all or nothing; a later
- * answer, or a card re-keyed since (its key no longer stored), writes nothing. Returns the rise
- * in best level when this save raised it. An answer that finishes the day's open cards (not in a
- * `paused` deck) stores its tick then and there. Never throws: failures become `{ ok: false }`.
+ * answer, or a card re-keyed since (its key no longer stored) or a reverse card no longer offered
+ * (studyCardOf), writes nothing. Returns the rise in best level when this save raised it (never for
+ * a reverse card: levels are the word's). An answer that finishes the day's open cards (not in a
+ * `paused` deck, reverses of `reverseDecks` included) stores its tick then and there. Never
+ * throws: failures become `{ ok: false }`.
  */
 export async function recordAnswer(
   dayKey: string,
@@ -143,24 +159,27 @@ export async function recordAnswer(
   outcome: Outcome,
   now: number,
   paused = readSettings().pausedDecks,
+  reverseDecks = readSettings().reverseDecks,
 ): Promise<AnswerResult> {
   try {
     const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
-    const [day, card] = await Promise.all([
+    // A day key's card, read before this answer's put (a reverse card from its stored word).
+    const studyCard = async (k: string) =>
+      studyCardOf(await tx.objectStore('cards').get(baseKeyOf(k)), k, reverseDecks);
+    const [day, base] = await Promise.all([
       tx.objectStore('days').get(dayKey),
-      tx.objectStore('cards').get(key),
+      tx.objectStore('cards').get(baseKeyOf(key)),
     ]);
+    const card = studyCardOf(base, key, reverseDecks);
     // A card re-keyed since the round began writes nothing: its day record has moved with it.
     if (day && !card) return { ok: true, day };
     if (!day || !dayKeys(day).includes(key)) {
       throw new Error(`card "${key}" isn't in the queue or an extra round for ${dayKey}`);
     }
-    if (!card || key in day.answered) return { ok: true, day };
+    if (!base || !card || key in day.answered) return { ok: true, day };
     const answered: DayRecord = { ...day, answered: { ...day.answered, [key]: outcome } };
     // Stored as soon as it's seen: past days are later judged with every card, paused or not.
-    const queued = await Promise.all(
-      queueKeys(answered).map((k) => tx.objectStore('cards').get(k)),
-    );
+    const queued = await Promise.all(queueKeys(answered).map(studyCard));
     const open = studiable(
       queued.filter((c): c is StoredCard => c !== undefined),
       paused,
@@ -170,7 +189,7 @@ export async function recordAnswer(
     const best = bestFrom(card, outcome, schedule);
     let logKey = 0;
     await commitWrites(tx, [
-      () => tx.objectStore('cards').put({ ...card, schedule, best }),
+      () => tx.objectStore('cards').put(storedForm(base, { ...card, schedule, best })),
       () =>
         tx
           .objectStore('reviewLog')
@@ -187,7 +206,7 @@ export async function recordAnswer(
     return {
       ok: true,
       day: next,
-      ...(best > from && { rise: { word: card.front, from, to: best } }),
+      ...(best > from && !isReverseKey(key) && { rise: { word: card.front, from, to: best } }),
       undo: { dayKey, key, logKey, before, lastReview: schedule.lastReview, reps: schedule.reps },
     };
   } catch (error) {
@@ -204,13 +223,15 @@ export async function recordAnswer(
 export async function undoAnswer(token: UndoToken): Promise<AnswerResult> {
   try {
     const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
-    const [card, day, entry] = await Promise.all([
-      tx.objectStore('cards').get(token.key),
+    const [base, day, entry] = await Promise.all([
+      tx.objectStore('cards').get(baseKeyOf(token.key)),
       tx.objectStore('days').get(token.dayKey),
       tx.objectStore('reviewLog').get(token.logKey),
     ]);
+    // A reverse answer is undone on the word's reverse progress, whatever the setting is now.
+    const card = base && isReverseKey(token.key) ? reverseOf(base) : base;
     const saved = card?.schedule;
-    if (!card || saved?.lastReview !== token.lastReview || saved.reps !== token.reps) {
+    if (!base || !card || saved?.lastReview !== token.lastReview || saved.reps !== token.reps) {
       throw new Error(`"${token.key}" has changed since that answer`);
     }
     if (!day || !(token.key in day.answered) || entry?.cardKey !== token.key) {
@@ -226,7 +247,7 @@ export async function undoAnswer(token: UndoToken): Promise<AnswerResult> {
     delete next.complete;
     if (token.before.complete) next.complete = true;
     await commitWrites(tx, [
-      () => tx.objectStore('cards').put(restored),
+      () => tx.objectStore('cards').put(storedForm(base, restored)),
       () => tx.objectStore('reviewLog').delete(token.logKey),
       () => tx.objectStore('days').put(next),
     ]);
@@ -246,6 +267,7 @@ export async function addExtraRound(
   dayKey: string,
   now: number,
   paused = readSettings().pausedDecks,
+  reverseDecks = readSettings().reverseDecks,
 ): Promise<AnswerResult> {
   try {
     if (dayKey !== localDayKey(now)) throw new Error(`${dayKey} is no longer today`);
@@ -253,7 +275,7 @@ export async function addExtraRound(
     const days = tx.objectStore('days');
     const [day, cards] = await Promise.all([days.get(dayKey), tx.objectStore('cards').getAll()]);
     if (!day) throw new Error(`there's no record for ${dayKey}`);
-    const keys = keepGoingPick(day, studiable(cards, paused), KEEP_GOING_SIZE);
+    const keys = keepGoingPick(day, openCardsOf(cards, paused, reverseDecks), KEEP_GOING_SIZE);
     if (keys.length === 0) {
       await commitWrites(tx, []);
       return { ok: true, day };
@@ -275,6 +297,7 @@ export async function addNewToday(
   newPerDay: number,
   now: number,
   paused = readSettings().pausedDecks,
+  reverseDecks = readSettings().reverseDecks,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   try {
     assertNewPerDay(newPerDay);
@@ -284,7 +307,7 @@ export async function addNewToday(
       days.get(localDayKey(now)),
       tx.objectStore('cards').getAll(),
     ]);
-    const next = day && withNewCap(day, studiable(cards, paused), newPerDay);
+    const next = day && withNewCap(day, openCardsOf(cards, paused, reverseDecks), newPerDay);
     await commitWrites(tx, next && next !== day ? [() => days.put(next)] : []);
     return { ok: true };
   } catch (error) {
@@ -305,6 +328,7 @@ export async function pauseChanged(
   before: string[],
   after: string[],
   newPerDay = readSettings().newPerDay,
+  reverseDecks = readSettings().reverseDecks,
 ): Promise<{ ok: true; day: DayRecord | undefined } | { ok: false; message: string }> {
   try {
     const tx = writeTransaction(await getDb(), ['cards', 'days']);
@@ -313,7 +337,7 @@ export async function pauseChanged(
       days.get(localDayKey(now)),
       tx.objectStore('cards').getAll(),
     ]);
-    const next = day && withPauseChange(day, cards, now, [before, after], newPerDay);
+    const next = day && withPauseChange(day, cards, now, [before, after], newPerDay, reverseDecks);
     await commitWrites(tx, next && next !== day ? [() => days.put(next)] : []);
     return { ok: true, day: next };
   } catch (error) {
@@ -328,10 +352,12 @@ function withPauseChange(
   now: number,
   [before, after]: [string[], string[]],
   newPerDay: number,
+  reverseDecks: string[],
 ): DayRecord {
-  const open = studiable(cards, after);
-  const wasOpen = new Set(studiable(cards, before));
-  const reopened = open.filter((card) => !wasOpen.has(card));
+  const open = openCardsOf(cards, after, reverseDecks);
+  // By key: reverse cards are built afresh on each call.
+  const wasOpen = new Set(openCardsOf(cards, before, reverseDecks).map((card) => card.key));
+  const reopened = open.filter((card) => !wasOpen.has(card.key));
   if (reopened.length === 0) return ticked(day, open);
   const taken = new Set(dayKeys(day));
   const dayStart = localDayStart(now);
@@ -347,7 +373,7 @@ function withPauseChange(
   const reviewed: DayRecord = {
     ...day,
     reviews: [...day.reviews, ...added],
-    ...(day.typing === undefined && { games: { ...day.games, ...reviewGames(added, cards) } }),
+    ...(day.typing === undefined && { games: { ...day.games, ...reviewGames(added, open) } }),
   };
   // New reviews reopen the day: without the tick, withNewCap puts new words in the day too.
   delete reviewed.complete;

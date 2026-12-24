@@ -262,14 +262,15 @@ export const catchUpLeft = (day: DayRecord, cards: StoredCard[]): number =>
 
 /**
  * Keep going's next words: the first `size` new cards in import order that today hasn't taken
- * (not in the queue or an extra round); none while overdue cards wait (catchUpLeft). The one rule
+ * (not in the queue or an extra round); none while overdue cards wait (catchUpLeft). Never a
+ * reverse card: one joins only a day's queue, from the day after its word is met. The one rule
  * for the button's count, the round added and raising New per day.
  */
 export function nextExtraKeys(day: DayRecord, cards: StoredCard[], size: number): string[] {
   if (catchUpLeft(day, cards) > 0) return [];
   const taken = new Set(dayKeys(day));
   return newInImportOrder(cards)
-    .filter((card) => !taken.has(card.key))
+    .filter((card) => !taken.has(card.key) && !isReverseKey(card.key))
     .slice(0, size)
     .map((card) => card.key);
 }

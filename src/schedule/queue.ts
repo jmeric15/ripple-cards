@@ -1,3 +1,4 @@
+import { isReverseKey } from '../cards/reverse';
 import type { StoredCard } from '../storage/db';
 import { assertTime, localDayStart, nextLocalMidnight } from './day';
 import { reviewGames, type ReviewGame } from './stage';
@@ -22,11 +23,16 @@ export interface DailyQueue {
 export const byKey = (a: StoredCard, b: StoredCard) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
 /** Active cards never answered, in the order they were imported (then by key): the order new
- * cards join, in the daily queue and in Keep going. */
+ * cards join, in the daily queue and in Keep going. New reverse cards come after every new word. */
 export const newInImportOrder = (cards: StoredCard[]): StoredCard[] =>
   cards
     .filter((card) => !card.archived && !card.schedule)
-    .sort((a, b) => a.createdAt - b.createdAt || byKey(a, b));
+    .sort(
+      (a, b) =>
+        Number(isReverseKey(a.key)) - Number(isReverseKey(b.key)) ||
+        a.createdAt - b.createdAt ||
+        byKey(a, b),
+    );
 
 /** Whether `reviews` due reviews are too many for new cards today (the project plan's backlog). */
 export const backlogged = (reviews: number, newPerDay: number) =>
