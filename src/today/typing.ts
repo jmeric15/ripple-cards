@@ -113,14 +113,11 @@ function withoutBrackets(text: string): string {
 
 const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
-/**
- * The answers a typed reply may match: the whole back; its pieces split by "/" or ";"; a piece's
- * comma parts when each is one or two words; and each of those with bracketed words left out
- * ("(to) run" → "run"). Separators inside brackets never split.
- */
-function answerParts(back: string): string[] {
+/** The back's alternatives: its pieces split by "/" or ";", and a piece's comma parts when each is
+ * one or two words. Separators inside brackets never split. */
+function alternatives(back: string): string[] {
   const pieces = splitOutsideBrackets(back, '/;').filter(Boolean);
-  const split = pieces.flatMap((piece) => {
+  return pieces.flatMap((piece) => {
     const parts = splitOutsideBrackets(piece, ',');
     const short = parts.every((part) => {
       const words = wordCount(withoutBrackets(part));
@@ -128,6 +125,57 @@ function answerParts(back: string): string[] {
     });
     return short ? parts : [piece];
   });
-  const parts = [back, ...split];
+}
+
+/**
+ * The answers a typed reply may match: the whole back, each of its alternatives, and each of those
+ * with bracketed words left out ("(to) run" → "run").
+ */
+function answerParts(back: string): string[] {
+  const parts = [back, ...alternatives(back)];
   return [...parts, ...parts.filter((part) => part.includes('(')).map(withoutBrackets)];
+}
+
+/** The answer hints and unscramble show: the back's first alternative, bracketed words left out
+ * ("dog, hound" → "dog", "(to) run" → "run"). */
+export function firstAnswer(back: string): string {
+  const first = (alternatives(back)[0] ?? back).normalize('NFC').trim();
+  return withoutBrackets(first) || first;
+}
+
+const isLetter = (grapheme: string) => /^\p{L}/u.test(grapheme);
+const graphemes = (word: string) =>
+  [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(word)].map(
+    (part) => part.segment,
+  );
+
+/** A word's letter slots: its first letter shown, later ones "_", other marks kept beside them. */
+function wordSlots(word: string): string[] {
+  const slots: string[] = [];
+  let before = '';
+  for (const grapheme of graphemes(word)) {
+    if (isLetter(grapheme)) slots.push(before + (slots.length === 0 ? grapheme : '_'));
+    else if (slots.length === 0) before += grapheme;
+    else slots[slots.length - 1] += grapheme;
+    if (isLetter(grapheme)) before = '';
+  }
+  return before ? [...slots, before] : slots;
+}
+
+const words = (text: string) => text.normalize('NFC').split(/\s+/).filter(Boolean);
+
+/** The hint line: each word's first letter and a dash for every later letter ("t _   g _   o _ _"). */
+export const hintOf = (text: string): string =>
+  words(text)
+    .map((word) => wordSlots(word).join(' '))
+    .join('   ');
+
+/** What VoiceOver reads for the hint: "5 letters, starts with p", or "3 words: t, g, o". */
+export function hintLabel(text: string): string {
+  const all = words(text).map(graphemes);
+  // A word with no letter ("123") is named by its first mark.
+  const firsts = all.map((word) => word.find(isLetter) ?? word[0]);
+  if (all.length !== 1) return `${all.length} words: ${firsts.join(', ')}`;
+  const count = all[0].filter(isLetter).length;
+  return `${count} ${count === 1 ? 'letter' : 'letters'}, starts with ${firsts[0]}`;
 }
