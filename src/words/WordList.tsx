@@ -2,7 +2,13 @@ import { useRef, useState } from 'preact/hooks';
 import { shareFile } from '../backup/shareFile';
 import { archiveWord, renameDeckAction } from '../cards/cardActions';
 import { CardFormScreen } from '../cards/CardForm';
-import { deckNames, deckOf, normaliseDeckName, pausedAfter, type PauseAction } from '../decks/deck';
+import {
+  deckNames,
+  deckOf,
+  normaliseDeckName,
+  deckListAfter,
+  type PauseAction,
+} from '../decks/deck';
 import { deckCsv } from '../decks/deckCsv';
 import { DecksView } from '../decks/DecksScreen';
 import { useFocusOnChange } from '../design/focus';
@@ -189,6 +195,7 @@ export function WordListScreen({
   const [view, setView] = useState<ListView>(startOnDecks ? { decks: { draft: '' } } : {});
   const [error, setError] = useState<string>();
   const [paused, setPaused] = useState(() => readSettings().pausedDecks);
+  const [reverse, setReverse] = useState(() => readSettings().reverseDecks);
   // The Decks screen's own alert (a pause or share that failed), apart from the Word list's.
   const [decksError, setDecksError] = useState<string>();
   const root = useRef<HTMLDivElement>(null);
@@ -221,11 +228,13 @@ export function WordListScreen({
     setCards((current) => current.map((card) => renamed.get(card.key) ?? card));
     const to = result.cards[0] ? deckOf(result.cards[0]) : normaliseDeckName(decks.draft);
     setView((current) => renameLanded(current, from, { from, to }));
-    setPaused(readSettings().pausedDecks); // a paused deck keeps its pause under the new name
+    // A deck keeps its pause and its back-to-front cards under the new name.
+    setPaused(readSettings().pausedDecks);
+    setReverse(readSettings().reverseDecks);
   };
   // Saved first, so today's next load builds from it even if telling today fails.
   const changePause = async (action: PauseAction) => {
-    const after = pausedAfter(paused, deckNames(cards), action);
+    const after = deckListAfter(paused, deckNames(cards), action);
     saveSettings({ ...readSettings(), pausedDecks: after });
     setPaused(after);
     setView((current) =>
@@ -234,6 +243,7 @@ export function WordListScreen({
             decks: {
               ...current.decks,
               lastPause: action,
+              lastReverse: undefined,
               renamed: undefined,
               shared: undefined,
               shareFrom: undefined,
@@ -245,6 +255,27 @@ export function WordListScreen({
     const result = await pauseChanged(Date.now(), paused, after);
     setDecksError(result.ok ? undefined : result.message);
     if (result.ok && result.day) setDay(result.day);
+  };
+  // No word to today: it keeps its planned list and reloads on the way back (see README).
+  const changeReverse = (deck: string) => {
+    const after = deckListAfter(reverse, deckNames(cards), { kind: 'toggle', deck });
+    saveSettings({ ...readSettings(), reverseDecks: after });
+    setReverse(after);
+    setView((current) =>
+      current.decks
+        ? {
+            decks: {
+              ...current.decks,
+              lastReverse: deck,
+              lastPause: undefined,
+              renamed: undefined,
+              shared: undefined,
+              shareFrom: undefined,
+              focusDeck: undefined,
+            },
+          }
+        : current,
+    );
   };
   // Straight from the tap, with nothing awaited first: iOS only shares while the tap's permission lasts.
   const shareDeck = (deck: string) => {
@@ -269,6 +300,9 @@ export function WordListScreen({
             setView({ fromDecks: true });
           }}
           paused={paused}
+          reverse={reverse}
+          newPerDay={readSettings().newPerDay}
+          onReverse={changeReverse}
           error={decksError}
           onPause={(deck) => void changePause({ kind: 'toggle', deck })}
           onOnly={(deck) => void changePause({ kind: 'only', deck })}

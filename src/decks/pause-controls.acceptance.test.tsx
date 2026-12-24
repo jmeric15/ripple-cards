@@ -50,6 +50,7 @@ const CARDS = [card('uno', { deck: 'Spanish' }), card('mine'), card('un', { deck
 const noop = () => {};
 const props = (over: Partial<Props> = {}): Props => ({
   ...{ cards: CARDS, draft: '', onRename: noop, onDraft: noop, onSave: noop, onCancel: noop },
+  ...{ reverse: [], newPerDay: 10, onReverse: noop }, // + M11 9.1e
   ...{ onBack: noop, paused: [], onPause: noop, onOnly: noop, onAll: noop, onShare: noop, ...over },
 });
 const label = (el: ElementNode) => el.props['aria-label'];
@@ -63,7 +64,8 @@ const rowOf = (els: ElementNode[], deck: string) =>
 describe('Decks screen pause controls (plan step 2)', () => {
   it('each row has a Pause switch named for its deck, on when paused', () => {
     const switches = elements(DecksView(props({ paused: ['Spanish'] }))).filter(
-      (el) => el.props.role === 'switch',
+      // 9.1e: each row also has a Back to front switch, tested in reverse-switch.test.tsx.
+      (el) => el.props.role === 'switch' && String(label(el)).startsWith('Pause '),
     );
     expect(switches.map((el) => [el.type, label(el), el.props['aria-checked']])).toEqual([
       ['button', 'Pause My words', false],

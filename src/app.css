@@ -2069,3 +2069,16 @@ textarea.field-input {
 .journey-stop__note {
   font-size: var(--text-sm);
 }
+
+/* A switch and its visible label wrap together, so at 320pt neither reads as the other's. */
+.deck-row__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.deck-row__note {
+  flex-basis: 100%;
+  margin: 0;
+}

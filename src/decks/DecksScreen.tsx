@@ -29,6 +29,13 @@ interface DecksViewProps {
   /** Why the last change couldn't be saved. */
   error?: string;
   onPause: (deck: string) => void;
+  /** The decks asked back to front too (Settings.reverseDecks). */
+  reverse: string[];
+  /** New cards per day: at 0 no new back-to-front card joins, and the note says so. */
+  newPerDay: number;
+  /** The deck whose Back to front switch changed last, for the status line. */
+  lastReverse?: string;
+  onReverse: (deck: string) => void;
   onOnly: (deck: string) => void;
   onAll: () => void;
   /** Share as CSV: the deck's active words through the share sheet (see deckCsv). */
@@ -46,13 +53,27 @@ function pauseLine(action: PauseAction, isPaused: (deck: string) => boolean): st
   return isPaused(action.deck) ? `Paused ${action.deck}.` : `${action.deck} is back in your days.`;
 }
 
+function reverseLine(deck: string, on: boolean): string {
+  return on
+    ? `Back to front on for ${deck}. About doubles its reviews.`
+    : `Back to front off for ${deck}.`;
+}
+
+/** What a deck asked back to front does, under its row. */
+const reverseNote = (newPerDay: number) =>
+  newPerDay === 0
+    ? 'New cards per day is 0, so no new back-to-front cards join.'
+    : "Words you've met here also come back to front, after each day's new words. About doubles this deck's reviews.";
+
 /** Every deck with its word count and a Rename button; the Word list screen holds the state. */
 export function DecksView(props: DecksViewProps) {
   const { cards, editing, renamed, shared, onRename, onBack, lastPause, error } = props;
   const decks = deckNames(cards);
   const isPaused = (deck: string) => isListedDeck(props.paused, deck);
-  // The newest action speaks: a share or rename clears the other, and both outrank the last pause.
+  const isReverse = (deck: string) => isListedDeck(props.reverse, deck);
+  // The newest action speaks: each clears the others, and a share or rename outranks a switch.
   let status = lastPause && pauseLine(lastPause, isPaused);
+  if (props.lastReverse) status = reverseLine(props.lastReverse, isReverse(props.lastReverse));
   if (renamed) status = `Renamed ${renamed.from} to ${renamed.to}.`;
   if (shared) status = sharedLine(shared);
   return (
@@ -70,24 +91,43 @@ export function DecksView(props: DecksViewProps) {
         </p>
       )}
       <ul class="deck-rows">
-        {decks.map((deck) => {
+        {decks.map((deck, index) => {
           const active = cards.filter((card) => !card.archived && inDeck(card, deck)).length;
           const paused = isPaused(deck);
+          const reverse = isReverse(deck);
+          // By index: a deck name may hold spaces, which would split an aria-describedby list.
+          const noteId = `reverse-note-${index}`;
           return (
             <li key={deck} class="card deck-row">
               <span class="deck-row__name">{deck}</span>
               <span class="deck-row__count muted">
-                {plural(active, 'word') + (paused ? ' · Paused' : '')}
+                {plural(active, 'word') +
+                  (paused ? ' · Paused' : '') +
+                  (reverse ? ' · Back to front' : '')}
               </span>
-              <span class="deck-row__pause" aria-hidden="true">
-                Pause
+              <span class="deck-row__toggle">
+                <span class="deck-row__pause" aria-hidden="true">
+                  Pause
+                </span>
+                <Switch
+                  checked={paused}
+                  label={`Pause ${deck}`}
+                  data={{ 'data-focus': 'pause', 'data-deck': deck }}
+                  onChange={() => props.onPause(deck)}
+                />
               </span>
-              <Switch
-                checked={paused}
-                label={`Pause ${deck}`}
-                data={{ 'data-focus': 'pause', 'data-deck': deck }}
-                onChange={() => props.onPause(deck)}
-              />
+              <span class="deck-row__toggle">
+                <span class="deck-row__reverse" aria-hidden="true">
+                  Back to front
+                </span>
+                <Switch
+                  checked={reverse}
+                  label={`Back to front for ${deck}`}
+                  describedBy={reverse ? noteId : undefined}
+                  data={{ 'data-focus': 'reverse', 'data-deck': deck }}
+                  onChange={() => props.onReverse(deck)}
+                />
+              </span>
               {decks.length > 1 && (
                 <button
                   type="button"
@@ -123,6 +163,11 @@ export function DecksView(props: DecksViewProps) {
                 </button>
               )}
               {editing === deck && <RenameForm {...props} />}
+              {reverse && (
+                <p class="deck-row__note muted" id={noteId}>
+                  {reverseNote(props.newPerDay)}
+                </p>
+              )}
             </li>
           );
         })}

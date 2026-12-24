@@ -15,6 +15,7 @@ const CARDS = [card('uno', { deck: 'Spanish' }), card('mine'), card('un', { deck
 const noop = () => {};
 const props = (over: Partial<Props> = {}): Props => ({
   ...{ cards: CARDS, draft: '', onRename: noop, onDraft: noop, onSave: noop, onCancel: noop },
+  ...{ reverse: [], newPerDay: 10, onReverse: noop }, // + M11 9.1e
   ...{ onBack: noop, paused: [], onPause: noop, onOnly: noop, onAll: noop, onShare: noop },
   ...over,
 });

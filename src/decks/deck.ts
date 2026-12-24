@@ -123,11 +123,12 @@ export type PauseAction =
   { kind: 'toggle'; deck: string } | { kind: 'only'; deck: string } | { kind: 'all' };
 
 /**
- * The paused decks after `action`, as names from `decks` (the decks there are), so a stale name is
- * dropped and a later deck with that name isn't born paused.
+ * A list of decks (the paused ones, or those asked back to front) after `action`, as names from
+ * `decks` (the decks there are), so a stale name is dropped and a later deck with that name isn't
+ * born on the list.
  */
-export function pausedAfter(paused: string[], decks: string[], action: PauseAction): string[] {
-  const isPaused = (name: string) => isListedDeck(paused, name);
+export function deckListAfter(list: string[], decks: string[], action: PauseAction): string[] {
+  const isPaused = (name: string) => isListedDeck(list, name);
   if (action.kind === 'all') return [];
   const target = deckKey(action.deck);
   if (action.kind === 'only') return decks.filter((name) => deckKey(name) !== target);
