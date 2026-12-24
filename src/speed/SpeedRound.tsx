@@ -6,6 +6,7 @@ import type { StoredCard } from '../storage/db';
 import {
   dealSpeed,
   FEEDBACK_MS,
+  SPEED_MS,
   speedAnswer,
   swipeSaid,
   timeLeft,
@@ -140,6 +141,15 @@ export function SpeedRound(props: SpeedRoundProps) {
           </p>
         )}
       </div>
+      {/* The time as a bar; the number beside the title is the one read aloud. */}
+      {!over && (
+        <div class="round-progress" aria-hidden="true">
+          <span
+            class="round-progress__fill round-progress__fill--speed"
+            style={{ transform: `scaleX(${left / SPEED_MS})` }}
+          />
+        </div>
+      )}
       <p class="visually-hidden" role="status">
         {timeNote(left)}
       </p>

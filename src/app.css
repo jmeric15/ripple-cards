@@ -2201,3 +2201,15 @@ textarea.field-input {
     transition: none;
   }
 }
+
+/* The Speed round's time bar: Round's bar, running down linearly between the 250 ms redraws. */
+.round-progress__fill--speed {
+  background: var(--color-progress);
+  transition: transform 250ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .round-progress__fill--speed {
+    transition: none;
+  }
+}

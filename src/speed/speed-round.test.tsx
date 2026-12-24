@@ -167,6 +167,16 @@ describe('SpeedRound', () => {
     ]);
   });
 
+  it('shows the time as a bar running down, gone at time up', () => {
+    const { render } = mount();
+    const bar = () => byClass(render(), 'round-progress__fill--speed')[0];
+    expect((bar().props.style as Record<string, string>).transform).toBe('scaleX(1)');
+    clock += 30_000;
+    expect((bar().props.style as Record<string, string>).transform).toBe('scaleX(0.5)');
+    clock += 30_000;
+    expect(bar()).toBeUndefined();
+  });
+
   it('tells the time at 30 and 10 seconds', () => {
     const { render } = mount();
     expect(statuses(render())[0]).toBe('');
@@ -261,7 +271,13 @@ describe('SpeedRound', () => {
         readFileSync: (path: URL, encoding: 'utf8') => string;
       };
       const css = readFileSync(new URL('../app.css', import.meta.url), 'utf8');
-      const reduced = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+      const at = css.lastIndexOf(
+        '@media (prefers-reduced-motion: reduce)',
+        css.indexOf('.speed__card:not('),
+      );
+      const reduced = css
+        .slice(css.indexOf('@media (prefers-reduced-motion: reduce)', at + 1))
+        .split('\n}\n')[0];
       expect(reduced).toMatch(
         /\.speed__card \{\s*transform: translateX\(calc\(var\(--drag, 0\) \* 1px\)\);/,
       );
