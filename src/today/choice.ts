@@ -1,5 +1,8 @@
+import { isReverseKey } from '../cards/reverse';
+import { deckKey, deckOf } from '../decks/deck';
 import type { Outcome } from '../schedule/scheduler';
 import type { StoredCard } from '../storage/db';
+import { answerParts, normaliseTyped } from './typing';
 
 /** Options in a multiple-choice question: the right back and three from other cards. */
 export const CHOICE_COUNT = 4;
@@ -10,13 +13,101 @@ export const choiceOutcome = (correct: boolean): Outcome => (correct ? 'recognis
 /** Two backs are the same answer when they match after trimming, NFC and case-folding. */
 export const sameKey = (back: string) => back.trim().normalize('NFC').toLowerCase();
 
-/** The distinct backs of the active cards, each in the spelling first seen. */
+/**
+ * The distinct backs of the active words (never reverse cards), each in the spelling first seen:
+ * forward questions' options, and the count that picks choice or flip for both directions.
+ */
 export function backPool(cards: StoredCard[]): string[] {
   const byKey = new Map<string, string>();
   for (const card of cards) {
-    if (!card.archived && !byKey.has(sameKey(card.back))) byKey.set(sameKey(card.back), card.back);
+    if (card.archived || isReverseKey(card.key) || byKey.has(sameKey(card.back))) continue;
+    byKey.set(sameKey(card.back), card.back);
   }
   return [...byKey.values()];
+}
+
+/** Reverse questions' answers: per deck and meaning, every front with it. */
+export type FrontGroups = Record<string, string[]>;
+
+// A newline can't be in a deck name, so deck and meaning can't run together.
+const groupOf = (word: Pick<StoredCard, 'back' | 'deck'>) =>
+  `${deckKey(deckOf(word))}\n${sameKey(word.back)}`;
+// checkTyped splits "/" into alternatives, so any front of the group is a right typed answer.
+const joined = (fronts: string[]) => fronts.join(' / ');
+const withFront = (fronts: string[] | undefined, front: string) =>
+  fronts?.some((f) => sameKey(f) === sameKey(front)) ? fronts : [...(fronts ?? []), front];
+
+/**
+ * The active words' FrontGroups: a reverse card's right answers are its word's front and every
+ * other front in the same deck with the same back (synonyms), distinct by sameKey.
+ */
+export function frontGroups(cards: StoredCard[]): FrontGroups {
+  const groups: FrontGroups = {};
+  for (const card of cards) {
+    if (!card.archived && !isReverseKey(card.key)) {
+      groups[groupOf(card)] = withFront(groups[groupOf(card)], card.front);
+    }
+  }
+  return groups;
+}
+
+/**
+ * `card` as a round asks it: a reverse card's back is its own word's front, then the synonyms in
+ * its group, joined (so any is right, typed or picked); a forward card is itself. Hints and puzzles
+ * read the card itself, so they stay its own word's.
+ */
+export const askedCard = (card: StoredCard, fronts: FrontGroups): StoredCard =>
+  isReverseKey(card.key) ? { ...card, back: joined(rightFronts(card, fronts)) } : card;
+
+/** A reverse card's right answers: its own word's front first, then its group's synonyms. */
+function rightFronts(card: StoredCard, fronts: FrontGroups): string[] {
+  const group = fronts[groupOf({ back: card.front, deck: card.deck })] ?? [];
+  return [card.back, ...group.filter((f) => sameKey(f) !== sameKey(card.back))];
+}
+
+/**
+ * The options `card`'s question draws from: the backs; or for a reverse card its right answers,
+ * then every other group (distinct) holding none of them, so a right answer is never a wrong option.
+ */
+export function optionPool(card: StoredCard, pool: string[], fronts: FrontGroups): string[] {
+  if (!isReverseKey(card.key)) return pool;
+  const right = rightFronts(card, fronts);
+  // Compared answer by answer, as checkTyped compares them with accents free: "perro / chucho"
+  // holds "perro", "el perro" is "(el) perro". So no wrong option would be right typed.
+  const answers = (group: string[]) =>
+    group
+      .flatMap(answerParts)
+      .map((a) => normaliseTyped(a, false).replace(/ /g, ''))
+      // Nothing left (a front all punctuation) is never right typed, so it rules nothing out.
+      .filter((a) => a !== '');
+  const rightAnswers = new Set(answers(right));
+  // Keyed by its fronts in any order, first seen kept: two decks' same synonyms are one option,
+  // and the right answers' own group is never offered again.
+  const keyOf = (group: string[]) => group.map(sameKey).sort().join('\n');
+  const options = new Map([[keyOf(right), joined(right)]]);
+  for (const group of Object.values(fronts)) {
+    if (!options.has(keyOf(group)) && !answers(group).some((a) => rightAnswers.has(a))) {
+      options.set(keyOf(group), joined(group));
+    }
+  }
+  return [...options.values()];
+}
+
+/**
+ * The groups after a word's fields change from `before` to `after` (an Edit word in a round): its
+ * old front leaves its old group (so it's never offered twice), its new front joins its new group.
+ */
+export function editedFronts(
+  fronts: FrontGroups,
+  before: Pick<StoredCard, 'front' | 'back' | 'deck'>,
+  after: Pick<StoredCard, 'front' | 'back' | 'deck'>,
+): FrontGroups {
+  const next = { ...fronts };
+  const left = (next[groupOf(before)] ?? []).filter((f) => sameKey(f) !== sameKey(before.front));
+  if (left.length > 0) next[groupOf(before)] = left;
+  else delete next[groupOf(before)];
+  next[groupOf(after)] = withFront(next[groupOf(after)], after.front);
+  return next;
 }
 
 /**

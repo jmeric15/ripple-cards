@@ -1,4 +1,5 @@
 import type { LevelRise } from '../schedule/stage';
+import { questionFront } from './questionFront';
 import type { StoredCard } from '../storage/db';
 import { AnswerPanel, type AnswerResult } from './AnswerPanel';
 
@@ -37,9 +38,7 @@ export function ChoiceCardView({
   return (
     <>
       <div class="card flip-card">
-        <p class="flip-card__front" data-focus="question" tabIndex={-1}>
-          {card.front}
-        </p>
+        {questionFront(card)}
         <div class="choice" role="group" aria-label={card.front}>
           {options.map((option, i) => (
             <button

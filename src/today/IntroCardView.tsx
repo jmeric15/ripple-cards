@@ -1,3 +1,4 @@
+import { isReverseKey } from '../cards/reverse';
 import type { StoredCard } from '../storage/db';
 
 /** A new word shown before its round's game: the word, its answer and any example or notes. */
@@ -5,7 +6,8 @@ export function IntroCardView({ card, onNext }: { card: StoredCard; onNext: () =
   return (
     <>
       <div class="card intro-card">
-        <p class="intro-card__label">New word</p>
+        {/* A reverse card's word is known: it's new back to front only. */}
+        <p class="intro-card__label">{isReverseKey(card.key) ? 'Back to front' : 'New word'}</p>
         <p class="intro-card__front" data-focus="question" tabIndex={-1}>
           {card.front}
         </p>

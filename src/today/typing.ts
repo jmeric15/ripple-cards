@@ -137,7 +137,7 @@ function alternatives(back: string): string[] {
  * The answers a typed reply may match: the whole back, each of its alternatives, and each of those
  * with bracketed words left out ("(to) run" → "run").
  */
-function answerParts(back: string): string[] {
+export function answerParts(back: string): string[] {
   const parts = [back, ...alternatives(back)];
   return [...parts, ...parts.filter((part) => part.includes('(')).map(withoutBrackets)];
 }

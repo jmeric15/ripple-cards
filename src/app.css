@@ -619,7 +619,8 @@ textarea.field-input {
 }
 
 /* A new word before its game: the word large, its answer under a divider. */
-.intro-card__label {
+.intro-card__label,
+.direction-label {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }

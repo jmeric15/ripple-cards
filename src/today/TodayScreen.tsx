@@ -7,7 +7,7 @@ import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { TopBar } from '../design/TopBar';
 import { CardFormScreen } from '../cards/CardForm';
-import { isReverseKey, openCardsOf, withReverses } from '../cards/reverse';
+import { isReverseKey, openCardsOf, reverseKey, withReverses } from '../cards/reverse';
 import { deckNames, isListedDeck } from '../decks/deck';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
@@ -1157,16 +1157,24 @@ export const learnMoreMode = (mode: Mode, index: number): Mode =>
   mode.screen === 'today' && index >= 0 ? { screen: 'extra', index } : mode;
 
 /**
- * The kept re-asks after a card in a round moved key `from` → `to`. The running round's own keys
- * are left alone: its re-asks come back on exit under the new key, and keepReasks drops the old
- * one; re-keying it here too would keep a re-ask already answered.
+ * The kept re-asks after a word edited in a round moved key `from` → `to`, both directions (its
+ * reverse card's too). The running round's own keys are left alone: its re-asks come back on exit
+ * under the new key, and keepReasks drops the old one; re-keying it here too would keep a re-ask
+ * already answered.
  */
 export const keptAfterEdit = (
   kept: KeptReasks,
   roundKeys: string[],
   from: string,
   to: string,
-): KeptReasks => (roundKeys.includes(from) ? kept : rekeyKept(kept, from, to));
+): KeptReasks =>
+  [
+    [from, to],
+    [reverseKey(from), reverseKey(to)],
+  ].reduce(
+    (current, [old, moved]) => (roundKeys.includes(old) ? current : rekeyKept(current, old, moved)),
+    kept,
+  );
 
 /** The first run's welcome replaces the empty Today: no cards at all, not yet welcomed. */
 export const showsWelcome = (onScreen: TodayState | undefined, welcomed: boolean): boolean =>
@@ -1278,6 +1286,7 @@ export function TodayScreen() {
         day={running.day}
         stages={running.round.stages}
         pool={running.pool}
+        fronts={running.fronts}
         reasks={kept.day === running.day.day ? kept.keys : []}
         title={mode.screen === 'round' ? roundName(mode.index + 1) : undefined}
         steps={state?.status === 'ready' ? stepsOf(state.cards) : undefined}
@@ -1296,6 +1305,7 @@ export function TodayScreen() {
         day={shown.practice.day}
         live={shown.practice.cards}
         pool={shown.practice.pool}
+        fronts={shown.practice.fronts}
         game="choice"
         practice
         onExit={exitRound}
