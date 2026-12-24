@@ -37,13 +37,15 @@ const expand = (tree: ComponentChildren) => {
 describe('Stats in grouped cards', () => {
   // request.md:133 lead with streak and accuracy; plan step 3: four section.card.stats-card,
   // (1) Streak + Accuracy with no heading, (2) Cards, (3) Next 7 days, (4) Last 12 weeks
-  // M3 PR 7 adds Words learnt after Cards; M12 10.4 Words that keep slipping after it.
-  it('groups the figures into six cards, streak and accuracy first', () => {
+  // M3 PR 7 adds Words learnt after Cards; M12 10.4 Words that keep slipping after it. M12 10.3:
+  // Your week leads (Gate 0 Q4 "at the top of Stats", newer than request.md:133), then streak.
+  it('groups the figures into seven cards, Your week first, then streak and accuracy', () => {
     const cards = byClass(view(READY), 'stats-card');
     expect(cards.map((c) => [c.type, classes(c).includes('card')])).toEqual(
-      Array(6).fill(['section', true]),
+      Array(7).fill(['section', true]),
     );
     expect(cards.map(heading)).toEqual([
+      'Your week',
       '',
       'Cards',
       'Words learnt',
@@ -51,11 +53,11 @@ describe('Stats in grouped cards', () => {
       'Next 7 days',
       'Last 12 weeks',
     ]);
-    expect(labels(cards[0])).toEqual(['Streak', 'Accuracy']);
-    expect(labels(cards[1])).toEqual(['New', 'Learning', 'Mature']);
-    expect(within(cards[2]).some((el) => classes(el).includes('learnt-chart'))).toBe(true);
-    expect(within(cards[4]).some((el) => classes(el).includes('forecast'))).toBe(true);
-    const inLast = within(cards[5]).flatMap(classes);
+    expect(labels(cards[1])).toEqual(['Streak', 'Accuracy']);
+    expect(labels(cards[2])).toEqual(['New', 'Learning', 'Mature']);
+    expect(within(cards[3]).some((el) => classes(el).includes('learnt-chart'))).toBe(true);
+    expect(within(cards[5]).some((el) => classes(el).includes('forecast'))).toBe(true);
+    const inLast = within(cards[6]).flatMap(classes);
     expect(inLast).toEqual(expect.arrayContaining(['heatmap', 'heatmap__legend']));
   });
 

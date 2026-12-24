@@ -48,12 +48,10 @@ export function forecast(cards: StoredCard[], now: number): number[] {
 }
 
 /**
- * How many of today's active cards were learnt at the end of each day from LEARNT_POINTS − 1 days
- * ago to today, oldest first, rebuilt from the review log: a card's state on a day is its newest
- * answer (by time) logged on or before it. Answers without `due` (before milestone 3) never count,
- * nor do answers dated after today.
+ * Each of today's active cards' answers in the review log, newest first, up to today. Reverse
+ * cards' answers never match a stored card, so this counts words.
  */
-export function learntByDay(log: ReviewEntry[], cards: StoredCard[], todayKey: string) {
+function learntHistories(log: ReviewEntry[], cards: StoredCard[], todayKey: string) {
   const active = new Set(cards.filter((card) => !card.archived).map((card) => card.key));
   const byKey = new Map<string, ReviewEntry[]>();
   for (const entry of log) {
@@ -63,11 +61,26 @@ export function learntByDay(log: ReviewEntry[], cards: StoredCard[], todayKey: s
     else byKey.set(entry.cardKey, [entry]);
   }
   // Newest first, so each day takes the first entry it reaches.
-  const histories = [...byKey.values()].map((entries) => entries.sort((a, b) => b.at - a.at));
-  const learntOn = (day: string, entries: ReviewEntry[]) => {
-    const latest = entries.find((entry) => entry.day <= day);
-    return latest?.due !== undefined && learntGap(latest.at, latest.due);
-  };
+  return [...byKey.values()].map((entries) => entries.sort((a, b) => b.at - a.at));
+}
+
+/**
+ * Whether a card was learnt at the end of `day`: its newest answer by then left a gap of 21 days
+ * or more. An answer without `due` (before milestone 3) never counts, so an old word can first
+ * show as learnt when it's next answered.
+ */
+function learntOn(day: string, entries: ReviewEntry[]): boolean {
+  const latest = entries.find((entry) => entry.day <= day);
+  return latest?.due !== undefined && learntGap(latest.at, latest.due);
+}
+
+/**
+ * How many of today's active cards were learnt at the end of each day from LEARNT_POINTS − 1 days
+ * ago to today, oldest first, rebuilt from the review log (learntOn). Answers dated after today
+ * never count.
+ */
+export function learntByDay(log: ReviewEntry[], cards: StoredCard[], todayKey: string) {
+  const histories = learntHistories(log, cards, todayKey);
   return Array.from({ length: LEARNT_POINTS }, (_, i) => {
     const day = addDays(todayKey, i + 1 - LEARNT_POINTS);
     return { day, learnt: histories.filter((entries) => learntOn(day, entries)).length };
@@ -84,6 +97,53 @@ export function accuracy(days: DayRecord[], todayKey: string) {
     Object.values(d.answered),
   );
   return { answered: outcomes.length, right: outcomes.filter(countsRight).length };
+}
+
+/**
+ * A share of right answers as a whole percent, never 100 while one was wrong (199 of 200 is 99).
+ * `answered` must be above 0: callers show "—" for none.
+ */
+export const percentRight = (answered: number, right: number): number =>
+  Math.min(Math.round((100 * right) / answered), right < answered ? 99 : 100);
+
+/** One week of the recap: words newly learnt, first answers and right ones, its busiest day. */
+export interface WeekRecap {
+  learnt: number;
+  answered: number;
+  right: number;
+  /** The day with most answers (the earliest on a tie); none in a week without answers. */
+  best?: { day: string; answers: number };
+}
+
+/**
+ * Stats' Your week: this week (Monday to today) and last week. Words learnt are words learnt at
+ * the week's end and not at the end of the Sunday before (learntOn, from the review log); accuracy
+ * and the best day come from the week's day records, as the accuracy tile and heatmap do.
+ */
+export function weekRecap(
+  days: DayRecord[],
+  log: ReviewEntry[],
+  cards: StoredCard[],
+  todayKey: string,
+) {
+  const histories = learntHistories(log, cards, todayKey);
+  const week = (monday: string, last: string): WeekRecap => {
+    const before = addDays(monday, -1);
+    const learnt = histories.filter((h) => learntOn(last, h) && !learntOn(before, h)).length;
+    const inWeek = inWindow(days, monday, last);
+    const outcomes = inWeek.flatMap((d) => Object.values(d.answered));
+    let best: WeekRecap['best'];
+    for (const d of [...inWeek].sort((a, b) => a.day.localeCompare(b.day))) {
+      const answers = answeredCount(d);
+      if (answers > (best?.answers ?? 0)) best = { day: d.day, answers };
+    }
+    return { learnt, answered: outcomes.length, right: outcomes.filter(countsRight).length, best };
+  };
+  const monday = mondayOf(todayKey);
+  return {
+    thisWeek: week(monday, todayKey),
+    lastWeek: week(addDays(monday, -7), addDays(monday, -1)),
+  };
 }
 
 /** The heatmap's first day: the Monday HEATMAP_WEEKS − 1 weeks before this week's Monday. */

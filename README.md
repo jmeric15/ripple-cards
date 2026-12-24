@@ -256,7 +256,13 @@ Pip, Ripple's brain mascot (drawn for Ripple), also reacts to each multiple-choi
 it's right, and an encouraging tilt and wave when it's wrong. With Reduce Motion on it keeps the
 pose without moving.
 
-**Stats** (from Today) shows the streak and how many answers were right over the last 30 days.
+**Stats** (from Today) opens with **Your week**: this week so far (Monday to today) and last
+week, each with the words learnt that week (words with a gap of 21 days or more at the week's end
+that hadn't one when it began, from the saved answers; a word last answered before milestone 3
+counts once it's next learnt), its accuracy and its best day (the day
+with most answers, the earliest on a tie; "Today" when it's today). It covers every deck and
+both directions of a back-to-front deck for accuracy and the best day, while words learnt counts
+words. Under it, Stats shows the streak and how many answers were right over the last 30 days.
 Hard answers (a right pick or match, a one-slip typed answer) count as right. It also counts cards by state: new, learning (an
 interval under 21 days) or mature (21 days or more). Below that are the reviews due on each of
 the next 7 days (today's counts every overdue card, even those waiting to catch up), and a heatmap of answers per day over the last 12 weeks, each group in its own

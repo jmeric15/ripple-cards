@@ -399,6 +399,9 @@ mode (Settings → Display & Brightness).
 - [ ] On an iPhone SE, a 3-digit streak ("120 days") fits its tile.
 - [ ] **Words learnt**: the 31 bars sit on the baseline with small gaps, in light and dark;
       VoiceOver reads one summary ("Words learnt over the last 30 days: from 2 to 12").
+- [ ] Milestone 12: **Your week** leads Stats at 320 pt in light and dark: "This week" and
+      "Last week" labels over three tiles each (Words learnt, Accuracy, Best day "Tue" with "42
+      answers"); VoiceOver reads each label, then the tiles.
 - [ ] Milestone 12: **Words that keep slipping** at 320 pt in light and dark: a long word or
       meaning wraps, and "3 slips" stays with its word (on the next line if need be);
       VoiceOver reads a row's word, meaning and slips with pauses ("perro, dog, 3 slips"). After missing a word twice, it appears here and leads **Practise weak words**.

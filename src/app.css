@@ -2109,3 +2109,9 @@ textarea.field-input {
   margin-left: auto;
   white-space: nowrap;
 }
+
+/* Your week's "This week" and "Last week": a small label over each row of tiles. */
+.your-week__title {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}

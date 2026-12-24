@@ -47,8 +47,14 @@ const props = (state: StatsState | undefined, overrides: Partial<Props> = {}): P
 const html = (state: StatsState | undefined) => renderToString(<StatsView {...props(state)} />);
 const shown = (markup: string) => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 // The visible text of the stat tile labelled `label` (up to the next tile).
+// After Your week (M12 10.3), whose tiles also say Accuracy: these tests read the cards below it.
+const afterRecap = (markup: string) => markup.slice(markup.indexOf('Weeks run Monday to Sunday'));
 const tile = (markup: string, label: string) =>
-  shown(markup.split(/class="stat-tile[\s"]/).find((part) => shown(part).includes(label)) ?? '');
+  shown(
+    afterRecap(markup)
+      .split(/class="stat-tile[\s"]/)
+      .find((part) => shown(part).includes(label)) ?? '',
+  );
 const imgLabels = (markup: string) =>
   [...markup.matchAll(/<[^>]*role="img"[^>]*>/g)].map(
     (m) => /aria-label="([^"]*)"/.exec(m[0])?.[1],
