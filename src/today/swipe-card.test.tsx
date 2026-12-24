@@ -137,20 +137,23 @@ describe('useSwipe and SwipeCard', () => {
     expect(host.onAnswer.mock.calls).toEqual([[false]]);
   });
 
-  // Code review r1: a host may ask a card again under a turn it used before only if the old finger
-  // lifted; its lift on a later card lets go of the drag, so a repeated turn starts clean.
-  it('a finger held into the next card lets go when it lifts, answering nothing', () => {
-    const host = mount();
-    pointer(host.render(), 'Down', 100);
-    pointer(host.render(), 'Move', 150);
-    host.turn = 'b';
-    pointer(host.render(), 'Up', 300);
-    host.turn = 'a';
-    expect(offset(host.render())).toBe('0');
-    pointer(host.render(), 'Down', 100, 2);
-    pointer(host.render(), 'Up', 200, 2);
-    expect(host.onAnswer.mock.calls).toEqual([[true]]);
-  });
+  // Code review r1/r2: hosts never repeat a turn (Swipe.turn); should one, a finger held into a
+  // later card and lifted (or taken by the browser) there has let go, so the old drag can't return.
+  it.each(['Up', 'Cancel', 'LostCapture'] as const)(
+    'a finger held into the next card lets go on %s there, answering nothing',
+    (end) => {
+      const host = mount();
+      pointer(host.render(), 'Down', 100);
+      pointer(host.render(), 'Move', 150);
+      host.turn = 'b';
+      pointer(host.render(), end, 300);
+      host.turn = 'a';
+      expect(offset(host.render())).toBe('0');
+      pointer(host.render(), 'Down', 100, 2);
+      pointer(host.render(), 'Up', 200, 2);
+      expect(host.onAnswer.mock.calls).toEqual([[true]]);
+    },
+  );
 
   it('shows the swipe hint muted, and hidden from VoiceOver (the buttons say it)', () => {
     const [hint] = byClass(mount().render(), 'swipe-card__hint');
