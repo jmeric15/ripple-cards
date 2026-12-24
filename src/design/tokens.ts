@@ -13,6 +13,8 @@ const GAMES = {
   gameTyping: '#8b5cf6',
   gameMatching: TEAL,
   gameFlip: CORAL,
+  // Magenta (white 4.7:1), apart from the other games' and the levels' colours.
+  gameUnscramble: '#c026d3',
 } as const;
 // Word levels on Today (Meet is the grey border): the same in both themes but Master, whose gold is
 // 1.6:1 on white, so light mode takes the deeper sparkle gold. All 3:1 or more on page and card.
