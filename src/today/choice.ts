@@ -75,17 +75,22 @@ export function optionPool(card: StoredCard, pool: string[], fronts: FrontGroups
   // Compared answer by answer, as checkTyped compares them with accents free: "perro / chucho"
   // holds "perro", "el perro" is "(el) perro". So no wrong option would be right typed.
   const answers = (group: string[]) =>
-    group.flatMap(answerParts).map((a) => normaliseTyped(a, false).replace(/ /g, ''));
+    group
+      .flatMap(answerParts)
+      .map((a) => normaliseTyped(a, false).replace(/ /g, ''))
+      // Nothing left (a front all punctuation) is never right typed, so it rules nothing out.
+      .filter((a) => a !== '');
   const rightAnswers = new Set(answers(right));
-  const others = new Map<string, string>();
+  // Keyed by its fronts in any order, first seen kept: two decks' same synonyms are one option,
+  // and the right answers' own group is never offered again.
+  const keyOf = (group: string[]) => group.map(sameKey).sort().join('\n');
+  const options = new Map([[keyOf(right), joined(right)]]);
   for (const group of Object.values(fronts)) {
-    // Keyed by its fronts in any order, first seen kept: two decks' same synonyms are one option.
-    const key = group.map(sameKey).sort().join('\n');
-    if (!others.has(key) && !answers(group).some((a) => rightAnswers.has(a))) {
-      others.set(key, joined(group));
+    if (!options.has(keyOf(group)) && !answers(group).some((a) => rightAnswers.has(a))) {
+      options.set(keyOf(group), joined(group));
     }
   }
-  return [joined(right), ...others.values()];
+  return [...options.values()];
 }
 
 /**

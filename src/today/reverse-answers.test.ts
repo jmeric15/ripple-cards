@@ -137,6 +137,11 @@ describe('optionPool', () => {
     expect(optionPool(reverse(word(mine, 'dog', 'A')), [], fronts)).toEqual([mine, 'gato']);
   });
 
+  it('still offers a punctuation word beside another, as neither is right typed', () => {
+    const fronts = frontGroups([word('?', 'question mark'), word('!', 'exclamation mark')]);
+    expect(optionPool(reverse(word('?', 'question mark')), [], fronts)).toEqual(['?', '!']);
+  });
+
   it("never offers another deck's group sharing a right answer", () => {
     const fronts = frontGroups([
       word('perro', 'dog', 'A'),
