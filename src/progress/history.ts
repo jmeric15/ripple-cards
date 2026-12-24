@@ -1,3 +1,4 @@
+import { isReverseKey } from '../cards/reverse';
 import { addDays, daysBetween, mondayOf } from '../schedule/day';
 import { countsRight, type Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
@@ -43,7 +44,8 @@ const LINE_MIN_WEEKS = 2;
 /**
  * Words met by the end of each full week since the start: week w holds the days 7w to 7w + 6 after
  * the start day (by date, so a missing day shifts nothing), and is full once its last day is
- * before today. A word counts from the week of its first answer. [] until LINE_MIN_WEEKS are full.
+ * before today. A word counts from the week of its first answer (a reverse card's answer is no
+ * word met). [] until LINE_MIN_WEEKS are full.
  */
 export function metByWeek(days: DayRecord[], todayKey: string): number[] {
   const start = startDay(days);
@@ -53,7 +55,9 @@ export function metByWeek(days: DayRecord[], todayKey: string): number[] {
   const firstWeek = new Map<string, number>();
   for (const day of days) {
     const week = Math.floor(daysBetween(start, day.day) / WEEK_DAYS);
-    for (const key of Object.keys(day.answered)) if (!firstWeek.has(key)) firstWeek.set(key, week);
+    for (const key of Object.keys(day.answered)) {
+      if (!firstWeek.has(key) && !isReverseKey(key)) firstWeek.set(key, week);
+    }
   }
   const weeks = [...firstWeek.values()];
   return Array.from({ length: full }, (_, w) => weeks.filter((first) => first <= w).length);
