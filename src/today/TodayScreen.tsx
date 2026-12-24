@@ -7,6 +7,7 @@ import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { TopBar } from '../design/TopBar';
 import { CardFormScreen } from '../cards/CardForm';
+import { studiable } from '../decks/deck';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
 import { JourneyScreen } from '../progress/JourneyScreen';
@@ -64,6 +65,7 @@ import {
   catchUpLeft,
   keepGoingPick,
   newWordsAnswered,
+  openCards,
   openExtraRound,
   practiceAt,
   weakCards,
@@ -234,6 +236,7 @@ function ReadyDay(props: ReadyDayProps) {
         <TodayBody
           day={state.day}
           cards={state.cards}
+          paused={state.paused}
           active={active}
           streak={state.streak}
           days={state.days ?? []}
@@ -346,6 +349,8 @@ const GAME_ICONS: Record<Game, IconName> = {
 interface TodayBodyProps {
   day: DayRecord | undefined;
   cards: StoredCard[];
+  /** Decks left out of the open day: its rounds, counts and Keep going read the other cards. */
+  paused: string[] | undefined;
   active: number;
   streak: number;
   /** Every day record up to today, oldest first: "day N" and Since you started. */
@@ -369,6 +374,8 @@ interface TodayBodyProps {
 // Checked in order, so the count only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
   const { day, cards, active, streak, days, newPerDay, celebrate, onStart } = props;
+  // The open day's cards; streaks, steps and Your words read every card.
+  const open = studiable(cards, props.paused ?? []);
   const start = startDay(days);
   const { onStartExtra, onLearnMore, onPractise, onImport, learnError } = props;
   const shortcuts = (page: boolean) => (
@@ -408,7 +415,7 @@ function TodayBody(props: TodayBodyProps) {
   const now = Date.now();
   // The loaded day, as the pill's streak is: after midnight both wait for the reload.
   const freeze = streakFreeze(days, cards, day?.day ?? localDayKey(now));
-  const rounds = day ? todayRounds(day, cards) : [];
+  const rounds = day ? todayRounds(day, open) : [];
   if (rounds.length === 0) {
     return (
       <>
@@ -417,7 +424,7 @@ function TodayBody(props: TodayBodyProps) {
             <Pip pose="sleepy" size={96} />
             <div class="today-hero__text">
               <p class="today-hero__title">Nothing due today</p>
-              <p class="muted">{nothingDueNote(cards, newPerDay, now)}</p>
+              <p class="muted">{nothingDueNote(open, newPerDay, now)}</p>
             </div>
           </div>
         </Band>
@@ -428,13 +435,13 @@ function TodayBody(props: TodayBodyProps) {
   }
   const done = rounds.reduce((sum, round) => sum + round.done, 0);
   const total = rounds.reduce((sum, round) => sum + round.total, 0);
-  const complete = day !== undefined && roundsComplete(day, cards);
-  const extras = day ? keepGoingRounds(day, cards) : [];
+  const complete = day !== undefined && roundsComplete(day, open);
+  const extras = day ? keepGoingRounds(day, open) : [];
   const metToday = day ? newWordsAnswered(day) : 0;
   // Offered once the day is done and no extra round is open; the same pick the button adds.
-  const more = complete ? keepGoingPick(day, cards, KEEP_GOING_SIZE) : [];
-  const catchUp = day ? catchUpLeft(day, cards) : 0;
-  const weak = complete && keepGoingOpen(day, cards) ? weakCards(cards, KEEP_GOING_SIZE).length : 0;
+  const more = complete ? keepGoingPick(day, open, KEEP_GOING_SIZE) : [];
+  const catchUp = day ? catchUpLeft(day, open) : 0;
+  const weak = complete && keepGoingOpen(day, open) ? weakCards(open, KEEP_GOING_SIZE).length : 0;
   const hero = heroRound(rounds);
   const extraNow = heroRound(extras);
   const minutes = minutesLeft(rounds);
@@ -502,7 +509,7 @@ function TodayBody(props: TodayBodyProps) {
         )}
         {shortcuts(false)}
       </section>
-      {(more.length > 0 || weak > 0 || (complete && catchUp > 0 && keepGoingOpen(day, cards))) && (
+      {(more.length > 0 || weak > 0 || (complete && catchUp > 0 && keepGoingOpen(day, open))) && (
         <KeepGoing
           words={more.length}
           weak={weak}
@@ -514,7 +521,7 @@ function TodayBody(props: TodayBodyProps) {
       )}
       {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} run={run} />}
       {day && <ThisWeek days={days} todayKey={day.day} />}
-      {complete && <Tomorrow count={tomorrowCount(cards, now, newPerDay)} />}
+      {complete && <Tomorrow count={tomorrowCount(open, now, newPerDay)} />}
     </>
   );
 }
@@ -930,9 +937,14 @@ function Band(props: {
   );
 }
 
-/** When cards come next on a day with none: new cards waiting, or the next review's date. */
+/**
+ * When cards come next on a day with none, from the open cards: new cards waiting, the next
+ * review's date, or none open at all.
+ */
 function nothingDueNote(cards: StoredCard[], newPerDay: number, now: number): string {
   const active = cards.filter((card) => !card.archived);
+  // Cards there are, but none open: they're archived or in a paused deck.
+  if (active.length === 0) return 'Nothing to study while your decks are paused.';
   if (active.some((card) => !card.schedule)) {
     return newPerDay === 0
       ? 'New cards per day is 0. Change it in Settings. Raising it adds new words today.'
@@ -1056,7 +1068,7 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
     mode.celebrate === true &&
     state?.status === 'ready' &&
     state.day !== undefined &&
-    roundsComplete(state.day, state.cards);
+    roundsComplete(state.day, openCards(state));
   return { name: 'today', celebrate } as const;
 }
 
@@ -1163,7 +1175,7 @@ export function TodayScreen() {
     setLearnError(undefined);
     const result = await addExtraRound(day.day, Date.now());
     if (!result.ok) return setLearnError(result.message);
-    const index = openExtraRound(result.day, state?.status === 'ready' ? state.cards : []);
+    const index = openExtraRound(result.day, state?.status === 'ready' ? openCards(state) : []);
     setState((current) => withDay(current, result.day));
     setMode((current) => learnMoreMode(current, index));
     if (index < 0) setFocusHeading((n) => n + 1);
