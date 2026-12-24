@@ -29,6 +29,7 @@ import {
   writeTransaction,
   type DayRecord,
   type StoredCard,
+  type WrongPick,
 } from '../storage/db';
 import { KEEP_GOING_SIZE, keepGoingPick, withNewCap } from './rounds';
 import { currentStreak, dayComplete, idleGapDays } from './streak';
@@ -150,14 +151,15 @@ export async function loadToday(
  * answer, or a card re-keyed since (its key no longer stored) or a reverse card no longer offered
  * (studyCardOf), writes nothing. Returns the rise in best level when this save raised it (never for
  * a reverse card: levels are the word's). An answer that finishes the day's open cards (not in a
- * `paused` deck, reverses of `reverseDecks` included) stores its tick then and there. Never
- * throws: failures become `{ ok: false }`.
+ * `paused` deck, reverses of `reverseDecks` included) stores its tick then and there. `picked`, the
+ * wrong option a game offered, goes into the log entry. Never throws: failures become `{ ok: false }`.
  */
 export async function recordAnswer(
   dayKey: string,
   key: string,
   outcome: Outcome,
   now: number,
+  picked?: WrongPick,
   paused = readSettings().pausedDecks,
   reverseDecks = readSettings().reverseDecks,
 ): Promise<AnswerResult> {
@@ -193,7 +195,14 @@ export async function recordAnswer(
       () =>
         tx
           .objectStore('reviewLog')
-          .add({ cardKey: key, day: dayKey, at: now, outcome, due: schedule.due })
+          .add({
+            cardKey: key,
+            day: dayKey,
+            at: now,
+            outcome,
+            due: schedule.due,
+            ...(picked && { picked }),
+          })
           .then((added) => (logKey = added)),
       () => tx.objectStore('days').put(next),
     ]);

@@ -11,7 +11,7 @@ import { bestRun } from '../progress/history';
 import { levelRise, type LevelRise } from '../schedule/stage';
 import { DEFAULT_SETTINGS } from '../settings/settings';
 import { appAudio, playCue, type Cue } from '../sound/sound';
-import type { DayRecord, StoredCard } from '../storage/db';
+import type { DayRecord, StoredCard, WrongPick } from '../storage/db';
 import { CardFormScreen } from '../cards/CardForm';
 import {
   askedCard,
@@ -74,10 +74,11 @@ export async function submitAnswer(
   now: number,
   save = recordAnswer,
   key = session.pending[0]?.card.key,
+  picked?: WrongPick,
 ): Promise<{ session: Session; error?: string; rise?: Rise; recorded?: true; undo?: UndoToken }> {
   const next = answer(session, outcome, key);
   if (!key || !next.record) return { session: next.session };
-  const saved = await save(dayKey, key, outcome, now);
+  const saved = await save(dayKey, key, outcome, now, picked);
   if (!saved.ok) return { session, error: saved.message };
   return { session: next.session, rise: saved.rise, recorded: true, undo: saved.undo };
 }
