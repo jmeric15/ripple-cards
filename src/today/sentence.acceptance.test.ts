@@ -109,16 +109,17 @@ describe('sentencePuzzle dealing (plan step 1; request.md:58 "never dealt in ord
   });
 });
 
+// M13 13.5 (design "only examples of 8 words or fewer"): 2–8 words (was 2–12).
 describe('suitsSentence (plan step 1; request.md:58 "2–12 words not all equal")', () => {
-  it('is 12 words at most', () => expect(MAX_WORDS).toBe(12));
+  it('is 8 words at most', () => expect(MAX_WORDS).toBe(8));
   it.each([
     [undefined, false],
     ['', false],
     ['… ¿?', false], // punctuation only: 0 words
     ['¡Hola!', false], // 1 word
     ['Hola amigo.', true], // 2
-    [words(12), true],
-    [words(13), false],
+    [words(8), true],
+    [words(9), false],
     ['sí sí sí', false], // all the same word
   ])('%j → %s', (example, fits) => expect(suitsSentence(example)).toBe(fits));
 });

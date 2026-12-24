@@ -142,12 +142,13 @@ describe("Today's row (plan step 2)", () => {
 });
 
 describe('Journey (plan step 2)', () => {
-  // plan step 2 "Journey's Build note "Spell the word or Sentence builder""
-  it('Build reads "3 days or more · Spell the word or Sentence builder"', () => {
+  // plan step 2 "Journey's Build note "Spell the word or Sentence builder""; M13 13.5: Sentence
+  // builder moved to Recall, so Build reads "Spell the word" (journey-recall pins the whole note).
+  it('Build reads "3 days or more · Spell the word"', () => {
     const page = shown(
       renderToString(<JourneyScreen cards={[]} day={undefined} onBack={() => {}} />),
     );
-    expect(page).toContain('3 days or more · Spell the word or Sentence builder');
+    expect(page).toContain('3 days or more · Spell the word');
     expect(page).not.toContain('Unscramble');
   });
 });

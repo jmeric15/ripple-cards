@@ -9,6 +9,9 @@ import { buttons, classes, elements, text } from './testVnodes';
 import { recordAnswer } from './todayActions';
 import { puzzleOf } from './unscramble';
 
+// M13 13.5: playedGame takes the day (a Recall card's choice is seeded by day and card).
+const PLAY_DAY = '2026-12-24';
+
 // Acceptance, 13.4 plan step 1 ("Build plays Spell the word"). request.md item 7 "what about one
 // where the foreign language words are shuffled and you have to spell it instead?", item 8 "just
 // showing the scramble words in foreign language and you have to arrange to spell the foreign
@@ -106,41 +109,46 @@ describe('the game a Build card plays (plan step 1; D10)', () => {
 
   // plan step 1 "a forward card plays ... `unscramble` if `suitsUnscramble(card.front)`"
   it('a forward card whose front suits plays unscramble, even when its meaning would not', () => {
-    expect(playedGame('unscramble', word('perro', LONG_MEANING))).toBe('unscramble');
+    expect(playedGame('unscramble', word('perro', LONG_MEANING), PLAY_DAY)).toBe('unscramble');
   });
 
   // milestone plan 13.4 "over 20 tiles plays Multiple choice": 20 is the most a puzzle deals
   it('a front of 21 letters plays Multiple choice', () => {
-    expect(playedGame('unscramble', word('достопримечательность', 'sight'))).toBe('choice');
+    expect(playedGame('unscramble', word('достопримечательность', 'sight'), PLAY_DAY)).toBe(
+      'choice',
+    );
   });
 
   it('a front of exactly 20 letters still plays unscramble', () => {
-    expect(playedGame('unscramble', word('человеконенавистница', LONG_MEANING))).toBe('unscramble');
+    expect(playedGame('unscramble', word('человеконенавистница', LONG_MEANING), PLAY_DAY)).toBe(
+      'unscramble',
+    );
   });
 
   // plan step 3 "over 20 letters or one letter repeated → Multiple choice"
   it('a front of one letter repeated ("aa") plays Multiple choice', () => {
-    expect(playedGame('unscramble', word('aa', 'dog'))).toBe('choice');
+    expect(playedGame('unscramble', word('aa', 'dog'), PLAY_DAY)).toBe('choice');
   });
 
   // D10 "Reverse cards at Build play Multiple choice (Spell the word would repeat the forward
   // puzzle)"; plan step 1 "a reverse card plays `choice` (no sentence, no spelling — D10)"
   it('a back-to-front card at Build plays Multiple choice', () => {
-    expect(playedGame('unscramble', reverseOf(PERRO))).toBe('choice');
+    expect(playedGame('unscramble', reverseOf(PERRO), PLAY_DAY)).toBe('choice');
   });
 
   // plan step 1 test list "(and a reverse card with a suiting example too)"
-  it('a back-to-front card whose example suits a sentence still plays Multiple choice', () => {
+  // M13 13.5: renamed (was "… still plays Multiple choice"), as at Recall it plays the hint.
+  it('a back-to-front card whose example suits a sentence plays no sentence game', () => {
     const reversed = reverseOf(word('perro', 'dog', EXAMPLE));
-    expect([playedGame('unscramble', reversed), playedGame('sentence', reversed)]).toEqual([
-      'choice',
-      'choice',
-    ]);
+    expect([
+      playedGame('unscramble', reversed, PLAY_DAY),
+      playedGame('sentence', reversed, PLAY_DAY),
+    ]).toEqual(['choice', 'hint']); // M13 13.5: sentence is a Recall game; reverse Recall plays hint
   });
 
-  // Guard (passes on base): plan step 1 "a forward card plays `sentence` if its example suits"
-  it('a forward card whose example suits still plays Sentence builder', () => {
-    expect(playedGame('unscramble', word('perro', 'dog', EXAMPLE))).toBe('sentence');
+  // M13 13.5: Sentence builder moved to Recall, so a Build card with a suiting example spells.
+  it('a forward Build card whose example suits plays Spell the word', () => {
+    expect(playedGame('unscramble', word('perro', 'dog', EXAMPLE), PLAY_DAY)).toBe('unscramble');
   });
 });
 
@@ -254,10 +262,17 @@ describe('playing Spell the word in a round (plan step 1)', () => {
   });
 
   // Guard (passes on base): plan step 1 "Sentence builder unchanged (front, then meaning)"
+  // M13 13.5: at Recall (stored hint), with an example that doesn't hold the word, so only
+  // Sentence builder fits (not Fill the gap).
   it('Sentence builder still shows the word, then its meaning, with word tiles', () => {
-    const tree = mount([word('perro', 'dog', EXAMPLE), OTHERS[0]])();
+    const tree = mount([word('perro', 'dog', 'Mi perrito come mucho.'), OTHERS[0]], 'hint')();
     expect(text(question(tree)?.props.children)).toBe('perro');
     expect(text(tree)).toContain('dog');
-    expect(sorted(trayLabels(tree))).toEqual(['Word El', 'Word come', 'Word mucho', 'Word perro']);
+    expect(sorted(trayLabels(tree))).toEqual([
+      'Word Mi',
+      'Word come',
+      'Word mucho',
+      'Word perrito',
+    ]);
   });
 });

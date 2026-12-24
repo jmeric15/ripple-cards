@@ -4,6 +4,7 @@ import { useFocusOnChange } from '../design/focus';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { frontGroups } from './choice';
 import { Round } from './Round';
+import { todayRounds } from './rounds';
 import type { Stage } from './session';
 import { elements } from './testVnodes';
 
@@ -54,8 +55,11 @@ const word = (front: string, back: string, example?: string): StoredCard => ({
   ...{ key: `front:${front}`, front, back, ...(example ? { example } : {}) },
   ...{ tags: [], archived: false, createdAt: 1 },
 });
-// "perro" deals 5 letters and its meaning "dog" 3, so focus moving at the wrong count shows.
+// "perro" deals 5 letters, its meaning "dog" 3, its example 4 words: each count differs, so focus
+// moving at the wrong count shows. The example lacks "perro", so it suits Sentence builder only
+// (plan step 2 "sentence-only = an example without the word").
 const PERRO = word('perro', 'dog');
+const PERRO_SENTENCE = word('perro', 'dog', 'Veo un gato grande.');
 const OTHERS = [word('gato', 'cat'), word('casa', 'house'), word('mesa', 'table')];
 const DECK = [PERRO, ...OTHERS, word('libro', 'book')];
 const DAY: DayRecord = { day: '2026-12-24', reviews: [], newCards: [], answered: {} };
@@ -115,14 +119,29 @@ describe("focus while building moves to Check at the dealt puzzle's last tile (p
       ['p', 'e', 'r', 'r', 'o'].map((l) => `Letter ${l}`),
     );
   });
-  // 13.5a review: a sentence's tile count is its words (4), not its slots (8 with the spaces and the
-  // stop). Sentence builder still plays at Build here; 13.5b moves this case to Recall.
-  it('Sentence builder "Veo un perro grande.": Check only after the fourth word', () => {
-    const live = [word('perro', 'dog', 'Veo un perro grande.'), OTHERS[0]];
-    const render = mount({ live, game: 'unscramble' }, { ...DAY, reviews: live.map((c) => c.key) });
+
+  // Plan step 1 "and for a sentence"; Facts "roundFocus … `puzzleOf(card, playedGame(game ??
+  // 'unscramble', card), '')` … single-stage rounds' items carry no `game`": a Recall round of one
+  // stage (game `hint`) dealing a 4-word sentence must move focus at the 4th word, not at "perro"'s 5.
+  it('Sentence builder at Recall, a one-stage round: Check only after the fourth word', () => {
+    const live = [PERRO_SENTENCE, OTHERS[0]];
+    const render = mount({ live, game: 'hint' }, { ...DAY, reviews: live.map((c) => c.key) });
     expectCheckOnlyAtLast(
       render,
-      ['Veo', 'un', 'perro', 'grande'].map((w) => `Word ${w}`),
+      ['Veo', 'un', 'gato', 'grande'].map((w) => `Word ${w}`),
+    );
+  });
+
+  // Plan step 1 "and for a sentence", dealt as Today deals it: stored `hint` (milestone plan 13.5
+  // "Dealt from stored `hint`"), staged by todayRounds.
+  it("Sentence builder at Recall in Today's round: Check only after the fourth word", () => {
+    const games = { [PERRO_SENTENCE.key]: 'hint' } as const;
+    const day: DayRecord = { ...DAY, reviews: [PERRO_SENTENCE.key], games };
+    const [round] = todayRounds(day, [PERRO_SENTENCE, ...OTHERS]);
+    const render = mount({ stages: round.stages }, day);
+    expectCheckOnlyAtLast(
+      render,
+      ['Veo', 'un', 'gato', 'grande'].map((w) => `Word ${w}`),
     );
   });
 });

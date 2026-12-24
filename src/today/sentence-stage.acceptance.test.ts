@@ -11,6 +11,9 @@ import {
   type Game,
 } from './rounds';
 
+// M13 13.5: playedGame takes the day (a Recall card's choice is seeded by day and card).
+const PLAY_DAY = '2026-12-24';
+
 // Acceptance, plan step 2 (Game/stage plumbing). request.md:39 "Cards with a fitting example play
 // Sentence builder at Build (instead of unscramble) … Other cards keep their usual game"; :54
 // "copy 'Tap the words into order.'"; :58 "`suitsSentence` 2–12 words not all equal (else
@@ -39,42 +42,36 @@ describe('the sentence game (plan step 2)', () => {
     expect(STAGE_LINES.unscramble).toBe('Tap the letters to spell the word.'); // M13 13.4: shown as Spell the word
   });
 
-  // request.md:39, :58; plan: playedGame both ways, per question. M13 13.4: Spell the word deals
-  // the front, so the fronts carry the letter puzzles (were the backs).
+  // request.md:39, :58; plan: playedGame both ways, per question. M13 13.5: Sentence builder is a
+  // Recall game (stored hint); a Recall card whose example makes no sentence plays the hint (none of
+  // these examples holds its word, so Fill the gap doesn't fit).
   it.each([
-    ['a 4-word example', 'unscramble', sentence('s'), 'sentence'],
-    ['its example removed', 'sentence', card('s', { front: 'perro' }), 'unscramble'],
-    ['no example, no puzzle', 'sentence', card('s', { front: 'aa' }), 'choice'],
-    [
-      'a 1-word example',
-      'unscramble',
-      card('s', { front: 'perro', example: '¡Hola!' }),
-      'unscramble',
-    ],
-    [
-      'one word repeated',
-      'unscramble',
-      card('s', { front: 'perro', example: 'sí sí sí' }),
-      'unscramble',
-    ],
+    ['a 4-word example', 'hint', sentence('s'), 'sentence'],
+    ['its example removed', 'sentence', card('s', { front: 'perro' }), 'hint'],
+    ['no example', 'sentence', card('s', { front: 'aa' }), 'hint'],
+    ['a 1-word example', 'hint', card('s', { front: 'perro', example: '¡Hola!' }), 'hint'],
+    ['one word repeated', 'hint', card('s', { front: 'perro', example: 'sí sí sí' }), 'hint'],
+    ['a Build review', 'unscramble', sentence('s'), 'choice'], // M13 13.5: front "s" spells nothing
     ['a choice review', 'choice', sentence('s'), 'choice'], // other levels keep their game
     ['a typing review', 'typing', sentence('s'), 'typing'],
   ] as const)('%s: stored %s plays %s', (_, stored, c, played) => {
-    expect(playedGame(stored as Game, c)).toBe(played);
+    expect(playedGame(stored as Game, c, PLAY_DAY)).toBe(played);
   });
 
   it('is its own stage after unscramble, before hint; Build cards playing choice join choice', () => {
-    // M13 13.4: p's front spells; x's front ("aa") doesn't, so it plays choice.
+    // M13 13.4: p's front spells; x's front ("aa") doesn't, so it plays choice. M13 13.5: s is a
+    // Recall card (stored hint) whose example suits only Sentence builder; g's 10-word example
+    // suits only Fill the gap.
     const deck = [
       card('c'),
       card('p', { front: 'perro' }),
       sentence('s'),
       card('x', { front: 'aa' }),
       card('h'),
-      card('g', { example: 'Veo g hoy.' }),
+      card('g', { example: 'Veo g hoy en la casa de mi buen amigo.' }),
       card('t'),
     ];
-    const games = { c: 'choice', p: 'unscramble', s: 'unscramble', x: 'unscramble' } as const;
+    const games = { c: 'choice', p: 'unscramble', s: 'hint', x: 'unscramble' } as const;
     const all = { ...games, h: 'hint', g: 'hint', t: 'typing' } as const;
     const [round] = todayRounds(day({ reviews: deck.map((c) => c.key), games: all }), deck);
     expect(round.stages.map((s) => [s.game, s.cards.map((c) => c.key)])).toEqual([
@@ -90,28 +87,26 @@ describe('the sentence game (plan step 2)', () => {
   it('guesses 15 seconds a card', () => {
     const reviews = ['a', 'b'];
     const [round] = todayRounds(
-      day({ reviews, games: { a: 'unscramble', b: 'unscramble' } }),
+      day({ reviews, games: { a: 'hint', b: 'hint' } }), // M13 13.5: a Recall game
       reviews.map(sentence),
     );
     expect(round.estimate).toBe(30);
   });
 
-  // plan v2 F3: a card's round comes from its stored game, so an edit never moves it
+  // plan v2 F3: a card's round comes from its stored game, so an edit never moves it. M13 13.5:
+  // Recall cards (stored hint), which play Sentence builder or the hint.
   it('keeps every card in its round when an example is added or a back edited', () => {
     const keys = Array.from({ length: 20 }, (_, i) => `k${i}`);
     const stored = day({
       reviews: keys,
-      games: Object.fromEntries(keys.map((k) => [k, 'unscramble'])),
+      games: Object.fromEntries(keys.map((k) => [k, 'hint'])),
     });
     const sets = (deck: StoredCard[]) =>
       todayRounds(stored, deck).map((r) => r.cards.map((c) => c.key).sort());
     const plain = keys.map((k) => card(k));
     // Reviews are dealt to the rounds in turn, so pairs give each round both kinds.
     const mixed = keys.map((k, i) => (i % 4 < 2 ? sentence(k) : card(k)));
-    expect(todayRounds(stored, mixed)[0].stages.map((s) => s.game)).toEqual([
-      'unscramble',
-      'sentence',
-    ]);
+    expect(todayRounds(stored, mixed)[0].stages.map((s) => s.game)).toEqual(['sentence', 'hint']);
     expect(sets(mixed)).toEqual(sets(plain));
     const edited = plain.map((c) => (c.key === 'k1' ? { ...c, back: 'aa' } : c));
     expect(sets(edited)).toEqual(sets(plain));
