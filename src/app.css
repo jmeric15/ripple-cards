@@ -1219,7 +1219,8 @@ textarea.field-input {
   transition: transform var(--motion-slow) var(--motion-ease-out);
 }
 
-.round-progress__fill--choice {
+.round-progress__fill--choice,
+.round-progress__fill--pick {
   background: var(--color-game-choice);
 }
 

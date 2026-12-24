@@ -12,6 +12,7 @@ import {
 } from './rounds';
 
 // M13 13.5: playedGame takes the day (a Recall card's choice is seeded by day and card).
+// M13 13.6b: playedGame also takes the deck's words; `{}`: none, so no Pick the word.
 const PLAY_DAY = '2026-12-24';
 
 // Acceptance, plan step 2 (Game/stage plumbing). request.md:39 "Cards with a fitting example play
@@ -55,7 +56,7 @@ describe('the sentence game (plan step 2)', () => {
     ['a choice review', 'choice', sentence('s'), 'choice'], // other levels keep their game
     ['a typing review', 'typing', sentence('s'), 'typing'],
   ] as const)('%s: stored %s plays %s', (_, stored, c, played) => {
-    expect(playedGame(stored as Game, c, PLAY_DAY)).toBe(played);
+    expect(playedGame(stored as Game, c, PLAY_DAY, {})).toBe(played);
   });
 
   it('is its own stage after unscramble, before hint; Build cards playing choice join choice', () => {

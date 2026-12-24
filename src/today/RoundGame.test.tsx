@@ -77,13 +77,16 @@ describe('RoundView', () => {
 
   // plan Step 3: an option passes its index up; Round stores { index, at }
   // PR 17: onPick also says whether the option is the card's back, for the answer's tone.
-  // M13 13.3: and the option's text as shown, which a wrong pick saves to the log.
-  it('an option calls onPick with its index, whether it is the answer and its text', () => {
+  // M13 13.3: and the option's text as shown, which a wrong pick saves to the log. M13 13.6b: with
+  // the side of the card it comes from (Multiple choice of a forward card: the back).
+  it('an option calls onPick with its index, whether it is the answer and the option', () => {
     const onPick = vi.fn();
     const shown = options({ onPick });
     shown.forEach((option) => option.props.onClick?.());
     const right = shown.map((option) => text(option).includes('back-a'));
-    expect(onPick.mock.calls).toEqual(right.map((isAnswer, i) => [i, isAnswer, text(shown[i])]));
+    expect(onPick.mock.calls).toEqual(
+      right.map((isAnswer, i) => [i, isAnswer, { side: 'back', text: text(shown[i]) }]),
+    );
     expect(right.filter(Boolean)).toHaveLength(1);
   });
 

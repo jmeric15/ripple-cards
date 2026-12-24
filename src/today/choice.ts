@@ -167,7 +167,27 @@ const shapeOf = (word: string) => {
  * shaped as its word, and not already in its example); distinct by answer, first seen kept.
  * Seed-free, like optionPool.
  */
-export function pickWordPool(card: StoredCard, fronts: FrontGroups): string[] {
+export const pickWordPool = (card: StoredCard, fronts: FrontGroups): string[] => [
+  ...pickWordOptions(card, fronts),
+];
+
+/** Pick the word needs this many wrong options, besides the word. */
+const PICK_WORD_OTHERS = CHOICE_COUNT - 1;
+
+/**
+ * Whether `card` plays Pick the word: its example holds its word (gapOf) and its deck has
+ * PICK_WORD_OTHERS wrong options. It stops at the last one it needs, since staging asks it of every
+ * Recognise card on each Today render.
+ */
+export function suitsPickWord(card: StoredCard, fronts: FrontGroups): boolean {
+  if (!gapOf(card)) return false;
+  const options = pickWordOptions(card, fronts);
+  for (let found = 0; found < PICK_WORD_OTHERS; found++) if (options.next().done) return false;
+  return true;
+}
+
+/** pickWordPool's words, one at a time. */
+function* pickWordOptions(card: StoredCard, fronts: FrontGroups): Generator<string> {
   const deck = `${deckKey(deckOf(card))}\n`;
   const meanings = new Set(answerKeys(card.back));
   const taken = new Set(answerKeys(card.front));
@@ -177,7 +197,6 @@ export function pickWordPool(card: StoredCard, fronts: FrontGroups): string[] {
     shapeOf(word) === shape &&
     // Lower-cased: a word starting the sentence is in it too ("Кошка и собака дружат.").
     !gapOf({ front: word.toLowerCase(), example: card.example?.toLowerCase() });
-  const pool: string[] = [];
   for (const [group, words] of Object.entries(fronts)) {
     const meaning = group.slice(deck.length);
     if (!group.startsWith(deck) || answerKeys(meaning).some((a) => meanings.has(a))) continue;
@@ -186,10 +205,9 @@ export function pickWordPool(card: StoredCard, fronts: FrontGroups): string[] {
       // Punctuation alone has no answer to tell it apart, from the word or from another option.
       if (keys.length === 0 || keys.some((k) => taken.has(k)) || !passes(word)) continue;
       keys.forEach((k) => taken.add(k));
-      pool.push(word);
+      yield word;
     }
   }
-  return pool;
 }
 
 /**
@@ -199,7 +217,7 @@ export function pickWordPool(card: StoredCard, fronts: FrontGroups): string[] {
  */
 export function pickWordFor(card: StoredCard, pool: string[], seed: string, reask: boolean) {
   const gap = gapOf(card);
-  if (!gap || pool.length < CHOICE_COUNT - 1) return undefined;
+  if (!gap || pool.length < PICK_WORD_OTHERS) return undefined;
   return { gap, ...dealOptions(card.front, pool, seed, reask) };
 }
 

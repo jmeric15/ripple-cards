@@ -3,7 +3,14 @@ import { localKeyStart } from '../schedule/day';
 import { backlogged, byKey, heldBack, newInImportOrder } from '../schedule/queue';
 import { dayGames, learntGap, type ReviewGame } from '../schedule/stage';
 import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
-import { backPool, frontGroups, gameFor, seededRandom } from './choice';
+import {
+  backPool,
+  frontGroups,
+  gameFor,
+  seededRandom,
+  suitsPickWord,
+  type FrontGroups,
+} from './choice';
 import { MATCH_MIN } from './matching';
 import { gapOf } from './gap';
 import { suitsSentence, suitsUnscramble } from './unscramble';
@@ -44,11 +51,12 @@ function splitInto<T>(items: T[], count: number): T[][] {
 }
 
 export type Game =
-  'choice' | 'flip' | 'unscramble' | 'sentence' | 'hint' | 'gap' | 'typing' | 'matching';
+  'choice' | 'pick' | 'flip' | 'unscramble' | 'sentence' | 'hint' | 'gap' | 'typing' | 'matching';
 
 /** Each game's name, as the round's Next cards and Journey show it. */
 export const GAME_NAMES: Record<Game, string> = {
   choice: 'Multiple choice',
+  pick: 'Pick the word',
   flip: 'Flip cards',
   unscramble: 'Spell the word',
   sentence: 'Sentence builder',
@@ -61,6 +69,7 @@ export const GAME_NAMES: Record<Game, string> = {
 /** What each game asks, in one line: the Next card shows it, and the puzzle view its own. */
 export const STAGE_LINES: Record<Game, string> = {
   choice: 'Pick the answer for each word.',
+  pick: 'Tap the word that fits each sentence.',
   flip: 'Turn each card, then say how well you knew it.',
   unscramble: 'Tap the letters to spell the word.',
   sentence: 'Tap the words into order.',
@@ -76,6 +85,7 @@ export const KIND_NAMES = { new: 'New words', extra: 'More new words' } as const
 /** Each game's short name, as round rows list them: "Choice · Typing · New". */
 export const GAME_SHORT_NAMES: Record<Game, string> = {
   choice: 'Choice',
+  pick: 'Pick',
   flip: 'Flip',
   unscramble: 'Spell',
   sentence: 'Sentence',
@@ -151,12 +161,14 @@ const storedGame = (games: Record<string, ReviewGame>, key: string): ReviewGame 
 const REVIEW_STAGES = ['choice', 'unscramble', 'hint', 'typing'] as const satisfies ReviewGame[];
 
 /**
- * The stages a round plays, in order, each with the stored games whose cards may play it: a Build
- * review plays Spell the word or (no puzzle) multiple choice; a Recall review Sentence builder,
+ * The stages a round plays, in order, each with the stored games whose cards may play it: a
+ * Recognise review plays multiple choice or Pick the word; a Build review Spell the word or (no
+ * puzzle) multiple choice; a Recall review Sentence builder,
  * Fill the gap or the hint game (Sentence builder first, as the easiest).
  */
 const PLAYED_STAGES: [Game, ReviewGame[]][] = [
   ['choice', ['choice', 'unscramble']],
+  ['pick', ['choice']],
   ['unscramble', ['unscramble']],
   ['sentence', ['hint']],
   ['hint', ['hint']],
@@ -166,17 +178,25 @@ const PLAYED_STAGES: [Game, ReviewGame[]][] = [
 
 /**
  * The game a card plays on `dayKey`, from its card as it is now (it may have been edited today, even
- * mid-round): a Build review plays Spell the word (unscramble), or multiple choice when its word
- * (front) makes no puzzle; a Recall review plays Fill the gap (its example holds its word) or
+ * mid-round): a card of a Pick the word stage (`pick`) plays it while its example holds its word
+ * and its deck has the words (suitsPickWord, from `fronts`), else multiple choice; a `choice` stays
+ * itself, as Build cards without a puzzle, new words and Practice ask it; a Build review plays Spell
+ * the word (unscramble), or multiple choice when its word (front) makes no puzzle; a Recall review plays Fill the gap (its example holds its word) or
  * Sentence builder (its example suits), one picked for the day when both fit, else the hint game.
  * A back-to-front card plays neither sentence game nor Spell the word. Rounds use it to stage
  * reviews, and Round again per question, since an edit doesn't rebuild the stages.
  */
-export function playedGame(game: Game, card: StoredCard | undefined, dayKey: string): Game {
+export function playedGame(
+  game: Game,
+  card: StoredCard | undefined,
+  dayKey: string,
+  fronts: FrontGroups,
+): Game {
   if (!card) return game;
   // The example is in the word's language, so a back-to-front card plays no sentence game; nor
   // Spell the word, which would deal the word its forward card spells.
   const forward = !isReverseKey(card.key);
+  if (game === 'pick') return forward && suitsPickWord(card, fronts) ? 'pick' : 'choice';
   if (game === 'unscramble')
     return forward && suitsUnscramble(card.front) ? 'unscramble' : 'choice';
   if (isRecall(game)) return forward ? recallGame(card, dayKey) : 'hint';
@@ -253,7 +273,9 @@ function roundOf(
   const choice = gameFor(backPool(cards));
   const games = dayGames(day);
   const live = new Map(cards.map((card) => [card.key, card]));
-  const played = (key: string) => playedGame(storedGame(games, key), live.get(key), day.day);
+  const fronts = frontGroups(cards);
+  const played = (key: string) =>
+    playedGame(storedGame(games, key), live.get(key), day.day, fronts);
   const newWords = liveCards(fresh, cards);
   return liveRound(day, [
     ...PLAYED_STAGES.map(([stage, from]) => ({
