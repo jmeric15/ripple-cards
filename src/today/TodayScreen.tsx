@@ -378,6 +378,7 @@ function DeckProgress(props: {
 const GAME_ICONS: Record<Game, IconName> = {
   choice: 'list-checks',
   pick: 'list-checks',
+  swipe: 'list-checks',
   flip: 'cards',
   unscramble: 'tiles',
   sentence: 'tiles',

@@ -51,12 +51,22 @@ function splitInto<T>(items: T[], count: number): T[][] {
 }
 
 export type Game =
-  'choice' | 'pick' | 'flip' | 'unscramble' | 'sentence' | 'hint' | 'gap' | 'typing' | 'matching';
+  | 'choice'
+  | 'pick'
+  | 'swipe'
+  | 'flip'
+  | 'unscramble'
+  | 'sentence'
+  | 'hint'
+  | 'gap'
+  | 'typing'
+  | 'matching';
 
 /** Each game's name, as the round's Next cards and Journey show it. */
 export const GAME_NAMES: Record<Game, string> = {
   choice: 'Multiple choice',
   pick: 'Pick the word',
+  swipe: 'Swipe true or false',
   flip: 'Flip cards',
   unscramble: 'Spell the word',
   sentence: 'Sentence builder',
@@ -70,6 +80,8 @@ export const GAME_NAMES: Record<Game, string> = {
 export const STAGE_LINES: Record<Game, string> = {
   choice: 'Pick the answer for each word.',
   pick: 'Tap the word that fits each sentence.',
+  // Names the buttons too: VoiceOver's gestures move between elements, so its users can't swipe.
+  swipe: 'True or false? Swipe right or left, or tap True or False.',
   flip: 'Turn each card, then say how well you knew it.',
   unscramble: 'Tap the letters to spell the word.',
   sentence: 'Tap the words into order.',
@@ -86,6 +98,7 @@ export const KIND_NAMES = { new: 'New words', extra: 'More new words' } as const
 export const GAME_SHORT_NAMES: Record<Game, string> = {
   choice: 'Choice',
   pick: 'Pick',
+  swipe: 'Swipe',
   flip: 'Flip',
   unscramble: 'Spell',
   sentence: 'Sentence',

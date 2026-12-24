@@ -201,6 +201,7 @@ describe('stage names (plan step 1, C7, amendment F5)', () => {
     expect(GAME_NAMES).toEqual({
       choice: 'Multiple choice',
       pick: 'Pick the word', // M13 13.6b
+      swipe: 'Swipe true or false', // M13 13.7c-1
       flip: 'Flip cards',
       unscramble: 'Spell the word', // M9 7.4; M13 13.4 renamed
       hint: 'Typing with a hint', // M9 7.3

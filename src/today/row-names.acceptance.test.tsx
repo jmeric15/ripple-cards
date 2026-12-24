@@ -35,6 +35,7 @@ describe('short names (Step 1)', () => {
       // M13 13.4: unscramble is shown as Spell.
       ...{ choice: 'Choice', flip: 'Flip', unscramble: 'Spell', hint: 'Hint', gap: 'Gap' },
       ...{ sentence: 'Sentence', pick: 'Pick' }, // M13 13.6b: Pick the word
+      ...{ swipe: 'Swipe' }, // M13 13.7c-1: Swipe true or false
       ...{ typing: 'Typing', matching: 'Matching' },
     };
     expect(mod.GAME_SHORT_NAMES).toEqual(expected);
