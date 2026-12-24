@@ -29,10 +29,10 @@ describe('README Today section (plan.md Step 4)', () => {
     expect(today).toMatch(/Mature/);
   });
 
-  // plan.md Step 4: archived left out; "Build words play as Recognise words do, for now" (request.md:70)
-  it('says archived cards are left out and Build words play as Recognise words do', () => {
+  // plan.md Step 4: archived left out. M9 7.4: Build words now unscramble, so the "for now" line goes.
+  it('says archived cards are left out and Build words are reviewed by unscramble', () => {
     expect(today).toMatch(/archived/i);
-    expect(today).toContain('Build words play as Recognise words do, for now');
+    expect(today).toContain('Build words are reviewed by unscramble');
   });
 
   // request.md:68–70 the old line goes
