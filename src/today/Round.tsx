@@ -325,7 +325,7 @@ interface RoundViewProps {
   dayKey: string;
   /** The deck's distinct backs (backPool): decides the game and supplies the options. */
   pool: string[];
-  /** Reverse cards' answers and options and Pick the word's words (frontGroups); none: neither plays. */
+  /** Each deck's words by meaning (frontGroups): reverse cards' options, Pick the word's words. */
   fronts?: FrontGroups;
   /** The round's game; multiple choice still falls back to a flip card for a small deck. */
   game: Game;
@@ -791,7 +791,7 @@ export function Round(
   props: RoundGames & {
     day: DayRecord;
     pool: string[];
-    /** Reverse cards' answers and options and Pick the word's words (frontGroups); none: neither plays. */
+    /** Each deck's words by meaning (frontGroups): reverse cards' options, Pick the word's words. */
     fronts?: FrontGroups;
     /** Leaving: Stop or Round done's Back, with the keys of the misses still to be asked again. */
     onExit: (reasks: string[]) => void;
