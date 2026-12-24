@@ -703,6 +703,7 @@ textarea.field-input {
 .unscramble__tile {
   display: grid;
   place-items: center;
+  flex-shrink: 0; /* stays a 44 pt target: a long word wraps rather than squeezing */
   width: 44px;
   height: 44px;
   padding: 0;

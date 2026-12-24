@@ -27,6 +27,7 @@ describe('unscramble layout (plan step 3)', () => {
     expect(valuesOf((s) => s === '.unscramble__tray', ['flex-wrap'])).toContain('wrap');
     expect(valuesOf((s) => s === '.unscramble__slots', ['flex-wrap'])).toContain('wrap');
     expect(valuesOf((s) => s === '.unscramble__word', ['max-width'])).toContain('100%');
+    expect(valuesOf((s) => s === '.unscramble__word', ['flex-wrap'])).toContain('wrap');
   });
 
   it('hides a placed tray tile but keeps its space', () => {
