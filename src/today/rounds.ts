@@ -311,25 +311,22 @@ function roundOf(
 ): TodayRound {
   const choice = gameFor(backPool(cards));
   const games = dayGames(day);
-  const live = new Map(cards.map((card) => [card.key, card]));
   // A Recognise review not drawn to swipe is asked as Pick the word, which playedGame turns into
   // choice when it can't.
   const asked = (game: ReviewGame): Game => (game === 'choice' ? 'pick' : game);
   const swiping = swipeKeys(day.day, liveCards(reviews.choice ?? [], cards), cards);
-  // Once per review: a stored game feeds more than one stage, and suitsPickWord may scan the deck.
-  const played = new Map<string, Game>(
-    Object.values(reviews)
-      .flatMap((keys) => keys ?? [])
-      .map((key) => [
-        key,
-        swiping.has(key)
-          ? 'swipe'
-          : playedGame(asked(storedGame(games, key)), live.get(key), day.day, fronts),
-      ]),
-  );
   const reviewed = liveCards(
     REVIEW_STAGES.flatMap((game) => reviews[game] ?? []),
     cards,
+  );
+  // Once per review: every stage filters them all, and suitsPickWord may scan the deck.
+  const played = new Map<string, Game>(
+    reviewed.map((card) => [
+      card.key,
+      swiping.has(card.key)
+        ? 'swipe'
+        : playedGame(asked(storedGame(games, card.key)), card, day.day, fronts),
+    ]),
   );
   const newWords = liveCards(fresh, cards);
   return liveRound(day, [
