@@ -398,7 +398,8 @@ mode (Settings → Display & Brightness).
       buttons at 320 pt; tapping another deck and Save moves it (Decks counts change, its level
       stays); typing a new name makes a new deck.
 - [ ] Milestone 10: with Spanish paused, choosing Spanish on the card form shows "This deck is
-      paused…"; a word added there doesn't show on Today until Spanish is switched back on.
+      paused…"; the next day, a word added there isn't in Today's job until Spanish is switched
+      back on.
 - [ ] Milestone 10: Paste a list into a new deck name: the words show under that deck on Decks.
 - [ ] Milestone 10: after picking a file, the **Add to a deck** step fits at 320 pt: the Deck field,
       the **Your decks** buttons (wrapping), Import and Cancel, in light and dark mode.

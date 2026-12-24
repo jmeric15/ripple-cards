@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { CardFields } from '../storage/cards';
 import type { StoredCard } from '../storage/db';
 import { DeckField } from '../decks/DeckChips';
-import { DEFAULT_DECK, deckOf, isDeckName, isPausedDeck } from '../decks/deck';
+import { DEFAULT_DECK, deckKey, deckOf, isDeckName, isPausedDeck } from '../decks/deck';
 import { readSettings } from '../settings/settings';
 import { saveWord } from './cardActions';
 
@@ -120,6 +120,13 @@ export function CardFormView({
   );
 }
 
+/**
+ * The deck the form sends: a new word's always; an edited word's only when the field names another
+ * deck, so an edit that leaves it alone never refiles the word (say, after a rename elsewhere).
+ */
+export const deckToSend = (card: StoredCard | undefined, deck: string): string | undefined =>
+  card && deckKey(deck) === deckKey(deckOf(card)) ? undefined : deck;
+
 /** The form's starting fields: the card's, or blank. */
 export const fieldsFrom = (card?: StoredCard): FormFields => ({
   front: card?.front ?? '',
@@ -157,7 +164,11 @@ export function CardFormScreen({
     if (busy) return; // a second Return while saving
     setBusy(true);
     try {
-      const result = await saveWord({ ...fields, deck }, Date.now(), card?.key);
+      const result = await saveWord(
+        { ...fields, deck: deckToSend(card, deck) },
+        Date.now(),
+        card?.key,
+      );
       if (result.ok) await onSaved(result.card, result.from);
       else setError(result.message);
     } finally {
