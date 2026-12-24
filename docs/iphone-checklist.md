@@ -254,6 +254,12 @@ mode (Settings → Display & Brightness).
       tap reads "Your answer so far: do", and focus moves to the next tile (then Check) by itself.
 - [ ] Milestone 9: a wrong unscramble check shakes the slots and shows the whole answer; the word
       comes back at the end of the round.
+- [ ] Milestone 11: a Build word whose example has 2–12 words plays **Sentence builder** after the
+      unscramble stage: the word, its meaning, then word tiles. At 320 pt the tiles wrap between
+      words, and the example "Ich wohne in der Donaudampfschifffahrtsgesellschaftsstraße 12." wraps
+      its long word inside its tile (no sideways scroll), in light and dark.
+- [ ] Milestone 11: Sentence builder with VoiceOver: tiles read "Word wohne", each tap reads "Your
+      answer so far: Ich wohne", and a wrong check shows the whole example.
 
 ## Flip cards
 

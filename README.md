@@ -94,7 +94,7 @@ Import cards and Settings, and the short last row is centred.
 The checklist is a learning path: the game depends on how well each card is known. Today's cards
 are shared over up to three mixed rounds of about 10 cards or more (under 20 cards make one round,
 30 or more make three), started in any order. Inside a round each game is a stage: multiple
-choice, then unscramble, then typing with a hint, then Fill the gap, then typing, then new words, and a card such as
+choice, then unscramble, then Sentence builder, then typing with a hint, then Fill the gap, then typing, then new words, and a card such as
 **Next: Unscramble**, **Next: Typing** or **Next: New words** marks each change. New words go to the last
 rounds in groups of at least 4, enough for a matching board, so on a day of 30 cards 10 new words
 make 5 + 5 in the last two rounds; the reviews then even out the rounds' sizes.
@@ -107,7 +107,8 @@ says how it's going:
 
 - **Review, multiple choice**: cards whose last gap was under 3 days (Recognise).
 - **Review, unscramble**: cards whose gap has grown to 3 days or more (Build). An answer that makes
-  no puzzle (over 20 letters, or one letter repeated) plays multiple choice instead.
+  no puzzle (over 20 letters, or one letter repeated) plays multiple choice instead. A card whose
+  example has 2–12 words (not all the same) plays Sentence builder instead.
 - **Review, typing with a hint**: cards whose gap has grown to 7 days or more (Recall). A card whose
   example holds its word plays Fill the gap instead.
 - **Review, typing**: learnt cards, whose gap has grown to 21 days or more (Master, the "Mature"
@@ -187,6 +188,12 @@ the next stop past it). Back returns to Today.
   tile to send it back. Spaces and punctuation are placed for you, and an answer with alternatives
   unscrambles its first one. **Check** appears once every slot is filled, and there is one check: a
   right answer counts as known but hard, and a wrong one as "didn't know", showing the answer.
+- **Sentence builder** (Build words whose example has 2–12 words): the word and its meaning, then
+  the example's words as tiles to tap into order, as Unscramble does with letters. Spaces and
+  punctuation are placed for you, so a capital first word and the closing stop are clues, by design;
+  a repeated word may go in either of its places. Words joined by an apostrophe or hyphen ("l'eau",
+  "x-ray") are one tile, and a long word wraps inside its tile. Graded as Unscramble: a right answer
+  counts as known but hard; a miss shows the example. VoiceOver reads tiles as "Word perro".
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once: a match as
   known but hard, as for multiple choice; a missed card comes back at the end as a flip card, where "Knew it" counts as known. The last card on a board that still counts could be found
