@@ -81,7 +81,7 @@ describe('the pinned v6 fixture', () => {
     vi.unstubAllGlobals();
   });
 
-  it('holds exactly what foldReverse writes for an answered reverse card', () => {
+  it('has the shape foldReverse writes for an answered reverse card', () => {
     const forward = { ...CARD };
     delete forward.reverse;
     const answered = { ...reverseOf(forward), schedule: SCHEDULE, best: 1 as const };
