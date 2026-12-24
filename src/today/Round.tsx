@@ -1002,9 +1002,9 @@ export function Round(
         const result = tapTile(state.step, state.session, cards, tile);
         play(tapCue(state.step, result.step));
         setError(undefined);
-        // A tap with nothing to save moves on at once (applyTapResult reads `saved` only for an answer).
+        // Nothing to save counts as saved, as for a swipe, and moves on at once (no await).
         const saved =
-          'answer' in result && (await saveAnswer(state.session, result.answer, Date.now()));
+          !('answer' in result) || (await saveAnswer(state.session, result.answer, Date.now()));
         const next = applyTapResult(state, result, saved);
         if (next.session.pending.length === 0) play('done');
         moveOn(state.session, next.session);
