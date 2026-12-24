@@ -62,7 +62,8 @@ describe('README (plan step 5)', () => {
   it('lists Sentence builder under Recall, not Build', () => {
     const review = (name: string) => bullets.find((b) => b.startsWith(`**Review, ${name}**`)) ?? '';
     expect(review('Spell the word')).not.toMatch(/Sentence builder/);
-    expect(review('typing with a hint')).toMatch(/Fill the gap or Sentence builder/);
+    expect(review('typing with a hint')).toMatch(/holds its word plays Fill the gap/);
+    expect(review('typing with a hint')).toMatch(/2–8 words .*Sentence builder/);
     expect(review('typing with a hint')).toMatch(/picked for the day/);
     const sentence = bullets.find((b) => b.startsWith('**Sentence builder**')) ?? '';
     expect(sentence).toMatch(

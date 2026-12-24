@@ -115,8 +115,8 @@ says how it's going:
   no puzzle (over 20 letters, or one letter repeated) plays multiple choice instead, and so does a
   back-to-front card.
 - **Review, typing with a hint**: cards whose gap has grown to 7 days or more (Recall). A card whose
-  example holds its word, or has 2–8 words (not all the same), plays Fill the gap or Sentence builder
-  instead; when both fit, one is picked for the day.
+  example holds its word plays Fill the gap instead, and one whose example has 2–8 words (not all the
+  same) Sentence builder; when both fit, one is picked for the day.
 - **Review, typing**: learnt cards, whose gap has grown to 21 days or more (Master, the "Mature"
   count in Stats).
 - **New words, matching pairs**: cards seen for the first time. The round first shows each word

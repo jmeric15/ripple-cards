@@ -137,7 +137,8 @@ describe('the game a Build card plays (plan step 1; D10)', () => {
   });
 
   // plan step 1 test list "(and a reverse card with a suiting example too)"
-  it('a back-to-front card whose example suits a sentence still plays Multiple choice', () => {
+  // M13 13.5: renamed (was "… still plays Multiple choice"), as at Recall it plays the hint.
+  it('a back-to-front card whose example suits a sentence plays no sentence game', () => {
     const reversed = reverseOf(word('perro', 'dog', EXAMPLE));
     expect([
       playedGame('unscramble', reversed, PLAY_DAY),

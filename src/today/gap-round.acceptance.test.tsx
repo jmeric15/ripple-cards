@@ -56,7 +56,9 @@ const GAP: StoredCard = {
   key: 'g',
   front: 'gato',
   back: 'cat',
-  example: 'Un gato ve otro gato.',
+  // M13 13.5: 10 words, so it suits Fill the gap only (an example suiting Sentence builder too plays
+  // the day's pick).
+  example: 'Un gato ve otro gato en la casa de mi amigo.',
   ...base,
 };
 const OTHERS: StoredCard[] = ['perro', 'casa', 'mesa', 'libro'].map((back, i) => ({
@@ -109,7 +111,9 @@ describe('a gap question (plan step 3; request.md:59)', () => {
   it('shows the sentence with blanks, read as "blank", focused as the question', () => {
     const sentence = all().find((el) => el.props['data-focus'] === 'question')!;
     expect(sentence.props.role).toBe('img');
-    expect(String(sentence.props['aria-label'])).toMatch(/^Un\s+blank\s+ve otro\s+blank\s*\.$/);
+    expect(String(sentence.props['aria-label'])).toMatch(
+      /^Un\s+blank\s+ve otro\s+blank\s+en la casa de mi amigo\s*\.$/,
+    );
   });
 
   it('shows the meaning under it and labels the box "Missing word"', () => {
@@ -143,7 +147,12 @@ describe('gap grading (plan step 3; request.md:61)', () => {
   });
 
   it('a slip in a word of 5+ letters saves typo', async () => {
-    const perro = { ...GAP, front: 'perro', back: 'dog', example: 'El perro come.' };
+    const perro = {
+      ...GAP,
+      front: 'perro',
+      back: 'dog',
+      example: 'El perro come en la casa de mi buen amigo.',
+    }; // M13 13.5: gap only
     const render = mount({ live: [perro, OTHERS[0]], game: 'hint' });
     type(render, 'pero');
     await tap(render, 'Next');

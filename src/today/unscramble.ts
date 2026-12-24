@@ -1,6 +1,6 @@
 // Spell the word (internal id unscramble): tap a word's letter tiles into order, its meaning shown;
 // Sentence builder: tap an example's word tiles into order. The engine for UnscrambleView, which
-// Build words play.
+// Build words (Spell the word) and Recall words (Sentence builder) play.
 import { seededRandom, shuffle } from './choice';
 import type { StoredCard } from '../storage/db';
 import type { Game } from './rounds';
@@ -81,7 +81,7 @@ export function suitsSentence(example: string | undefined): boolean {
   return words.length >= 2 && words.length <= MAX_WORDS && new Set(words).size > 1;
 }
 
-/** A Build question's puzzle: the example's words for Sentence builder, else the word's letters. */
+/** A tile question's puzzle: the example's words for Sentence builder, else the word's letters. */
 export const puzzleOf = (card: Pick<StoredCard, 'front' | 'example'>, game: Game, seed: string) =>
   game === 'sentence' && card.example !== undefined
     ? sentencePuzzle(card.example, seed)

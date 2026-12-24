@@ -138,7 +138,8 @@ const typedAnswer = async (render: Render, typed: string) => {
 
 beforeEach(() => vi.mocked(recordAnswer).mockClear());
 
-describe('Build: a right answer saves right (design "3 Build … Good"; plan step 1)', () => {
+// M13 13.5: Sentence builder's cases here play at Recall (was Build).
+describe('Tile games: a right answer saves right (design "3 Build … Good"; plan step 1)', () => {
   // design "Levels and games": Build right grades Good; plan Facts: Unscramble sets built.result
   // M13 13.4: Spell the word deals the front ("word k0"; its space is placed), not the back.
   it('a right Unscramble saves right', async () => {
