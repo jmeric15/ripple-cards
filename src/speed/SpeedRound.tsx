@@ -3,12 +3,12 @@ import { useFocusOnChange } from '../design/focus';
 import { Icon } from '../design/Icon';
 import { appAudio, playCue } from '../sound/sound';
 import type { StoredCard } from '../storage/db';
+import { SwipeCard, useSwipe } from '../today/SwipeCard';
 import {
   dealSpeed,
   FEEDBACK_MS,
   SPEED_MS,
   speedAnswer,
-  swipeSaid,
   timeLeft,
   timeNote,
   type SpeedCard,
@@ -37,15 +37,6 @@ interface Play {
   last?: { right: boolean };
 }
 
-/** A finger on the card: which pointer, where it started, how far it has moved. answer() ends it. */
-interface Drag {
-  pointerId: number;
-  startX: number;
-  dx: number;
-}
-
-type PointerLike = { pointerId: number; clientX: number };
-
 const begin = ({ words, now, random }: SpeedRoundProps): Play => ({
   startedAt: now(),
   card: dealSpeed(words, random),
@@ -61,7 +52,6 @@ export function SpeedRound(props: SpeedRoundProps) {
   const { words, now, random, sound, onExit } = props;
   const [play, setPlay] = useState(() => begin(props));
   const [, redraw] = useState(0);
-  const [drag, setDrag] = useState<Drag | undefined>(undefined);
   const root = useRef<HTMLElement>(null);
   // The leaving screen stays mounted a moment (ScreenTransition): no time-up cue once left.
   const exited = useRef(false);
@@ -87,7 +77,6 @@ export function SpeedRound(props: SpeedRoundProps) {
   );
 
   const answer = (said: boolean) => {
-    setDrag(undefined);
     const at = now();
     if (timeLeft(play.startedAt, at) === 0) return redraw((n) => n + 1);
     if (play.lastTapAt !== undefined && at - play.lastTapAt < FEEDBACK_MS) return;
@@ -97,30 +86,8 @@ export function SpeedRound(props: SpeedRoundProps) {
     setPlay({ ...play, card, score, lastTapAt: at, last: { right } });
   };
   const { card, score, last } = play;
-  // Only the finger that started the drag moves or answers it; every answer ends the drag.
-  const mine = (e: PointerLike) => drag !== undefined && e.pointerId === drag.pointerId;
-  const release = (e: PointerLike) => {
-    if (drag?.pointerId === e.pointerId) setDrag(undefined);
-  };
-  const swipe = {
-    onPointerDown: (e: PointerEvent) => {
-      if (drag) return;
-      (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
-      setDrag({ pointerId: e.pointerId, startX: e.clientX, dx: 0 });
-    },
-    onPointerMove: (e: PointerEvent) => {
-      if (mine(e)) setDrag({ ...drag!, dx: e.clientX - drag!.startX });
-    },
-    onPointerUp: (e: PointerEvent) => {
-      if (!mine(e)) return;
-      const said = swipeSaid(e.clientX - drag!.startX);
-      setDrag(undefined);
-      if (said !== undefined) answer(said);
-    },
-    // The browser took the gesture (a scroll, a long press): nothing is answered.
-    onPointerCancel: release,
-    onLostPointerCapture: release,
-  };
+  // A new card, or Play again, is a new turn: a finger still on the old card answers nothing.
+  const swipe = useSwipe(`${play.startedAt}|${score.answered}`, answer);
   return (
     <section class="speed" ref={root}>
       <div class="round-head">
@@ -156,14 +123,7 @@ export function SpeedRound(props: SpeedRoundProps) {
           <h3 class="stage-card__title" data-focus="score" tabIndex={-1}>
             {score.answered === 0 ? 'No answers' : `${score.right} right of ${score.answered}`}
           </h3>
-          <button
-            type="button"
-            class="btn btn--block"
-            onClick={() => {
-              setDrag(undefined);
-              setPlay(begin(props));
-            }}
-          >
+          <button type="button" class="btn btn--block" onClick={() => setPlay(begin(props))}>
             Play again
           </button>
           <button type="button" class="btn btn--ghost btn--block" onClick={leave}>
@@ -181,29 +141,13 @@ export function SpeedRound(props: SpeedRoundProps) {
             {last && (last.right ? '✓ Right.' : '✗ Wrong.')}
             {last && <span class="visually-hidden">{` ${card.front} means ${card.meaning}?`}</span>}
           </p>
-          {/* Keyed per answer, so each card slides in; only the card, so a pressed button keeps focus. */}
-          <div
-            key={score.answered}
-            class={`card stage-card speed__card question-enter${drag ? ' speed__card--dragging' : ''}`}
-            style={{ '--drag': String(drag?.dx ?? 0) }}
-            {...swipe}
-          >
+          <SwipeCard swipe={swipe}>
             <h3 class="stage-card__title" data-focus="speed-card" tabIndex={-1}>
-              <span class="speed__word">{card.front}</span> <span class="speed__means">means</span>{' '}
-              <span class="speed__meaning">{card.meaning}</span>
+              <span class="swipe-card__word">{card.front}</span>{' '}
+              <span class="swipe-card__means">means</span>{' '}
+              <span class="swipe-card__meaning">{card.meaning}</span>
             </h3>
-          </div>
-          <p class="speed__hint muted" aria-hidden="true">
-            ← False · True →
-          </p>
-          <div class="round-actions">
-            <button type="button" class="btn" onClick={() => answer(true)}>
-              True
-            </button>
-            <button type="button" class="btn" onClick={() => answer(false)}>
-              False
-            </button>
-          </div>
+          </SwipeCard>
         </>
       )}
     </section>

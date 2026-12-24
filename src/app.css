@@ -2117,8 +2117,53 @@ textarea.field-input {
   font-weight: 700;
 }
 
-/* Speed round (M12 10.1a): the seconds left beside the title; the card's statement wraps at
-   320 pt; a result marked by symbol and word, never colour alone. */
+/* Swipe card (M13 13.7a, from the Speed round): "word means meaning", true or false, answered by a
+   swipe or a button; the statement wraps at 320 pt. */
+.swipe-card__means {
+  display: block;
+  font-size: var(--text-lg);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.swipe-card__word,
+.swipe-card__meaning {
+  overflow-wrap: anywhere;
+}
+
+/* The card follows a horizontal drag (the page still scrolls vertically) and tilts with it; a
+   long press must not start text selection, which would take the gesture. --drag is unitless px. */
+.swipe-card {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transform: translateX(calc(var(--drag, 0) * 1px)) rotate(calc(var(--drag, 0) * 0.04deg));
+}
+
+/* A short drag springs back; while dragging it tracks the finger exactly. */
+.swipe-card:not(.swipe-card--dragging) {
+  transition: transform var(--motion-base) var(--motion-ease-out);
+}
+
+.swipe-card__hint {
+  margin: 0;
+  text-align: center;
+}
+
+/* Still follows the finger (direct control, the cue of how far is enough), with no tilt or spring. */
+@media (prefers-reduced-motion: reduce) {
+  .swipe-card {
+    transform: translateX(calc(var(--drag, 0) * 1px));
+  }
+
+  .swipe-card:not(.swipe-card--dragging) {
+    transition: none;
+  }
+}
+
+/* Speed round (M12 10.1a): the seconds left beside the title; a result marked by symbol and word,
+   never colour alone. Its card is the swipe card, above. */
 .speed {
   display: flex;
   flex-direction: column;
@@ -2137,18 +2182,6 @@ textarea.field-input {
   font-size: var(--text-2xl);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-}
-
-.speed__means {
-  display: block;
-  font-size: var(--text-lg);
-  font-weight: 400;
-  color: var(--color-text-muted);
-}
-
-.speed__word,
-.speed__meaning {
-  overflow-wrap: anywhere;
 }
 
 .speed__result {
@@ -2170,37 +2203,6 @@ textarea.field-input {
   flex-direction: column;
   gap: var(--space-3);
   text-align: center;
-}
-
-/* The card follows a horizontal drag (the page still scrolls vertically) and tilts with it; a
-   long press must not start text selection, which would take the gesture. --drag is unitless px. */
-.speed__card {
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  transform: translateX(calc(var(--drag, 0) * 1px)) rotate(calc(var(--drag, 0) * 0.04deg));
-}
-
-/* A short drag springs back; while dragging it tracks the finger exactly. */
-.speed__card:not(.speed__card--dragging) {
-  transition: transform var(--motion-base) var(--motion-ease-out);
-}
-
-.speed__hint {
-  margin: 0;
-  text-align: center;
-}
-
-/* Still follows the finger (direct control, the cue of how far is enough), with no tilt or spring. */
-@media (prefers-reduced-motion: reduce) {
-  .speed__card {
-    transform: translateX(calc(var(--drag, 0) * 1px));
-  }
-
-  .speed__card:not(.speed__card--dragging) {
-    transition: none;
-  }
 }
 
 /* The Speed round's time bar: Round's bar, running down linearly between the 250 ms redraws. In

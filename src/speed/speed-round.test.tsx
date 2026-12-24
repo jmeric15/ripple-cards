@@ -80,7 +80,7 @@ const press = (root: ComponentChildren, name: string) => {
   (button!.props.onClick as () => void)();
 };
 const cardText = (root: ComponentChildren) =>
-  text(byClass(root, 'speed__card')[0]).replace(/\s+/g, ' ').trim();
+  text(byClass(root, 'swipe-card')[0]).replace(/\s+/g, ' ').trim();
 const statuses = (root: ComponentChildren) =>
   elements(root)
     .filter((el) => el.props.role === 'status')
@@ -143,7 +143,7 @@ describe('SpeedRound', () => {
     clock = 1_000 + SPEED_MS; // time up, no redraw yet
     press(before, 'True');
     const root = render();
-    expect(byClass(root, 'speed__card')).toHaveLength(0);
+    expect(byClass(root, 'swipe-card')).toHaveLength(0);
     expect(text(byClass(root, 'speed__over')[0])).toContain('1 right of 2');
     expect(statuses(root)).toContain("Time's up");
     expect(buttons(root).map((b) => text(b).trim())).toEqual(['Stop', 'Play again', 'Back']);
@@ -200,7 +200,7 @@ describe('SpeedRound', () => {
   });
 
   describe('swiping the card', () => {
-    const cardOf = (root: ComponentChildren) => byClass(root, 'speed__card')[0];
+    const cardOf = (root: ComponentChildren) => byClass(root, 'swipe-card')[0];
     const pointer = (root: ComponentChildren, type: string, clientX: number, pointerId = 1) => {
       const handler = cardOf(root).props[`onPointer${type}`] as ((e: unknown) => void) | undefined;
       handler!({ pointerId, clientX, currentTarget: { setPointerCapture: vi.fn() } });
@@ -305,13 +305,13 @@ describe('SpeedRound', () => {
       const css = readFileSync(new URL('../app.css', import.meta.url), 'utf8');
       const at = css.lastIndexOf(
         '@media (prefers-reduced-motion: reduce)',
-        css.indexOf('.speed__card:not('),
+        css.indexOf('.swipe-card:not('),
       );
       const reduced = css
         .slice(css.indexOf('@media (prefers-reduced-motion: reduce)', at + 1))
         .split('\n}\n')[0];
       expect(reduced).toMatch(
-        /\.speed__card \{\s*transform: translateX\(calc\(var\(--drag, 0\) \* 1px\)\);/,
+        /\.swipe-card \{\s*transform: translateX\(calc\(var\(--drag, 0\) \* 1px\)\);/,
       );
       expect(reduced).not.toContain('rotate');
       // In the round's column the bar keeps its 12 px height (Round's head row gives it flex: 1).
