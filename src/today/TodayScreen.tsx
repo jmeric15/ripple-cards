@@ -79,6 +79,9 @@ import {
   stageShortName,
   todayRounds,
   heroRound,
+  QUICK_SECONDS,
+  quickKeys,
+  quickRoundAt,
   minutesLeft,
   type Game,
   type TodayRound,
@@ -109,6 +112,8 @@ interface TodayViewProps {
   newPerDay?: number;
   /** Called with the index of the Keep going round to start. */
   onStartExtra?: (index: number) => void;
+  /** "I have 5 minutes": called with its pick (quickKeys), kept for the round it opens. */
+  onQuick?: (keys: string[]) => void;
   /** Keep going's "Learn N new words": adds a round of new words and opens it. */
   onLearnMore?: () => void;
   /** Keep going's practice round, over up to KEEP_GOING_SIZE weak words. */
@@ -234,6 +239,7 @@ function ReadyDay(props: ReadyDayProps) {
   const prompt = props.backupPrompt ?? [];
   const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
+  const { onQuick = () => {} } = props;
   const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
   const { onWords = () => {}, onJourney = () => {}, onDecks = () => {} } = props;
   const { chosenDeck, onChooseDeck = () => {} } = props;
@@ -254,6 +260,7 @@ function ReadyDay(props: ReadyDayProps) {
           celebrate={props.celebrate === true}
           onStart={onStart}
           onStartExtra={onStartExtra}
+          onQuick={onQuick}
           onLearnMore={onLearnMore}
           onPractise={onPractise}
           onImport={onImport}
@@ -389,6 +396,7 @@ interface TodayBodyProps {
   celebrate: boolean;
   onStart: (index: number) => void;
   onStartExtra: (index: number) => void;
+  onQuick: (keys: string[]) => void;
   onLearnMore: () => void;
   onPractise: () => void;
   onImport: () => void;
@@ -542,6 +550,16 @@ function TodayBody(props: TodayBodyProps) {
             onClick={() => onStart(hero.index)}
           >
             {`${hero.action} ${roundName(hero.index + 1)}`}
+          </button>
+        )}
+        {/* Only when more is left than it takes: else the next round already fits. */}
+        {day && minutes * 60 > QUICK_SECONDS && (
+          <button
+            type="button"
+            class="btn btn--ghost btn--block"
+            onClick={() => props.onQuick(quickKeys(day, open))}
+          >
+            I have 5 minutes
           </button>
         )}
         {shortcuts(false)}
@@ -1097,7 +1115,9 @@ type Mode =
   // A Keep going round, by its place among the extra rounds (their own index space).
   | { screen: 'extra'; index: number }
   // Keep going's practice, over the weakest words.
-  | { screen: 'practice' };
+  | { screen: 'practice' }
+  // "I have 5 minutes", over the cards picked when it was tapped (quickKeys).
+  | { screen: 'quick'; keys: string[] };
 
 /**
  * What to show for `mode`. A round that no longer exists (a reload landed in the same render as
@@ -1123,6 +1143,10 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
     const running =
       mode.screen === 'round' ? roundAt(state, mode.index) : extraRoundAt(state, mode.index);
     if (running) return { name: `${mode.screen}-${mode.index}`, running } as const;
+  }
+  if (mode.screen === 'quick') {
+    const running = quickRoundAt(state, mode.keys);
+    if (running) return { name: 'quick', running } as const;
   }
   if (mode.screen === 'practice') {
     const practice = practiceAt(state, KEEP_GOING_SIZE);
@@ -1386,6 +1410,7 @@ export function TodayScreen() {
         newPerDay={readSettings().newPerDay}
         onStart={(index) => setMode({ screen: 'round', index })}
         onStartExtra={(index) => setMode({ screen: 'extra', index })}
+        onQuick={(keys) => setMode({ screen: 'quick', keys })}
         onLearnMore={() => day && void learnMore(day)}
         onPractise={() => setMode({ screen: 'practice' })}
         learnError={learnError}
