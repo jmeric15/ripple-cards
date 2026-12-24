@@ -80,7 +80,13 @@ describe('addCards and pasteCards into a deck (8.5 step 3)', () => {
 
   // request.md:55, 59 the paste action takes the deck (plan v2 N6: before the optional params)
   it('pasteCards adds the pasted words into the deck', async () => {
-    const { state } = await pasteCards('perro – dog\ngato – cat', NOW, 'Spanish', true, fakeStorage);
+    const { state } = await pasteCards(
+      'perro – dog\ngato – cat',
+      NOW,
+      'Spanish',
+      true,
+      fakeStorage,
+    );
     expect(state).toMatchObject({ status: 'done', result: { summary: { added: 2 } } });
     const cards = await (await getDb()).getAll('cards');
     expect(cards.map(deckOf)).toEqual(['Spanish', 'Spanish']);

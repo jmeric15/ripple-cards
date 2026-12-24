@@ -38,7 +38,9 @@ const type = (input: ElementNode | undefined, value: string) =>
 const button = (root: unknown, label: string) =>
   buttons(root as never).find((b) => text(b).trim() === label);
 const alerts = (root: unknown) =>
-  elements(root as never).filter((el) => el.props.role === 'alert').map((el) => text(el).trim());
+  elements(root as never)
+    .filter((el) => el.props.role === 'alert')
+    .map((el) => text(el).trim());
 
 describe('DeckField (8.5 step 2, plan v2 C2)', () => {
   // request.md:54 the deck as a field; request.md:35 "you can rename it" — a typed name
