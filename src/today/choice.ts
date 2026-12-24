@@ -66,6 +66,16 @@ function rightFronts(card: StoredCard, fronts: FrontGroups): string[] {
 }
 
 /**
+ * A back's answers as typing compares them, accents, punctuation and spaces free: "(el) perro" is
+ * "elperro" and "perro". A part with nothing left (all punctuation) is never right, so it's dropped.
+ * Two backs sharing one of these could each be right for the other's word.
+ */
+export const answerKeys = (back: string): string[] =>
+  answerParts(back)
+    .map((a) => normaliseTyped(a, false).replace(/ /g, ''))
+    .filter((a) => a !== '');
+
+/**
  * The options `card`'s question draws from: the backs; or for a reverse card its right answers,
  * then every other group (distinct) holding none of them, so a right answer is never a wrong option.
  */
@@ -74,12 +84,7 @@ export function optionPool(card: StoredCard, pool: string[], fronts: FrontGroups
   const right = rightFronts(card, fronts);
   // Compared answer by answer, as checkTyped compares them with accents free: "perro / chucho"
   // holds "perro", "el perro" is "(el) perro". So no wrong option would be right typed.
-  const answers = (group: string[]) =>
-    group
-      .flatMap(answerParts)
-      .map((a) => normaliseTyped(a, false).replace(/ /g, ''))
-      // Nothing left (a front all punctuation) is never right typed, so it rules nothing out.
-      .filter((a) => a !== '');
+  const answers = (group: string[]) => group.flatMap(answerKeys);
   const rightAnswers = new Set(answers(right));
   // Keyed by its fronts in any order, first seen kept: two decks' same synonyms are one option,
   // and the right answers' own group is never offered again.

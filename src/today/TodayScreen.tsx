@@ -86,6 +86,8 @@ import {
   type Game,
   type TodayRound,
 } from './rounds';
+import { canSpeed, speedWords } from '../speed/speed';
+import { SpeedRound } from '../speed/SpeedRound';
 import { addExtraRound, loadToday, type TodayState } from './todayActions';
 
 interface TodayViewProps {
@@ -118,6 +120,8 @@ interface TodayViewProps {
   onLearnMore?: () => void;
   /** Keep going's practice round, over up to KEEP_GOING_SIZE weak words. */
   onPractise?: () => void;
+  /** Keep going's Speed round, over the words already known. */
+  onSpeed?: () => void;
   /** Why the last "Learn N new words" failed, shown in the Keep going card. */
   learnError?: string;
   /** Opens the card form to add one word. */
@@ -239,7 +243,7 @@ function ReadyDay(props: ReadyDayProps) {
   const prompt = props.backupPrompt ?? [];
   const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
-  const { onQuick = () => {} } = props;
+  const { onQuick = () => {}, onSpeed = () => {} } = props;
   const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
   const { onWords = () => {}, onJourney = () => {}, onDecks = () => {} } = props;
   const { chosenDeck, onChooseDeck = () => {} } = props;
@@ -263,6 +267,7 @@ function ReadyDay(props: ReadyDayProps) {
           onQuick={onQuick}
           onLearnMore={onLearnMore}
           onPractise={onPractise}
+          onSpeed={onSpeed}
           onImport={onImport}
           onAddDeck={onAddDeck}
           deckBusy={deckBusy}
@@ -399,6 +404,7 @@ interface TodayBodyProps {
   onQuick: (keys: string[]) => void;
   onLearnMore: () => void;
   onPractise: () => void;
+  onSpeed: () => void;
   onImport: () => void;
   onAddDeck: (deck: StarterDeck) => void;
   deckBusy: boolean | undefined;
@@ -484,7 +490,10 @@ function TodayBody(props: TodayBodyProps) {
   // Offered once the day is done and no extra round is open; the same pick the button adds.
   const more = complete ? keepGoingPick(day, open, KEEP_GOING_SIZE) : [];
   const catchUp = day ? catchUpLeft(day, open) : 0;
-  const weak = complete && keepGoingOpen(day, open) ? weakCards(open, KEEP_GOING_SIZE).length : 0;
+  const going = complete && keepGoingOpen(day, open);
+  const weak = going ? weakCards(open, KEEP_GOING_SIZE).length : 0;
+  // Speed words are reviewed words, so whenever it's offered Keep going already shows (weak > 0).
+  const speed = going && canSpeed(speedWords(open));
   const hero = heroRound(rounds);
   const extraNow = heroRound(extras);
   const minutes = minutesLeft(rounds);
@@ -573,6 +582,8 @@ function TodayBody(props: TodayBodyProps) {
           error={learnError}
           onLearnMore={onLearnMore}
           onPractise={onPractise}
+          speed={speed}
+          onSpeed={props.onSpeed}
         />
       )}
       {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} run={run} />}
@@ -790,6 +801,9 @@ function KeepGoing(props: {
   error: string | undefined;
   onLearnMore: () => void;
   onPractise: () => void;
+  /** Enough known words for a Speed round (canSpeed). */
+  speed: boolean;
+  onSpeed: () => void;
   /** Overdue cards still wait for a catch-up share, so no new words are offered. */
   catchingUp: boolean;
 }) {
@@ -822,6 +836,11 @@ function KeepGoing(props: {
         <button type="button" class="btn btn--ghost btn--block" onClick={onPractise}>
           <Icon name="cards" />
           {`Practise ${weak} weak ${weak === 1 ? 'word' : 'words'}`}
+        </button>
+      )}
+      {props.speed && (
+        <button type="button" class="btn btn--ghost btn--block" onClick={props.onSpeed}>
+          Speed round: true or false, 60 seconds
         </button>
       )}
     </section>
@@ -1117,7 +1136,9 @@ type Mode =
   // Keep going's practice, over the weakest words.
   | { screen: 'practice' }
   // "I have 5 minutes", over the cards picked when it was tapped (quickKeys).
-  | { screen: 'quick'; keys: string[] };
+  | { screen: 'quick'; keys: string[] }
+  // Keep going's Speed round, over the known words; it saves nothing.
+  | { screen: 'speed' };
 
 /**
  * What to show for `mode`. A round that no longer exists (a reload landed in the same render as
@@ -1147,6 +1168,10 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   if (mode.screen === 'quick') {
     const running = quickRoundAt(state, mode.keys);
     if (running) return { name: 'quick', running } as const;
+  }
+  if (mode.screen === 'speed' && state?.status === 'ready') {
+    const words = speedWords(openCards(state));
+    if (canSpeed(words)) return { name: 'speed', words } as const;
   }
   if (mode.screen === 'practice') {
     const practice = practiceAt(state, KEEP_GOING_SIZE);
@@ -1323,6 +1348,16 @@ export function TodayScreen() {
         autoAdvance={settings.autoAdvance}
       />
     );
+  } else if (shown.name === 'speed') {
+    screen = (
+      <SpeedRound
+        words={shown.words}
+        now={Date.now}
+        random={Math.random}
+        sound={readSettings().sound}
+        onExit={backToToday}
+      />
+    );
   } else if (shown.name === 'practice') {
     const settings = readSettings();
     screen = (
@@ -1413,6 +1448,7 @@ export function TodayScreen() {
         onQuick={(keys) => setMode({ screen: 'quick', keys })}
         onLearnMore={() => day && void learnMore(day)}
         onPractise={() => setMode({ screen: 'practice' })}
+        onSpeed={() => setMode({ screen: 'speed' })}
         learnError={learnError}
         onAddDeck={(deck) => void addDeck(deck)}
         onAddWord={() => setMode({ screen: 'add' })}
