@@ -132,7 +132,7 @@ describe('word levels (plan Step 1 item 3; r1 C3)', () => {
   it.each([
     [0, 'meet', 'Meet', 'Not answered yet · New-word intro, then matching pairs', 2],
     [1, 'recognise', 'Recognise', 'Gap under 3 days · Multiple choice', 3],
-    [2, 'build', 'Build', '3 days or more · Unscramble', 4], // M9 7.4
+    [2, 'build', 'Build', '3 days or more · Spell the word', 4], // M9 7.4; M13 13.4 renamed
     [3, 'recall', 'Recall', '7 days or more · Typing', 5],
     [4, 'master', 'Master', '21 days or more · Typing', 6],
   ])('row %i: level-chip--%s %s, gap · game, live count %i', (i, css, name, gapGame, count) => {

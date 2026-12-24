@@ -99,8 +99,8 @@ Import cards and Settings, and the short last row is centred.
 The checklist is a learning path: the game depends on how well each card is known. Today's cards
 are shared over up to three mixed rounds of about 10 cards or more (under 20 cards make one round,
 30 or more make three), started in any order. Inside a round each game is a stage: multiple
-choice, then unscramble, then Sentence builder, then typing with a hint, then Fill the gap, then typing, then new words, and a card such as
-**Next: Unscramble**, **Next: Typing** or **Next: New words** marks each change. New words go to the last
+choice, then Spell the word, then Sentence builder, then typing with a hint, then Fill the gap, then typing, then new words, and a card such as
+**Next: Spell the word**, **Next: Typing** or **Next: New words** marks each change. New words go to the last
 rounds in groups of at least 4, enough for a matching board, so on a day of 30 cards 10 new words
 make 5 + 5 in the last two rounds; the reviews then even out the rounds' sizes.
 Every card that falls due today stays in the day; after time away, at most 50 overdue cards join
@@ -111,9 +111,10 @@ says how it's going:
 "Catching up: 50 today, the rest over the next 3 days".
 
 - **Review, multiple choice**: cards whose last gap was under 3 days (Recognise).
-- **Review, unscramble**: cards whose gap has grown to 3 days or more (Build). An answer that makes
-  no puzzle (over 20 letters, or one letter repeated) plays multiple choice instead. A card whose
-  example has 2–12 words (not all the same) plays Sentence builder instead.
+- **Review, Spell the word**: cards whose gap has grown to 3 days or more (Build). A word that makes
+  no puzzle (over 20 letters, or one letter repeated) plays multiple choice instead, and so does a
+  back-to-front card. A card whose example has 2–12 words (not all the same) plays Sentence builder
+  instead.
 - **Review, typing with a hint**: cards whose gap has grown to 7 days or more (Recall). A card whose
   example holds its word plays Fill the gap instead.
 - **Review, typing**: learnt cards, whose gap has grown to 21 days or more (Master, the "Mature"
@@ -143,7 +144,7 @@ Under the rows, **Your words** shows the whole deck (archived cards left out) by
 each level's count on its colour over its name. A word's level comes from the gap its last answer gave it:
 **Meet** (never answered), **Recognise** (a gap under 3 days), **Build** (3 days or more), **Recall**
 (7 days or more: the words reviewed by typing with a hint) and **Master** (21 days or more: learnt, the "Mature"
-count in Stats). Build words are reviewed by unscramble. Master stays at 0 for your first
+count in Stats). Build words are reviewed by Spell the word. Master stays at 0 for your first
 three weeks. With two or more decks, chips above the tiles (**All**, then each deck, paused ones
 included) choose whose words the card counts; the chosen chip is filled, and Today keeps the choice
 until the app closes. At the foot of the card, **Your journey** opens the Journey screen.
@@ -190,18 +191,20 @@ the next stop past it). Back returns to Today.
   under it, and a box for the word. VoiceOver reads the blank as "blank". It is checked against the
   word as Typing checks the meaning (slips, accents setting): a right answer counts as known and one
   slip as known but hard, as with a hint. An example edited so it no longer holds the word plays typing with a hint.
-- **Unscramble** (Build words): tap the answer's letter tiles into its slots, in order; tap a placed
-  tile to send it back. Spaces and punctuation are placed for you, and an answer with alternatives
-  unscrambles its first one. **Check** appears once every slot is filled, and there is one check: a
-  right answer counts as known (putting every letter in order is recalling it), and a wrong one as
-  "didn't know", showing the answer.
+- **Spell the word** (Build words): the card shows the meaning, and you tap the word's letter tiles
+  into its slots, in order; tap a placed tile to send it back. An accented or stressed letter ("é",
+  "а́") is one tile. Spaces and punctuation are placed for you, and a word with alternatives deals
+  its first one. **Check** appears once every slot is filled, and there is one check: a right answer
+  counts as known (putting every letter in order is recalling it), and a wrong one as "didn't
+  know", showing the word. A word of over 20 letters, or one letter repeated, plays multiple choice
+  instead; so does a back-to-front card at Build, since spelling it would spell the word again.
 - **Sentence builder** (Build words whose example has 2–12 words): the word and its meaning, then
-  the example's words as tiles to tap into order, as Unscramble does with letters. Spaces and
+  the example's words as tiles to tap into order, as Spell the word does with letters. Spaces and
   punctuation are placed for you, so a capital first word and the closing stop are clues, by design;
   a repeated word may go in either of its places. Words joined by an apostrophe or hyphen ("l'eau",
   "x-ray") are one tile, and a long word wraps inside its tile. In a script written without spaces
   (Chinese, Japanese, Thai) each run between punctuation reads as one word, so most such examples
-  keep Unscramble. Graded as Unscramble: a right answer counts as known; a miss shows the example. VoiceOver reads tiles as "Word perro".
+  keep Spell the word. Graded as Spell the word: a right answer counts as known; a miss shows the example. VoiceOver reads tiles as "Word perro".
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once: a match as
   known but hard, as for multiple choice (a miss keeps the back you tapped in the answer log); a missed card comes back at the end as a flip card, where "Knew it" counts as known. The last card on a board that still counts could be found

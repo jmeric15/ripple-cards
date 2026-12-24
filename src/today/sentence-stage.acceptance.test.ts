@@ -36,24 +36,25 @@ describe('the sentence game (plan step 2)', () => {
       'Sentence',
     ]);
     expect(STAGE_LINES.sentence).toBe('Tap the words into order.');
-    expect(STAGE_LINES.unscramble).toBe('Tap the letters into order.');
+    expect(STAGE_LINES.unscramble).toBe('Tap the letters to spell the word.'); // M13 13.4: shown as Spell the word
   });
 
-  // request.md:39, :58; plan: playedGame both ways, per question
+  // request.md:39, :58; plan: playedGame both ways, per question. M13 13.4: Spell the word deals
+  // the front, so the fronts carry the letter puzzles (were the backs).
   it.each([
     ['a 4-word example', 'unscramble', sentence('s'), 'sentence'],
-    ['its example removed', 'sentence', card('s', { back: 'perro' }), 'unscramble'],
-    ['no example, no puzzle', 'sentence', card('s', { back: 'aa' }), 'choice'],
+    ['its example removed', 'sentence', card('s', { front: 'perro' }), 'unscramble'],
+    ['no example, no puzzle', 'sentence', card('s', { front: 'aa' }), 'choice'],
     [
       'a 1-word example',
       'unscramble',
-      card('s', { back: 'perro', example: '¡Hola!' }),
+      card('s', { front: 'perro', example: '¡Hola!' }),
       'unscramble',
     ],
     [
       'one word repeated',
       'unscramble',
-      card('s', { back: 'perro', example: 'sí sí sí' }),
+      card('s', { front: 'perro', example: 'sí sí sí' }),
       'unscramble',
     ],
     ['a choice review', 'choice', sentence('s'), 'choice'], // other levels keep their game
@@ -63,11 +64,12 @@ describe('the sentence game (plan step 2)', () => {
   });
 
   it('is its own stage after unscramble, before hint; Build cards playing choice join choice', () => {
+    // M13 13.4: p's front spells; x's front ("aa") doesn't, so it plays choice.
     const deck = [
       card('c'),
-      card('p'),
+      card('p', { front: 'perro' }),
       sentence('s'),
-      card('x', { back: 'aa' }),
+      card('x', { front: 'aa' }),
       card('h'),
       card('g', { example: 'Veo g hoy.' }),
       card('t'),

@@ -1,5 +1,5 @@
 import type { LevelRise } from '../schedule/stage';
-import { questionFront } from './questionFront';
+import { questionFront, questionLine } from './questionFront';
 import type { StoredCard } from '../storage/db';
 import { AnswerPanel } from './AnswerPanel';
 import { STAGE_LINES } from './rounds';
@@ -41,8 +41,9 @@ function words(slots: PuzzleSlot[]): Numbered[][] {
 }
 
 /**
- * An unscramble card: the front, the slots to fill, the tray of tiles, Check, then the panel. For
- * Sentence builder the tiles are the example's words, with the meaning shown under the front.
+ * A Spell the word card: the meaning, the slots to fill with the word's letters, the tray of tiles,
+ * Check, then the panel. For Sentence builder the tiles are the example's words, with the word and
+ * then its meaning shown.
  */
 export function UnscrambleView(props: UnscrambleViewProps) {
   const { card, puzzle, placed, result, onPlace, onRemove, onCheck } = props;
@@ -77,8 +78,14 @@ export function UnscrambleView(props: UnscrambleViewProps) {
   return (
     <>
       <div class={puzzle.words ? 'card unscramble unscramble--words' : 'card unscramble'}>
-        {questionFront(card)}
-        {puzzle.words && <p>{card.back}</p>}
+        {puzzle.words ? (
+          <>
+            {questionFront(card)}
+            <p>{card.back}</p>
+          </>
+        ) : (
+          questionLine(card.back)
+        )}
         <p class="muted">{STAGE_LINES[puzzle.words ? 'sentence' : 'unscramble']}</p>
         <div class={`unscramble__slots${state}${shake}`}>
           {words(puzzle.slots).map((word, w) => (

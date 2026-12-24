@@ -50,7 +50,7 @@ export type Game =
 export const GAME_NAMES: Record<Game, string> = {
   choice: 'Multiple choice',
   flip: 'Flip cards',
-  unscramble: 'Unscramble',
+  unscramble: 'Spell the word',
   sentence: 'Sentence builder',
   hint: 'Typing with a hint',
   gap: 'Fill the gap',
@@ -62,7 +62,7 @@ export const GAME_NAMES: Record<Game, string> = {
 export const STAGE_LINES: Record<Game, string> = {
   choice: 'Pick the answer for each word.',
   flip: 'Turn each card, then say how well you knew it.',
-  unscramble: 'Tap the letters into order.',
+  unscramble: 'Tap the letters to spell the word.',
   sentence: 'Tap the words into order.',
   hint: 'Type the answer. Its first letter and length are shown.',
   gap: 'Type the missing word in each sentence.',
@@ -77,7 +77,7 @@ export const KIND_NAMES = { new: 'New words', extra: 'More new words' } as const
 export const GAME_SHORT_NAMES: Record<Game, string> = {
   choice: 'Choice',
   flip: 'Flip',
-  unscramble: 'Unscramble',
+  unscramble: 'Spell',
   sentence: 'Sentence',
   hint: 'Hint',
   gap: 'Gap',
@@ -166,21 +166,23 @@ const PLAYED_STAGES: [Game, ReviewGame[]][] = [
 
 /**
  * The game a card plays, from its card as it is now (it may have been edited today, even
- * mid-round): a Build review whose example suits plays Sentence builder, else unscramble, or
- * multiple choice when its back makes no puzzle; a Recall review whose example holds its word
- * plays Fill the gap, else the hint game. A back-to-front card plays neither sentence game.
+ * mid-round): a Build review whose example suits plays Sentence builder, else Spell the word
+ * (unscramble), or multiple choice when its word (front) makes no puzzle; a Recall review whose
+ * example holds its word plays Fill the gap, else the hint game. A back-to-front card plays neither
+ * sentence game nor Spell the word.
  * Rounds use it to stage reviews, and Round again per question, since an edit doesn't rebuild the
  * stages.
  */
 export function playedGame(game: Game, card: StoredCard | undefined): Game {
   if (!card) return game;
-  // The example is in the word's language, so a back-to-front card plays no sentence game.
-  const usesExample = !isReverseKey(card.key);
+  // The example is in the word's language, so a back-to-front card plays no sentence game; nor
+  // Spell the word, which would deal the word its forward card spells.
+  const forward = !isReverseKey(card.key);
   if (isBuild(game)) {
-    if (usesExample && suitsSentence(card.example)) return 'sentence';
-    return suitsUnscramble(card.back) ? 'unscramble' : 'choice';
+    if (forward && suitsSentence(card.example)) return 'sentence';
+    return forward && suitsUnscramble(card.front) ? 'unscramble' : 'choice';
   }
-  if (isRecall(game)) return usesExample && gapOf(card) ? 'gap' : 'hint';
+  if (isRecall(game)) return forward && gapOf(card) ? 'gap' : 'hint';
   return game;
 }
 

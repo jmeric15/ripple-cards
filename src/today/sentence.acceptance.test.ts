@@ -128,8 +128,9 @@ describe('puzzleOf (plan step 1: the one dispatch Round and roundFocus read)', (
     ...{ key: 'k', front: 'perro', back: 'dog', example: 'Veo el perro.' },
     ...{ tags: [], archived: false, createdAt: 1 },
   };
-  it('deals the example for a sentence and the back otherwise', () => {
+  // M13 13.4: Spell the word deals the front (was the back).
+  it('deals the example for a sentence and the front otherwise', () => {
     expect(puzzleOf(card, 'sentence', 's').letters).toEqual(['Veo', 'el', 'perro']);
-    expect(puzzleOf(card, 'unscramble', 's').letters).toEqual(['d', 'o', 'g']);
+    expect(puzzleOf(card, 'unscramble', 's').letters).toEqual(['p', 'e', 'r', 'r', 'o']);
   });
 });
