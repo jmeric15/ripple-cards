@@ -92,6 +92,19 @@ describe('the swipe order', () => {
     expect(firstPass.map(meaningOf).slice(3)).toEqual(Array(3).fill('h meaning'));
   });
 
+  it('shuffles both the word order and which of its pair comes first (1,000 seeded deals)', () => {
+    let firstIsA = 0;
+    let firstIsTrue = 0;
+    for (let seed = 0; seed < 1000; seed++) {
+      const random = seededRandom(`deal-${seed}`);
+      const [first] = startSwipes(startSession([A, B], {}).pending, WORDS, random).firstPass;
+      if (first.card.key === 'a') firstIsA++;
+      if (first.truth) firstIsTrue++;
+    }
+    expect(firstIsA / 1000).toBeCloseTo(0.5, 1);
+    expect(firstIsTrue / 1000).toBeCloseTo(0.5, 1);
+  });
+
   it("closes the gap a dropped twin leaves: a b c a' c' b', a missed → b c b' c'", () => {
     const dealt = [ask(A, false), ask(B, true), ask(C, true), ask(A, true), ask(C, false)];
     const { run: after } = answerSwipe(run([...dealt, ask(B, false)]), true, KEEP);
@@ -144,6 +157,14 @@ describe('re-asks', () => {
     // A random of 0 puts a's new pair first; the re-asks follow a's miss, so b moves up.
     const { run: after } = answerSwipe(run([ask(A, true)], waiting), false, () => 0);
     expect(keys(after.reasks)).toBe('b a b a');
+  });
+
+  it('spreads three re-ask words: misses on a, b and c re-ask a b c a b c', () => {
+    const missEach = (state: SwipeRun) => answerSwipe(state, !currentSwipe(state)!.truth, KEEP).run;
+    const dealt = [A, B, C, A, B, C].map((card, i) => ask(card, i < 3));
+    const after = [0, 1, 2].reduce(missEach, run(dealt));
+    expect(after.firstPass).toEqual([]);
+    expect(keys(after.reasks)).toBe('a b c a b c');
   });
 
   it("a resumed day's re-asks wait in the re-asks only", () => {

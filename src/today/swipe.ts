@@ -8,7 +8,7 @@ import { answer, type Session } from './session';
 // Normalising every back is the cost of a false-meaning check on each Today render: once per card
 // object.
 const keysByCard = new WeakMap<StoredCard, string[]>();
-function meaningsOf(word: StoredCard): string[] {
+function answerKeysOf(word: StoredCard): string[] {
   let keys = keysByCard.get(word);
   if (!keys) keysByCard.set(word, (keys = answerKeys(word.back)));
   return keys;
@@ -17,13 +17,13 @@ function meaningsOf(word: StoredCard): string[] {
 /** Whether `other`'s back is a false meaning for a word with these right answers: not a reverse
  * card's (a word, not a meaning) and sharing no answer. */
 const isFalse = (right: Set<string>) => (other: StoredCard) =>
-  !isReverseKey(other.key) && !meaningsOf(other).some((meaning) => right.has(meaning));
+  !isReverseKey(other.key) && !answerKeysOf(other).some((key) => right.has(key));
 
 /** The answers right for `word`: its own and every same-front word's in `words`. */
 function rightMeanings(word: StoredCard, words: StoredCard[]): Set<string> {
   const front = sameKey(word.front);
   const sameFront = words.filter((w) => sameKey(w.front) === front);
-  return new Set([word, ...sameFront].flatMap(meaningsOf));
+  return new Set([word, ...sameFront].flatMap(answerKeysOf));
 }
 
 /** Whether `words` holds a meaning false for `word` (stops at the first). */
@@ -147,6 +147,7 @@ export function answerSwipe(run: SwipeRun, said: boolean, random: () => number):
   const left = right ? rest : rest.filter((q) => keyOf(q) !== key);
   const firstPass = reasking ? [] : unrepeated(left, key);
   let reasks = reasking ? left : run.reasks;
+  // Only a first-pass miss is asked again, as session's answer() queues it (the A9 test keeps both in step).
   if (!right && !reasking) {
     reasks = spread([...pairsIn(reasks), pairOf(question.card, question.wrong, random)], random);
   }
