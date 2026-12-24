@@ -143,6 +143,10 @@ function liveRound(day: DayRecord, lists: Stage[]): TodayRound {
   return { stages, cards: live, ...todayProgress(day, live), estimate };
 }
 
+/** A review's stored game; a day without one for it plays multiple choice. */
+const storedGame = (games: Record<string, ReviewGame>, key: string): ReviewGame =>
+  games[key] ?? 'choice';
+
 /** The stored games rounds deal reviews by, in order; 'choice' becomes flip cards for a small deck. */
 const REVIEW_STAGES = ['choice', 'unscramble', 'hint', 'typing'] as const satisfies ReviewGame[];
 
@@ -210,7 +214,7 @@ export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
     Object.values(r.reviews).flat().length + r.fresh.length;
   // Dealt by the stored game, so an edit between rounds can't move a card to another round; each
   // round then stages its cards by the game they play.
-  const stored = (key: string) => games[key] ?? 'choice';
+  const stored = (key: string) => storedGame(games, key);
   const reviews = REVIEW_STAGES.flatMap((stage) =>
     day.reviews.filter((key) => stored(key) === stage),
   );
@@ -237,7 +241,7 @@ function roundOf(
   const choice = gameFor(backPool(cards));
   const games = dayGames(day);
   const live = new Map(cards.map((card) => [card.key, card]));
-  const played = (key: string) => playedGame(games[key] ?? 'choice', live.get(key));
+  const played = (key: string) => playedGame(storedGame(games, key), live.get(key));
   const newWords = liveCards(fresh, cards);
   return liveRound(day, [
     ...PLAYED_STAGES.map(([stage, from]) => ({
@@ -293,7 +297,7 @@ export function quickRound(day: DayRecord, cards: StoredCard[], keys: string[]):
   const reviews = Object.fromEntries(
     REVIEW_STAGES.map((game) => [
       game,
-      day.reviews.filter((key) => picked.has(key) && (games[key] ?? 'choice') === game),
+      day.reviews.filter((key) => picked.has(key) && storedGame(games, key) === game),
     ]),
   );
   return roundOf(

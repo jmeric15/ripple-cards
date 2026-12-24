@@ -82,12 +82,19 @@ describe('quickRound', () => {
     expect(round.stages.map((s) => [s.game, s.intro])).toEqual([['choice', true]]);
   });
 
-  it("leaves its answers in today's own rounds, which then continue", () => {
-    const pick = quickKeys(today, cards);
-    const answered = Object.fromEntries(pick.slice(0, 3).map((k) => [k, 'right' as const]));
-    const after = { ...today, answered };
-    const rounds = todayRounds(after, cards);
-    expect(rounds.reduce((sum, r) => sum + r.done, 0)).toBe(3);
-    expect(heroRound(rounds)?.action).toBe('Continue');
+  it("leaves its answers in today's own rounds, spread across them, which then continue", () => {
+    // 30 overdue reviews make three rounds of 10, dealt one at a time; the most overdue (r29 …)
+    // land in different rounds.
+    const reviews = keys(30, 'r');
+    const all = reviews.map((key, i) => card(key, i));
+    const pick = quickKeys(day(reviews), all).slice(0, 3);
+    expect(pick).toEqual(['r29', 'r28', 'r27']);
+    const after = {
+      ...day(reviews),
+      answered: Object.fromEntries(pick.map((k) => [k, 'right' as const])),
+    };
+    const rounds = todayRounds(after, all);
+    expect(rounds.map((r) => r.done)).toEqual([1, 1, 1]);
+    expect(heroRound(rounds)).toEqual({ index: 0, action: 'Continue' });
   });
 });
