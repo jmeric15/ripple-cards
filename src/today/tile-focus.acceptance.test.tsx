@@ -115,5 +115,14 @@ describe("focus while building moves to Check at the dealt puzzle's last tile (p
       ['p', 'e', 'r', 'r', 'o'].map((l) => `Letter ${l}`),
     );
   });
-  // (M13 13.5b adds the Sentence builder cases, which need Recall to play it.)
+  // 13.5a review: a sentence's tile count is its words (4), not its slots (8 with the spaces and the
+  // stop). Sentence builder still plays at Build here; 13.5b moves this case to Recall.
+  it('Sentence builder "Veo un perro grande.": Check only after the fourth word', () => {
+    const live = [word('perro', 'dog', 'Veo un perro grande.'), OTHERS[0]];
+    const render = mount({ live, game: 'unscramble' }, { ...DAY, reviews: live.map((c) => c.key) });
+    expectCheckOnlyAtLast(
+      render,
+      ['Veo', 'un', 'perro', 'grande'].map((w) => `Word ${w}`),
+    );
+  });
 });

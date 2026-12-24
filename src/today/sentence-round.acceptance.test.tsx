@@ -14,7 +14,7 @@ import { recordAnswer } from './todayActions';
 // example's word tiles into order (… copy 'Tap the words into order.'). Right = `recognised` …,
 // wrong = `wrong`". Plan: tile labels "Word X" / "Remove X", class `unscramble--words`, the status
 // quotes the example and the panel's example line is dropped; v2 F4 roundFocus full check from the
-// example; v2 F11 Next card via todayRounds and "Your answer so far: ¿Dónde está"; v2 F1/F5 CSS.
+// example (M13 13.5: in tile-focus.acceptance.test.tsx); v2 F11 Next card via todayRounds and "Your answer so far: ¿Dónde está"; v2 F1/F5 CSS.
 // Harness copied from unscramble-round.acceptance.test.tsx (Round under a preact/hooks stand-in).
 const hooks = vi.hoisted(() => ({ slots: [] as { v: unknown }[], i: 0, owned: false }));
 vi.mock('preact/hooks', async (importOriginal) => {
@@ -162,7 +162,7 @@ it('the Next card before a sentence stage names it and says what it asks', async
   expect(text(card)).toContain('Tap the words into order.');
 });
 
-// plan v2 F4 (the full check counts the sentence's words): M13 13.5 moved it through Round, to
+// plan v2 F4 (the full check counts the sentence's words): M13 13.5 tests it through Round in
 // tile-focus.acceptance.test.tsx, as the step now records the dealt puzzle's tile count.
 
 // plan v2 F1, F5: a word tile wraps inside itself at 320 pt; an empty slot stays a 44 px target
