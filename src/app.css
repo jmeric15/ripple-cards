@@ -2170,3 +2170,34 @@ textarea.field-input {
   gap: var(--space-3);
   text-align: center;
 }
+
+/* The card follows a horizontal drag (the page still scrolls vertically) and tilts with it; a
+   long press must not start text selection, which would take the gesture. --drag is unitless px. */
+.speed__card {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transform: translateX(calc(var(--drag, 0) * 1px)) rotate(calc(var(--drag, 0) * 0.04deg));
+}
+
+/* A short drag springs back; while dragging it tracks the finger exactly. */
+.speed__card:not(.speed__card--dragging) {
+  transition: transform var(--motion-base) var(--motion-ease-out);
+}
+
+.speed__hint {
+  margin: 0;
+  text-align: center;
+}
+
+/* Still follows the finger (direct control, the cue of how far is enough), with no tilt or spring. */
+@media (prefers-reduced-motion: reduce) {
+  .speed__card {
+    transform: translateX(calc(var(--drag, 0) * 1px));
+  }
+
+  .speed__card:not(.speed__card--dragging) {
+    transition: none;
+  }
+}

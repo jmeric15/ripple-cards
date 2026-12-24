@@ -188,4 +188,84 @@ describe('SpeedRound', () => {
     press(render(), 'Back');
     expect(props.onExit).toHaveBeenCalledTimes(2);
   });
+
+  describe('swiping the card', () => {
+    const cardOf = (root: ComponentChildren) => byClass(root, 'speed__card')[0];
+    const pointer = (root: ComponentChildren, type: string, clientX: number, pointerId = 1) => {
+      const handler = cardOf(root).props[`onPointer${type}`] as ((e: unknown) => void) | undefined;
+      handler!({ pointerId, clientX, currentTarget: { setPointerCapture: vi.fn() } });
+    };
+    const swipe = (render: () => ComponentChildren, dx: number) => {
+      pointer(render(), 'Down', 100);
+      pointer(render(), 'Move', 100 + dx);
+      pointer(render(), 'Up', 100 + dx);
+    };
+    const offset = (root: ComponentChildren) =>
+      (cardOf(root).props.style as Record<string, string>)['--drag'];
+
+    it('follows the finger, and answers True to the right, False to the left', () => {
+      const { render } = mount();
+      pointer(render(), 'Down', 100);
+      pointer(render(), 'Move', 150);
+      expect(offset(render())).toBe('50');
+      pointer(render(), 'Up', 200);
+      expect(statuses(render())).toContain('✓ Right. gato means cat?');
+      clock += 400;
+      swipe(render, -100);
+      expect(statuses(render())).toContain('✗ Wrong. perro means dog?');
+      expect(offset(render())).toBe('0');
+    });
+
+    it('answers nothing for a short drag, a tap, a cancel, or an up with no down', () => {
+      const { render } = mount();
+      swipe(render, 40);
+      swipe(render, 0);
+      pointer(render(), 'Down', 100);
+      pointer(render(), 'Cancel', 300);
+      pointer(render(), 'Up', 300);
+      pointer(render(), 'Up', 300, 7);
+      expect(cardText(render())).toBe('perro means dog');
+      expect(offset(render())).toBe('0');
+    });
+
+    it("ignores another finger's moves and lifts", () => {
+      const { render } = mount();
+      pointer(render(), 'Down', 100, 1);
+      pointer(render(), 'Move', 300, 2);
+      pointer(render(), 'Up', 300, 2);
+      expect(cardText(render())).toBe('perro means dog');
+      expect(offset(render())).toBe('0');
+    });
+
+    it('a drag never carries over to the next card, nor past time up', () => {
+      const { render } = mount();
+      pointer(render(), 'Down', 100);
+      press(render(), 'True');
+      pointer(render(), 'Up', 300);
+      expect(cardText(render())).toBe('gato means cat'); // only the press answered
+      expect(offset(render())).toBe('0');
+      clock += 400;
+      swipe(render, 100);
+      clock += 100; // a second swipe within 300 ms is ignored
+      swipe(render, 100);
+      expect(cardText(render())).toBe('perro means dog');
+      pointer(render(), 'Down', 100);
+      const lastDrawn = render(); // a finger lifts before the countdown redraws at time up
+      clock = 1_000 + SPEED_MS;
+      pointer(lastDrawn, 'Up', 300);
+      expect(text(byClass(render(), 'speed__over')[0])).toContain('2 right of 2');
+    });
+
+    it('under Reduce Motion the card still follows the finger, without tilt or spring', async () => {
+      const { readFileSync } = (await import('node:fs' as string)) as {
+        readFileSync: (path: URL, encoding: 'utf8') => string;
+      };
+      const css = readFileSync(new URL('../app.css', import.meta.url), 'utf8');
+      const reduced = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+      expect(reduced).toMatch(
+        /\.speed__card \{\s*transform: translateX\(calc\(var\(--drag, 0\) \* 1px\)\);/,
+      );
+      expect(reduced).not.toContain('rotate');
+    });
+  });
 });
