@@ -5,8 +5,9 @@ import { falseMeaning, hasFalseMeaning } from './swipe';
 
 // Acceptance, M13 13.7b plan.md step 1: the false-meaning rule (`falseMeaning`, `hasFalseMeaning`).
 // Sources: design "Swipe true or false asks each word twice in the burst (real meaning and a wrong
-// one)"; milestone plan 13.7b "a false one by speed.ts's rule, same deck first"; D4 "reverse cards
-// don't swipe". Each pool allows exactly one wrong meaning, so every random() must give that one.
+// one)"; milestone plan 13.7b "a false one by speed.ts's rule, same deck first" (the rule now lives
+// in swipe.ts); D4 "reverse cards don't swipe". Each pool allows exactly one wrong meaning, so every
+// random() must give that one.
 const word = (key: string, back: string, extra: Partial<StoredCard> = {}): StoredCard => ({
   ...{ key, front: key, back, tags: [], archived: false, createdAt: 1, best: 2 as const },
   ...extra,
