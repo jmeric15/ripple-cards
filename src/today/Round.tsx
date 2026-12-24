@@ -994,17 +994,18 @@ export function Round(
       on: autoAdvance,
       held: step.held === true,
     });
-  const advance = useRef(() => {});
-  advance.current = () =>
-    answered &&
+  // Next's save, which auto-advance shares: at the answer's time, with its wrong pick.
+  const answerNext = (outcome: Outcome) =>
     void answerOnce(
       session,
-      answered,
+      outcome,
       step.answeredAt ?? Date.now(),
       undefined,
       undefined,
       step.picked,
     );
+  const advance = useRef(() => {});
+  advance.current = () => answered && answerNext(answered);
   useEffect(
     () => (delay ? scheduleAdvance(delay, () => advance.current()) : undefined),
     [delay, step.answeredAt],
@@ -1058,16 +1059,7 @@ export function Round(
           setStep({ ...step, built: { ...step.built, result }, answeredAt: Date.now() });
         },
       }}
-      onAnswer={(outcome) =>
-        void answerOnce(
-          session,
-          outcome,
-          step.answeredAt ?? Date.now(),
-          undefined,
-          undefined,
-          step.picked,
-        )
-      }
+      onAnswer={answerNext}
       onEdit={(outcome) => {
         // An answer still saving would move the head on under the form.
         if (answerOnce.busy() || undoOnce.busy() || !head) return;
