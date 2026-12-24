@@ -291,6 +291,11 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 5: with the "Update available" bar showing, the archive toast doesn't overlap the update bar (the toast sits under the search field).
 - [ ] Each Word list row shows its level chip (coloured dot and name) under the next review, in
       light and dark; a long word doesn't push the chip off the row, and VoiceOver reads "Level …".
+- [ ] Milestone 10: the Decks screen (Decks on the Word list) fits at 320 pt in light and dark
+      mode: each deck's name, word count and Rename on one card.
+- [ ] Milestone 10: on the Decks screen, VoiceOver reads each Rename button with its deck ("Rename
+      Spanish"); after Save, focus lands back on the renamed deck's Rename button.
+- [ ] Milestone 10: on the Decks screen, tapping the New name field doesn't zoom the page.
 
 ## Answer panel and Pip
 
