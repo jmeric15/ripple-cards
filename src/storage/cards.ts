@@ -19,8 +19,13 @@ export type ImportSummary = Omit<ImportPlan, 'put' | 'rekeyed'>;
  * commit early, and a review saved between a separate read and write would be overwritten.
  * Throws (with nothing written) if any card can't be stored.
  */
-export const importCards = (db: RippleDb, parsed: ParsedCard[], now: number) =>
-  writePlan(db, (existing) => mergeImport(existing, parsed, now));
+export const importCards = (
+  db: RippleDb,
+  parsed: ParsedCard[],
+  now: number,
+  deck?: string,
+  options?: { move?: boolean },
+) => writePlan(db, (existing) => mergeImport(existing, parsed, now, deck, options));
 
 /**
  * Adds pasted rows (see `mergeAdd`): new words become cards made in the app, and nothing is
@@ -51,8 +56,8 @@ async function writePlan(
     ...plan.put.map((card) => () => store.put(card)),
     ...history,
   ]);
-  const { added, updated, unchanged, missing } = plan;
-  return { added, updated, unchanged, missing };
+  const { added, updated, unchanged, missing, inOtherDecks } = plan;
+  return withoutUndefined({ added, updated, unchanged, missing, inOtherDecks });
 }
 
 /** What the card form sends. An example or notes left out keeps the stored one; a blank one is

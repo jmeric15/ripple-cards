@@ -20,7 +20,11 @@ const stored = (
   back: string,
   extra: Partial<StoredCard> = {},
 ): StoredCard => ({ key, front, back, tags: [], archived: false, createdAt: OLD, ...extra });
-const EMPTY: ImportPlan = { put: [], rekeyed: [], added: 0, updated: 0, unchanged: 0, missing: [] };
+// M10 8.1b: a file import's plan also counts rows whose card is in another deck.
+const EMPTY: ImportPlan = {
+  ...{ put: [], rekeyed: [], added: 0, updated: 0, unchanged: 0, missing: [] },
+  inOtherDecks: 0,
+};
 const plan = (p: Partial<ImportPlan>): ImportPlan => ({ ...EMPTY, ...p });
 
 // An extra stored field stands in for PR 6's schedule (plan Step 2 test list).

@@ -9,6 +9,7 @@ export const DECK_NAME_MAX = 40;
 
 // File names and share sheets mangle these, and control characters can't be seen.
 const BANNED = /[/\\:\p{Cc}]/u;
+const BANNED_ALL = new RegExp(BANNED.source, 'gu');
 // Invisible characters pasted from the web or right-to-left text (soft hyphen, zero-width space,
 // direction marks, embeddings and isolates), which would make "Spanish" and a look-alike two decks.
 // Joiners stay: emoji and some scripts need them.
@@ -36,6 +37,10 @@ export function isDeckName(raw: string): boolean {
 /** A card's deck. Stored names are already normalised (storedDeck), so this is a plain read. */
 export const deckOf = (card: StoredCard): string => card.deck ?? DEFAULT_DECK;
 
+/** Whether `card` is in the deck `name` names. */
+export const inDeck = (card: StoredCard, name: string): boolean =>
+  deckKey(deckOf(card)) === deckKey(name);
+
 /**
  * What to store for deck `name`: nothing for the default deck, else the normalised name. Throws
  * for a name that isn't a deck name, since a stored one would make every later backup unrestorable.
@@ -43,4 +48,21 @@ export const deckOf = (card: StoredCard): string => card.deck ?? DEFAULT_DECK;
 export function storedDeck(name: string): string | undefined {
   if (!isDeckName(name)) throw new RangeError(`Not a deck name: ${JSON.stringify(name)}`);
   return deckKey(name) === deckKey(DEFAULT_DECK) ? undefined : normaliseDeckName(name);
+}
+
+/** The stored spelling of the deck `name` names, from any card in it; else `name` normalised. */
+export function deckSpelling(cards: StoredCard[], name: string): string {
+  const key = deckKey(name);
+  return cards.map(deckOf).find((deck) => deckKey(deck) === key) ?? normaliseDeckName(name);
+}
+
+/**
+ * The deck a file suggests by its name: without its extension, characters a deck name can't hold
+ * turned to spaces, cut to DECK_NAME_MAX; the default deck when nothing usable is left.
+ */
+export function fileDeckName(fileName: string): string {
+  const base = fileName.replace(/\.[^.]*$/u, '');
+  const cut = [...normaliseDeckName(base.replace(BANNED_ALL, ' '))].slice(0, DECK_NAME_MAX);
+  const name = normaliseDeckName(cut.join(''));
+  return isDeckName(name) ? name : DEFAULT_DECK;
 }

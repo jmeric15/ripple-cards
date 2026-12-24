@@ -18,6 +18,8 @@ const plan = (p: Partial<ImportPlan>): ImportPlan => ({
   ...{ put: [], rekeyed: [], added: 0, updated: 0, unchanged: 0, missing: [] },
   ...p,
 });
+// M10 8.1b: a file import's plan also counts rows whose card is in another deck.
+const importPlan = (p: Partial<ImportPlan>) => plan({ inOtherDecks: 0, ...p });
 // plan.md:31 the test seam: mergeAdd's newId parameter
 const ids = () => {
   let n = 0;
@@ -33,20 +35,20 @@ const RICH = stored('id:app-1', 'perro', 'dog', {
 describe('mergeImport over app-made cards', () => {
   // plan.md:36-39 matched by the front fallback: unchanged, not rewritten, never re-keyed
   it('finds an unchanged file row over a pasted card Unchanged', () => {
-    expect(mergeImport([PASTED], [row('perro', 'dog')], NOW)).toEqual(plan({ unchanged: 1 }));
+    expect(mergeImport([PASTED], [row('perro', 'dog')], NOW)).toEqual(importPlan({ unchanged: 1 }));
   });
 
   // plan.md:37 the put keeps the stored key and id; plan.md:39 no delete entry
   it('updates a pasted card in place, keeping its key and id', () => {
     expect(mergeImport([PASTED], [row('perro', 'hound')], NOW)).toEqual(
-      plan({ put: [{ ...PASTED, back: 'hound' }], updated: 1 }),
+      importPlan({ put: [{ ...PASTED, back: 'hound' }], updated: 1 }),
     );
   });
 
   // plan.md:40 a row with its own id (an Anki guid) matches the app-made card by front
   it('matches a row with a guid to a pasted card instead of adding a second card', () => {
     const result = mergeImport([PASTED], [row('perro', 'dog', { id: 'guid-9' })], NOW);
-    expect(result).toEqual(plan({ unchanged: 1 }));
+    expect(result).toEqual(importPlan({ unchanged: 1 }));
   });
 
   // plan.md:41; request.md:195 "never offers to archive the rest"
