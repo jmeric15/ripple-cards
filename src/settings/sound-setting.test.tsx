@@ -74,6 +74,7 @@ describe('Settings.sound (plan step 2)', () => {
       autoAdvance: true,
       welcomed: false,
       pausedDecks: [], // M10 8.2b-1
+      reverseDecks: [], // M11 9.1a
     });
   });
 
@@ -91,6 +92,7 @@ describe('Settings.sound (plan step 2)', () => {
       autoAdvance: true,
       welcomed: false,
       pausedDecks: [], // M10 8.2b-1
+      reverseDecks: [], // M11 9.1a
     };
     saveSettings(settings, store);
     expect(readSettings(store)).toEqual(settings);
@@ -144,6 +146,7 @@ describe('the Sounds row (plan step 2)', () => {
       autoAdvance: true,
       welcomed: false,
       pausedDecks: [], // M10 8.2b-1
+      reverseDecks: [], // M11 9.1a
     };
     const { tree, onChange } = view(settings);
     const sw = buttons(tree).find((b) => attr(b, 'aria-labelledby') === 'sound-label')!;

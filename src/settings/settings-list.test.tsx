@@ -29,6 +29,7 @@ const render = (newPerDay = 10, accentsMustMatch = false) => {
       autoAdvance: true,
       welcomed: false,
       pausedDecks: [],
+      reverseDecks: [], // M11 9.1a
     },
     onChange,
     onBack,
@@ -93,6 +94,7 @@ describe('Settings as a grouped list', () => {
           autoAdvance: true,
           welcomed: false,
           pausedDecks: [], // M10 8.2b-1
+          reverseDecks: [], // M11 9.1a
         },
       ],
       [
@@ -103,6 +105,7 @@ describe('Settings as a grouped list', () => {
           autoAdvance: true,
           welcomed: false,
           pausedDecks: [],
+          reverseDecks: [], // M11 9.1a
         },
       ],
       [
@@ -113,6 +116,7 @@ describe('Settings as a grouped list', () => {
           autoAdvance: true,
           welcomed: false,
           pausedDecks: [],
+          reverseDecks: [], // M11 9.1a
         },
       ],
     ]);
@@ -139,6 +143,7 @@ describe('screen titles', () => {
               autoAdvance: true,
               welcomed: false,
               pausedDecks: [], // M10 8.2b-1
+              reverseDecks: [], // M11 9.1a
             },
             onChange: () => {},
             onBack: () => {},

@@ -27,6 +27,14 @@ export interface StoredCard {
   /** The highest level (1–5) a right answer has reached; 1 after a missed first answer. Absent
    * until the card's first answer since milestone 6: read through bestLevel. */
   best?: Level;
+  /** The back-to-front direction's progress (src/cards/reverse.ts); absent until its first answer. */
+  reverse?: ReverseFields;
+}
+
+/** A word's back-to-front progress: its own schedule and best level, as the forward card keeps. */
+export interface ReverseFields {
+  schedule?: Schedule;
+  best?: Level;
 }
 
 /** One local day's practice: its queue, fixed when first built, and each card's first result. */

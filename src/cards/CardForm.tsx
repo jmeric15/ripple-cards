@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { CardFields } from '../storage/cards';
 import type { StoredCard } from '../storage/db';
 import { DeckField } from '../decks/DeckChips';
-import { DEFAULT_DECK, deckKey, deckOf, isDeckName, isPausedDeck } from '../decks/deck';
+import { DEFAULT_DECK, deckKey, deckOf, isDeckName, isListedDeck } from '../decks/deck';
 import { readSettings } from '../settings/settings';
 import { saveWord } from './cardActions';
 
@@ -91,7 +91,7 @@ export function CardFormView({
           describedBy={error ? ERROR_ID : undefined}
           onInput={onDeck}
         />
-        {isPausedDeck(paused, deck) && (
+        {isListedDeck(paused, deck) && (
           <p class="muted">This deck is paused: its words wait until you switch it back on.</p>
         )}
         {error && (

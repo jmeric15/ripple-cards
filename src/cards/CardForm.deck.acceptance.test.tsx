@@ -6,7 +6,7 @@ import { CardFormView } from './CardForm';
 // Acceptance, 8.5 plan step 2 (card form Deck field; v2 C1-C3, N4: DeckField, no <select>).
 // request.md:54 "Card form Deck … (existing decks + New deck…), which moves a word";
 // request.md:58 (F7) "Add a word into a paused deck notes \"This deck is paused\"";
-// request.md:60-61 read pausedDecks with isPausedDeck; request.md:62 "Reuse DeckChip for any deck
+// request.md:60-61 read pausedDecks with isListedDeck; request.md:62 "Reuse DeckChip for any deck
 // choice (8.5's card form / paste deck field)".
 type Props = Parameters<typeof CardFormView>[0];
 type FieldProps = Parameters<typeof DeckField>[0];
@@ -92,7 +92,7 @@ describe('Card form: Deck field (8.5 step 2)', () => {
     expect(onDeck).toHaveBeenLastCalledWith('French');
   });
 
-  // request.md:58 (F7) "notes \"This deck is paused\""; request.md:61 isPausedDeck (by deckKey)
+  // request.md:58 (F7) "notes \"This deck is paused\""; request.md:61 isListedDeck (by deckKey)
   it('notes "This deck is paused" when the chosen deck is paused', () => {
     const root = form({ deck: 'spanish ', decks: DECKS, paused: ['Spanish'] });
     expect(text(root)).toContain('This deck is paused');
