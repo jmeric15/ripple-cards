@@ -35,7 +35,7 @@ export function isDeckName(raw: string): boolean {
 }
 
 /** A card's deck. Stored names are already normalised (storedDeck), so this is a plain read. */
-export const deckOf = (card: StoredCard): string => card.deck ?? DEFAULT_DECK;
+export const deckOf = (card: Pick<StoredCard, 'deck'>): string => card.deck ?? DEFAULT_DECK;
 
 /** Whether `card` is in the deck `name` names. */
 export const inDeck = (card: StoredCard, name: string): boolean =>

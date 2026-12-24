@@ -1278,6 +1278,7 @@ export function TodayScreen() {
         day={running.day}
         stages={running.round.stages}
         pool={running.pool}
+        fronts={running.fronts}
         reasks={kept.day === running.day.day ? kept.keys : []}
         title={mode.screen === 'round' ? roundName(mode.index + 1) : undefined}
         steps={state?.status === 'ready' ? stepsOf(state.cards) : undefined}
@@ -1296,6 +1297,7 @@ export function TodayScreen() {
         day={shown.practice.day}
         live={shown.practice.cards}
         pool={shown.practice.pool}
+        fronts={shown.practice.fronts}
         game="choice"
         practice
         onExit={exitRound}

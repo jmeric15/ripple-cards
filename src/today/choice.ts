@@ -1,3 +1,5 @@
+import { isReverseKey } from '../cards/reverse';
+import { deckKey, deckOf } from '../decks/deck';
 import type { Outcome } from '../schedule/scheduler';
 import type { StoredCard } from '../storage/db';
 
@@ -10,13 +12,81 @@ export const choiceOutcome = (correct: boolean): Outcome => (correct ? 'recognis
 /** Two backs are the same answer when they match after trimming, NFC and case-folding. */
 export const sameKey = (back: string) => back.trim().normalize('NFC').toLowerCase();
 
-/** The distinct backs of the active cards, each in the spelling first seen. */
+/**
+ * The distinct backs of the active words (never reverse cards), each in the spelling first seen:
+ * forward questions' options, and the count that picks choice or flip for both directions.
+ */
 export function backPool(cards: StoredCard[]): string[] {
   const byKey = new Map<string, string>();
   for (const card of cards) {
-    if (!card.archived && !byKey.has(sameKey(card.back))) byKey.set(sameKey(card.back), card.back);
+    if (card.archived || isReverseKey(card.key) || byKey.has(sameKey(card.back))) continue;
+    byKey.set(sameKey(card.back), card.back);
   }
   return [...byKey.values()];
+}
+
+/** Reverse questions' answers: per deck and meaning, every front with it. */
+export type FrontGroups = Record<string, string[]>;
+
+// A newline can't be in a deck name, so deck and meaning can't run together.
+const groupOf = (word: Pick<StoredCard, 'back' | 'deck'>) =>
+  `${deckKey(deckOf(word))}\n${sameKey(word.back)}`;
+// checkTyped splits "/" into alternatives, so any front of the group is a right typed answer.
+const joined = (fronts: string[]) => fronts.join(' / ');
+const withFront = (fronts: string[] = [], front: string) =>
+  fronts.some((f) => sameKey(f) === sameKey(front)) ? fronts : [...fronts, front];
+
+/**
+ * The active words' FrontGroups: a reverse card's right answers are its word's front and every
+ * other front in the same deck with the same back (synonyms), distinct by sameKey.
+ */
+export function frontGroups(cards: StoredCard[]): FrontGroups {
+  const groups: FrontGroups = {};
+  for (const card of cards) {
+    if (!card.archived && !isReverseKey(card.key)) {
+      groups[groupOf(card)] = withFront(groups[groupOf(card)], card.front);
+    }
+  }
+  return groups;
+}
+
+/**
+ * `card` as a round asks it: a reverse card's back is its own word's front, then the synonyms in
+ * its group, joined (so any is right, typed or picked); a forward card is itself. Hints and puzzles
+ * read the card itself, so they stay its own word's.
+ */
+export function askedCard(card: StoredCard, fronts: FrontGroups): StoredCard {
+  if (!isReverseKey(card.key)) return card;
+  const group = fronts[groupOf({ back: card.front, deck: card.deck })] ?? [];
+  const synonyms = group.filter((front) => sameKey(front) !== sameKey(card.back));
+  return { ...card, back: joined([card.back, ...synonyms]) };
+}
+
+/**
+ * The options `card`'s question draws from: the backs, or for a reverse card the front groups,
+ * distinct (a word in two decks would give the same option twice).
+ */
+export function optionPool(card: StoredCard, pool: string[], fronts: FrontGroups): string[] {
+  if (!isReverseKey(card.key)) return pool;
+  const options = new Map(Object.values(fronts).map((group) => [sameKey(joined(group)), group]));
+  return [...options.values()].map(joined);
+}
+
+/**
+ * The groups after a word's fields change from `before` to `after` (an Edit word in a round): its
+ * old front leaves its old group (so it's never offered twice), its new front joins its new group.
+ */
+export function editedFronts(
+  fronts: FrontGroups,
+  before: Pick<StoredCard, 'front' | 'back' | 'deck'>,
+  after: Pick<StoredCard, 'front' | 'back' | 'deck'>,
+): FrontGroups {
+  const next = { ...fronts };
+  const left = (next[groupOf(before)] ?? []).filter((f) => sameKey(f) !== sameKey(before.front));
+  if (left.length > 0) next[groupOf(before)] = left;
+  else delete next[groupOf(before)];
+  next[groupOf(after)] = withFront(next[groupOf(after)], after.front);
+  return next;
 }
 
 /**

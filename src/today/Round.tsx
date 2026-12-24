@@ -12,7 +12,15 @@ import { DEFAULT_SETTINGS } from '../settings/settings';
 import { appAudio, playCue, type Cue } from '../sound/sound';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { CardFormScreen } from '../cards/CardForm';
-import { choiceOutcome, editedPool, questionFor } from './choice';
+import {
+  askedCard,
+  choiceOutcome,
+  editedPool,
+  gameFor,
+  optionPool,
+  questionFor,
+  type FrontGroups,
+} from './choice';
 import { advanceDelay, scheduleAdvance } from './AnswerPanel';
 import { ChoiceCardView } from './ChoiceCardView';
 import { FlipCardView } from './FlipCardView';
@@ -312,6 +320,8 @@ interface RoundViewProps {
   dayKey: string;
   /** The deck's distinct backs (backPool): decides the game and supplies the options. */
   pool: string[];
+  /** Reverse cards' answers and options (frontGroups); none without reverse cards. */
+  fronts?: FrontGroups;
   /** The round's game; multiple choice still falls back to a flip card for a small deck. */
   game: Game;
   /** A practice round: says that nothing is saved, and Round done counts answers, not cards. */
@@ -543,6 +553,7 @@ export function RoundView({
   outcomes,
   dayKey,
   pool,
+  fronts = {},
   game: roundGame,
   practice = false,
   step,
@@ -583,6 +594,7 @@ export function RoundView({
     );
   }
   const game = playedGame(head.game ?? roundGame, head.card);
+  const asked = askedCard(head.card, fronts);
   const question = (() => {
     if (nextStage) return { kind: 'stage' } as const;
     if (intro) return { kind: 'intro' } as const;
@@ -598,7 +610,9 @@ export function RoundView({
     const seed = practice
       ? `${dayKey}|${head.card.key}|${head.game}`
       : `${dayKey}|${head.card.key}`;
-    return questionFor(head.card, pool, seed, head.reask);
+    // Choice or flip by the words' backs, for both directions, as the round's game was picked.
+    if (gameFor(pool) === 'flip') return { kind: 'flip' } as const;
+    return questionFor(asked, optionPool(head.card, pool, fronts), seed, head.reask);
   })();
   const cardOf = (key: string) => matching?.cards.find((card) => card.key === key);
   const { pick, typed } = step;
@@ -649,7 +663,7 @@ export function RoundView({
             card={head.card}
             hint={game === 'hint' ? hintFor(head.card.back) : undefined}
             gap={game === 'gap' ? gapOf(head.card) : undefined}
-            answer={expectedAnswer(head.card, game)}
+            answer={expectedAnswer(asked, game)}
             typed={typed}
             onSubmit={onSubmit}
             levelUp={levelUp}
@@ -679,7 +693,7 @@ export function RoundView({
         )}
         {question.kind === 'choice' && (
           <ChoiceCardView
-            card={head.card}
+            card={asked}
             options={question.options}
             answer={question.answer}
             picked={pick?.index}
@@ -761,6 +775,8 @@ export function Round(
   props: RoundGames & {
     day: DayRecord;
     pool: string[];
+    /** Reverse cards' answers and options (frontGroups); none without reverse cards. */
+    fronts?: FrontGroups;
     /** Leaving: Stop or Round done's Back, with the keys of the misses still to be asked again. */
     onExit: (reasks: string[]) => void;
     /** A card edited in the round moved from key `from` to `to`. */
@@ -792,6 +808,7 @@ export function Round(
   } = props;
   // The backs for choice options; an edited back replaces the old one.
   const [pool, setPool] = useState(props.pool);
+  const [fronts] = useState(props.fronts ?? {});
   const [editing, setEditing] = useState<Editing>();
   const { practice = false, reasks = [] } = props;
   // Practice asks every word as multiple choice, then typed; `intro`: new words, shown first.
@@ -983,6 +1000,7 @@ export function Round(
       outcomes={outcomes}
       dayKey={day.day}
       pool={pool}
+      fronts={fronts}
       game={game}
       practice={practice}
       step={step}
@@ -996,7 +1014,8 @@ export function Round(
       onSubmit={(text) => {
         const head = session.pending[0];
         if (!head || step.typed || undoOnce.busy()) return; // only the first answer counts
-        const answer = expectedAnswer(head.card, playedGame(head.game ?? game, head.card));
+        const asked = askedCard(head.card, fronts);
+        const answer = expectedAnswer(asked, playedGame(head.game ?? game, head.card));
         const next = withTyped(step, text, answer, Date.now(), accentsMustMatch);
         play(next.typed && answerCue(next.typed.result));
         setStep(next);

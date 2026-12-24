@@ -219,6 +219,13 @@ describe('practiceAt (plan step 2, D3)', () => {
       day: state.status === 'ready' && state.day,
       cards: ['k1', 'k0'],
       pool: ['back k0', 'back k1', 'back k2', 'back k3'],
+      // M11 9.1d: reverse cards' answers, by deck and meaning.
+      fronts: {
+        'my words\nback k0': ['k0'],
+        'my words\nback k1': ['k1'],
+        'my words\nback k2': ['k2'],
+        'my words\nback k3': ['k3'],
+      },
     });
   });
 

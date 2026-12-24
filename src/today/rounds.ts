@@ -3,7 +3,7 @@ import { localKeyStart } from '../schedule/day';
 import { backlogged, byKey, heldBack, newInImportOrder } from '../schedule/queue';
 import { dayGames, type ReviewGame } from '../schedule/stage';
 import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
-import { backPool, gameFor } from './choice';
+import { backPool, frontGroups, gameFor } from './choice';
 import { MATCH_MIN } from './matching';
 import { gapOf } from './gap';
 import { suitsSentence, suitsUnscramble } from './unscramble';
@@ -333,6 +333,9 @@ export function roundsComplete(day: DayRecord, cards: StoredCard[]): boolean {
   return live.length > 0 && todayProgress(day, live).complete;
 }
 
+/** A round's answer options, both directions, from the stored words (Round's pool and fronts). */
+const poolsOf = (cards: StoredCard[]) => ({ pool: backPool(cards), fronts: frontGroups(cards) });
+
 /** The cards the open day reads: every card but a paused deck's, with reverses (openCardsOf). */
 export const openCards = (state: Extract<TodayState, { status: 'ready' }>): StoredCard[] =>
   openCardsOf(state.cards, state.paused ?? [], state.reverseDecks ?? []);
@@ -345,7 +348,7 @@ export const openCards = (state: Extract<TodayState, { status: 'ready' }>): Stor
 export function roundAt(state: TodayState | undefined, index: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
   const round = todayRounds(state.day, openCards(state))[index];
-  return round && { day: state.day, round, pool: backPool(state.cards) };
+  return round && { day: state.day, round, ...poolsOf(state.cards) };
 }
 
 /**
@@ -369,14 +372,14 @@ export function weakCards(cards: StoredCard[], size: number): StoredCard[] {
 export function practiceAt(state: TodayState | undefined, size: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
   const cards = weakCards(openCards(state), size);
-  return cards.length > 0 ? { day: state.day, cards, pool: backPool(state.cards) } : undefined;
+  return cards.length > 0 ? { day: state.day, cards, ...poolsOf(state.cards) } : undefined;
 }
 
 /** An extra round to run, as roundAt gives a day's round, or undefined (see roundAt). */
 export function extraRoundAt(state: TodayState | undefined, index: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
   const round = keepGoingRounds(state.day, openCards(state))[index];
-  return round && { day: state.day, round, pool: backPool(state.cards) };
+  return round && { day: state.day, round, ...poolsOf(state.cards) };
 }
 
 /**
