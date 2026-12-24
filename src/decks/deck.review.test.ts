@@ -22,13 +22,20 @@ describe('deck names (review round 1)', () => {
     expect(normaliseDeckName(`${FAMILY} words`)).toBe(`${FAMILY} words`);
   });
 
-  it.each(['​', '‎', '­', '⁠'])(
+  it.each(['\u200B', '\u200E', '\u00AD', '\u2060', '\u202C', '\u2066'])(
     'drops the invisible %j, so a look-alike is the same deck and an invisible-only name is none',
     (invisible) => {
       expect(deckKey(`Spanish${invisible}`)).toBe(deckKey('Spanish'));
       expect(isDeckName(invisible)).toBe(false);
     },
   );
+
+  // Review round 2: a soft hyphen between e and its accent blocked NFC when dropped after it.
+  it('normalises in one pass, composing across a dropped invisible character', () => {
+    const once = normaliseDeckName('Cafe\u00AD\u0301');
+    expect(once).toBe('Caf\u00E9');
+    expect(normaliseDeckName(once)).toBe(once);
+  });
 
   it('refuses to store a name that breaks the rules', () => {
     expect(() => storedDeck('French: verbs')).toThrow(RangeError);
