@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { StoredCard } from '../storage/db';
-import { cardStage, MATURE_DAYS, TYPING_DAYS, typingKeys } from './stage';
+import { cardStage, MATURE_DAYS, reviewGames, TYPING_DAYS } from './stage';
+
+// M9 7.2: typingKeys became reviewGames; these pins read its typing keys, in key order.
+const typingKeys = (keys: string[], cards: StoredCard[]) =>
+  Object.entries(reviewGames(keys, cards)).flatMap(([key, game]) =>
+    game === 'typing' ? [key] : [],
+  );
 
 // Acceptance, plan.md Step 1 (stage.ts). request.md:16 "the game depends on how well the cards are
 // known"; request.md:18 "Learning: multiple choice, then typing as the gaps grow"; request.md:19

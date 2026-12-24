@@ -1,5 +1,5 @@
 import { nextSchedule, type Outcome, type Schedule } from './scheduler';
-import type { StoredCard } from '../storage/db';
+import type { DayRecord, StoredCard } from '../storage/db';
 import { DAY_MS } from './day';
 
 /** An interval of this many days or more makes a card learnt (the usual "mature" mark). */
@@ -93,14 +93,35 @@ export function cardStage(card: StoredCard): Stage {
   return level === 5 ? 'learnt' : 'learning';
 }
 
-/**
- * The keys, in order, whose card plays typing: reviewed with an interval of TYPING_DAYS or more.
- * Keys with no card, and new cards, are left out.
- */
-export function typingKeys(keys: string[], cards: StoredCard[]): string[] {
+/** The games a review can play, easiest first: the order a round plays them in. A backup names
+ * each one (format v4), so this list only grows. */
+export const REVIEW_GAMES = ['choice', 'unscramble', 'hint', 'typing'] as const;
+export type ReviewGame = (typeof REVIEW_GAMES)[number];
+
+/** The game a review of this card plays, by its level: the one table of game per level. */
+export const reviewGame = (card: Pick<StoredCard, 'schedule'>): ReviewGame =>
+  levelOf(card) >= 4 ? 'typing' : 'choice';
+
+/** Each key's review game (reviewGame); keys with no card, and new cards, are left out. */
+export function reviewGames(keys: string[], cards: StoredCard[]): Record<string, ReviewGame> {
   const byKey = new Map(cards.map((card) => [card.key, card]));
-  return keys.filter((key) => {
-    const schedule = byKey.get(key)?.schedule;
-    return schedule !== undefined && isTypedReview(schedule);
-  });
+  return Object.fromEntries(
+    keys.flatMap((key) => {
+      const card = byKey.get(key);
+      return card?.schedule ? [[key, reviewGame(card)]] : [];
+    }),
+  );
+}
+
+/**
+ * The game each of the day's reviews plays: its stored games, or for a day built before they were
+ * stored, its typing list (those keys typing, the other reviews choice). A review with neither
+ * plays choice.
+ */
+export function dayGames(day: DayRecord): Record<string, ReviewGame> {
+  if (day.games) return day.games;
+  const typing = new Set(day.typing ?? []);
+  return Object.fromEntries(
+    day.reviews.map((key) => [key, typing.has(key) ? 'typing' : 'choice'] as const),
+  );
 }

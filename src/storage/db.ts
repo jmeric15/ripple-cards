@@ -6,7 +6,7 @@ import {
   type StoreNames,
 } from 'idb';
 import type { Outcome, Schedule } from '../schedule/scheduler';
-import type { Level } from '../schedule/stage';
+import type { Level, ReviewGame } from '../schedule/stage';
 
 /** A card as kept on the phone. Its `key` is `cardKey` of the card (see src/cards/cardKey.ts). */
 export interface StoredCard {
@@ -32,8 +32,10 @@ export interface DayRecord {
   day: string; // localDayKey: YYYY-MM-DD
   reviews: string[];
   newCards: string[];
-  /** The reviews that play typing, fixed with the queue so an answer can't move a card's round.
-   * Absent on a record built before stages: loadToday fills it in. */
+  /** Each review's game, fixed with the queue so an answer can't move a card's round. Absent on a
+   * record built before milestone 9: read the games through dayGames. */
+  games?: Record<string, ReviewGame>;
+  /** Before milestone 9: the reviews that play typing. Never written now; dayGames reads it. */
   typing?: string[];
   /** Card key → the first outcome that day; later answers don't change it. */
   answered: Record<string, Outcome>;

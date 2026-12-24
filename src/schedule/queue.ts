@@ -1,6 +1,6 @@
 import type { StoredCard } from '../storage/db';
 import { assertTime, localDayStart, nextLocalMidnight } from './day';
-import { typingKeys } from './stage';
+import { reviewGames, type ReviewGame } from './stage';
 
 export const NEW_PER_DAY_DEFAULT = 10;
 export const NEW_PER_DAY_MAX = 50;
@@ -15,8 +15,8 @@ export interface DailyQueue {
   reviews: string[];
   /** Keys of new cards to introduce today, in the order they were imported. */
   newCards: string[];
-  /** The reviews that play typing (typingKeys), in review order. */
-  typing: string[];
+  /** Each review's game (reviewGames). */
+  games: Record<string, ReviewGame>;
 }
 
 export const byKey = (a: StoredCard, b: StoredCard) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
@@ -78,7 +78,7 @@ export function buildDailyQueue(cards: StoredCard[], now: number, newPerDay: num
   return {
     reviews: reviewKeys,
     newCards: newCards.map((card) => card.key),
-    typing: typingKeys(reviewKeys, cards),
+    games: reviewGames(reviewKeys, cards),
   };
 }
 

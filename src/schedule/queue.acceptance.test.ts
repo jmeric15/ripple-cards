@@ -41,7 +41,7 @@ describe('buildDailyQueue typing', () => {
     expect(buildDailyQueue(cards, NOW, 10)).toEqual({
       reviews: ['z', 'y', 'x', 'w'],
       newCards: ['n1'],
-      typing: ['z', 'x'],
+      games: { z: 'typing', y: 'choice', x: 'typing', w: 'choice' }, // M9 7.2: games, not a typing list
     });
   });
 
@@ -50,13 +50,13 @@ describe('buildDailyQueue typing', () => {
     expect(buildDailyQueue([fresh('n1')], NOW, 10)).toEqual({
       reviews: [],
       newCards: ['n1'],
-      typing: [],
+      games: {},
     });
   });
 
   // plan.md:10 "Reviews under 7 d play multiple choice"
   it('is empty when every review is under 7 days', () => {
     const cards = [review('a', NOW - DAY, 1), review('b', NOW - DAY, 6.99)];
-    expect(buildDailyQueue(cards, NOW, 10).typing).toEqual([]);
+    expect(buildDailyQueue(cards, NOW, 10).games).toEqual({ a: 'choice', b: 'choice' });
   });
 });

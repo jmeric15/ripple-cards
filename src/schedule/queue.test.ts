@@ -46,7 +46,7 @@ describe('buildDailyQueue', () => {
 
   // plan Step 3 test: "empty input"
   it('builds an empty queue from no cards', () => {
-    expect(buildDailyQueue([], NOW, 10)).toEqual({ reviews: [], newCards: [], typing: [] });
+    expect(buildDailyQueue([], NOW, 10)).toEqual({ reviews: [], newCards: [], games: {} });
   });
 
   // plan Step 3 tests: "reviews due earlier today, later today (before midnight) and tomorrow;
@@ -77,7 +77,7 @@ describe('buildDailyQueue', () => {
     expect(buildDailyQueue(cards, NOW, 10)).toEqual({
       reviews: ['review'],
       newCards: ['new'],
-      typing: [],
+      games: { review: 'choice' },
     });
   });
 
@@ -112,7 +112,7 @@ describe('buildDailyQueue', () => {
     expect(buildDailyQueue([...reviews(2), ...news(3)], NOW, 0)).toEqual({
       reviews: ['r00', 'r01'],
       newCards: [],
-      typing: [],
+      games: { r00: 'choice', r01: 'choice' },
     });
   });
 
