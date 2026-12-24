@@ -9,12 +9,19 @@ export const DECK_NAME_MAX = 40;
 
 // File names and share sheets mangle these, and control characters can't be seen.
 const BANNED = /[/\\:\p{Cc}]/u;
+// Invisible characters pasted from the web or right-to-left text, which would make "Spanish" and a
+// look-alike two decks. (Joiners stay: emoji and some scripts need them.)
+const INVISIBLE = /[\u00AD\u200B\u200E\u200F\u2060]/gu;
 
-/** A deck name as stored and shown: NFC, trimmed, each run of whitespace one space. */
+/**
+ * A deck name as stored and shown: NFC, invisible characters dropped, trimmed, each run of
+ * whitespace one space.
+ */
 export const normaliseDeckName = (raw: string): string =>
-  raw.normalize('NFC').trim().replace(/\s+/gu, ' ');
+  raw.normalize('NFC').replace(INVISIBLE, '').trim().replace(/\s+/gu, ' ');
 
-/** How deck names compare: "Spanish" and " spanish " are one deck. */
+/** How deck names compare: "Spanish" and " spanish " are one deck (toLowerCase, so "straße" and
+ * "STRASSE" stay two). */
 export const deckKey = (name: string): string => normaliseDeckName(name).toLowerCase();
 
 /** Whether `raw` makes a deck name: 1 to DECK_NAME_MAX characters once normalised, none banned. */
@@ -27,6 +34,11 @@ export function isDeckName(raw: string): boolean {
 /** A card's deck. Stored names are already normalised (storedDeck), so this is a plain read. */
 export const deckOf = (card: StoredCard): string => card.deck ?? DEFAULT_DECK;
 
-/** What to store for deck `name`: nothing for the default deck, else the normalised name. */
-export const storedDeck = (name: string): string | undefined =>
-  deckKey(name) === deckKey(DEFAULT_DECK) ? undefined : normaliseDeckName(name);
+/**
+ * What to store for deck `name`: nothing for the default deck, else the normalised name. Throws
+ * for a name that isn't a deck name, since a stored one would make every later backup unrestorable.
+ */
+export function storedDeck(name: string): string | undefined {
+  if (!isDeckName(name)) throw new RangeError(`Not a deck name: ${JSON.stringify(name)}`);
+  return deckKey(name) === deckKey(DEFAULT_DECK) ? undefined : normaliseDeckName(name);
+}
