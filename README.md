@@ -267,6 +267,8 @@ A name matching a deck ignoring case and spacing goes into that deck. Only the d
 into is checked for cards not in the file, and a word already in another deck isn't changed (each
 word lives in one deck): the report counts them, with **Move them into <deck>** to move them and
 take the file's wording. Words imported before decks are all in My words, so one tap moves them.
+In a file read as a table (.csv, .tsv, or a .txt with columns), a row whose first cell starts with
+`#` is a comment and skipped, unless that cell is in quotes (`"#1"`).
 
 **Paste a list** (on Import, and on an empty Today) adds cards from pasted text, one per line: the
 word, a dash (-, – or —) or = with a space each side, or a colon, then its meaning (`perro – dog`). A line splits at
@@ -337,6 +339,13 @@ Switching a deck back on adds its words due today to today (its overdue ones wit
 catch-up), and its new words up to New cards per day. Today shows "2 decks paused" (or "All
 your decks are paused"), which opens Decks; the Word list says "Paused" for those words.
 Paused decks are this phone's choice, like Settings: a restore keeps them as they are.
+
+**Share as CSV** on a deck with words sends them through the share sheet (Files, Mail, AirDrop),
+or downloads them where a browser can't share files, as `<deck>.csv`: one row per word (archived
+words left out) with the columns `id,front,back,example,notes,tags`, tags joined with `;` (a `;` or
+`|` inside a tag becomes a space). Import reads it back: on this phone it suggests the same deck
+and finds every word already there; on another phone the words keep their ids, so a later import
+of the same file updates them. It holds words only; a backup keeps their progress.
 
 **Starter decks** (on an empty Today, and on Import, each an outlined button): Spanish basics,
 French basics and World capitals, 40 cards each, shipped in the app so they work offline. One tap on an empty Today adds a

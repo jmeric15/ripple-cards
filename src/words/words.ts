@@ -1,3 +1,4 @@
+import type { SaveResult } from '../backup/shareFile';
 import { deckOf, isPausedDeck, type PauseAction } from '../decks/deck';
 import { addDays, localDayKey, localKeyStart, nextLocalMidnight } from '../schedule/day';
 import { buildDailyQueue } from '../schedule/queue';
@@ -86,7 +87,27 @@ export interface ListView {
     lastPause?: PauseAction;
     /** The deck whose Rename button takes focus, after a Save or Cancel. */
     focusDeck?: string;
+    /** The last deck shared as a CSV, for the status line. */
+    shared?: SharedDeck;
+    /** The deck whose Share as CSV was tapped last: its button keeps focus. */
+    shareFrom?: string;
   };
+}
+
+export interface SharedDeck {
+  deck: string;
+  how: 'shared' | 'downloaded';
+}
+
+/**
+ * The Decks screen once sharing `deck` answers: a save is the status line's only news; a closed
+ * share sheet or an error leaves it empty (no older line comes back). Focus stays on the button.
+ */
+export function deckShared(current: ListView, deck: string, outcome: SaveResult): ListView {
+  if (!current.decks) return current;
+  const shared = outcome.status === 'saved' ? { deck, how: outcome.how } : undefined;
+  const { editing, draft, refusal } = current.decks; // an open rename stays open
+  return { decks: { editing, draft, refusal, shared, shareFrom: deck } };
 }
 
 // Escaped by hand: the value sits in a quoted attribute, and tests run without CSS.escape.
@@ -109,10 +130,15 @@ export function listFocus({ editing, focusWord, toast, decks, fromDecks }: ListV
 
 /**
  * On the Decks screen: the name field while renaming, then that deck's Rename button; after a
- * pause change, the control pressed, or the heading once Study all decks has gone.
+ * pause change, the control pressed, or the heading once Study all decks has gone; after a share,
+ * its button.
  */
-function decksFocus({ editing, focusDeck, lastPause }: NonNullable<ListView['decks']>) {
+function decksFocus({ editing, focusDeck, lastPause, shareFrom }: NonNullable<ListView['decks']>) {
   if (editing) return { key: `rename|${editing}`, selector: '.deck-rename input' };
+  if (shareFrom) {
+    const selector = `[data-focus="share"][data-deck=${quoted(shareFrom)}]`;
+    return { key: `share|${shareFrom}`, selector };
+  }
   if (focusDeck) {
     const selector = `[data-focus="rename"][data-deck=${quoted(focusDeck)}]`;
     return { key: `deck|${focusDeck}`, selector };

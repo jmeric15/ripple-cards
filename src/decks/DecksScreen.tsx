@@ -3,6 +3,7 @@ import { Icon } from '../design/Icon';
 import { Switch } from '../design/Switch';
 import { plural } from '../import/ImportScreen';
 import type { StoredCard } from '../storage/db';
+import type { SharedDeck } from '../words/words';
 
 interface DecksViewProps {
   cards: StoredCard[];
@@ -14,6 +15,8 @@ interface DecksViewProps {
   refusal?: string;
   /** The last rename, for the status line. */
   renamed?: { from: string; to: string };
+  /** The last deck shared as a CSV, for the status line. */
+  shared?: SharedDeck;
   onRename: (deck: string) => void;
   onDraft: (text: string) => void;
   onSave: () => void;
@@ -28,6 +31,12 @@ interface DecksViewProps {
   onPause: (deck: string) => void;
   onOnly: (deck: string) => void;
   onAll: () => void;
+  /** Share as CSV: the deck's active words through the share sheet (see deckCsv). */
+  onShare: (deck: string) => void;
+}
+
+function sharedLine({ deck, how }: SharedDeck): string {
+  return how === 'shared' ? `Shared ${deck}.` : `Saved ${deck}.csv to Downloads.`;
 }
 
 /** What the status line says after a pause change, read against the paused decks after it. */
@@ -39,12 +48,13 @@ function pauseLine(action: PauseAction, isPaused: (deck: string) => boolean): st
 
 /** Every deck with its word count and a Rename button; the Word list screen holds the state. */
 export function DecksView(props: DecksViewProps) {
-  const { cards, editing, renamed, onRename, onBack, lastPause, error } = props;
+  const { cards, editing, renamed, shared, onRename, onBack, lastPause, error } = props;
   const decks = deckNames(cards);
   const isPaused = (deck: string) => isPausedDeck(props.paused, deck);
-  const status = renamed
-    ? `Renamed ${renamed.from} to ${renamed.to}.`
-    : lastPause && pauseLine(lastPause, isPaused);
+  // The newest action speaks: a share or rename clears the other, and both outrank the last pause.
+  let status = lastPause && pauseLine(lastPause, isPaused);
+  if (renamed) status = `Renamed ${renamed.from} to ${renamed.to}.`;
+  if (shared) status = sharedLine(shared);
   return (
     <section class="decks">
       <h2 class="screen-title" data-focus="screen" tabIndex={-1}>
@@ -100,6 +110,18 @@ export function DecksView(props: DecksViewProps) {
               >
                 Rename
               </button>
+              {active > 0 && (
+                <button
+                  type="button"
+                  class="btn btn--ghost"
+                  aria-label={`Share ${deck} as CSV`}
+                  data-focus="share"
+                  data-deck={deck}
+                  onClick={() => props.onShare(deck)}
+                >
+                  Share as CSV
+                </button>
+              )}
               {editing === deck && <RenameForm {...props} />}
             </li>
           );

@@ -1,7 +1,9 @@
 import { useRef, useState } from 'preact/hooks';
+import { shareFile } from '../backup/shareFile';
 import { archiveWord, renameDeckAction } from '../cards/cardActions';
 import { CardFormScreen } from '../cards/CardForm';
 import { deckNames, deckOf, normaliseDeckName, pausedAfter, type PauseAction } from '../decks/deck';
+import { deckCsv } from '../decks/deckCsv';
 import { DecksView } from '../decks/DecksScreen';
 import { useFocusOnChange } from '../design/focus';
 import { Icon } from '../design/Icon';
@@ -12,6 +14,7 @@ import { readSettings, saveSettings } from '../settings/settings';
 import { rekeyDay } from '../storage/rekey';
 import { pauseChanged } from '../today/todayActions';
 import {
+  deckShared,
   listDay,
   listFocus,
   nextReview,
@@ -43,6 +46,7 @@ interface WordListViewProps {
   paused?: string[];
 }
 
+const DECK_SHARE_WORDS = { action: 'share the deck', again: 'Tap Share as CSV again.' };
 /** The Word list for a given search and toast; `WordListScreen` holds the state. */
 export function WordListView(props: WordListViewProps) {
   const { cards, day, now, query, onQuery, toast, error, onEdit, onUndo, onUnarchive } = props;
@@ -185,8 +189,8 @@ export function WordListScreen({
   const [view, setView] = useState<ListView>(startOnDecks ? { decks: { draft: '' } } : {});
   const [error, setError] = useState<string>();
   const [paused, setPaused] = useState(() => readSettings().pausedDecks);
-  // The Decks screen's own alert, so a Word list error doesn't show there or the other way round.
-  const [pauseError, setPauseError] = useState<string>();
+  // The Decks screen's own alert (a pause or share that failed), apart from the Word list's.
+  const [decksError, setDecksError] = useState<string>();
   const root = useRef<HTMLDivElement>(null);
   const focus = listFocus(view);
   useFocusOnChange(root, focus.key, focus.selector);
@@ -231,14 +235,23 @@ export function WordListScreen({
               ...current.decks,
               lastPause: action,
               renamed: undefined,
+              shared: undefined,
+              shareFrom: undefined,
               focusDeck: undefined,
             },
           }
         : current,
     );
     const result = await pauseChanged(Date.now(), paused, after);
-    setPauseError(result.ok ? undefined : result.message);
+    setDecksError(result.ok ? undefined : result.message);
     if (result.ok && result.day) setDay(result.day);
+  };
+  // Straight from the tap, with nothing awaited first: iOS only shares while the tap's permission lasts.
+  const shareDeck = (deck: string) => {
+    void shareFile(deckCsv(cards, deck), DECK_SHARE_WORDS).then((outcome) => {
+      setDecksError(outcome.status === 'error' ? outcome.message : undefined);
+      setView((current) => deckShared(current, deck, outcome));
+    });
   };
   const editing = view.editing && cards.find((card) => card.key === view.editing);
   return (
@@ -252,14 +265,15 @@ export function WordListScreen({
           onSave={() => void saveRename()}
           onCancel={() => setView(renameCancelled(decks))}
           onBack={() => {
-            setPauseError(undefined);
+            setDecksError(undefined);
             setView({ fromDecks: true });
           }}
           paused={paused}
-          error={pauseError}
+          error={decksError}
           onPause={(deck) => void changePause({ kind: 'toggle', deck })}
           onOnly={(deck) => void changePause({ kind: 'only', deck })}
           onAll={() => void changePause({ kind: 'all' })}
+          onShare={shareDeck}
         />
       ) : editing ? (
         <CardFormScreen

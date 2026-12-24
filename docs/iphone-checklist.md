@@ -389,6 +389,11 @@ mode (Settings → Display & Brightness).
       with "selected" on the chosen one.
 - [ ] Milestone 10: in Stats, pick a deck: the Cards row and Words learnt change to that deck and
       their headings name it; All brings back every deck.
+- [ ] Milestone 10: on Decks, **Share as CSV** opens the share sheet with `<deck>.csv` (not a
+      silent download); Save to Files, then Numbers shows its accents right; VoiceOver reads
+      "Share Spanish as CSV, button"; the status line says "Shared Spanish."
+- [ ] Milestone 10: importing that saved CSV suggests the same deck and says every word is already
+      there (nothing added or offered for archiving).
 - [ ] Milestone 10: after picking a file, the **Add to a deck** step fits at 320 pt: the Deck field,
       the **Your decks** buttons (wrapping), Import and Cancel, in light and dark mode.
 - [ ] Milestone 10: with VoiceOver, the deck step reads the file and word count, "Deck, text
