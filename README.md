@@ -341,7 +341,8 @@ To restore, open **Backup** (or **Restore a backup** on an empty Today) in the i
 choose **Restore from a backup**. Ripple checks the file, shows what it holds next to what the
 phone holds now, and replaces everything only after you tap **Replace everything**. A backup saved by an
 older version of Ripple still restores; restoring any older backup puts your progress back to
-what it was then.
+what it was then. A backup keeps the game each of the day's reviews plays, so a restored day
+plays as it did; one saved by a newer version of Ripple is refused until the app updates.
 
 ## Install, offline and updates
 

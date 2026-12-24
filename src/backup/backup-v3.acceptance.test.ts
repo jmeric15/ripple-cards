@@ -17,7 +17,7 @@ import { BACKUP_VERSION, parseBackup, type Backup } from './format';
 // expected a whole number, 0 or more`)"; "checked in files of any version". Tests: "version 3; v3
 // file round-trips through restore and readBackup; refuses best 0, 6, 2.5, "3", stepsAtStart −1,
 // 1.5, "x", 1e20 … with exact messages; a v2 file with best 99 refused; version 4 refused with the
-// newer-version message; v1 fixture and a v2 file still restore (lazy)".
+// newer-version message (M9 7.2: now version 5, as 4 is current); v1 fixture and a v2 file still restore (lazy)".
 const NOW = Date.UTC(2026, 11, 22, 3);
 const NEWER = 'This backup was made by a newer version of Ripple. Update the app and try again.';
 const BAD_BEST = 'cards[1].best: expected a level from 1 to 5';
@@ -72,12 +72,12 @@ afterEach(async () => {
 });
 
 describe('backup version 3 (plan step 5)', () => {
-  it('BACKUP_VERSION is 3', () => {
-    expect(BACKUP_VERSION).toBe(3);
+  it('BACKUP_VERSION is 4', () => {
+    expect(BACKUP_VERSION).toBe(4); // M9 7.2: the version moves on
   });
 
-  it('readBackup writes version 3', async () => {
-    expect(await readBackup(NOW)).toMatchObject({ format: 'ripple-backup', version: 3 });
+  it('readBackup writes version 4', async () => {
+    expect(await readBackup(NOW)).toMatchObject({ format: 'ripple-backup', version: 4 }); // M9 7.2
   });
 
   it('a v3 file reads, to itself', () => {
@@ -89,7 +89,8 @@ describe('backup version 3 (plan step 5)', () => {
     const backup = v3();
     await restoreBackup(parsed(backup));
     const read = await readBackup(NOW);
-    expect(read).toEqual({ ...backup, exportedAt: NOW });
+    // M9 7.2: read back as the current version (4), every record unchanged.
+    expect(read).toEqual({ ...backup, version: 4, exportedAt: NOW });
     expect(parseBackup(JSON.stringify(read))).toEqual({ ok: true, backup: read });
   });
 
@@ -99,8 +100,8 @@ describe('backup version 3 (plan step 5)', () => {
     expect(stepsOf((await readBackup(NOW)).cards)).toBe(2);
   });
 
-  it('version 4 is refused as newer', () => {
-    expect(refusal({ ...v3(), version: 4 })).toEqual({ ok: false, message: NEWER });
+  it('version 5 is refused as newer', () => {
+    expect(refusal({ ...v3(), version: 5 })).toEqual({ ok: false, message: NEWER });
   });
 });
 

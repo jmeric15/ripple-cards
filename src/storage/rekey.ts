@@ -9,30 +9,38 @@ type HistoryTx = IDBPTransaction<RippleSchema, ArrayLike<StoreNames<RippleSchema
 
 const unique = (keys: string[]) => [...new Set(keys)];
 
+/** `record` under moved keys; a moved key never overwrites the new key's own value. Built by
+ * fromEntries, so a "__proto__" key from a backup stays a plain key. */
+function remapRecord<T>(record: Record<string, T>, moves: KeyMoves): Record<string, T> {
+  const out = new Map<string, T>();
+  for (const [key, value] of Object.entries(record)) {
+    const to = moves.get(key) ?? key;
+    if (!out.has(to) || !moves.has(key)) out.set(to, value);
+  }
+  return Object.fromEntries(out);
+}
+
 /**
  * The day with every card key in `moves` replaced, each list deduped (first occurrence kept) and
  * `newCards` cleared of keys also in `reviews`; when both keys were answered, the new key's own
- * outcome wins. Returns `day` itself when no key moves, so callers can skip the write.
+ * outcome and game win. Returns `day` itself when no key moves, so callers can skip the write.
  */
 export function rekeyDay(day: DayRecord, moves: KeyMoves): DayRecord {
   const moved = (key: string) => moves.get(key) ?? key;
   const touched = (keys: string[]) => keys.some((key) => moves.has(key));
   const lists = [day.reviews, day.newCards, day.typing ?? [], ...(day.extraRounds ?? [])];
-  if (!lists.some(touched) && !touched(Object.keys(day.answered))) return day;
+  const records = [day.answered, day.games ?? {}].map(Object.keys);
+  if (!lists.some(touched) && !records.some(touched)) return day;
 
   const remap = (keys: string[]) => unique(keys.map(moved));
   const reviews = remap(day.reviews);
-  const answered: DayRecord['answered'] = {};
-  for (const [key, outcome] of Object.entries(day.answered)) {
-    // A moved key never overwrites the new key's own answer.
-    if (!(moved(key) in answered) || !moves.has(key)) answered[moved(key)] = outcome;
-  }
   const next: DayRecord = {
     ...day,
     reviews,
     newCards: remap(day.newCards).filter((key) => !reviews.includes(key)),
-    answered,
+    answered: remapRecord(day.answered, moves),
   };
+  if (day.games) next.games = remapRecord(day.games, moves);
   if (day.typing) next.typing = remap(day.typing);
   if (day.extraRounds) next.extraRounds = day.extraRounds.map(remap);
   return next;

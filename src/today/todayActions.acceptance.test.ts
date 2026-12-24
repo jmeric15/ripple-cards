@@ -78,7 +78,7 @@ describe('loadToday typing', () => {
     const { day } = readyDay(await loadToday(NOW));
     const want = {
       ...{ day: TODAY, reviews: ['long', 'short'], newCards: ['new1'] },
-      ...{ answered: {}, typing: ['long'] },
+      ...{ answered: {}, games: { long: 'typing', short: 'choice' } }, // M9 7.2: games
       // M6: steps at the day's start, by hand: long Master (4) + short Recognise (1) + new1 Meet (0).
       stepsAtStart: 5,
     };
@@ -126,7 +126,12 @@ describe('loadToday typing', () => {
     await seed(cards, [old]);
     const dayPuts = watchDayPuts();
     // M6: the same single write also fills stepsAtStart (its value is tested in stepsAtStart.acceptance).
-    const want = { ...old, typing: ['a', 'c'], stepsAtStart: expect.any(Number) };
+    // M9 7.2: the fill writes games, not a typing list.
+    const want = {
+      ...old,
+      games: { a: 'typing', b: 'choice', c: 'typing' },
+      stepsAtStart: expect.any(Number),
+    };
     expect(readyDay(await loadToday(NOW)).day).toEqual(want);
     expect(await storedDays()).toEqual([want]);
     expect(readyDay(await loadToday(NOW)).day).toEqual(want);
