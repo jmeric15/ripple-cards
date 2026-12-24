@@ -5,6 +5,7 @@ import { Icon } from '../design/Icon';
 import { StatTile } from '../design/StatTile';
 import { nextLocalMidnight } from '../schedule/day';
 import { MATURE_DAYS } from '../schedule/stage';
+import { withReverses } from '../cards/reverse';
 import type { StoredCard } from '../storage/db';
 import {
   ACCURACY_DAYS,
@@ -24,6 +25,8 @@ interface StatsViewProps {
   state: StatsState | undefined;
   cards: StoredCard[];
   streak: number;
+  /** The decks asked back to front too: their reverse reviews are forecast with the words. */
+  reverseDecks?: string[];
   now: number;
   onBack: () => void;
   onRetry: () => void;
@@ -47,7 +50,8 @@ export function StatsView(props: StatsViewProps) {
 }
 
 function StatsContent(props: StatsViewProps) {
-  const { state, cards, streak, now, onBack, onRetry, onChooseDeck = () => {} } = props;
+  const { state, cards, streak, reverseDecks = [], now, onBack, onRetry } = props;
+  const { onChooseDeck = () => {} } = props;
   const back = (
     <button type="button" class="btn btn--ghost btn--block" onClick={onBack}>
       <Icon name="arrow-left" />
@@ -112,7 +116,7 @@ function StatsContent(props: StatsViewProps) {
       />
       <section class="card stats-card">
         <h3>{`Next ${FORECAST_DAYS} days`}</h3>
-        <Forecast counts={forecast(cards, now)} now={now} />
+        <Forecast counts={forecast(withReverses(cards, reverseDecks), now)} now={now} />
       </section>
       <section class="card stats-card">
         <h3>{`Last ${HEATMAP_WEEKS} weeks`}</h3>
@@ -228,7 +232,12 @@ function Heatmap({ cells }: { cells: HeatCell[] }) {
 }
 
 /** The Stats screen wired to the database; `cards` and `streak` come from Today's state. */
-export function StatsScreen(props: { cards: StoredCard[]; streak: number; onBack: () => void }) {
+export function StatsScreen(props: {
+  cards: StoredCard[];
+  streak: number;
+  reverseDecks: string[];
+  onBack: () => void;
+}) {
   const [state, setState] = useState<StatsState>();
   const [chosenDeck, setChosenDeck] = useState<string>();
   const [attempt, setAttempt] = useState(0);
