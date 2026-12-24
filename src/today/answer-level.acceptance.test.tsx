@@ -64,16 +64,7 @@ const roundHtml = (
     <RoundView
       {...{ session, total: 1, started: { at: 0, cards: 1 }, dayKey, pool: POOL }}
       {...{ game: 'pick' in answer ? 'choice' : 'typing', practice, step }}
-      {...{
-        onReveal: noop,
-        onPick: noop,
-        onSubmit: noop,
-        onPlace: noop,
-        onRemove: noop,
-        onCheck: noop,
-        onAnswer: noop,
-        onGrade: noop,
-      }}
+      {...{ onReveal: noop, onPick: noop, onSubmit: noop, onAnswer: noop, onGrade: noop }}
       onExit={noop}
     />,
   );

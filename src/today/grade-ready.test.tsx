@@ -51,7 +51,6 @@ const props = (overrides: Partial<Props>): Props => ({
     game: 'choice',
   },
   ...{ step: REVEALED, onReveal: () => {}, onPick: () => {}, onSubmit: () => {} },
-  ...{ onPlace: () => {}, onRemove: () => {}, onCheck: () => {} },
   ...{ onAnswer: () => {}, onGrade: () => {}, onExit: () => {}, ...overrides },
 });
 const press = (overrides: Partial<Props>, label: string) => {

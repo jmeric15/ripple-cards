@@ -27,16 +27,7 @@ const props = (overrides: Partial<Props>): Props => ({
   total: 5,
   started: { at: 0, cards: 0 },
   ...{ step: { revealed: false }, onReveal: () => {}, onPick: () => {} },
-  ...{
-    onSubmit: () => {},
-    onPlace: () => {},
-    onRemove: () => {},
-    onCheck: () => {},
-    onAnswer: () => {},
-    onGrade: () => {},
-    onExit: () => {},
-    ...overrides,
-  },
+  ...{ onSubmit: () => {}, onAnswer: () => {}, onGrade: () => {}, onExit: () => {}, ...overrides },
 });
 const board = (step: MatchStep, onTap = () => {}) => ({
   ...{ step, cards: CARDS, onTap, onNext() {} },

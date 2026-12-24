@@ -317,9 +317,11 @@ interface RoundViewProps {
   onPick: (index: number, right: boolean) => void;
   onSubmit: (text: string) => void;
   /** Unscramble: a tile placed, a filled slot sent back, and Check on the question's puzzle. */
-  onPlace: (tile: number) => void;
-  onRemove: (slot: number) => void;
-  onCheck: (puzzle: Puzzle) => void;
+  build?: {
+    onPlace: (tile: number) => void;
+    onRemove: (slot: number) => void;
+    onCheck: (puzzle: Puzzle) => void;
+  };
   onAnswer: (outcome: Outcome) => void;
   /** Edit word in the answer panel, with the outcome its Next would record. */
   onEdit?: (outcome: Outcome) => void;
@@ -551,9 +553,7 @@ export function RoundView({
   onReveal,
   onPick,
   onSubmit,
-  onPlace,
-  onRemove,
-  onCheck,
+  build,
   onAnswer,
   onEdit,
   onHold,
@@ -662,15 +662,15 @@ export function RoundView({
             onOverrule={head.reask ? undefined : onOverrule}
           />
         )}
-        {question.kind === 'unscramble' && (
+        {question.kind === 'unscramble' && build && (
           <UnscrambleView
             card={head.card}
             puzzle={question.puzzle}
             placed={step.built?.placed ?? []}
             result={step.built?.result}
-            onPlace={onPlace}
-            onRemove={onRemove}
-            onCheck={() => onCheck(question.puzzle)}
+            onPlace={build.onPlace}
+            onRemove={build.onRemove}
+            onCheck={() => build.onCheck(question.puzzle)}
             levelUp={levelUp}
             leech={leech}
             onNext={onAnswered(onAnswer)}
@@ -997,19 +997,21 @@ export function Round(
         play(next.typed && answerCue(next.typed.result));
         setStep(next);
       }}
-      onPlace={(tile) => {
-        if (step.built?.result || undoOnce.busy()) return;
-        setStep({ ...step, built: { placed: placeTile(step.built?.placed ?? [], tile) } });
-      }}
-      onRemove={(slot) => {
-        if (!step.built || step.built.result || undoOnce.busy()) return;
-        setStep({ ...step, built: { placed: removeAt(step.built.placed, slot) } });
-      }}
-      onCheck={(puzzle) => {
-        if (!step.built || step.built.result || undoOnce.busy()) return; // one check
-        const result = checkBuilt(puzzle, step.built.placed);
-        play(answerCue(BUILT_OUTCOMES[result]));
-        setStep({ ...step, built: { ...step.built, result }, answeredAt: Date.now() });
+      build={{
+        onPlace: (tile) => {
+          if (step.built?.result || undoOnce.busy()) return;
+          setStep({ ...step, built: { placed: placeTile(step.built?.placed ?? [], tile) } });
+        },
+        onRemove: (slot) => {
+          if (!step.built || step.built.result || undoOnce.busy()) return;
+          setStep({ ...step, built: { placed: removeAt(step.built.placed, slot) } });
+        },
+        onCheck: (puzzle) => {
+          if (!step.built || step.built.result || undoOnce.busy()) return; // one check
+          const result = checkBuilt(puzzle, step.built.placed);
+          play(answerCue(BUILT_OUTCOMES[result]));
+          setStep({ ...step, built: { ...step.built, result }, answeredAt: Date.now() });
+        },
       }}
       onAnswer={(outcome) => void answerOnce(session, outcome, step.answeredAt ?? Date.now())}
       onEdit={(outcome) => {
