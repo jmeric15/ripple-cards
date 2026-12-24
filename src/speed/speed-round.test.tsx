@@ -266,6 +266,31 @@ describe('SpeedRound', () => {
       expect(text(byClass(render(), 'speed__over')[0])).toContain('2 right of 2');
     });
 
+    // M13 13.7a plan review P1-1: both drag resets, pinned before the card moves to its own module.
+    it('Play again starts with no finger on the card, even one held at time up', () => {
+      const { render } = mount();
+      pointer(render(), 'Down', 100);
+      pointer(render(), 'Move', 150);
+      clock = 1_000 + SPEED_MS;
+      press(render(), 'Play again');
+      expect(offset(render())).toBe('0');
+      pointer(render(), 'Down', 100, 2);
+      pointer(render(), 'Move', 200, 2);
+      pointer(render(), 'Up', 200, 2);
+      expect(statuses(render())).toContain('✓ Right. gato means cat?');
+    });
+
+    it('an answer ignored by the 300 ms lock still ends the drag', () => {
+      const { render } = mount();
+      press(render(), 'True');
+      clock += 100;
+      pointer(render(), 'Down', 100);
+      press(render(), 'True'); // within 300 ms: ignored, but the finger is let go
+      clock += 400;
+      pointer(render(), 'Up', 300);
+      expect(cardText(render())).toBe('gato means cat');
+    });
+
     it('each answer brings a new card element, so it slides in afresh', () => {
       const { render } = mount();
       const first = cardOf(render()).key;
