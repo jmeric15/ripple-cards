@@ -1,6 +1,7 @@
 import type { ParsedCard } from '../cards/parseCards';
 import { commitWrites, writeTransaction, type RippleDb, type StoredCard } from './db';
 import { cardKey, newAppId } from '../cards/cardKey';
+import { renamedDeck, renameRefusal } from '../decks/deck';
 import {
   frontKey,
   mergeAdd,
@@ -149,4 +150,21 @@ export async function requestPersistence(
   if (!storage?.persisted || !storage.persist) return 'unsupported';
   if (await storage.persisted()) return 'persisted';
   return (await storage.persist()) ? 'persisted' : 'denied';
+}
+
+export type RenameResult =
+  { status: 'renamed'; cards: StoredCard[] } | { status: 'refused'; message: string };
+
+/** Renames deck `from` to `to` in one transaction, unless `renameRefusal` refuses it. */
+export async function renameDeck(db: RippleDb, from: string, to: string): Promise<RenameResult> {
+  const tx = db.transaction('cards', 'readwrite');
+  const cards = await tx.store.getAll();
+  const message = renameRefusal(cards, from, to);
+  if (message) {
+    await tx.done;
+    return { status: 'refused', message };
+  }
+  const renamed = renamedDeck(cards, from, to);
+  await Promise.all([...renamed.map((card) => tx.store.put(card)), tx.done]);
+  return { status: 'renamed', cards: renamed };
 }
