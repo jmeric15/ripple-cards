@@ -1220,7 +1220,8 @@ textarea.field-input {
 }
 
 .round-progress__fill--choice,
-.round-progress__fill--pick {
+.round-progress__fill--pick,
+.round-progress__fill--swipe {
   background: var(--color-game-choice);
 }
 

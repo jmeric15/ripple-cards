@@ -82,11 +82,17 @@ describe('extraRoundAt', () => {
   const record = day([['k2', 'k3'], ['k4']]);
   const cards = deck(5);
 
+  it('passes the round its open words, no archived one (M13 13.7c-1)', () => {
+    const open = [...cards.slice(0, 4), { ...cards[4], archived: true }];
+    expect(extraRoundAt(ready(record, open), 0)?.words).toEqual(cards.slice(0, 4));
+  });
+
   it('gives the extra round at an index with its day and the deck pool', () => {
     const found = extraRoundAt(ready(record, cards), 1);
     expect(found && { ...found, round: found.round.cards.map((c) => c.key) }).toEqual({
       day: record,
       round: ['k4'],
+      words: cards, // M13 13.7c-1: the open words a swipe stage draws false meanings from
       pool: ['back k0', 'back k1', 'back k2', 'back k3', 'back k4'],
       // M11 9.1d: reverse cards' answers, by deck and meaning.
       fronts: {

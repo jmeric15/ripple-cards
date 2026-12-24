@@ -378,6 +378,7 @@ function DeckProgress(props: {
 const GAME_ICONS: Record<Game, IconName> = {
   choice: 'list-checks',
   pick: 'list-checks',
+  swipe: 'list-checks',
   flip: 'cards',
   unscramble: 'tiles',
   sentence: 'tiles',
@@ -1338,6 +1339,7 @@ export function TodayScreen() {
         stages={running.round.stages}
         pool={running.pool}
         fronts={running.fronts}
+        words={running.words}
         reasks={kept.day === running.day.day ? kept.keys : []}
         title={mode.screen === 'round' ? roundName(mode.index + 1) : undefined}
         steps={state?.status === 'ready' ? stepsOf(state.cards) : undefined}

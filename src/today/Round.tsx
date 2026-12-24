@@ -23,6 +23,7 @@ import {
   pickWordFor,
   pickWordPool,
   questionFor,
+  seededRandom,
   type FrontGroups,
 } from './choice';
 import { advanceDelay, scheduleAdvance } from './AnswerPanel';
@@ -57,6 +58,19 @@ import {
   type Stage,
 } from './session';
 import { recordAnswer, undoAnswer, type Rise, type UndoToken } from './todayActions';
+import {
+  answerSwipe,
+  applySwipeResult,
+  currentSwipe,
+  startSwipes,
+  withEditedSwipe,
+  type SwipeQuestion,
+  type SwipeResult,
+  type SwipeRun,
+  type SwipeState,
+} from './swipe';
+import { useSwipe, type Swipe } from './SwipeCard';
+import { SwipeStageView, type SwipeAnswered } from './SwipeStageView';
 import { expectedAnswer, gapOf } from './gap';
 
 /** The answer a hint line shows for `back`, or none when it has no letter to hint. */
@@ -187,19 +201,22 @@ const target = (name: string) => `[data-focus="${name}"]`;
 
 /**
  * What's on stage: the Next card before a stage (`nextStage`, its index), the new word being
- * introduced, else the head question (a re-ask is its own) or the matching board in play. A pair
- * matched mid-board keeps the key. Undefined once the round is done.
+ * introduced, else the head question (a re-ask is its own), the matching board in play or the swipe
+ * stage (`swipeStage`, its index). A mid-board match keeps the key; a swipe stage keeps one, so its
+ * status line stays put as each card slides in on its own. Undefined once the round is done.
  */
 export function questionKey(
   session: Session,
   match?: { step: MatchStep },
   intro?: StoredCard,
   nextStage?: number,
+  swipeStage?: number,
 ): string | undefined {
   if (nextStage !== undefined) return `stage|${nextStage}`;
   if (intro) return `intro|${intro.key}`;
   const head = session.pending[0];
   if (!head) return undefined;
+  if (swipeStage !== undefined) return `swipe|${swipeStage}`;
   if (match && match.step.board.length > 0) return `board|${match.step.board.join(' ')}`;
   // A practice round asks each card twice, so its game is part of which question this is.
   return head.game
@@ -220,8 +237,12 @@ export function roundFocus(
   intro?: StoredCard,
   nextStage?: number,
   editing = false,
+  swipe?: { asked: number; held: boolean },
 ): { key: string; selector: string } {
   if (editing) return { key: 'edit', selector: target('screen') };
+  // A swipe stage's statements, two a word, are counted by answers given; a held miss puts up Next.
+  if (swipe?.held) return { key: `swipe|${swipe.asked}|held`, selector: target('next') };
+  if (swipe) return { key: `swipe|${swipe.asked}`, selector: target('question') };
   const key = questionKey(session, match, intro, nextStage);
   if (!key) return { key: 'done', selector: target('done') };
   if (intro || nextStage !== undefined) return { key, selector: target('question') };
@@ -366,6 +387,14 @@ interface RoundViewProps {
     onTap: (tile: Tile) => void;
     onNext: () => void;
     nextLabel: string;
+  };
+  /** The swipe stage in play: its card's gesture, the statement (or the miss held) and Next. */
+  swipeStage?: {
+    swipe: Swipe;
+    question: SwipeQuestion;
+    last?: SwipeAnswered;
+    held: boolean;
+    onNext: () => void;
   };
 }
 
@@ -577,6 +606,7 @@ export function RoundView({
   nextStage,
   intro,
   matching,
+  swipeStage,
 }: RoundViewProps) {
   const head = session.pending[0];
   if (!head) {
@@ -604,6 +634,8 @@ export function RoundView({
     if (nextStage) return { kind: 'stage' } as const;
     if (intro) return { kind: 'intro' } as const;
     if (matching) return { kind: 'matching' } as const;
+    // Before the flip check: a swipe stage needs only a false meaning, not 4 backs.
+    if (swipeStage) return { kind: 'swipe' } as const;
     if (isTypedGame(game)) return { kind: 'typing' } as const;
     if (isTileGame(game)) {
       // A re-ask deals afresh, as a choice re-ask reorders its options.
@@ -643,7 +675,13 @@ export function RoundView({
       <RoundError error={error} />
       {/* Keyed per question, so each one slides in; a matched pair keeps the board in place. */}
       <div
-        key={questionKey(session, matching, intro?.card, nextStage?.index)}
+        key={questionKey(
+          session,
+          matching,
+          intro?.card,
+          nextStage?.index,
+          swipeStage && (head.stage ?? 0),
+        )}
         class="round-stage question-enter"
       >
         {question.kind === 'stage' && nextStage && <NextStageCard {...nextStage} />}
@@ -665,6 +703,7 @@ export function RoundView({
             nextLabel={matching.nextLabel}
           />
         )}
+        {question.kind === 'swipe' && swipeStage && <SwipeStageView {...swipeStage} />}
         {question.kind === 'typing' && (
           // Keyed per question so each one, a re-ask too, starts with an empty box.
           <TypeCardView
@@ -783,6 +822,23 @@ function RoundHead({
   );
 }
 
+/** A missed swipe waiting for Next, which applies it: its result, whether it saved, and when it was
+ * given (a retry keeps that time). */
+interface HeldSwipe {
+  result: SwipeResult;
+  saved: boolean;
+  at: number;
+}
+
+/** A swipe stage in play: its run, when its statement or held miss appeared (taps wait ENTER_MS),
+ * the last answer and a held miss. */
+interface Swiping {
+  run: SwipeRun;
+  shownAt: number;
+  last?: SwipeAnswered;
+  held?: HeldSwipe;
+}
+
 /** A round's games: its stages, or one game over `live` (practice's words, a one-game round). */
 type RoundGames = { stages: Stage[] } | { live: StoredCard[]; game: Game; intro?: boolean };
 
@@ -793,6 +849,8 @@ export function Round(
     pool: string[];
     /** Each deck's words by meaning (frontGroups): reverse cards' options, Pick the word's words. */
     fronts?: FrontGroups;
+    /** The words a swipe stage's false meanings come from (openWords). */
+    words?: StoredCard[];
     /** Leaving: Stop or Round done's Back, with the keys of the misses still to be asked again. */
     onExit: (reasks: string[]) => void;
     /** A card edited in the round moved from key `from` to `to`. */
@@ -873,6 +931,14 @@ export function Round(
         }
       : undefined,
   );
+  // Seeded once a visit: the swipe stage's deal and its re-asks' order hold until the round is left.
+  const [swipeRandom] = useState(() => seededRandom(`${day.day}|swipe`));
+  // Dealt once from every pending swipe item, a resumed day's kept re-asks too; never re-dealt.
+  const [swiping, setSwiping] = useState<Swiping | undefined>(() => {
+    const items = session.pending.filter((item) => (item.game ?? game) === 'swipe');
+    if (items.length === 0) return undefined;
+    return { run: startSwipes(items, props.words ?? [], swipeRandom), shownAt: Date.now() };
+  });
   /** The session after an answer; a head in another stage (or Round done) shows from now. */
   const moveOn = (before: Session, next: Session) => {
     // Round done counts as a new stage too: its Back waits out a tap meant for Next.
@@ -983,6 +1049,64 @@ export function Round(
       ),
     [day.day, sound],
   );
+  // A swipe's save, counted as tapOnce counts one: whether it went through (nothing to save does).
+  const saveSwipe = async (current: Session, { answer }: SwipeResult, at: number) => {
+    if (!answer) return true;
+    const submitted = await submitAnswer(
+      current,
+      answer.outcome,
+      day.day,
+      at,
+      save,
+      answer.key,
+      answer.picked,
+    );
+    setError(submitted.error);
+    setRises((prev) => addRise(prev, submitted.rise));
+    if (submitted.recorded) setOutcomes((prev) => [...prev, answer.outcome]);
+    return !submitted.error;
+  };
+  // A swipe: saved at once; a right one moves on, a miss waits for Next, saved or not.
+  const swipeOnce = useMemo(
+    () =>
+      oneAtATime(async (state: SwipeState, said: boolean) => {
+        const question = currentSwipe(state.run);
+        if (undoOnce.busy() || !question) return;
+        // Undo rewinds the session, never the run, so no answer before a swipe can be undone.
+        setLastSaved(undefined);
+        setError(undefined);
+        const result = answerSwipe(state.run, said, swipeRandom);
+        play(answerCue(choiceOutcome(result.right)));
+        const at = Date.now();
+        const saved = await saveSwipe(state.session, result, at);
+        const last = { question, right: result.right };
+        if (!result.right) {
+          setSwiping({ run: state.run, shownAt: Date.now(), last, held: { result, saved, at } });
+          return;
+        }
+        // A right answer that didn't save stays, with the error, to be given again.
+        if (!saved) return;
+        const next = applySwipeResult(state, result, true);
+        if (next.session.pending.length === 0) play('done');
+        moveOn(state.session, next.session);
+        setSwiping({ run: next.run, shownAt: Date.now(), last });
+      }),
+    [day.day, sound],
+  );
+  // Next on a held miss: a failed save retried, then applied, so even the last miss waits here.
+  const heldNext = useMemo(
+    () =>
+      oneAtATime(async (state: SwipeState, miss: HeldSwipe) => {
+        if (undoOnce.busy()) return;
+        if (!miss.saved && !(await saveSwipe(state.session, miss.result, miss.at))) return;
+        const next = applySwipeResult(state, miss.result, true);
+        if (next.session.pending.length === 0) play('done');
+        moveOn(state.session, next.session);
+        // The status line empties, so a re-ask missed the same way is read out again.
+        setSwiping({ run: next.run, shownAt: Date.now() });
+      }),
+    [day.day, sound],
+  );
   const root = useRef<HTMLDivElement>(null);
   const head = session.pending[0];
   const headStage = head?.stage ?? 0;
@@ -991,7 +1115,37 @@ export function Round(
   const introCard = inStage && stageOf(head).intro ? introLeft.cards[0] : undefined;
   const onBoard = inStage && !introCard && (head.game ?? game) === 'matching';
   const board = onBoard && match && match.step.board.length > 0 ? match : undefined;
-  const focus = roundFocus(session, step, board, introCard, nextStage, editing !== undefined);
+  const inSwipe = inStage && !introCard && (head.game ?? game) === 'swipe';
+  const held = swiping?.held;
+  // Not answered while a miss is held, nor before the statement has been up ENTER_MS (Start too).
+  const swipeReady = () =>
+    swiping !== undefined && introReady(Math.max(swiping.shownAt, introLeft.shownAt), Date.now());
+  const swipe = useSwipe(`swipe|${swiping?.run.asked ?? 0}`, (said) => {
+    if (swiping && !held && swipeReady()) void swipeOnce({ session, run: swiping.run }, said);
+  });
+  // A word the run doesn't hold (never expected) plays as the head's own question, so it can't stick.
+  const swipeQuestion = swiping && currentSwipe(swiping.run); // while held, the one missed
+  const swipeStage =
+    inSwipe && swiping && swipeQuestion
+      ? {
+          swipe,
+          question: swipeQuestion,
+          last: swiping.last,
+          held: held !== undefined,
+          onNext: () => {
+            if (held && swipeReady()) void heldNext({ session, run: swiping.run }, held);
+          },
+        }
+      : undefined;
+  const focus = roundFocus(
+    session,
+    step,
+    board,
+    introCard,
+    nextStage,
+    editing !== undefined,
+    swipeStage && swiping && { asked: swiping.run.asked, held: held !== undefined },
+  );
   useFocusOnChange(root, refusals ? `${focus.key}|refused${refusals}` : focus.key, focus.selector);
   // A right answer moves on by itself: the same save as Next, at most once per answer (keyed on
   // primitives, so a failed save waits for Next rather than retrying itself).
@@ -1101,10 +1255,21 @@ export function Round(
               exitReady(session, stageShownAt, Date.now()) &&
               !answerOnce.busy() &&
               !tapOnce.busy() &&
+              !swipeOnce.busy() &&
               void undoOnce(lastSaved)
           : undefined
       }
-      onExit={() => exitReady(session, stageShownAt, Date.now()) && onExit(pendingReasks(session))}
+      onExit={() =>
+        exitReady(session, stageShownAt, Date.now()) &&
+        // A held miss has saved: its word is asked again, as once Next applies it.
+        onExit(
+          pendingReasks(
+            swiping && held?.saved
+              ? applySwipeResult({ session, run: swiping.run }, held.result, true).session
+              : session,
+          ),
+        )
+      }
       nextStage={
         nextStage !== undefined
           ? {
@@ -1143,6 +1308,7 @@ export function Round(
             }),
         }
       }
+      swipeStage={swipeStage}
     />
   );
   /**
@@ -1156,6 +1322,10 @@ export function Round(
     const next = withEditedWord(session, key, word);
     setPool((backs) => editedPool(backs, before.back, word.back));
     setFronts((groups) => editedFronts(groups, before, word));
+    setSwiping(
+      (current) =>
+        current && { ...current, run: withEditedSwipe(current.run, key, word, props.words ?? []) },
+    );
     if (key !== word.key) props.onEdited?.(key, word.key);
     setSession(next); // first, so even a dropped answer leaves the session on the new key
     // Undo would rewind to a session from before the edit, which asks the card's old key.
