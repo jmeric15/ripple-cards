@@ -72,6 +72,16 @@ describe('Decks screen pause controls (plan step 2)', () => {
     ]);
   });
 
+  // Code review r1: the app's Switch, whose knob and fill show on and off (not a plain button).
+  it('the Pause switch is the app switch, with a visible Pause label beside it', () => {
+    const els = elements(DecksView(props({ paused: ['Spanish'] })));
+    const switches = els.filter((el) => el.props.role === 'switch');
+    expect(switches.every((el) => el.props.class === 'switch')).toBe(true);
+    expect(els.filter((el) => el.props.class === 'deck-row__pause').map((el) => text(el))).toEqual(
+      Array(3).fill('Pause'),
+    );
+  });
+
   it('the switch, Study only and Study all (shown only when a deck is paused) report', () => {
     expect(byLabel(DecksView(props()), 'Study all decks')).toBeUndefined();
     const [onPause, onOnly, onAll] = [vi.fn(), vi.fn(), vi.fn()];
@@ -168,5 +178,7 @@ describe('WordListScreen saves a pause (plan step 2)', () => {
     const alert = elements(render()).find((el) => el.props.role === 'alert');
     expect(text(alert).trim()).toBe(message);
     expect(readSettings().pausedDecks).toEqual(['Spanish']);
+    tap('Back'); // code review r1: the Decks screen's alert stays there
+    expect(elements(render()).some((el) => el.props.role === 'alert')).toBe(false);
   });
 });

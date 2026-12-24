@@ -185,6 +185,8 @@ export function WordListScreen({
   const [view, setView] = useState<ListView>(startOnDecks ? { decks: { draft: '' } } : {});
   const [error, setError] = useState<string>();
   const [paused, setPaused] = useState(() => readSettings().pausedDecks);
+  // The Decks screen's own alert, so a Word list error doesn't show there or the other way round.
+  const [pauseError, setPauseError] = useState<string>();
   const root = useRef<HTMLDivElement>(null);
   const focus = listFocus(view);
   useFocusOnChange(root, focus.key, focus.selector);
@@ -224,11 +226,18 @@ export function WordListScreen({
     setPaused(after);
     setView((current) =>
       current.decks
-        ? { decks: { ...current.decks, lastPause: action, renamed: undefined } }
+        ? {
+            decks: {
+              ...current.decks,
+              lastPause: action,
+              renamed: undefined,
+              focusDeck: undefined,
+            },
+          }
         : current,
     );
     const result = await pauseChanged(Date.now(), paused, after);
-    setError(result.ok ? undefined : result.message);
+    setPauseError(result.ok ? undefined : result.message);
     if (result.ok && result.day) setDay(result.day);
   };
   const editing = view.editing && cards.find((card) => card.key === view.editing);
@@ -242,9 +251,12 @@ export function WordListScreen({
           onDraft={(draft) => setView({ decks: { ...decks, draft, refusal: undefined } })}
           onSave={() => void saveRename()}
           onCancel={() => setView(renameCancelled(decks))}
-          onBack={() => setView({ fromDecks: true })}
+          onBack={() => {
+            setPauseError(undefined);
+            setView({ fromDecks: true });
+          }}
           paused={paused}
-          error={error}
+          error={pauseError}
           onPause={(deck) => void changePause({ kind: 'toggle', deck })}
           onOnly={(deck) => void changePause({ kind: 'only', deck })}
           onAll={() => void changePause({ kind: 'all' })}

@@ -259,6 +259,11 @@ main {
   text-align: start;
 }
 
+.today-paused {
+  align-self: center;
+  color: var(--color-text-muted);
+}
+
 .today-band__top {
   display: flex;
   flex-wrap: wrap;
@@ -1767,11 +1772,6 @@ textarea.field-input {
 }
 
 /* The Decks screen: each deck a card with its count and Rename; the rename form wraps below. */
-.today-paused {
-  align-self: center;
-  color: var(--color-text-muted);
-}
-
 .deck-rows {
   display: flex;
   flex-direction: column;

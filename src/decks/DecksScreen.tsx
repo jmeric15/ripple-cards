@@ -1,5 +1,6 @@
-import { DECK_RULE, deckKey, deckNames, inDeck, isDeckName, type PauseAction } from './deck';
+import { DECK_RULE, deckNames, inDeck, isDeckName, isPausedDeck, type PauseAction } from './deck';
 import { Icon } from '../design/Icon';
+import { Switch } from '../design/Switch';
 import { plural } from '../import/ImportScreen';
 import type { StoredCard } from '../storage/db';
 
@@ -40,7 +41,7 @@ function pauseLine(action: PauseAction, isPaused: (deck: string) => boolean): st
 export function DecksView(props: DecksViewProps) {
   const { cards, editing, renamed, onRename, onBack, lastPause, error } = props;
   const decks = deckNames(cards);
-  const isPaused = (deck: string) => props.paused.some((name) => deckKey(name) === deckKey(deck));
+  const isPaused = (deck: string) => isPausedDeck(props.paused, deck);
   const status = renamed
     ? `Renamed ${renamed.from} to ${renamed.to}.`
     : lastPause && pauseLine(lastPause, isPaused);
@@ -68,23 +69,22 @@ export function DecksView(props: DecksViewProps) {
               <span class="deck-row__count muted">
                 {plural(active, 'word') + (paused ? ' · Paused' : '')}
               </span>
-              <button
-                type="button"
-                class="btn btn--ghost deck-switch"
-                role="switch"
-                aria-checked={paused}
-                aria-label={`Pause ${deck}`}
-                data-focus="pause"
-                data-deck={deck}
-                onClick={() => props.onPause(deck)}
-              >
+              <span class="deck-row__pause" aria-hidden="true">
                 Pause
-              </button>
+              </span>
+              <Switch
+                checked={paused}
+                label={`Pause ${deck}`}
+                data={{ 'data-focus': 'pause', 'data-deck': deck }}
+                onChange={() => props.onPause(deck)}
+              />
               {decks.length > 1 && (
                 <button
                   type="button"
                   class="btn btn--ghost"
                   aria-label={`Study only ${deck}`}
+                  data-focus="only"
+                  data-deck={deck}
                   onClick={() => props.onOnly(deck)}
                 >
                   Study only this deck

@@ -7,7 +7,7 @@ import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { TopBar } from '../design/TopBar';
 import { CardFormScreen } from '../cards/CardForm';
-import { deckKey, deckNames, studiable } from '../decks/deck';
+import { deckNames, isPausedDeck, studiable } from '../decks/deck';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
 import { JourneyScreen } from '../progress/JourneyScreen';
@@ -780,13 +780,10 @@ function KeepGoing(props: {
   );
 }
 
-/** After time away: today's catch-up share and how many more days the rest takes. */
 /** "2 decks paused", a link to the Decks screen; nothing while no deck with words is paused. */
 function PausedLine(props: { cards: StoredCard[]; paused?: string[]; onDecks: () => void }) {
   const decks = deckNames(props.cards);
-  const count = decks.filter((deck) =>
-    (props.paused ?? []).some((name) => deckKey(name) === deckKey(deck)),
-  ).length;
+  const count = decks.filter((deck) => isPausedDeck(props.paused ?? [], deck)).length;
   if (count === 0) return null;
   const line =
     count === decks.length
@@ -799,6 +796,7 @@ function PausedLine(props: { cards: StoredCard[]; paused?: string[]; onDecks: ()
   );
 }
 
+/** After time away: today's catch-up share and how many more days the rest takes. */
 function CatchUp({ today, left }: { today: number; left: number }) {
   const days = Math.ceil(left / CATCH_UP_PER_DAY);
   const over = days === 1 ? 'the next day' : `the next ${days} days`;

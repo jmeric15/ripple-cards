@@ -1,4 +1,4 @@
-import { inDeck, type PauseAction } from '../decks/deck';
+import { deckOf, isPausedDeck, type PauseAction } from '../decks/deck';
 import { addDays, localDayKey, localKeyStart, nextLocalMidnight } from '../schedule/day';
 import { buildDailyQueue } from '../schedule/queue';
 import { dayKeys, type DayRecord, type StoredCard } from '../storage/db';
@@ -41,7 +41,7 @@ export function nextReview(
   now: number,
   paused: string[] = [],
 ): string {
-  if (paused.some((deck) => inDeck(card, deck))) return 'Paused';
+  if (isPausedDeck(paused, deckOf(card))) return 'Paused';
   if (dayKeys(day).includes(card.key) && !(card.key in day.answered)) return 'Today';
   if (!card.schedule) return 'New';
   if (card.schedule.due < localKeyStart(day.day)) return 'Catching up';
@@ -107,12 +107,21 @@ export function listFocus({ editing, focusWord, toast, decks, fromDecks }: ListV
   return { key: 'list', selector: '[data-focus="screen"]' };
 }
 
-/** On the Decks screen: the name field while renaming, then that deck's Rename button. */
-function decksFocus({ editing, focusDeck }: NonNullable<ListView['decks']>) {
+/**
+ * On the Decks screen: the name field while renaming, then that deck's Rename button; after a
+ * pause change, the control pressed, or the heading once Study all decks has gone.
+ */
+function decksFocus({ editing, focusDeck, lastPause }: NonNullable<ListView['decks']>) {
   if (editing) return { key: `rename|${editing}`, selector: '.deck-rename input' };
   if (focusDeck) {
     const selector = `[data-focus="rename"][data-deck=${quoted(focusDeck)}]`;
     return { key: `deck|${focusDeck}`, selector };
+  }
+  if (lastPause?.kind === 'all') return { key: 'all-decks', selector: '[data-focus="screen"]' };
+  if (lastPause) {
+    const control = lastPause.kind === 'toggle' ? 'pause' : 'only';
+    const selector = `[data-focus="${control}"][data-deck=${quoted(lastPause.deck)}]`;
+    return { key: `${control}|${lastPause.deck}`, selector };
   }
   return { key: 'decks', selector: '[data-focus="screen"]' };
 }
