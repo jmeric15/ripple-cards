@@ -18,8 +18,10 @@ import {
   LEARNT_POINTS,
   learntByDay,
   percentRight,
+  weekRecap,
 } from './stats';
 import { SlippingWords } from './SlippingWords';
+import { YourWeek } from './YourWeek';
 import { loadStats, type StatsState } from './statsActions';
 
 interface StatsViewProps {
@@ -93,7 +95,11 @@ function StatsContent(props: StatsViewProps) {
   const states = cardStates(shown);
   return (
     <>
-      {/* Streak and accuracy lead: the two figures a glance is for. */}
+      {/* Your week leads (M12 Gate 0: "at the top of Stats"), then streak and accuracy. */}
+      <YourWeek
+        {...weekRecap(state.days, state.log, cards, state.todayKey)}
+        todayKey={state.todayKey}
+      />
       <section class="card stats-card">
         <ul class="stat-tiles">
           <StatTile label="Streak" value={plural(streak, 'day')} />
