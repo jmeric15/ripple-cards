@@ -319,6 +319,11 @@ Search matches the word or its meaning, ignoring case, accents and punctuation (
 practice and shows "Archived …" with **Undo** under the search field; archived words sit in their
 own section with **Unarchive**. Words are never deleted: an archived word keeps its history.
 
+**Decks** (the Decks button on the Word list) lists every deck, My words first, with how many
+words it has (archived words not counted). **Rename** changes a deck's name for all its words,
+archived ones too. A name another deck already has is refused ("A deck called Spanish already
+exists"); changing only the case or spacing of a name is allowed.
+
 **Starter decks** (on an empty Today, and on Import, each an outlined button): Spanish basics,
 French basics and World capitals, 40 cards each, shipped in the app so they work offline. One tap on an empty Today adds a
 deck and shows its first round. Its new words go into their own deck, named after it. A word you

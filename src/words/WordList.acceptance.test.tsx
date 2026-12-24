@@ -21,6 +21,7 @@ const noop = () => {};
 const props = (over: Partial<Props> = {}): Props => ({
   ...{ cards: [PERRO, CAFE, CASA], day: DAY, now: NOW, query: '', onQuery: noop },
   ...{ onEdit: noop, onUndo: noop, onUnarchive: noop, onBack: noop },
+  onDecks: noop, // M10 8.2a: the Word list's Decks button
   ...over,
 });
 const all = (over: Partial<Props> = {}) => elements(WordListView(props(over)));

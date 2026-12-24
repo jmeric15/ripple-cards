@@ -81,3 +81,29 @@ export function deckNames(cards: StoredCard[]): string[] {
   );
   return [...names.values()].sort(compareDecks);
 }
+
+/** Why a deck name isn't allowed, as Import and the Decks screen say it. */
+export const DECK_RULE = `A deck name has 1 to ${DECK_NAME_MAX} characters, and no / \\ or :`;
+
+/**
+ * Why `from` can't be renamed `to`: the name isn't allowed, or another deck (archived cards
+ * count) already has it. A change of case or spacing alone is allowed.
+ */
+export function renameRefusal(cards: StoredCard[], from: string, to: string): string | undefined {
+  if (!isDeckName(to)) return DECK_RULE;
+  if (deckKey(to) === deckKey(from)) return undefined;
+  const clash = deckNames(cards).find((name) => deckKey(name) === deckKey(to));
+  return clash && `A deck called ${clash} already exists`;
+}
+
+/** The cards in `from`, archived included, moved to `to` (My words drops the field); only those. */
+export function renamedDeck(cards: StoredCard[], from: string, to: string): StoredCard[] {
+  const deck = storedDeck(to);
+  return cards
+    .filter((card) => inDeck(card, from))
+    .map((card) => {
+      const moved = { ...card, deck };
+      if (deck === undefined) delete moved.deck;
+      return moved;
+    });
+}

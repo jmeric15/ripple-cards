@@ -5,7 +5,7 @@ import type { Persistence } from '../storage/cards';
 import { isInstalledApp } from '../pwa/isInstalledApp';
 import { FilePicker } from '../design/FilePicker';
 import { StatTile } from '../design/StatTile';
-import { DECK_NAME_MAX, deckKey, isDeckName } from '../decks/deck';
+import { DECK_RULE, deckKey, isDeckName } from '../decks/deck';
 import {
   addStarterDeck,
   archiveMissing,
@@ -107,8 +107,6 @@ function Picker({ installed, busy, onPick }: ImportViewProps) {
     </section>
   );
 }
-
-const DECK_RULE = `A deck name has 1 to ${DECK_NAME_MAX} characters, and no / \\ or :`;
 
 /** After a file is read: which deck it goes into, a new one (its name suggested) or one there is. */
 function DeckStep(props: ImportViewProps & { read: ReadCardFile }) {

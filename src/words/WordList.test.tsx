@@ -15,7 +15,7 @@ describe('Undo after Archive word', () => {
     const view = WordListView({
       ...{ cards: [PERRO], day: undefined, now: 0, query: '', onQuery: noop },
       ...{ toast: { kind: 'archived', key: PERRO.key }, onEdit: noop, onUndo: noop },
-      ...{ onUnarchive: noop, onBack: noop },
+      ...{ onUnarchive: noop, onBack: noop, onDecks: noop }, // onDecks: M10 8.2a
     });
     const undo = buttons(view).find((b) => text(b).trim() === 'Undo');
     expect((undo?.props as Record<string, unknown>)['aria-label']).toBe('Undo archiving "perro"');

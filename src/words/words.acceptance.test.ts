@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { listDay, listFocus, nextReview, searchWords, withArchived, withSaved } from './words';
+import {
+  listDay,
+  listFocus,
+  nextReview,
+  renameCancelled,
+  renameLanded,
+  searchWords,
+  withArchived,
+  withSaved,
+} from './words';
 
 // Acceptance, plan step 2 ("### 2. Word list logic"). request.md "This PR": "Search, then each word
 // with its next review date." Labels, folding and focus targets are the plan's (step 2).
@@ -196,6 +205,24 @@ describe('listFocus (plan step 2)', () => {
     );
   });
 
+  // M10 8.2a review: focus on the Decks screen, and back from it.
+  it.each([
+    ['opening Decks: the heading', { decks: { draft: '' } }, HEADING],
+    [
+      'renaming: the name field',
+      { decks: { editing: 'Spanish', draft: 'x' } },
+      '.deck-rename input',
+    ],
+    [
+      "after Save or Cancel: that deck's Rename button, quoted",
+      { decks: { draft: '', focusDeck: 'Say "hi"' } },
+      '[data-focus="rename"][data-deck="Say \\"hi\\""]',
+    ],
+    ['back from Decks: the Decks button', { fromDecks: true }, '[data-focus="decks"]'],
+  ] as const)('Decks: %s', (_, view, selector) => {
+    expect(listFocus(view).selector).toBe(selector);
+  });
+
   // Focus moves only when the key changes (focusDue), so each move needs a new key.
   it.each([
     ['saving or cancelling the form', { editing: K }, { focusWord: K }],
@@ -206,5 +233,32 @@ describe('listFocus (plan step 2)', () => {
     ],
   ] as const)('%s changes the focus key', (_, before, after) => {
     expect(listFocus(after).key).not.toBe(listFocus(before).key);
+  });
+});
+
+// M10 8.2a review: what a rename's answer and Cancel do to the view.
+describe('renameLanded and renameCancelled', () => {
+  const open = { decks: { editing: 'Spanish', draft: 'French typed later' } };
+
+  it('a refusal keeps the field open with what was typed meanwhile', () => {
+    expect(renameLanded(open, 'Spanish', { refusal: 'No' })).toEqual({
+      decks: { editing: 'Spanish', draft: 'French typed later', refusal: 'No' },
+    });
+  });
+
+  it('a rename closes the form, says so and focuses the renamed deck', () => {
+    expect(renameLanded(open, 'Spanish', { from: 'Spanish', to: 'Castellano' })).toEqual({
+      decks: { draft: '', renamed: { from: 'Spanish', to: 'Castellano' }, focusDeck: 'Castellano' },
+    });
+  });
+
+  it('a late answer, once that rename is closed, changes nothing (a second Save tap)', () => {
+    const done = { decks: { draft: '', renamed: { from: 'Spanish', to: 'Castellano' } } };
+    expect(renameLanded(done, 'Spanish', { refusal: 'exists' })).toBe(done);
+    expect(renameLanded({}, 'Spanish', { refusal: 'exists' })).toEqual({});
+  });
+
+  it('Cancel closes the form and focuses that deck', () => {
+    expect(renameCancelled(open.decks)).toEqual({ decks: { draft: '', focusDeck: 'Spanish' } });
   });
 });

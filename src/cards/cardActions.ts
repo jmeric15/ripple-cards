@@ -1,5 +1,11 @@
 import { describeError } from '../import/importActions';
-import { saveCard, setArchived, type CardFields, type SaveResult } from '../storage/cards';
+import {
+  renameDeck,
+  saveCard,
+  setArchived,
+  type CardFields,
+  type SaveResult,
+} from '../storage/cards';
 import { getDb } from '../storage/connection';
 import type { StoredCard } from '../storage/db';
 
@@ -48,5 +54,20 @@ export async function archiveWord(
   } catch (error) {
     const doing = archived ? 'archive the word' : 'bring the word back';
     return { ok: false, message: describeError(doing, error) };
+  }
+}
+
+/** Renames a deck, for the Decks screen: the cards it changed, or why not. Never throws. */
+export async function renameDeckAction(
+  from: string,
+  to: string,
+): Promise<{ ok: true; cards: StoredCard[] } | { ok: false; message: string }> {
+  try {
+    const result = await renameDeck(await getDb(), from, to);
+    return result.status === 'renamed'
+      ? { ok: true, cards: result.cards }
+      : { ok: false, message: result.message };
+  } catch (error) {
+    return { ok: false, message: describeError('rename the deck', error) };
   }
 }
