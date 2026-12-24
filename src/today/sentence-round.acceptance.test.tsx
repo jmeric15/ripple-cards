@@ -129,13 +129,14 @@ describe('a sentence question (plan step 3; request.md:54)', () => {
 });
 
 describe('sentence grading (plan step 3; request.md:18 "known but hard", :56)', () => {
-  it('shows Check once every word is placed; right then Next saves recognised', async () => {
+  // 13.1 (M13 design: Sentence builder right = Good) moved right from `recognised` to `right`.
+  it('shows Check once every word is placed; right then Next saves right', async () => {
     const render = sentenceRound();
     expect(button(build(render, IN_ORDER.slice(0, 3)), 'Check')).toBeUndefined();
     build(render, IN_ORDER.slice(3));
     expect(text(await tap(render, 'Check'))).toContain('Correct!');
     await tap(render, 'Next');
-    expect(saved()).toEqual([['s', 'recognised']]);
+    expect(saved()).toEqual([['s', 'right']]);
   });
 
   it('a wrong order saves wrong and quotes the example once', async () => {

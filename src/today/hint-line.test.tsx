@@ -46,10 +46,11 @@ describe('the hint line (7.3 review fixes)', () => {
   });
 });
 
-// A hint card with no letter to hint shows no line, so a right answer is typed cold: known.
-it('a right answer on a letterless hint card counts as known', () => {
+// 13.1 (design "4 Recall | Typing with a hint … Good"): a right answer counts as known whether or
+// not a hint line was shown (it was Hard with a hint before 13.1).
+it('a right hint answer counts as known, with or without a hint line', () => {
   const step: Step = { revealed: false, typed: { text: '1984', result: 'right' }, answeredAt: 1 };
   const head = { card: { ...card, back: '1984' }, reask: false };
-  expect(shownAnswer(step, head, false, 'hint').answered).toBe('right');
-  expect(shownAnswer(step, { ...head, card }, false, 'hint').answered).toBe('recognised');
+  expect(shownAnswer(step, head, false).answered).toBe('right');
+  expect(shownAnswer(step, { ...head, card }, false).answered).toBe('right');
 });

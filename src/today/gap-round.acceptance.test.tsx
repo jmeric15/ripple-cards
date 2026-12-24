@@ -9,7 +9,8 @@ import { recordAnswer } from './todayActions';
 // Acceptance, plan step 3 (Round + TypeCardView). request.md:59 "shows the example with the first
 // occurrence blanked and the meaning (back) under it" (v3: every occurrence); :60 "the user types
 // the front; checked with checkTyped against the front (accents setting, typo rule)"; :61
-// "Grading: right `recognised` (Hard), typo `typo`, wrong `wrong`". Plan F5: sentence role="img",
+// "Grading: right `recognised` (Hard), typo `typo`, wrong `wrong`" — 13.1 made right `right` (Good).
+// Plan F5: sentence role="img",
 // aria-label "<before> blank <after>", data-focus="question", input label "Missing word". F8: I was
 // right → typo. STAGE_LINES "Type the missing word in each sentence."
 // Harness copied from hint-round.acceptance.test.tsx (Round under a preact/hooks stand-in).
@@ -131,7 +132,7 @@ describe('a gap question (plan step 3; request.md:59)', () => {
 
 describe('gap grading (plan step 3; request.md:61)', () => {
   it.each([
-    ['gato', 'recognised'], // right: known but hard
+    ['gato', 'right'], // right: known (13.1: Recall right = Good; was recognised)
     ['gatto', 'wrong'], // a slip counts only against a word of 5+ letters (TYPO_MIN_LENGTH)
     ['cat', 'wrong'], // the meaning is not the answer
   ])('typing %j then Next saves %s', async (typed, outcome) => {

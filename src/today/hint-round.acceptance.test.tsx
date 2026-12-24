@@ -10,7 +10,8 @@ import { recordAnswer } from './todayActions';
 // request.md Gate 0 Q2 "A hint line under the word … "p _ _ _ _" … The box starts empty and you
 // type the whole answer. VoiceOver reads "5 letters, starts with p""; roadmap M9 "unscramble and
 // hint typing count as known but hard (`recognised`/`typo` → Hard)". Plan step 3: hinted right →
-// recognised, typo → typo, wrong → wrong, I was right → typo; status stays "Correct!".
+// recognised, typo → typo, wrong → wrong, I was right → typo; status stays "Correct!". 13.1 (M13
+// design: Recall right = Good) made a hinted right `right`.
 // Harness: i-was-right.acceptance.test.tsx (Round called under a preact/hooks stand-in).
 const hooks = vi.hoisted(() => ({ slots: [] as { v: unknown }[], i: 0, owned: false }));
 vi.mock('preact/hooks', async (importOriginal) => {
@@ -114,7 +115,7 @@ describe('the hint line (plan step 3; Gate 0 Q2)', () => {
 
 describe('hinted scoring (plan step 3; roadmap "count as known but hard")', () => {
   it.each([
-    ['perro', 'recognised'], // right, but hinted: known but hard
+    ['perro', 'right'], // right with a hint: known (13.1; was recognised)
     ['pero', 'typo'], // one slip in a 5-letter answer
     ['zzz', 'wrong'],
   ])('typing %j then Next saves %s', async (typed, outcome) => {
