@@ -106,17 +106,25 @@ export const mergeAdd = (
   parsed: ParsedCard[],
   now: number,
   newId = newAppId,
+  deck = DEFAULT_DECK,
 ): ImportPlan =>
-  mergeAdditions(existing, parsed, now, newId, undefined, (stored, row) => {
-    // A pasted line rarely has an example or notes: keep the stored ones unless it brings its own.
-    const { back } = row;
-    const example = row.example ?? stored.example;
-    const notes = row.notes ?? stored.notes;
-    const same = stored.back === back && stored.example === example && stored.notes === notes;
-    return !stored.archived && same
-      ? undefined
-      : { ...stored, back, example, notes, archived: false };
-  });
+  mergeAdditions(
+    existing,
+    parsed,
+    now,
+    newId,
+    storedDeck(deckSpelling(existing, deck)),
+    (stored, row) => {
+      // A pasted line rarely has an example or notes: keep the stored ones unless it brings its own.
+      const { back } = row;
+      const example = row.example ?? stored.example;
+      const notes = row.notes ?? stored.notes;
+      const same = stored.back === back && stored.example === example && stored.notes === notes;
+      return !stored.archived && same
+        ? undefined
+        : { ...stored, back, example, notes, archived: false };
+    },
+  );
 
 /**
  * Merges a starter deck as additions: a row whose front the user already has only adds the deck's

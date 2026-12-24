@@ -1,4 +1,4 @@
-import { deckKey, normaliseDeckName } from '../decks/deck';
+import { DECK_RULE, deckKey, normaliseDeckName } from '../decks/deck';
 import { describeError } from '../import/importActions';
 import { readSettings, saveSettings } from '../settings/settings';
 import {
@@ -26,6 +26,8 @@ function refusalMessage(refusal: Exclude<SaveResult, { status: 'saved' }>): stri
     }
     case 'missing':
       return 'This word was changed somewhere else. Go back and open it again.';
+    case 'bad-deck':
+      return DECK_RULE;
   }
 }
 
