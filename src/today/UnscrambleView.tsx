@@ -1,4 +1,5 @@
 import type { LevelRise } from '../schedule/stage';
+import { questionFront } from './questionFront';
 import type { StoredCard } from '../storage/db';
 import { AnswerPanel } from './AnswerPanel';
 import { STAGE_LINES } from './rounds';
@@ -76,9 +77,7 @@ export function UnscrambleView(props: UnscrambleViewProps) {
   return (
     <>
       <div class={puzzle.words ? 'card unscramble unscramble--words' : 'card unscramble'}>
-        <p class="flip-card__front" data-focus="question" tabIndex={-1}>
-          {card.front}
-        </p>
+        {questionFront(card)}
         {puzzle.words && <p>{card.back}</p>}
         <p class="muted">{STAGE_LINES[puzzle.words ? 'sentence' : 'unscramble']}</p>
         <div class={`unscramble__slots${state}${shake}`}>

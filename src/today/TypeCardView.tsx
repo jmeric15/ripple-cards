@@ -1,4 +1,5 @@
 import type { LevelRise } from '../schedule/stage';
+import { questionFront } from './questionFront';
 import type { StoredCard } from '../storage/db';
 import { hintLabel, hintOf, WORD_GAP, type TypedAnswer } from './typing';
 import { AnswerPanel } from './AnswerPanel';
@@ -94,13 +95,7 @@ export function TypeCardView({
   return (
     <>
       <div class="card flip-card">
-        {gap ? (
-          <GapPrompt gap={gap} meaning={card.back} />
-        ) : (
-          <p class="flip-card__front" data-focus="question" tabIndex={-1}>
-            {card.front}
-          </p>
-        )}
+        {gap ? <GapPrompt gap={gap} meaning={card.back} /> : questionFront(card)}
         {hint && (
           // role="img": VoiceOver reads a paragraph's text, not its label, and the dashes mean
           // nothing spoken. Each word is one unbreakable span, so a long word keeps its length.

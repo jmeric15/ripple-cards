@@ -1,4 +1,5 @@
 import type { Outcome } from '../schedule/scheduler';
+import { questionFront } from './questionFront';
 import type { StoredCard } from '../storage/db';
 
 interface FlipCardViewProps {
@@ -24,9 +25,7 @@ export function FlipCardView({ card, revealed, onReveal, onAnswer }: FlipCardVie
       <div class="flip">
         <div class={revealed ? 'flip__inner flip__inner--revealed' : 'flip__inner'}>
           <div class="card flip-card flip__face flip__face--front" {...away(revealed)}>
-            <p class="flip-card__front" data-focus="question" tabIndex={-1}>
-              {card.front}
-            </p>
+            {questionFront(card)}
           </div>
           <div class="card flip-card flip__face flip__face--back" {...away(!revealed)}>
             {/* The front is turned away now, so what was asked stays in sight here. */}
