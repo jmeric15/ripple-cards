@@ -175,7 +175,8 @@ describe('weakCards (plan step 2, D1)', () => {
       scheduled('e', 0.5, 0),
       scheduled('f', 1, 4),
     ];
-    expect(keysOf(weakCards(cards, 12))).toEqual(['e', 'f', 'b', 'd', 'c', 'a']);
+    // M12 10.4: slipping words (2+ lapses, not learnt) now lead: f (4), c (2); then as D1.
+    expect(keysOf(weakCards(cards, 12))).toEqual(['f', 'c', 'e', 'b', 'd', 'a']);
   });
 
   // D1 "active cards with a schedule (answered at least once)"

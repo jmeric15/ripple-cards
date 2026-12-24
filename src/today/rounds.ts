@@ -1,7 +1,7 @@
 import { isReverseKey, openCardsOf } from '../cards/reverse';
 import { localKeyStart } from '../schedule/day';
 import { backlogged, byKey, heldBack, newInImportOrder } from '../schedule/queue';
-import { dayGames, type ReviewGame } from '../schedule/stage';
+import { dayGames, learntGap, type ReviewGame } from '../schedule/stage';
 import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { backPool, frontGroups, gameFor } from './choice';
 import { MATCH_MIN } from './matching';
@@ -351,21 +351,49 @@ export function roundAt(state: TodayState | undefined, index: number) {
   return round && { day: state.day, round, ...poolsOf(state.cards) };
 }
 
+/** Misses after a word's first answer (schedule.lapses) that make it slipping. */
+export const SLIP_LAPSES = 2;
+
+/** Reviewed words, not archived; never reverse cards. */
+const reviewedWords = (cards: StoredCard[]) =>
+  cards.filter((card) => !card.archived && card.schedule && !isReverseKey(card.key));
+
 /**
- * The words to practise: reviewed, not archived, least stable first (ties: most lapses, then
- * key), at most `size`; words, never reverse cards. Words answered today count too; practice
- * saves nothing.
+ * The words that keep slipping: missed SLIP_LAPSES or more times after their first answer, and
+ * not learnt since (last gap under 21 days). Stats lists them; Practise weak words starts with
+ * them. Most slips first (ties: least stable, then key).
+ */
+export function slippingWords(cards: StoredCard[]): StoredCard[] {
+  return reviewedWords(cards)
+    .filter(
+      ({ schedule }) =>
+        schedule!.lapses >= SLIP_LAPSES && !learntGap(schedule!.lastReview, schedule!.due),
+    )
+    .sort(
+      (a, b) =>
+        b.schedule!.lapses - a.schedule!.lapses ||
+        a.schedule!.stability - b.schedule!.stability ||
+        byKey(a, b),
+    );
+}
+
+/**
+ * The words to practise, at most `size`: the slipping words, then the other reviewed words least
+ * stable first (ties: most lapses, then key). Words answered today count too; practice saves
+ * nothing.
  */
 export function weakCards(cards: StoredCard[], size: number): StoredCard[] {
-  return cards
-    .filter((card) => !card.archived && card.schedule && !isReverseKey(card.key))
+  const slipping = slippingWords(cards);
+  const slipped = new Set(slipping);
+  const rest = reviewedWords(cards)
+    .filter((card) => !slipped.has(card))
     .sort(
       (a, b) =>
         a.schedule!.stability - b.schedule!.stability ||
         b.schedule!.lapses - a.schedule!.lapses ||
         byKey(a, b),
-    )
-    .slice(0, size);
+    );
+  return [...slipping, ...rest].slice(0, size);
 }
 
 /** A practice round over today's weak words, or undefined before load or with none. */
