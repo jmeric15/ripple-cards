@@ -382,6 +382,13 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads the heading "Not in this file", then "Show 39 cards, collapsed" (your number);
       a double-tap expands the list.
 - [ ] **Archive these N cards** archives them.
+- [ ] Milestone 10: with two decks, Today's Your words card shows chips (All · each deck) above the
+      tiles, wrapping at 320 pt in light and dark; the chosen chip is filled, the others outlined,
+      and tapping one changes the word count and tiles at once.
+- [ ] Milestone 10: VoiceOver reads the chips as a "Deck" group, each "<name>, toggle button",
+      with "selected" on the chosen one.
+- [ ] Milestone 10: in Stats, pick a deck: the Cards row and Words learnt change to that deck and
+      their headings name it; All brings back every deck.
 - [ ] Milestone 10: after picking a file, the **Add to a deck** step fits at 320 pt: the Deck field,
       the **Your decks** buttons (wrapping), Import and Cancel, in light and dark mode.
 - [ ] Milestone 10: with VoiceOver, the deck step reads the file and word count, "Deck, text

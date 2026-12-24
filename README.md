@@ -137,7 +137,9 @@ each level's count on its colour over its name. A word's level comes from the ga
 **Meet** (never answered), **Recognise** (a gap under 3 days), **Build** (3 days or more), **Recall**
 (7 days or more: the words reviewed by typing with a hint) and **Master** (21 days or more: learnt, the "Mature"
 count in Stats). Build words are reviewed by unscramble. Master stays at 0 for your first
-three weeks. At the foot of the card, **Your journey** opens the Journey screen.
+three weeks. With two or more decks, chips above the tiles (**All**, then each deck, paused ones
+included) choose whose words the card counts; the chosen chip is filled, and Today keeps the choice
+until the app closes. At the foot of the card, **Your journey** opens the Journey screen.
 
 The journey's stops count steps. A word earns one step for each level it
 reaches above Meet, each level once and only by a right answer (a wrong one never takes a step back),
@@ -248,7 +250,10 @@ gap of 21 days or more) at the end of each day over the last 30 days, with how m
 until a word gets there it says the chart starts flat. It's rebuilt from the answers saved since
 milestone 3, so it can fall short of the Mature count for a card re-keyed by an import before
 milestone 5 (its earlier answers keep the old key), answers restored from an older backup, or a
-phone clock that went back.
+phone clock that went back. With two or more decks, a **Deck** picker above the counts (All each
+time Stats opens) narrows the card counts and Words learnt to one deck. Both go by each word's deck now, so a
+word moved into a deck counts there on every day of the chart; the streak, accuracy, forecast and
+heatmap always cover every deck.
 
 **Import cards** (from Today) reads a .csv, .tsv or .txt file, then shows how many cards it added,
 updated and left unchanged. Cards on this phone that aren't in the file are folded behind
