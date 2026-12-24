@@ -123,11 +123,12 @@ describe('dealSpeed', () => {
 describe('speedAnswer', () => {
   const card: SpeedCard = { key: 'a', front: 'a', meaning: 'x', truth: false };
   it('scores a right answer and counts every one', () => {
-    expect(speedAnswer({ right: 2, answered: 3 }, card, false)).toEqual({
+    const before = { right: 2, answered: 3 };
+    expect(speedAnswer(before, card, false)).toEqual({
       right: true,
       score: { right: 3, answered: 4 },
     });
-    expect(speedAnswer({ right: 2, answered: 3 }, card, true)).toEqual({
+    expect(speedAnswer(before, card, true)).toEqual({
       right: false,
       score: { right: 2, answered: 4 },
     });
