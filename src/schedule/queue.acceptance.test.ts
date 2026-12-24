@@ -41,7 +41,7 @@ describe('buildDailyQueue typing', () => {
     expect(buildDailyQueue(cards, NOW, 10)).toEqual({
       reviews: ['z', 'y', 'x', 'w'],
       newCards: ['n1'],
-      games: { z: 'typing', y: 'choice', x: 'typing', w: 'choice' }, // M9 7.2: games, not a typing list
+      games: { z: 'typing', y: 'choice', x: 'hint', w: 'choice' }, // M9 7.2 games; 7.3 hint
     });
   });
 

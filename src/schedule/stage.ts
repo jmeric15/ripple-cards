@@ -98,9 +98,17 @@ export function cardStage(card: StoredCard): Stage {
 export const REVIEW_GAMES = ['choice', 'unscramble', 'hint', 'typing'] as const;
 export type ReviewGame = (typeof REVIEW_GAMES)[number];
 
+const LEVEL_GAMES: Record<Level, ReviewGame> = {
+  1: 'choice', // never a review: new words play their own game
+  2: 'choice',
+  3: 'choice',
+  4: 'hint',
+  5: 'typing',
+};
+
 /** The game a review of this card plays, by its level: the one table of game per level. */
 export const reviewGame = (card: Pick<StoredCard, 'schedule'>): ReviewGame =>
-  levelOf(card) >= 4 ? 'typing' : 'choice';
+  LEVEL_GAMES[levelOf(card)];
 
 /** Each key's review game (reviewGame); keys with no card, and new cards, are left out. */
 export function reviewGames(keys: string[], cards: StoredCard[]): Record<string, ReviewGame> {

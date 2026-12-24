@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { StoredCard } from '../storage/db';
 import { cardStage, MATURE_DAYS, reviewGames, TYPING_DAYS } from './stage';
 
-// M9 7.2: typingKeys became reviewGames; these pins read its typing keys, in key order.
+// M9 7.2: typingKeys became reviewGames; these pins read its typed keys (M9 7.3: hint typing
+// included), in key order.
 const typingKeys = (keys: string[], cards: StoredCard[]) =>
   Object.entries(reviewGames(keys, cards)).flatMap(([key, game]) =>
-    game === 'typing' ? [key] : [],
+    game === 'typing' || game === 'hint' ? [key] : [],
   );
 
 // Acceptance, plan.md Step 1 (stage.ts). request.md:16 "the game depends on how well the cards are

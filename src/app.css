@@ -1111,6 +1111,7 @@ textarea.field-input {
   background: var(--color-game-choice);
 }
 
+.round-progress__fill--hint,
 .round-progress__fill--typing {
   background: var(--color-game-typing);
 }
@@ -1445,6 +1446,7 @@ textarea.field-input {
 
 /* A Keep going round's disc takes its game's colour, its icon white. */
 .round-row__node--choice .round-row__disc,
+.round-row__node--hint .round-row__disc,
 .round-row__node--typing .round-row__disc,
 .round-row__node--matching .round-row__disc,
 .round-row__node--flip .round-row__disc {
@@ -1456,6 +1458,7 @@ textarea.field-input {
   background: var(--color-game-choice);
 }
 
+.round-row__node--hint .round-row__disc,
 .round-row__node--typing .round-row__disc {
   background: var(--color-game-typing);
 }
