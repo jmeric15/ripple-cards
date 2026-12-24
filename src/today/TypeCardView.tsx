@@ -1,6 +1,6 @@
 import type { LevelRise } from '../schedule/stage';
 import type { StoredCard } from '../storage/db';
-import { hintLabel, hintOf, type TypedAnswer } from './typing';
+import { hintLabel, hintOf, WORD_GAP, type TypedAnswer } from './typing';
 import { AnswerPanel } from './AnswerPanel';
 
 const ANSWER_FIELD = 'answer';
@@ -69,8 +69,17 @@ export function TypeCardView({
           {card.front}
         </p>
         {hint && (
-          <p class="muted type-hint" aria-label={hintLabel(hint)}>
-            {hintOf(hint)}
+          // role="img": VoiceOver reads a paragraph's text, not its label, and the dashes mean
+          // nothing spoken. Each word is one unbreakable span, so a long word keeps its length.
+          <p class="muted type-hint" role="img" aria-label={hintLabel(hint)}>
+            {hintOf(hint)
+              .split(WORD_GAP)
+              .flatMap((word, i) => [
+                i > 0 && WORD_GAP,
+                <span key={i} class="type-hint__word">
+                  {word}
+                </span>,
+              ])}
           </p>
         )}
         <form class="typing" onSubmit={(event) => onSubmit(submittedText(event))}>

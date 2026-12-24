@@ -32,7 +32,13 @@ import {
 import { MatchBoardView } from './MatchBoardView';
 import { stageName, type Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
-import { checkTyped, firstAnswer, typedOutcome, type TypedAnswer } from './typing';
+import { checkTyped, firstAnswer, hintable, typedOutcome, type TypedAnswer } from './typing';
+
+/** The answer a hint line shows for `back`, or none when it has no letter to hint. */
+const hintFor = (back: string) => {
+  const answer = firstAnswer(back);
+  return hintable(answer) ? answer : undefined;
+};
 import {
   answer,
   pendingReasks,
@@ -611,7 +617,7 @@ export function RoundView({
           <TypeCardView
             key={`${head.card.key}|${head.reask}`}
             card={head.card}
-            hint={game === 'hint' ? firstAnswer(head.card.back) : undefined}
+            hint={game === 'hint' ? hintFor(head.card.back) : undefined}
             typed={typed}
             onSubmit={onSubmit}
             levelUp={levelUp}

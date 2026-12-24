@@ -150,6 +150,9 @@ export function firstAnswer(back: string): string {
 }
 
 const isLetter = (grapheme: string) => /^\p{L}/u.test(grapheme);
+
+/** Whether a hint can help: an answer with no letter ("123", "🐶") would show itself whole. */
+export const hintable = (answer: string) => /\p{L}/u.test(answer);
 const graphemes = (word: string) =>
   [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(word)].map(
     (part) => part.segment,
@@ -168,13 +171,16 @@ function wordSlots(word: string): string[] {
   return before ? [...slots, before] : slots;
 }
 
+/** What separates two words' slots in the hint line. */
+export const WORD_GAP = '   ';
+
 const words = (text: string) => text.normalize('NFC').split(/\s+/).filter(Boolean);
 
 /** The hint line: each word's first letter and a dash for every later letter ("t _   g _   o _ _"). */
 export const hintOf = (text: string): string =>
   words(text)
     .map((word) => wordSlots(word).join(' '))
-    .join('   ');
+    .join(WORD_GAP);
 
 /** What VoiceOver reads for the hint: "5 letters, starts with p", or "3 words: t, g, o". */
 export function hintLabel(text: string): string {
