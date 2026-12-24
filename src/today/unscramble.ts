@@ -1,5 +1,5 @@
-// Unscramble: tap a word's letter tiles into order. The engine for UnscrambleView; Build words play
-// it once 7.4b wires it into the round.
+// Unscramble: tap a word's letter tiles into order. The engine for UnscrambleView, which Build
+// words play.
 import { seededRandom, shuffle } from './choice';
 import { firstAnswer, graphemes } from './typing';
 

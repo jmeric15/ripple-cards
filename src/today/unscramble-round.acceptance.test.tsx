@@ -142,6 +142,15 @@ it('the Next card before an unscramble stage names it and says what it asks', as
   expect(text(card)).toContain('Tap the letters into order.');
 });
 
+// Review round 1: an edit mid-round (say, after a wrong check) doesn't rebuild the stages, so Round
+// itself plays a back that makes no puzzle as multiple choice; with no letters it would stick.
+it.each(['aa', '🐶'])('plays a back that makes no puzzle (%j) as multiple choice', (back) => {
+  const render = mount({ live: [{ ...CARDS[0], back }, CARDS[1]], game: 'unscramble' });
+  const all = elements(render());
+  expect(all.some((el) => classes(el).includes('choice'))).toBe(true);
+  expect(all.some((el) => classes(el).includes('unscramble'))).toBe(false);
+});
+
 describe('roundFocus while building (plan step 3 "Focus")', () => {
   const dog: StoredCard = { ...CARDS[0], key: 'dog', back: 'dog' };
   const session = { pending: [{ card: dog, reask: false, game: 'unscramble' }], missed: 0 };

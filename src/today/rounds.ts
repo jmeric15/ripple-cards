@@ -111,10 +111,11 @@ function liveRound(day: DayRecord, lists: Stage[]): TodayRound {
 const REVIEW_STAGES = ['choice', 'unscramble', 'hint', 'typing'] as const satisfies ReviewGame[];
 
 /**
- * The stage a stored review game plays in: its own, except an unscramble whose card's back (as it
- * is now: it may have been edited today) makes no puzzle, which plays multiple choice.
+ * The game a card plays: its own, except an unscramble whose back (as it is now: it may have been
+ * edited today, even mid-round) makes no puzzle, which plays multiple choice. Rounds use it to
+ * place reviews, and Round again per question, since an edit doesn't rebuild the stages.
  */
-const playedGame = (game: ReviewGame, card: StoredCard | undefined): ReviewGame =>
+export const playedGame = <G extends Game>(game: G, card: StoredCard | undefined): G | 'choice' =>
   game === 'unscramble' && card && !suitsUnscramble(card.back) ? 'choice' : game;
 
 /**

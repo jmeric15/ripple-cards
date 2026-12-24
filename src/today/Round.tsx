@@ -30,7 +30,7 @@ import {
   type Tile,
 } from './matching';
 import { MatchBoardView } from './MatchBoardView';
-import { stageName, type Game } from './rounds';
+import { playedGame, stageName, type Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
 import { checkBuilt, placeTile, puzzleFor, removeAt, tileLetters, type Puzzle } from './unscramble';
 import { UnscrambleView } from './UnscrambleView';
@@ -235,17 +235,17 @@ export function withPick(step: Step, index: number, now: number, right: boolean)
 /** A word missed this many times (its schedule's lapses) gets a nudge to rewrite it. */
 export const LEECH_LAPSES = 6;
 
-/**
- * What Next records for the head's answered question, the level chip the panel shows with it,
- * and whether the miss shown brings the word to LEECH_LAPSES: RoundView draws them and Round times
- * the move on from them, so the two can't disagree.
- */
 /** An unscramble right is known but hard: the letters were given, only their order recalled. */
 const BUILT_OUTCOMES = { right: 'recognised', wrong: 'wrong' } as const satisfies Record<
   string,
   Outcome
 >;
 
+/**
+ * What Next records for the head's answered question, the level chip the panel shows with it,
+ * and whether the miss shown brings the word to LEECH_LAPSES: RoundView draws them and Round times
+ * the move on from them, so the two can't disagree.
+ */
 export function shownAnswer(
   step: Step,
   head: Session['pending'][number],
@@ -585,7 +585,7 @@ export function RoundView({
       />
     );
   }
-  const game = head.game ?? roundGame;
+  const game = playedGame(head.game ?? roundGame, head.card);
   const question = (() => {
     if (nextStage) return { kind: 'stage' } as const;
     if (intro) return { kind: 'intro' } as const;
@@ -952,7 +952,9 @@ export function Round(
   // A right answer moves on by itself: the same save as Next, at most once per answer (keyed on
   // primitives, so a failed save waits for Next rather than retrying itself).
   const { answered, levelUp } =
-    head && !editing ? shownAnswer(step, head, practice, head.game ?? game) : {};
+    head && !editing
+      ? shownAnswer(step, head, practice, playedGame(head.game ?? game, head.card))
+      : {};
   const delay =
     answered &&
     advanceDelay({
