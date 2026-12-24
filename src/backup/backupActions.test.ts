@@ -73,7 +73,7 @@ describe('readBackup', () => {
   it('reads a seeded db as exactly the committed fixture', async () => {
     await seed(V1.cards, V1.days, V1.reviewLog);
     const backup = await readBackup(NOW);
-    expect(backup).toEqual({ ...fixture, version: 6 }); // M9 7.2, M10 8.1a, M11 9.1b: written backups are v6
+    expect(backup).toEqual({ ...fixture, version: 7 }); // M9 7.2, M10 8.1a, M11 9.1b, M13 13.2: written backups are v7
     expect(backup.reviewLog.map((e) => e.at)).toEqual([
       1796958300000, 1796958360000, 1796954760000,
     ]);
@@ -82,7 +82,7 @@ describe('readBackup', () => {
   // plan.md:51 "empty db → empty arrays"
   it('reads an empty db as the header and empty arrays', async () => {
     expect(await readBackup(NOW)).toEqual({
-      ...{ format: 'ripple-backup', version: 6, exportedAt: NOW }, // M9 7.2, M10 8.1a, M11 9.1b: v6
+      ...{ format: 'ripple-backup', version: 7, exportedAt: NOW }, // M9 7.2, M10 8.1a, M11 9.1b, M13 13.2: v7
       ...{ cards: [], days: [], reviewLog: [] },
     });
   });

@@ -60,6 +60,21 @@ export interface DayRecord {
   stepsAtStart?: number;
 }
 
+/** A card's two fields, as a wrong pick names the one its text comes from. */
+export const CARD_SIDES = ['front', 'back'] as const;
+export type CardSide = (typeof CARD_SIDES)[number];
+
+/**
+ * The wrong option an answer picked: its text exactly as shown, and the field of the stored
+ * (forward) words it comes from. Forward Multiple choice, Swipe and Matching show backs; on a
+ * back-to-front card they show fronts, grouped with " / "; Pick the word shows fronts. A text may
+ * name several words (a back shared by several, a group of fronts).
+ */
+export interface WrongPick {
+  side: CardSide;
+  text: string;
+}
+
 /** One answer that fed the scheduler. A re-ask at the end of a session isn't logged. */
 export interface ReviewEntry {
   cardKey: string;
@@ -69,6 +84,8 @@ export interface ReviewEntry {
   /** Epoch ms: when the card fell due after this answer, so its gap then is due − at. Absent on
    * answers saved before milestone 3. */
   due?: number;
+  /** The wrong option picked, on answers saved from milestone 13 by the games that offer options. */
+  picked?: WrongPick;
 }
 
 /** Every key in the day's queue, reviews first: the one definition of what the queue holds. */
