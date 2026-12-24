@@ -37,7 +37,7 @@ describe('review games (plan step 1)', () => {
   it.each([
     [1, 'choice'], // Recognise
     [3, 'choice'], // Build starts at 3 days
-    [7, 'typing'], // Recall starts at 7 days
+    [7, 'hint'], // Recall starts at 7 days (M9 7.3: hint typing)
     [21, 'typing'], // Master
   ])('a %s-day gap plays %s', (gap, game) => {
     expect(reviewGame(card('x', gap))).toBe(game);

@@ -129,7 +129,7 @@ describe('loadToday typing', () => {
     // M9 7.2: the fill writes games, not a typing list.
     const want = {
       ...old,
-      games: { a: 'typing', b: 'choice', c: 'typing' },
+      games: { a: 'hint', b: 'choice', c: 'hint' }, // M9 7.3: 7–21 days plays hint
       stepsAtStart: expect.any(Number),
     };
     expect(readyDay(await loadToday(NOW)).day).toEqual(want);

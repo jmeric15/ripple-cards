@@ -681,6 +681,18 @@ textarea.field-input {
   color: var(--color-danger);
 }
 
+/* Typing with a hint: "t _   g _   o _ _". pre-wrap keeps the wider gap between words, and a
+   line breaks only there. */
+.type-hint {
+  margin: 0;
+  font-size: var(--text-lg);
+  white-space: pre-wrap;
+}
+
+.type-hint__word {
+  white-space: nowrap;
+}
+
 /* Typing: the answer box full width, large enough to read and tap. */
 .typing {
   display: flex;
@@ -1111,6 +1123,7 @@ textarea.field-input {
   background: var(--color-game-choice);
 }
 
+.round-progress__fill--hint,
 .round-progress__fill--typing {
   background: var(--color-game-typing);
 }
@@ -1445,6 +1458,7 @@ textarea.field-input {
 
 /* A Keep going round's disc takes its game's colour, its icon white. */
 .round-row__node--choice .round-row__disc,
+.round-row__node--hint .round-row__disc,
 .round-row__node--typing .round-row__disc,
 .round-row__node--matching .round-row__disc,
 .round-row__node--flip .round-row__disc {
@@ -1456,6 +1470,7 @@ textarea.field-input {
   background: var(--color-game-choice);
 }
 
+.round-row__node--hint .round-row__disc,
 .round-row__node--typing .round-row__disc {
   background: var(--color-game-typing);
 }

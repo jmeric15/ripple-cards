@@ -94,10 +94,10 @@ Import cards and Settings, and the short last row is centred.
 The checklist is a learning path: the game depends on how well each card is known. Today's cards
 are shared over up to three mixed rounds of about 10 cards or more (under 20 cards make one round,
 30 or more make three), started in any order. Inside a round each game is a stage: multiple
-choice, then typing, then new words, and a **Next: Typing** or **Next: New words** card marks each
-change. New words go to the last rounds in groups of at least 4, enough for a matching board, so
-on a day of 30 cards 10 new words make 5 + 5 in the last two rounds; the reviews then even out the
-rounds' sizes.
+choice, then typing with a hint, then typing, then new words, and a card such as **Next: Typing
+with a hint**, **Next: Typing** or **Next: New words** marks each change. New words go to the last
+rounds in groups of at least 4, enough for a matching board, so on a day of 30 cards 10 new words
+make 5 + 5 in the last two rounds; the reviews then even out the rounds' sizes.
 Every card that falls due today stays in the day; after time away, at most 50 overdue cards join
 each day, most overdue first, and the rest wait for the days after by the same rule. While any
 wait, no new words come: not in the day's queue, not by raising New per day, and not as extra
@@ -106,8 +106,9 @@ says how it's going:
 "Catching up: 50 today, the rest over the next 3 days".
 
 - **Review, multiple choice**: cards whose last gap was under 7 days.
-- **Review, typing**: cards whose gap has grown to 7 days or more, including learnt cards (21 days or
-  more, the "Mature" count in Stats).
+- **Review, typing with a hint**: cards whose gap has grown to 7 days or more (Recall).
+- **Review, typing**: learnt cards, whose gap has grown to 21 days or more (Master, the "Mature"
+  count in Stats).
 - **New words, matching pairs**: cards seen for the first time. The round first shows each word
   with its answer (and any example or notes); "Got it" moves to the next, and the game starts after
   the last. The intro isn't scored. A round reopened after Stop introduces only the words not yet
@@ -132,7 +133,7 @@ still waiting is dropped.
 Under the rows, **Your words** shows the whole deck (archived cards left out) by level, as five tiles:
 each level's count on its colour over its name. A word's level comes from the gap its last answer gave it:
 **Meet** (never answered), **Recognise** (a gap under 3 days), **Build** (3 days or more), **Recall**
-(7 days or more: the words reviewed by typing) and **Master** (21 days or more: learnt, the "Mature"
+(7 days or more: the words reviewed by typing with a hint) and **Master** (21 days or more: learnt, the "Mature"
 count in Stats). Build words play as Recognise words do, for now. Master stays at 0 for your first
 three weeks. At the foot of the card, **Your journey** opens the Journey screen.
 
@@ -167,6 +168,11 @@ the next stop past it). Back returns to Today.
   right typed answer counts as known. After a typed miss (not a blank one, nor a word asked again),
   **I was right** marks it known but hard instead: it counts as right first time, as a slip does,
   and it isn't asked again.
+- **Typing with a hint** (Recall words): as Typing, with a hint line under the word showing the
+  first letter of each word and a dash for every other letter (`p _ _ _ _`, `t _   g _   o _ _`, with
+  a wider gap between words; for a back with alternatives, its first one; an answer with no letters
+  gets no hint and counts as plain typing). VoiceOver reads it as "5 letters, starts with p". A right answer counts as known but
+  hard, as does one slip; I was right works as in Typing.
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once: a match as
   known but hard, as for multiple choice; a missed card comes back at the end as a flip card, where "Knew it" counts as known. The last card on a board that still counts could be found

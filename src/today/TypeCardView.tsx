@@ -1,12 +1,14 @@
 import type { LevelRise } from '../schedule/stage';
 import type { StoredCard } from '../storage/db';
-import type { TypedAnswer } from './typing';
+import { hintLabel, hintOf, WORD_GAP, type TypedAnswer } from './typing';
 import { AnswerPanel } from './AnswerPanel';
 
 const ANSWER_FIELD = 'answer';
 
 interface TypeCardViewProps {
   card: StoredCard;
+  /** Typing with a hint: the answer the hint line shows (its first letter and length). */
+  hint?: string;
   /** What was typed and how it compared, once the answer is checked. */
   typed?: TypedAnswer;
   onSubmit: (text: string) => void;
@@ -48,6 +50,7 @@ const statusOf = (typed: TypedAnswer, back: string) =>
 /** A type-the-answer card: the front and a text box, then the result panel with Next. */
 export function TypeCardView({
   card,
+  hint,
   typed,
   onSubmit,
   levelUp,
@@ -65,6 +68,20 @@ export function TypeCardView({
         <p class="flip-card__front" data-focus="question" tabIndex={-1}>
           {card.front}
         </p>
+        {hint && (
+          // role="img": VoiceOver reads a paragraph's text, not its label, and the dashes mean
+          // nothing spoken. Each word is one unbreakable span, so a long word keeps its length.
+          <p class="muted type-hint" role="img" aria-label={hintLabel(hint)}>
+            {hintOf(hint)
+              .split(WORD_GAP)
+              .flatMap((word, i) => [
+                i > 0 && WORD_GAP,
+                <span key={i} class="type-hint__word">
+                  {word}
+                </span>,
+              ])}
+          </p>
+        )}
         <form class="typing" onSubmit={(event) => onSubmit(submittedText(event))}>
           <input
             name={ANSWER_FIELD}

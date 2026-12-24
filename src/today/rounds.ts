@@ -15,7 +15,7 @@ const MAX_ROUNDS = 3;
 /** ... each of about this many cards or more. */
 const ROUND_MIN = 10;
 /** A cheap guess at a card's seconds, by stage: rows show it only from ESTIMATE_MIN_SECONDS. */
-const SECONDS = { review: 8, typing: 15, new: 20 } as const;
+const SECONDS = { review: 8, hint: 12, typing: 15, new: 20 } as const;
 export const ESTIMATE_MIN_SECONDS = 300;
 
 /** Splits `items` into `count` rounds, sizes within one, larger first. */
@@ -32,12 +32,13 @@ function splitInto<T>(items: T[], count: number): T[][] {
   return rounds;
 }
 
-export type Game = 'choice' | 'flip' | 'typing' | 'matching';
+export type Game = 'choice' | 'flip' | 'hint' | 'typing' | 'matching';
 
 /** Each game's name, as the round's Next cards and Journey show it. */
 export const GAME_NAMES: Record<Game, string> = {
   choice: 'Multiple choice',
   flip: 'Flip cards',
+  hint: 'Typing with a hint',
   typing: 'Typing',
   matching: 'Matching pairs',
 };
@@ -49,6 +50,7 @@ export const KIND_NAMES = { new: 'New words', extra: 'More new words' } as const
 export const GAME_SHORT_NAMES: Record<Game, string> = {
   choice: 'Choice',
   flip: 'Flip',
+  hint: 'Hint',
   typing: 'Typing',
   matching: 'Matching',
 };
@@ -84,7 +86,8 @@ const newWordsGame = (choice: Game, cards: number): Game =>
 /** A stage's seconds a card (SECONDS). */
 const secondsFor = (stage: Stage): number => {
   if (stage.intro) return SECONDS.new;
-  return stage.game === 'typing' ? SECONDS.typing : SECONDS.review;
+  if (stage.game === 'hint' || stage.game === 'typing') return SECONDS[stage.game];
+  return SECONDS.review;
 };
 
 /** A round of these stages over live cards, empty stages dropped, with its progress and estimate. */
@@ -99,12 +102,16 @@ function liveRound(day: DayRecord, lists: Stage[]): TodayRound {
   return { stages, cards: live, ...todayProgress(day, live), estimate };
 }
 
-// The stage each stored review game plays in. Hint typing and unscramble have no view yet (they
-// arrive in later parts), so a day holding them, restored from a newer backup, still plays.
-const PLAYED: Record<ReviewGame, 'choice' | 'typing'> = {
+/** The review stages a round plays, in order; 'choice' becomes flip cards for a small deck. */
+const REVIEW_STAGES = ['choice', 'hint', 'typing'] as const;
+type ReviewStage = (typeof REVIEW_STAGES)[number];
+
+// The stage each stored review game plays in. Unscramble has no view yet (it arrives in a later
+// part), so a day holding it, restored from a newer backup, still plays.
+const PLAYED: Record<ReviewGame, ReviewStage> = {
   choice: 'choice',
   unscramble: 'choice',
-  hint: 'typing',
+  hint: 'hint',
   typing: 'typing',
 };
 
@@ -129,26 +136,30 @@ export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
   const n = day.newCards.length;
   const blocks = n === 0 ? 0 : n < 2 * MATCH_MIN ? 1 : Math.min(count, Math.floor(n / MATCH_MIN));
   const rounds = Array.from({ length: count }, () => ({
-    choice: [] as string[],
-    typing: [] as string[],
+    reviews: Object.fromEntries(REVIEW_STAGES.map((stage) => [stage, [] as string[]])) as Record<
+      ReviewStage,
+      string[]
+    >,
     fresh: [] as string[],
   }));
   splitInto(day.newCards, blocks).forEach((keys, i) => (rounds[count - blocks + i].fresh = keys));
-  const size = (r: (typeof rounds)[number]) => r.choice.length + r.typing.length + r.fresh.length;
-  const reviews = [
-    ...day.reviews.filter((key) => played(key) === 'choice'),
-    ...day.reviews.filter((key) => played(key) === 'typing'),
-  ];
+  const size = (r: (typeof rounds)[number]) =>
+    Object.values(r.reviews).flat().length + r.fresh.length;
+  const reviews = REVIEW_STAGES.flatMap((stage) =>
+    day.reviews.filter((key) => played(key) === stage),
+  );
   for (const key of reviews) {
     const smallest = rounds.reduce((min, r) => (size(r) < size(min) ? r : min));
-    smallest[played(key)].push(key);
+    smallest.reviews[played(key)].push(key);
   }
   return rounds
     .map((r) => {
       const fresh = liveCards(r.fresh, cards);
       return liveRound(day, [
-        { game: choice, cards: liveCards(r.choice, cards) },
-        { game: 'typing', cards: liveCards(r.typing, cards) },
+        ...REVIEW_STAGES.map((stage) => ({
+          game: stage === 'choice' ? choice : stage,
+          cards: liveCards(r.reviews[stage], cards),
+        })),
         { game: newWordsGame(choice, fresh.length), cards: fresh, intro: true },
       ]);
     })
