@@ -780,6 +780,8 @@ export function Round(
     steps?: number;
     /** A round of the day's name ("Round 2"), for its result; none for extras and practice. */
     title?: string;
+    /** The decks there are, for Edit word's Deck field. */
+    decks?: string[];
   },
 ) {
   const {
@@ -1108,6 +1110,7 @@ export function Round(
           <RoundError error={error} />
           <CardFormScreen
             card={editing.card}
+            decks={props.decks ?? []}
             onSaved={(card, from) => saveEdit(editing, card, from)}
             onCancel={() => {
               setStep(afterEditCancel(editing, step).step);

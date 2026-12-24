@@ -1,10 +1,13 @@
 import { useState } from 'preact/hooks';
 import type { CardFields } from '../storage/cards';
 import type { StoredCard } from '../storage/db';
+import { DeckField } from '../decks/DeckChips';
+import { DEFAULT_DECK, deckOf, isDeckName, isPausedDeck } from '../decks/deck';
+import { readSettings } from '../settings/settings';
 import { saveWord } from './cardActions';
 
-type FieldName = keyof CardFields;
-type FormFields = Required<CardFields>;
+type FormFields = Required<Omit<CardFields, 'deck'>>;
+type FieldName = keyof FormFields;
 
 interface CardFormViewProps {
   heading: string;
@@ -16,6 +19,12 @@ interface CardFormViewProps {
   onArchive?: () => void;
   busy: boolean;
   error?: string;
+  /** The deck field's text (default My words) and the decks there are, as chips. */
+  deck?: string;
+  decks?: string[];
+  /** The paused decks: a note shows when the deck field names one. */
+  paused?: string[];
+  onDeck?: (deck: string) => void;
 }
 
 const ERROR_ID = 'card-form-error';
@@ -33,6 +42,10 @@ export function CardFormView({
   onArchive,
   busy,
   error,
+  deck = DEFAULT_DECK,
+  decks = [],
+  paused = [],
+  onDeck = () => {},
 }: CardFormViewProps) {
   // Not disabled while busy: disabling the focused field would close the iOS keyboard on Return.
   const input = (name: FieldName) => ({
@@ -72,12 +85,21 @@ export function CardFormView({
           Notes
           <textarea rows={3} {...input('notes')} />
         </label>
+        <DeckField
+          value={deck}
+          decks={decks}
+          describedBy={error ? ERROR_ID : undefined}
+          onInput={onDeck}
+        />
+        {isPausedDeck(paused, deck) && (
+          <p class="muted">This deck is paused: its words wait until you switch it back on.</p>
+        )}
         {error && (
           <p id={ERROR_ID} class="inline-alert" role="alert">
             {error}
           </p>
         )}
-        <button type="submit" class="btn btn--block" disabled={busy}>
+        <button type="submit" class="btn btn--block" disabled={busy || !isDeckName(deck)}>
           Save
         </button>
         <button type="button" class="btn btn--ghost btn--block" disabled={busy} onClick={onCancel}>
@@ -112,11 +134,14 @@ export const fieldsFrom = (card?: StoredCard): FormFields => ({
  */
 export function CardFormScreen({
   card,
+  decks,
   onSaved,
   onCancel,
   onArchive,
 }: {
   card?: StoredCard;
+  /** The decks there are (deckNames), offered as chips under the Deck field. */
+  decks: string[];
   /** Given the saved card and its old key if that moved; the form stays busy until a returned promise settles. */
   onSaved: (card: StoredCard, from?: string) => void | Promise<void>;
   onCancel: () => void;
@@ -124,13 +149,15 @@ export function CardFormScreen({
   onArchive?: () => void;
 }) {
   const [fields, setFields] = useState(() => fieldsFrom(card));
+  const [deck, setDeck] = useState(() => (card ? deckOf(card) : DEFAULT_DECK));
+  const [paused] = useState(() => readSettings().pausedDecks);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const save = async () => {
     if (busy) return; // a second Return while saving
     setBusy(true);
     try {
-      const result = await saveWord(fields, Date.now(), card?.key);
+      const result = await saveWord({ ...fields, deck }, Date.now(), card?.key);
       if (result.ok) await onSaved(result.card, result.from);
       else setError(result.message);
     } finally {
@@ -150,6 +177,13 @@ export function CardFormScreen({
       onArchive={card && onArchive}
       busy={busy}
       error={error}
+      deck={deck}
+      decks={decks}
+      paused={paused}
+      onDeck={(name) => {
+        setDeck(name);
+        setError(undefined);
+      }}
     />
   );
 }
