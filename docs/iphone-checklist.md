@@ -230,6 +230,12 @@ mode (Settings → Display & Brightness).
       rewrite or a hint often helps." just above the button that edits the word. On a typed miss at
       320 pt the status, the nudge, I was right, Next and that button all fit without crowding, in
       light and dark.
+- [ ] Milestone 9: a Recall word (gap 7–20 days) plays **Typing with a hint**: the hint line under
+      the word reads "p _ _ _ _" for "perro", and a phrase keeps the wider gap between words. It fits
+      on one line at 320 pt for a two-word answer and wraps cleanly for a longer one.
+- [ ] Milestone 9: with VoiceOver on, the hint line reads "5 letters, starts with p" (a phrase:
+      "3 words: t, g, o"), not the dashes.
+- [ ] Milestone 9: the hint line in dark mode is readable (muted text on the card, not inverted).
 
 ## Flip cards
 
@@ -395,6 +401,8 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 8: with 50 words met or a 7-day streak and no backup in the last 7 days, Today shows
       one backup card (light and dark, 320 pt) in the 14-day reminder's place. **Save a backup**
       opens Backup; **Not now** hides it and the 14-day reminder until tomorrow. It never comes back.
+- [ ] Milestone 9: restore a backup saved before M9 (before the update of 24 December): it restores,
+      and Today plays that day's rounds as before (the same words in multiple choice and typing).
 
 ## Settings
 
