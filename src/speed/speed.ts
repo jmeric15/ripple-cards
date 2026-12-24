@@ -1,8 +1,7 @@
 import { isReverseKey } from '../cards/reverse';
-import { deckKey, deckOf } from '../decks/deck';
 import { bestLevel } from '../schedule/stage';
 import type { StoredCard } from '../storage/db';
-import { answerKeys, sameKey } from '../today/choice';
+import { falseMeaning, hasFalseMeaning } from '../today/swipe';
 
 /** How long a Speed round lasts. */
 export const SPEED_MS = 60_000;
@@ -36,33 +35,9 @@ export const speedWords = (cards: StoredCard[]): StoredCard[] =>
 const HALF_MINUTE_MS = 30_000;
 const LAST_SECONDS_MS = 10_000;
 
-/** Enough known words, and a false card possible for one of them (falseMeanings' own rule). */
+/** Enough known words, and a false card possible for one of them. */
 export const canSpeed = (words: StoredCard[]): boolean =>
-  words.length >= SPEED_MIN_WORDS && words.some((word) => falseMeanings(word, words).length > 0);
-
-// Normalising every back is the cost of canSpeed on each Today render: once per card object.
-const keysByCard = new WeakMap<StoredCard, string[]>();
-function meaningsOf(word: StoredCard): string[] {
-  let keys = keysByCard.get(word);
-  if (!keys) keysByCard.set(word, (keys = answerKeys(word.back)));
-  return keys;
-}
-
-/** The words whose meaning is false for `word`: sharing no answer with it or a same-front word. */
-function falseMeanings(word: StoredCard, words: StoredCard[]): StoredCard[] {
-  const front = sameKey(word.front);
-  const right = new Set(words.filter((w) => sameKey(w.front) === front).flatMap(meaningsOf));
-  return words.filter((w) => !meaningsOf(w).some((meaning) => right.has(meaning)));
-}
-
-/** A meaning false for `word` ("bank" twice counts as one word), the same deck's first. */
-function falseMeaning(word: StoredCard, words: StoredCard[], random: () => number) {
-  const others = falseMeanings(word, words);
-  const deck = deckKey(deckOf(word));
-  const sameDeck = others.filter((w) => deckKey(deckOf(w)) === deck);
-  const from = sameDeck.length > 0 ? sameDeck : others;
-  return from.length > 0 ? from[Math.floor(random() * from.length)].back : undefined;
-}
+  words.length >= SPEED_MIN_WORDS && words.some((word) => hasFalseMeaning(word, words));
 
 /** The next card: a word (not `previous` again), true half the time, else a false meaning. */
 export function dealSpeed(words: StoredCard[], random: () => number, previous?: string): SpeedCard {
