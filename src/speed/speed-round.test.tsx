@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { appAudio, playCue } from '../sound/sound';
 import type { StoredCard } from '../storage/db';
 import { buttons, byClass, elements, text } from '../today/testVnodes';
@@ -89,7 +89,9 @@ const statuses = (root: ComponentChildren) =>
 beforeEach(() => {
   clock = 1_000;
   vi.mocked(playCue).mockClear();
+  vi.useFakeTimers(); // an effect run by a test starts no real interval
 });
+afterEach(() => vi.useRealTimers());
 
 describe('SpeedRound', () => {
   it('asks whether the word means the meaning, with the seconds left', () => {
@@ -160,14 +162,9 @@ describe('SpeedRound', () => {
       clock -= SPEED_MS;
       return vi.mocked(playCue).mock.calls.filter(([cue]) => cue === 'done').length;
     };
-    vi.useFakeTimers();
-    try {
-      expect(cueAtEnd({}, false)).toBe(1);
-      expect(cueAtEnd({ sound: false }, false)).toBe(0);
-      expect(cueAtEnd({}, true)).toBe(0);
-    } finally {
-      vi.useRealTimers();
-    }
+    expect([cueAtEnd({}, false), cueAtEnd({ sound: false }, false), cueAtEnd({}, true)]).toEqual([
+      1, 0, 0,
+    ]);
   });
 
   it('tells the time at 30 and 10 seconds', () => {

@@ -62,10 +62,8 @@ describe('leaving the Speed round', () => {
       readFileSync: (path: URL, encoding: 'utf8') => string;
     };
     const source = readFileSync(new URL('../today/TodayScreen.tsx', import.meta.url), 'utf8');
-    const element = source.slice(
-      source.indexOf('<SpeedRound'),
-      source.indexOf('/>', source.indexOf('<SpeedRound')),
+    expect(source.slice(source.indexOf('<SpeedRound')).split('/>')[0]).toContain(
+      'onExit={backToToday}',
     );
-    expect(element).toContain('onExit={backToToday}');
   });
 });
