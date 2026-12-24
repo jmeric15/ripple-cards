@@ -1,3 +1,4 @@
+import { reverseKey, reverseOf } from '../cards/reverse';
 import { countsRight, type Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import type { Game } from './rounds';
@@ -66,6 +67,10 @@ export const withEditedCard = (session: Session, from: string, card: StoredCard)
   ...session,
   pending: session.pending.map((item) => (item.card.key === from ? { ...item, card } : item)),
 });
+
+/** The session after the word under `from` was edited to `word`: both directions' items. */
+export const withEditedWord = (session: Session, from: string, word: StoredCard): Session =>
+  withEditedCard(withEditedCard(session, from, word), reverseKey(from), reverseOf(word));
 
 /** The keys of the misses still waiting to be asked again. */
 export const pendingReasks = (session: Session): string[] =>

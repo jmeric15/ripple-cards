@@ -1,3 +1,4 @@
+import { baseKeyOf, isReverseKey, reverseOf, wordOf } from '../cards/reverse';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useFocusOnChange } from '../design/focus';
 import { motion } from '../design/tokens';
@@ -15,6 +16,7 @@ import { CardFormScreen } from '../cards/CardForm';
 import {
   askedCard,
   choiceOutcome,
+  editedFronts,
   editedPool,
   gameFor,
   optionPool,
@@ -48,7 +50,7 @@ import {
   pendingReasks,
   practiceStages,
   stagedSession,
-  withEditedCard,
+  withEditedWord,
   type Session,
   type Stage,
 } from './session';
@@ -808,7 +810,7 @@ export function Round(
   } = props;
   // The backs for choice options; an edited back replaces the old one.
   const [pool, setPool] = useState(props.pool);
-  const [fronts] = useState(props.fronts ?? {});
+  const [fronts, setFronts] = useState(props.fronts ?? {});
   const [editing, setEditing] = useState<Editing>();
   const { practice = false, reasks = [] } = props;
   // Practice asks every word as multiple choice, then typed; `intro`: new words, shown first.
@@ -828,8 +830,10 @@ export function Round(
     at: Date.now(),
     cards: firstPass.length,
     steps: props.steps,
-    // Every first-pass card is answered once Round done shows, so these were all met.
-    newWords: firstPass.filter((item) => stageOf(item).intro).length,
+    // Every first-pass card is answered once Round done shows, so these were all met; a reverse
+    // card's word was met before.
+    newWords: firstPass.filter((item) => stageOf(item).intro && !isReverseKey(item.card.key))
+      .length,
   }));
   const [rises, setRises] = useState<Rise[]>([]);
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
@@ -1104,12 +1108,18 @@ export function Round(
       }
     />
   );
-  /** The card saved: answer as Next would have, with the edited card in the session. */
-  const saveEdit = async (edit: Editing, card: StoredCard, from?: string) => {
-    const key = from ?? edit.card.key;
-    const next = withEditedCard(session, key, card);
-    setPool((backs) => editedPool(backs, edit.card.back, card.back));
-    if (key !== card.key) props.onEdited?.(key, card.key);
+  /**
+   * The word saved: answer as Next would have, with the edited word in the session (both
+   * directions). `edit.card` is the round card, so a reverse card stays one, Save again included.
+   */
+  const saveEdit = async (edit: Editing, word: StoredCard, from?: string) => {
+    const key = from ?? baseKeyOf(edit.card.key);
+    const before = wordOf(edit.card);
+    const card = isReverseKey(edit.card.key) ? reverseOf(word) : word;
+    const next = withEditedWord(session, key, word);
+    setPool((backs) => editedPool(backs, before.back, word.back));
+    setFronts((groups) => editedFronts(groups, before, word));
+    if (key !== word.key) props.onEdited?.(key, word.key);
     setSession(next); // first, so even a dropped answer leaves the session on the new key
     // Undo would rewind to a session from before the edit, which asks the card's old key.
     setLastSaved(undefined);
@@ -1118,7 +1128,7 @@ export function Round(
       setEditing(undefined);
       return;
     }
-    // Save again re-saves the card under its current key, then retries this outcome.
+    // Save again re-saves the word under its current key, then retries this outcome.
     setEditing({ ...edit, card, saved: true });
     if (!result) setError(STILL_SAVING);
   };
@@ -1128,7 +1138,7 @@ export function Round(
         <>
           <RoundError error={error} />
           <CardFormScreen
-            card={editing.card}
+            card={wordOf(editing.card)}
             decks={props.decks ?? []}
             onSaved={(card, from) => saveEdit(editing, card, from)}
             onCancel={() => {

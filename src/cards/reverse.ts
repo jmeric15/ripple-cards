@@ -91,3 +91,9 @@ export function storedForm(base: StoredCard, updated: StoredCard): StoredCard {
   if (isReverseKey(base.key)) throw new Error(`reverse card "${base.key}" can't be stored`);
   return isReverseKey(updated.key) ? foldReverse(base, updated) : updated;
 }
+
+/** The word a day card asks about: itself, or a reverse card turned back (for Edit word's form). */
+export const wordOf = (card: StoredCard): StoredCard =>
+  isReverseKey(card.key)
+    ? { ...card, key: baseKeyOf(card.key), front: card.back, back: card.front }
+    : card;
