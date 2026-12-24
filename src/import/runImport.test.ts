@@ -47,7 +47,7 @@ describe('runImport', () => {
   it('imports a UTF-8 file and passes on the parse report', async () => {
     const csv = 'front,back\nhola,hello\nadiós,goodbye\nhola,hi\n';
     expect(await runImport(db, file(csv), NOW)).toEqual({
-      summary: { added: 2, updated: 0, unchanged: 0, missing: [] },
+      summary: { added: 2, updated: 0, unchanged: 0, missing: [], inOtherDecks: 0 }, // M10 8.1b
       skipped: [],
       duplicates: [{ front: 'hola', lines: [2, 4] }],
       fallback: false,
@@ -73,7 +73,13 @@ describe('runImport', () => {
     const csv = 'hola,hello\nadiós,goodbye\n';
     await runImport(db, file(csv), NOW);
     const again = await runImport(db, file(csv), NOW + 86_400_000);
-    expect(again.summary).toEqual({ added: 0, updated: 0, unchanged: 2, missing: [] });
+    expect(again.summary).toEqual({
+      added: 0,
+      updated: 0,
+      unchanged: 2,
+      missing: [],
+      inOtherDecks: 0,
+    }); // M10 8.1b
   });
 
   // plan Step 1: a file with no usable rows (empty or every row skipped) doesn't call

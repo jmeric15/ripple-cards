@@ -1,5 +1,13 @@
 import { cardKey, isAppMade, newAppId } from '../cards/cardKey';
 import type { ParsedCard } from '../cards/parseCards';
+import {
+  DEFAULT_DECK,
+  deckKey,
+  deckOf,
+  deckSpelling,
+  fileDeckName,
+  storedDeck,
+} from '../decks/deck';
 import type { StoredCard } from './db';
 
 /** What an import will write, and what it found. */
@@ -10,8 +18,12 @@ export interface ImportPlan {
   added: number;
   updated: number;
   unchanged: number;
-  /** Active cards that the file no longer has; kept, and offered for archiving. */
+  /** Active cards of the deck imported into that the file no longer has; kept, and offered for
+   * archiving. */
   missing: StoredCard[];
+  /** A file import's rows whose card is in another deck: left as they are (a front lives in one
+   * deck). Additions (paste, starter decks) don't set it. */
+  inOtherDecks?: number;
 }
 
 const COMPARED_FIELDS = ['front', 'back', 'example', 'notes', 'id'] as const;
@@ -27,14 +39,25 @@ const emptyPlan = (): ImportPlan => ({
 });
 
 /**
- * Merges a parsed file into the stored cards without touching their progress: a row updates the
- * card with its key, or failing that a card with the same front where only one of the two has an
- * id (an id column added or removed later), which is then re-keyed. A card made in the app matches
- * by front whatever the row's id, and keeps its own key and id. Other rows become new cards.
+ * Merges a parsed file into the stored cards of `deck` without touching their progress: a row
+ * updates the card with its key, or failing that a card with the same front where only one of the
+ * two has an id (an id column added or removed later), which is then re-keyed. A card made in the
+ * app matches by front whatever the row's id, and keeps its own key and id. Other rows become new
+ * cards in `deck`. A row matching a card in another deck leaves it as it is (`inOtherDecks`), unless
+ * `move`, which updates it as any match and moves it into `deck`.
  */
-export function mergeImport(existing: StoredCard[], parsed: ParsedCard[], now: number): ImportPlan {
+export function mergeImport(
+  existing: StoredCard[],
+  parsed: ParsedCard[],
+  now: number,
+  deck = DEFAULT_DECK,
+  { move = false } = {},
+): ImportPlan {
   const matches = matchRows(existing, parsed);
-  const plan = emptyPlan();
+  const plan: ImportPlan & { inOtherDecks: number } = { ...emptyPlan(), inOtherDecks: 0 };
+  const target = deckKey(deck);
+  const inDeck = (card: StoredCard) => deckKey(deckOf(card)) === target;
+  const deckValue = storedDeck(deckSpelling(existing, deck));
 
   for (const row of parsed) {
     const { front, back, example, notes, tags } = row;
@@ -45,22 +68,29 @@ export function mergeImport(existing: StoredCard[], parsed: ParsedCard[], now: n
     if (!stored) {
       // Counting up keeps file order: new cards are introduced oldest createdAt first. (A second
       // import within n ms of an n-row one may interleave; accepted.)
-      plan.put.push(withoutUndefined({ ...fileValues, createdAt: now + plan.added }));
+      const card = { ...fileValues, deck: deckValue, createdAt: now + plan.added };
+      plan.put.push(withoutUndefined(card));
       plan.added++;
       continue;
     }
+    const moving = !inDeck(stored);
+    if (moving && !move) {
+      plan.inOtherDecks++;
+      continue;
+    }
     if (stored.key !== key) plan.rekeyed.push({ from: stored.key, to: key });
-    else if (!stored.archived && sameContent(stored, fileValues)) {
+    else if (!moving && !stored.archived && sameContent(stored, fileValues)) {
       plan.unchanged++;
       continue;
     }
-    plan.put.push(withoutUndefined({ ...stored, ...fileValues }));
+    const deckField = moving ? { deck: deckValue } : {};
+    plan.put.push(withoutUndefined({ ...stored, ...fileValues, ...deckField }));
     plan.updated++;
   }
 
   const claimed = new Set([...matches.values()]);
   plan.missing = existing.filter(
-    (card) => !card.archived && !isAppMade(card) && !claimed.has(card),
+    (card) => inDeck(card) && !card.archived && !isAppMade(card) && !claimed.has(card),
   );
   return plan;
 }
@@ -148,6 +178,29 @@ function groupByFront(cards: StoredCard[]): Map<string, StoredCard[]> {
     else byFront.set(frontKey(card), [card]);
   }
   return byFront;
+}
+
+/**
+ * The deck an imported file most likely belongs to: the one holding the most of its rows' cards
+ * when that is at least half the file (so a few shared words never pull a new language into an
+ * old deck; ties go to the default deck, then by name), else the file's own name.
+ */
+export function suggestDeck(
+  existing: StoredCard[],
+  parsed: ParsedCard[],
+  fileName: string,
+): string {
+  const counts = new Map<string, { deck: string; rows: number }>();
+  for (const card of matchRows(existing, parsed).values()) {
+    const deck = deckOf(card);
+    const entry = counts.get(deckKey(deck)) ?? { deck, rows: 0 };
+    counts.set(deckKey(deck), { ...entry, rows: entry.rows + 1 });
+  }
+  const rank = (deck: string) => (deck === DEFAULT_DECK ? '' : deckKey(deck));
+  const [best] = [...counts.values()].sort(
+    (a, b) => b.rows - a.rows || (rank(a.deck) < rank(b.deck) ? -1 : 1),
+  );
+  return best && best.rows * 2 >= parsed.length ? best.deck : fileDeckName(fileName);
 }
 
 /** Each row's stored card: exact key matches first, then the front-key fallback, in file order. */
