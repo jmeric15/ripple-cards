@@ -9,7 +9,7 @@ export interface SwipeAnswered {
 }
 
 /** An answer's result: what was right about the statement, or after a miss the word's meaning. Twins,
- * the only statements asked back to back, differ in truth, so VoiceOver never hears one line twice. */
+ * asked back to back, differ in truth (unless no false meaning was left), so the line changes. */
 export function swipeStatus({ question, right }: SwipeAnswered): string {
   const { front, back } = question.card;
   if (!right) return `Not quite — ${front} means ${back}`;
