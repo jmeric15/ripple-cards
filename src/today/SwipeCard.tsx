@@ -23,7 +23,10 @@ type PointerLike = { pointerId: number; clientX: number };
 
 /** A swipe card's gesture, from useSwipe, for SwipeCard to render. */
 export interface Swipe {
-  /** The card asked now: a new turn is a new card element, and drops any drag. */
+  /**
+   * The card asked now, never repeated by its host (a word asked again is a new turn): a new turn is
+   * a new card element, and a drag started on another turn is ignored until its finger lifts.
+   */
   turn: string;
   /** How far the finger has the card, in px (0 when none). */
   dx: number;
@@ -50,8 +53,10 @@ export function useSwipe(turn: string, onAnswer: (said: boolean) => void): Swipe
   const [held, setDrag] = useState<Drag | undefined>(undefined);
   const drag = held?.turn === turn ? held : undefined;
   const mine = (e: PointerLike) => drag !== undefined && e.pointerId === drag.pointerId;
+  // The held finger, on any turn: lifting it lets go even of a drag begun on an earlier card.
+  const holding = (e: PointerLike) => held !== undefined && e.pointerId === held.pointerId;
   const release = (e: PointerLike) => {
-    if (mine(e)) setDrag(undefined);
+    if (holding(e)) setDrag(undefined);
   };
   const answer = (said: boolean) => {
     setDrag(undefined);
@@ -69,9 +74,10 @@ export function useSwipe(turn: string, onAnswer: (said: boolean) => void): Swipe
         if (mine(e)) setDrag({ ...drag!, dx: e.clientX - drag!.startX });
       },
       onPointerUp: (e) => {
-        if (!mine(e)) return;
-        const said = swipeSaid(e.clientX - drag!.startX);
+        if (!holding(e)) return;
         setDrag(undefined);
+        // Only a drag of this card answers; one begun on an earlier card just ends.
+        const said = drag && swipeSaid(e.clientX - drag.startX);
         if (said !== undefined) answer(said);
       },
       // The browser took the gesture (a scroll, a long press): nothing is answered.

@@ -137,6 +137,21 @@ describe('useSwipe and SwipeCard', () => {
     expect(host.onAnswer.mock.calls).toEqual([[false]]);
   });
 
+  // Code review r1: a host may ask a card again under a turn it used before only if the old finger
+  // lifted; its lift on a later card lets go of the drag, so a repeated turn starts clean.
+  it('a finger held into the next card lets go when it lifts, answering nothing', () => {
+    const host = mount();
+    pointer(host.render(), 'Down', 100);
+    pointer(host.render(), 'Move', 150);
+    host.turn = 'b';
+    pointer(host.render(), 'Up', 300);
+    host.turn = 'a';
+    expect(offset(host.render())).toBe('0');
+    pointer(host.render(), 'Down', 100, 2);
+    pointer(host.render(), 'Up', 200, 2);
+    expect(host.onAnswer.mock.calls).toEqual([[true]]);
+  });
+
   it('shows the swipe hint muted, and hidden from VoiceOver (the buttons say it)', () => {
     const [hint] = byClass(mount().render(), 'swipe-card__hint');
     expect(text(hint)).toBe('← False · True →');
@@ -151,6 +166,9 @@ describe('useSwipe and SwipeCard', () => {
     const base = parse(outside);
     expect(values(base, '.swipe-card', 'touch-action')).toEqual(['pan-y']);
     expect(values(base, '.swipe-card', 'user-select')).toEqual(['none']);
+    // Safari's own: without them a long press selects text or opens the callout, taking the gesture.
+    expect(values(base, '.swipe-card', '-webkit-user-select')).toEqual(['none']);
+    expect(values(base, '.swipe-card', '-webkit-touch-callout')).toEqual(['none']);
     expect(values(base, '.swipe-card', 'transform')[0]).toContain('rotate(');
     const calm = parse(reduced);
     expect(values(calm, '.swipe-card', 'transform')).toEqual([
