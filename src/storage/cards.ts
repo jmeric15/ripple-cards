@@ -35,7 +35,7 @@ export const addCards = (db: RippleDb, parsed: ParsedCard[], now: number) =>
   writePlan(db, (existing) => mergeAdd(existing, parsed, now));
 
 /** Adds a starter deck into `deck` (see `mergeDeck`): cards already there only gain its tag. */
-export const addDeckCards = (db: RippleDb, parsed: ParsedCard[], now: number, deck?: string) =>
+export const addDeckCards = (db: RippleDb, parsed: ParsedCard[], now: number, deck: string) =>
   writePlan(db, (existing) => mergeDeck(existing, parsed, now, newAppId, deck));
 
 async function writePlan(

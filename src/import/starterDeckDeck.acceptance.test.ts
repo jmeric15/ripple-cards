@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { IDBFactory, forceCloseDatabase } from 'fake-indexeddb';
 import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { isDeckName } from '../decks/deck';
 import { STARTER_DECKS } from '../decks/starterDecks';
 import { importCards } from '../storage/cards';
 import { getDb } from '../storage/connection';
@@ -59,4 +60,9 @@ describe('starter decks go into their own deck (plan step 1, R3-5)', () => {
     const decks = new Set((await getAllCards(await getDb())).map((c) => c.deck));
     expect([...decks]).toEqual(['SPANISH BASICS']);
   });
+});
+
+// 8.1c-2 review: storedDeck throws on a name that isn't allowed, so every starter deck's must be.
+it('names every starter deck with an allowed deck name', () => {
+  for (const deck of STARTER_DECKS) expect(isDeckName(deck.name)).toBe(true);
 });
