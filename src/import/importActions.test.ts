@@ -82,6 +82,16 @@ describe('importFile', () => {
   });
 });
 
+// M10 8.1c review: a database that fails to open after the deck step must not leave a stuck screen.
+it('importFileInto returns the error state when the database cannot be opened', async () => {
+  const state = await readFile(THREE);
+  if (state.status !== 'deck') throw new Error(`expected the deck step, got ${state.status}`);
+  await closeShared();
+  failOpen();
+  const { state: after } = await importFileInto(state.read, 'My words', NOW, true);
+  expect(after).toEqual({ status: 'error', message: expect.stringMatching(/\S/) });
+});
+
 describe('archiveMissing', () => {
   // plan Step 3: archive archives exactly the missing keys and returns N
   it('archives exactly the missing cards', async () => {

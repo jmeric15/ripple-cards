@@ -64,15 +64,17 @@ export async function importFileInto(
   persistenceAsked: boolean,
   storage: StorageManager | undefined = globalThis.navigator?.storage,
 ) {
-  const db = await getDb();
-  const out = await withPersistence(
-    async () => importInto(db, read, deck, now),
-    'file',
-    persistenceAsked,
-    storage,
-  );
+  let stored = deck;
+  // Opening the database inside withPersistence: a failed open (iOS closes it when suspended)
+  // becomes the error state, never a stuck "Importing…".
+  const importAndSpell = async () => {
+    const db = await getDb();
+    const result = await importInto(db, read, deck, now);
+    stored = deckSpelling(await db.getAll('cards'), deck);
+    return result;
+  };
+  const out = await withPersistence(importAndSpell, 'file', persistenceAsked, storage);
   if (out.state.status !== 'done') return out;
-  const stored = deckSpelling(await db.getAll('cards'), deck);
   return { ...out, state: { ...out.state, deck: stored, read } };
 }
 
@@ -82,7 +84,7 @@ export async function moveIntoDeck(read: ReadCardFile, deck: string, now: number
   return summary?.updated ?? 0;
 }
 
-/** Adds pasted text, one card per line (see `parsePaste`), as `importFile` does a file. */
+/** Adds pasted text, one card per line (see `parsePaste`), as `importFileInto` does a file. */
 export const pasteCards = (
   text: string,
   now: number,
