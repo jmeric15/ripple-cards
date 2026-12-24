@@ -1,10 +1,12 @@
 import type { LevelRise } from '../schedule/stage';
-import { questionFront } from './questionFront';
+import { gapPrompt, questionFront } from './questionFront';
 import type { StoredCard } from '../storage/db';
 import { AnswerPanel, type AnswerResult } from './AnswerPanel';
 
 interface ChoiceCardViewProps {
   card: StoredCard;
+  /** Pick the word: the example's pieces around its blanked word (gapOf); the options are words. */
+  gap?: string[];
   options: string[];
   /** Index of the right option. */
   answer: number;
@@ -24,6 +26,7 @@ interface ChoiceCardViewProps {
 /** A multiple-choice card: the front and its options, then the result panel with Next. */
 export function ChoiceCardView({
   card,
+  gap,
   options,
   answer,
   picked,
@@ -38,8 +41,9 @@ export function ChoiceCardView({
   return (
     <>
       <div class="card flip-card">
-        {questionFront(card)}
-        <div class="choice" role="group" aria-label={card.front}>
+        {gap ? gapPrompt(gap, card.back) : questionFront(card)}
+        {/* Pick the word's word is an option, so the group never names it. */}
+        <div class="choice" role="group" aria-label={gap ? 'Words' : card.front}>
           {options.map((option, i) => (
             <button
               key={option}
@@ -56,7 +60,7 @@ export function ChoiceCardView({
         </div>
       </div>
       <AnswerPanel
-        result={done ? choiceResult(picked === answer, card.back) : undefined}
+        result={done ? choiceResult(picked === answer, options[answer]) : undefined}
         levelUp={levelUp}
         leech={leech}
         onNext={onNext}
@@ -70,9 +74,9 @@ export function ChoiceCardView({
   );
 }
 
-function choiceResult(right: boolean, back: string): AnswerResult {
+function choiceResult(right: boolean, answer: string): AnswerResult {
   if (right) return { tone: 'right', status: 'Correct!' };
-  return { tone: 'wrong', status: `Not quite — the answer is ${back}` };
+  return { tone: 'wrong', status: `Not quite — the answer is ${answer}` };
 }
 
 function optionMark(i: number, answer: number, picked: number) {

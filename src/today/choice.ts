@@ -2,7 +2,8 @@ import { isReverseKey } from '../cards/reverse';
 import { deckKey, deckOf } from '../decks/deck';
 import type { Outcome } from '../schedule/scheduler';
 import type { StoredCard } from '../storage/db';
-import { answerParts, normaliseTyped } from './typing';
+import { gapOf } from './gap';
+import { answerParts, isSingleAnswer, normaliseTyped } from './typing';
 
 /** Options in a multiple-choice question: the right back and three from other cards. */
 export const CHOICE_COUNT = 4;
@@ -144,9 +145,62 @@ export function questionFor(
 ): Question {
   if (gameFor(pool) === 'flip') return { kind: 'flip' };
   const others = pool.filter((back) => sameKey(back) !== sameKey(card.back));
+  return { kind: 'choice', ...dealOptions(card.back, others, seed, reask) };
+}
+
+/** `right` and CHOICE_COUNT - 1 of `others` picked by `seed`, in an order a re-ask reshuffles. */
+function dealOptions(right: string, others: string[], seed: string, reask: boolean) {
   const distractors = shuffle(others, seededRandom(seed)).slice(0, CHOICE_COUNT - 1);
-  const options = shuffle([card.back, ...distractors], seededRandom(`${seed}|order|${reask}`));
-  return { kind: 'choice', options, answer: options.indexOf(card.back) };
+  const options = shuffle([right, ...distractors], seededRandom(`${seed}|order|${reask}`));
+  return { options, answer: options.indexOf(right) };
+}
+
+/** How a word looks at a glance: how many words, a capital first letter ("¿Qué?" too), any punctuation. */
+const shapeOf = (word: string) => {
+  const text = word.normalize('NFC').trim();
+  return `${text.split(/\s+/u).length}|${/^\P{L}*\p{Lu}/u.test(text)}|${/\p{P}/u.test(text)}`;
+};
+
+/**
+ * Pick the word's wrong options for `card`: the other words (fronts) of its deck that couldn't be
+ * right (no meaning and no answer shared with it) and can't be ruled out at sight (one answer and
+ * shaped as its word, and not already in its example); distinct by answer, first seen kept.
+ * Seed-free, like optionPool.
+ */
+export function pickWordPool(card: StoredCard, fronts: FrontGroups): string[] {
+  const deck = `${deckKey(deckOf(card))}\n`;
+  const meanings = new Set(answerKeys(card.back));
+  const taken = new Set(answerKeys(card.front));
+  const shape = shapeOf(card.front);
+  const passes = (word: string) =>
+    isSingleAnswer(word) &&
+    shapeOf(word) === shape &&
+    // Lower-cased: a word starting the sentence is in it too ("Кошка и собака дружат.").
+    !gapOf({ front: word.toLowerCase(), example: card.example?.toLowerCase() });
+  const pool: string[] = [];
+  for (const [group, words] of Object.entries(fronts)) {
+    const meaning = group.slice(deck.length);
+    if (!group.startsWith(deck) || answerKeys(meaning).some((a) => meanings.has(a))) continue;
+    for (const word of words) {
+      const keys = answerKeys(word);
+      // Punctuation alone has no answer to tell it apart, from the word or from another option.
+      if (keys.length === 0 || keys.some((k) => taken.has(k)) || !passes(word)) continue;
+      keys.forEach((k) => taken.add(k));
+      pool.push(word);
+    }
+  }
+  return pool;
+}
+
+/**
+ * Pick the word's question: `card`'s example with its word blanked (gapOf) and four words, its own
+ * and three of `pool` (pickWordPool), seeded as questionFor's. Undefined when the example doesn't
+ * hold the word or `pool` has fewer than three words; neither depends on the seed.
+ */
+export function pickWordFor(card: StoredCard, pool: string[], seed: string, reask: boolean) {
+  const gap = gapOf(card);
+  if (!gap || pool.length < CHOICE_COUNT - 1) return undefined;
+  return { gap, ...dealOptions(card.front, pool, seed, reask) };
 }
 
 /** A repeatable source of numbers in [0, 1) for `seed`: an FNV-1a hash feeding mulberry32. */
