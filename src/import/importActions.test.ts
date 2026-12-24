@@ -11,12 +11,7 @@ import { archiveMissing, importFileInto, readFile } from './importActions';
 const NOW = 1_800_000_000_000;
 const csv = (text: string) => new File([text], 'cards.csv');
 // M10 8.1c: importFile became readFile (the deck step) then importFileInto; one deck: My words.
-const importFile = async (
-  file: File,
-  now: number,
-  asked: boolean,
-  storage: StorageManager | undefined,
-) => {
+const importFile = async (file: File, now: number, asked: boolean, storage?: StorageManager) => {
   const state = await readFile(file);
   if (state.status !== 'deck') return { state };
   return importFileInto(state.read, 'My words', now, asked, storage);

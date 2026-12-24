@@ -18,8 +18,6 @@ const stored = (key: string, front: string, extra: Partial<StoredCard> = {}): St
   ...{ key, front, back: 'b', tags: [], archived: false, createdAt: 1 },
   ...extra,
 });
-const byFront = async () =>
-  Object.fromEntries((await getAllCards(db)).map((c) => [c.front, { key: c.key, deck: c.deck }]));
 
 let db: RippleDb;
 beforeEach(async () => {
