@@ -144,6 +144,11 @@ mode (Settings → Display & Brightness).
       Back leaves without the Day complete confetti. With VoiceOver: each answer reads the result
       and the next card, the time is read at 30 s, 10 s and the end, and focus lands on the score.
       Switch apps for a minute mid-round: back, the round has ended. Sound off: silent.
+- [ ] Milestone 12: in the Speed round, the card moves and tilts while dragging; a swipe right
+      past about a thumb's width says True, left False; a short drag springs back; the page still
+      scrolls vertically; a long press then a swipe still answers (no text selection); the bar
+      runs down beside the seconds. With Reduce Motion: the card follows without tilt or spring,
+      no slide-in, the bar steps.
 - [ ] With reviewed words, the card also shows an outlined **Practise N weak words** under Learn
       (or on its own once no new word is left), in light and dark.
 

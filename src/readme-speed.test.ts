@@ -15,6 +15,9 @@ describe('README: Speed round', () => {
       'a double tap counts once',
       "The minute is the game, so it doesn't pause",
       'Like Practise, nothing is saved',
+      'swipe the card right for True or left for False',
+      'a short drag springs back and answers nothing',
+      'with Reduce Motion on the card still follows your finger, but without the tilt',
     ])
       expect(readme).toContain(words);
   });
