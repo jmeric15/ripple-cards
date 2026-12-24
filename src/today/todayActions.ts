@@ -1,6 +1,8 @@
 import { describeError } from '../import/importActions';
 import { localDayKey } from '../schedule/day';
-import { assertNewPerDay, buildDailyQueue } from '../schedule/queue';
+import { studiable } from '../decks/deck';
+import { localDayStart } from '../schedule/day';
+import { assertNewPerDay, buildDailyQueue, CATCH_UP_PER_DAY } from '../schedule/queue';
 import {
   bestFrom,
   bestLevel,
@@ -15,6 +17,7 @@ import { getDb } from '../storage/connection';
 import {
   commitWrites,
   dayKeys,
+  queueKeys,
   writeTransaction,
   type DayRecord,
   type StoredCard,
@@ -30,6 +33,8 @@ export type TodayState =
       streak: number;
       /** Every day record up to today, oldest first; absent in states built without history. */
       days?: DayRecord[];
+      /** The paused decks the load left out of the day (openCards); absent = none. */
+      paused?: string[];
     }
   | { status: 'error'; message: string };
 
@@ -71,6 +76,7 @@ export type AnswerResult =
 export async function loadToday(
   now: number,
   newPerDay = readSettings().newPerDay,
+  paused = readSettings().pausedDecks,
 ): Promise<TodayState> {
   try {
     // One transaction, awaiting only IndexedDB, so two quick opens can't both build the queue.
@@ -79,10 +85,13 @@ export async function loadToday(
     const dayKey = localDayKey(now);
     const [cards, stored] = await Promise.all([tx.objectStore('cards').getAll(), days.get(dayKey)]);
     const writes: DayRecord[] = [];
+    // The open day reads only unpaused decks; past days and the streak read every card.
+    const open = studiable(cards, paused);
     let day = stored;
+    // Any active card, paused or not: an all-paused day gets an empty, complete record.
     if (!stored && cards.some((card) => !card.archived)) {
-      writes.push(...(await idleGapDays(days, dayKey, cards, newPerDay)));
-      const queue = buildDailyQueue(cards, now, newPerDay);
+      writes.push(...(await idleGapDays(days, dayKey, open, newPerDay)));
+      const queue = buildDailyQueue(open, now, newPerDay);
       day = { day: dayKey, ...queue, answered: {}, stepsAtStart: stepsOf(cards) };
     }
     // Built before stages: frozen from today's schedules once (cards answered today may move row).
@@ -92,7 +101,7 @@ export async function loadToday(
     }
     // Built before journey steps: counted from the first open after the update, once.
     if (day && day.stepsAtStart === undefined) day = { ...day, stepsAtStart: stepsOf(cards) };
-    if (day && !day.complete && dayComplete(day, cards)) day = { ...day, complete: true };
+    if (day && !day.complete && dayComplete(day, open)) day = { ...day, complete: true };
     if (day && day !== stored) writes.push(day);
     // The puts are issued first and the records read before the commit is awaited: the
     // transaction closes once nothing is pending, and the read must see the new records.
@@ -111,6 +120,7 @@ export async function loadToday(
       cards,
       streak: currentStreak(history, cards, dayKey),
       days: history,
+      paused,
     };
   } catch (error) {
     return { status: 'error', message: describeError("load today's cards", error) };
@@ -127,6 +137,7 @@ export async function recordAnswer(
   key: string,
   outcome: Outcome,
   now: number,
+  paused = readSettings().pausedDecks,
 ): Promise<AnswerResult> {
   try {
     const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
@@ -140,7 +151,19 @@ export async function recordAnswer(
       throw new Error(`card "${key}" isn't in the queue or an extra round for ${dayKey}`);
     }
     if (!card || key in day.answered) return { ok: true, day };
-    const next = { ...day, answered: { ...day.answered, [key]: outcome } };
+    const answered: DayRecord = { ...day, answered: { ...day.answered, [key]: outcome } };
+    // Stored as soon as it's seen: past days are later judged with every card, paused or not.
+    const queued = await Promise.all(
+      queueKeys(answered).map((k) => tx.objectStore('cards').get(k)),
+    );
+    const open = studiable(
+      queued.filter((c): c is StoredCard => c !== undefined),
+      paused,
+    );
+    const next =
+      !answered.complete && dayComplete(answered, open)
+        ? { ...answered, complete: true as const }
+        : answered;
     const schedule = nextSchedule(card.schedule, outcome, now);
     const best = bestFrom(card, outcome, schedule);
     let logKey = 0;
@@ -217,14 +240,18 @@ export async function undoAnswer(token: UndoToken): Promise<AnswerResult> {
  * a second one) or when no new word is left. Refuses a day that isn't today (a tab left open past
  * midnight) and a day with no record. Never throws.
  */
-export async function addExtraRound(dayKey: string, now: number): Promise<AnswerResult> {
+export async function addExtraRound(
+  dayKey: string,
+  now: number,
+  paused = readSettings().pausedDecks,
+): Promise<AnswerResult> {
   try {
     if (dayKey !== localDayKey(now)) throw new Error(`${dayKey} is no longer today`);
     const tx = writeTransaction(await getDb(), ['cards', 'days']);
     const days = tx.objectStore('days');
     const [day, cards] = await Promise.all([days.get(dayKey), tx.objectStore('cards').getAll()]);
     if (!day) throw new Error(`there's no record for ${dayKey}`);
-    const keys = keepGoingPick(day, cards, KEEP_GOING_SIZE);
+    const keys = keepGoingPick(day, studiable(cards, paused), KEEP_GOING_SIZE);
     if (keys.length === 0) {
       await commitWrites(tx, []);
       return { ok: true, day };
@@ -245,6 +272,7 @@ export async function addExtraRound(dayKey: string, now: number): Promise<Answer
 export async function addNewToday(
   newPerDay: number,
   now: number,
+  paused = readSettings().pausedDecks,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   try {
     assertNewPerDay(newPerDay);
@@ -254,10 +282,75 @@ export async function addNewToday(
       days.get(localDayKey(now)),
       tx.objectStore('cards').getAll(),
     ]);
-    const next = day && withNewCap(day, cards, newPerDay);
+    const next = day && withNewCap(day, studiable(cards, paused), newPerDay);
     await commitWrites(tx, next && next !== day ? [() => days.put(next)] : []);
     return { ok: true };
   } catch (error) {
     return { ok: false, message: describeError('add new words to today', error) };
   }
+}
+
+/**
+ * Today's record after the paused decks changed from `before` to `after` (the Decks screen saves
+ * the setting, then calls this). A deck it reopens brings its reviews due today, its overdue ones
+ * within what's left of the day's catch-up (CATCH_UP_PER_DAY less the record's reviews, which
+ * answers can't hide), and new words up to `newPerDay`; then the tick is worked out afresh. A pause
+ * adds nothing: it can finish the day, never take back a tick. No record yet: nothing to change.
+ * Never throws.
+ */
+export async function pauseChanged(
+  now: number,
+  before: string[],
+  after: string[],
+  newPerDay = readSettings().newPerDay,
+): Promise<{ ok: true; day: DayRecord | undefined } | { ok: false; message: string }> {
+  try {
+    const tx = writeTransaction(await getDb(), ['cards', 'days']);
+    const days = tx.objectStore('days');
+    const [day, cards] = await Promise.all([
+      days.get(localDayKey(now)),
+      tx.objectStore('cards').getAll(),
+    ]);
+    const next = day && withPauseChange(day, cards, now, [before, after], newPerDay);
+    await commitWrites(tx, next && next !== day ? [() => days.put(next)] : []);
+    return { ok: true, day: next };
+  } catch (error) {
+    return { ok: false, message: describeError('change the paused decks', error) };
+  }
+}
+
+/** `day` ticked if its open cards are done; a tick already stored stays. */
+const ticked = (day: DayRecord, open: StoredCard[]): DayRecord =>
+  !day.complete && dayComplete(day, open) ? { ...day, complete: true } : day;
+
+/** pauseChanged's record, worked out without storage. */
+function withPauseChange(
+  day: DayRecord,
+  cards: StoredCard[],
+  now: number,
+  [before, after]: [string[], string[]],
+  newPerDay: number,
+): DayRecord {
+  const open = studiable(cards, after);
+  const wasOpen = new Set(studiable(cards, before));
+  const reopened = open.filter((card) => !wasOpen.has(card));
+  if (reopened.length === 0) return ticked(day, open);
+  const taken = new Set(dayKeys(day));
+  const dayStart = localDayStart(now);
+  const dueAt = new Map(reopened.map((card) => [card.key, card.schedule?.due ?? 0]));
+  let room = Math.max(0, CATCH_UP_PER_DAY - day.reviews.length);
+  // Due today always joins, as in a fresh queue; overdue only within the day's catch-up room.
+  const added = buildDailyQueue(reopened, now, newPerDay).reviews.filter(
+    (key) => !taken.has(key) && ((dueAt.get(key) ?? 0) >= dayStart || room-- > 0),
+  );
+  const reviewed: DayRecord = {
+    ...day,
+    reviews: [...day.reviews, ...added],
+    ...(day.typing === undefined && { games: { ...day.games, ...reviewGames(added, cards) } }),
+  };
+  // Without the tick, so withNewCap puts new words in the day rather than an extra round.
+  delete reviewed.complete;
+  const next = withNewCap(reviewed, open, newPerDay);
+  if (added.length === 0 && next === reviewed) return ticked(day, open);
+  return ticked(next, open);
 }
