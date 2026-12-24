@@ -26,7 +26,15 @@ describe('the recognised outcome (plan.md step 1)', () => {
   it('is in the exported OUTCOMES list, alongside the old ones', () => {
     const outcomes = (scheduler as unknown as { OUTCOMES?: readonly string[] }).OUTCOMES;
     expect(outcomes, 'scheduler exports OUTCOMES').toBeDefined();
-    expect([...outcomes!].sort()).toEqual(['recognised', 'right', 'slow', 'typo', 'wrong']);
+    // M13 13.2 adds `known` (knew it already: Easy).
+    expect([...outcomes!].sort()).toEqual([
+      'known',
+      'recognised',
+      'right',
+      'slow',
+      'typo',
+      'wrong',
+    ]);
   });
 
   // plan.md step 1 test "rating map (recognised → Hard schedule equals a Hard answer's)"; a typo

@@ -32,9 +32,10 @@ const message = (backup: unknown) => {
 };
 
 describe('backup version 6', () => {
-  it('BACKUP_VERSION is 6, and version 7 is refused as newer', () => {
-    expect(BACKUP_VERSION).toBe(6);
-    expect(message(file(7, undefined))).toBe(NEWER);
+  // M13 13.2: version 7 is current, so 8 is the first refused.
+  it('BACKUP_VERSION is 7, and version 8 is refused as newer', () => {
+    expect(BACKUP_VERSION).toBe(7);
+    expect(message(file(8, undefined))).toBe(NEWER);
   });
 
   it.each([
@@ -94,7 +95,7 @@ describe('the pinned v6 fixture', () => {
     if (!result.ok) return;
     await restoreBackup(result.backup);
     const read = await readBackup(NOW);
-    expect(read).toEqual({ ...fixture, exportedAt: NOW });
+    expect(read).toEqual({ ...fixture, version: 7, exportedAt: NOW }); // M13 13.2: read back as v7
     expect(reverseOf(read.cards[0])).toMatchObject({ key: 'rev:front:hola', best: 1 });
     expect(parseBackup(JSON.stringify(read)).ok).toBe(true);
   });

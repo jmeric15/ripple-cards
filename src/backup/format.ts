@@ -3,7 +3,7 @@ import { DECK_NAME_MAX, isDeckName } from '../decks/deck';
 import { localDayKey } from '../schedule/day';
 import { isOutcome, OUTCOMES } from '../schedule/scheduler';
 import { REVIEW_GAMES } from '../schedule/stage';
-import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
+import { CARD_SIDES, type DayRecord, type ReviewEntry, type StoredCard } from '../storage/db';
 
 // The backup file's shape is frozen once a real backup exists: change it only by a new version
 // that readers of every older one still accept (src/backup/fixtures/v1-backup.json pins v1).
@@ -14,8 +14,10 @@ import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
 // v5 (milestone 10): cards may carry `deck`; a card without one is in the default deck.
 // v6 (milestone 11): cards may carry `reverse` ({schedule?, best?}): the word's back-to-front
 // progress, as foldReverse writes it.
+// v7 (milestone 13): answers may be 'known' (knew it already), and log entries may carry `picked`
+// ({side, text}: the wrong option picked).
 export const BACKUP_FORMAT = 'ripple-backup';
-export const BACKUP_VERSION = 6;
+export const BACKUP_VERSION = 7;
 
 /** Everything Ripple stores, each record exactly as stored; the log in the order it was added. */
 export interface Backup {
@@ -85,6 +87,7 @@ const A_TIME = 'a time';
 const A_RECORD = 'a record';
 const OUTCOME_LIST = `an outcome (${OUTCOMES.join(', ')})`;
 const GAME_LIST = `a game (${REVIEW_GAMES.join(', ')})`;
+const SIDE_LIST = `a side (${CARD_SIDES.join(', ')})`;
 
 const isRecord = (value: unknown): value is Fields =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -209,4 +212,10 @@ function checkLogEntry(entry: Fields, path: string): void {
   check(isTime(entry.at), `${path}.at`, A_TIME);
   check(isOutcome(entry.outcome), `${path}.outcome`, OUTCOME_LIST);
   if (entry.due !== undefined) check(isTime(entry.due), `${path}.due`, A_TIME);
+  const { picked } = entry;
+  if (picked === undefined) return;
+  check(isRecord(picked), `${path}.picked`, A_RECORD);
+  const { side, text } = picked as Fields;
+  check((CARD_SIDES as readonly unknown[]).includes(side), `${path}.picked.side`, SIDE_LIST);
+  check(isText(text), `${path}.picked.text`, 'text');
 }

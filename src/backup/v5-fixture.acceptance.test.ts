@@ -36,8 +36,8 @@ describe('the pinned v5 fixture (plan step 4)', () => {
     expect(result).toEqual({ ok: true, backup: fixture });
     if (!result.ok) return;
     await restoreBackup(result.backup);
-    // M11 9.1b: read back as a v6 backup; the records are unchanged.
-    expect(await readBackup(NOW)).toEqual({ ...fixture, version: 6, exportedAt: NOW });
+    // M11 9.1b, M13 13.2: read back as a v7 backup; the records are unchanged.
+    expect(await readBackup(NOW)).toEqual({ ...fixture, version: 7, exportedAt: NOW });
   });
 
   it('after a restore, deckOf gives Spanish and My words', async () => {
