@@ -172,7 +172,7 @@ describe('loadToday streak: storing complete', () => {
     await seed([A_TODAY], [rec(TODAY, ['a'], ['a'])]);
     expect(await loadToday(NOW)).toMatchObject({ streak: 1 });
     expect(await storedDays()).toEqual([
-      { ...rec(TODAY, ['a'], ['a']), complete: true, typing: ['a'], stepsAtStart: STEPS },
+      { ...rec(TODAY, ['a'], ['a']), complete: true, games: { a: 'typing' }, stepsAtStart: STEPS },
     ]);
   });
 
@@ -181,7 +181,7 @@ describe('loadToday streak: storing complete', () => {
   it('builds an empty day as complete and counts it', async () => {
     await seed([due('a', Date.UTC(2026, 2, 12))]); // due in two days, none new
     expect(await loadToday(NOW)).toMatchObject({ status: 'ready', streak: 1 });
-    expect(await storedDays()).toEqual([{ ...idle(TODAY), typing: [], stepsAtStart: STEPS }]);
+    expect(await storedDays()).toEqual([{ ...idle(TODAY), games: {}, stepsAtStart: STEPS }]);
   });
 
   // plan.md:16–17 "Once observed it is stored … so later archiving, un-archiving or re-keying

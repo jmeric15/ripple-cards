@@ -155,7 +155,7 @@ describe('stepsAtStart survives every day write (plan step 4)', () => {
     await db.put('days', noTyping);
     const state = await loadToday(NOW);
     expect(state).toMatchObject({ status: 'ready', day: { complete: true, stepsAtStart: 7 } });
-    expect(await today()).toMatchObject({ typing: [], complete: true, stepsAtStart: 7 });
+    expect(await today()).toMatchObject({ games: {}, complete: true, stepsAtStart: 7 }); // M9 7.2
   });
 
   it('rekeyDay keeps stepsAtStart 7', () => {

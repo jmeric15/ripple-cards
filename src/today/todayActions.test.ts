@@ -75,7 +75,7 @@ describe('loadToday', () => {
     const states = await Promise.all([loadToday(NOW), loadToday(NOW)]);
     const want = {
       ...{ day: TODAY, reviews: ['due1'], newCards: ['new1'] },
-      ...{ answered: {}, typing: ['due1'] },
+      ...{ answered: {}, games: { due1: 'typing' } }, // M9 7.2: games, not a typing list
       stepsAtStart: expect.any(Number), // M6: its value is tested in stepsAtStart.acceptance
     };
     expect(states.map((state) => state.status === 'ready' && state.day)).toEqual([want, want]);

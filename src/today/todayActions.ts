@@ -5,7 +5,7 @@ import {
   bestFrom,
   bestLevel,
   stepsOf,
-  typingKeys,
+  reviewGames,
   type Level,
   type LevelRise,
 } from '../schedule/stage';
@@ -59,7 +59,7 @@ export type AnswerResult =
 /**
  * Today's record, every stored card, every day record up to today and the streak. The first open of a day with an active card
  * stores its queue, and later imports don't change it; with none there's no record yet, so a first
- * import still gets today's new cards. A record from before stages gets its `typing` list, and one
+ * import still gets today's new cards. A record from before stages gets its `games`, and one
  * from before journey steps its `stepsAtStart`.
  * Building the record also back-fills idle days since the last one, and a day seen complete is
  * stored as such. `newPerDay` caps a new queue's new cards and
@@ -86,7 +86,10 @@ export async function loadToday(
       day = { day: dayKey, ...queue, answered: {}, stepsAtStart: stepsOf(cards) };
     }
     // Built before stages: frozen from today's schedules once (cards answered today may move row).
-    if (day && day.typing === undefined) day = { ...day, typing: typingKeys(day.reviews, cards) };
+    // A record with a typing list keeps it: dayGames reads it, so it is never rewritten.
+    if (day && day.games === undefined && day.typing === undefined) {
+      day = { ...day, games: reviewGames(day.reviews, cards) };
+    }
     // Built before journey steps: counted from the first open after the update, once.
     if (day && day.stepsAtStart === undefined) day = { ...day, stepsAtStart: stepsOf(cards) };
     if (day && !day.complete && dayComplete(day, cards)) day = { ...day, complete: true };
