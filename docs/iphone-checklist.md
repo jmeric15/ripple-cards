@@ -278,7 +278,7 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Milestone 9: unscramble under Reduce Motion: a placed tile doesn't pop and a wrong check
       doesn't shake.
 - [ ] Milestone 9: unscramble with VoiceOver: tiles read "Letter o", a filled slot "Remove o", each
-      tap reads "Your answer so far: do", and focus moves to the next tile (then Check) by itself.
+      tap reads "Your answer so far: pe", and focus moves to the next tile (then Check) by itself.
 - [ ] Milestone 9: a wrong unscramble check shakes the slots and shows the whole answer; the word
       comes back at the end of the round.
 - [ ] Milestone 11: a Build word whose example has 2–12 words plays **Sentence builder** after the

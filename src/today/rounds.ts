@@ -166,9 +166,10 @@ const PLAYED_STAGES: [Game, ReviewGame[]][] = [
 
 /**
  * The game a card plays, from its card as it is now (it may have been edited today, even
- * mid-round): a Build review whose example suits plays Sentence builder, else unscramble, or
- * multiple choice when its back makes no puzzle; a Recall review whose example holds its word
- * plays Fill the gap, else the hint game. A back-to-front card plays neither sentence game.
+ * mid-round): a Build review whose example suits plays Sentence builder, else Spell the word
+ * (unscramble), or multiple choice when its word (front) makes no puzzle; a Recall review whose
+ * example holds its word plays Fill the gap, else the hint game. A back-to-front card plays neither
+ * sentence game nor Spell the word.
  * Rounds use it to stage reviews, and Round again per question, since an edit doesn't rebuild the
  * stages.
  */

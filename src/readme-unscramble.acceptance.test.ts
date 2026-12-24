@@ -38,7 +38,10 @@ describe('README (plan step 5)', () => {
       'over 20 letters or one letter repeated plays multiple choice',
       [/over 20 letters/, /one letter repeated/, /multiple choice/],
     ],
-    ['a back-to-front card at Build plays multiple choice', [/back-to-front card at Build/]],
+    [
+      'a back-to-front card at Build plays multiple choice',
+      [/multiple choice[^.]*back-to-front card at Build/],
+    ],
   ])('the Spell the word bullet says %s', (_, patterns) => {
     const bullet = bullets.find((b) => b.startsWith('**Spell the word**')) ?? '';
     for (const pattern of patterns) expect(bullet).toMatch(pattern);
@@ -51,7 +54,7 @@ describe('README (plan step 5)', () => {
 
   it('names the Spell the word stage in the staged-rounds line', () => {
     const staged = readme.slice(readme.indexOf('Inside a round each game is a stage'));
-    expect(staged.slice(0, 200)).toMatch(/Spell the word/);
+    expect(staged.slice(0, 200)).toMatch(/Spell the word, then Sentence builder/);
     expect(readme).toContain('**Next: Spell the word**');
   });
 
