@@ -503,6 +503,10 @@ mode (Settings → Display & Brightness).
       opens Backup; **Not now** hides it and the 14-day reminder until tomorrow. It never comes back.
 - [ ] Milestone 9: restore a backup saved before M9 (before the update of 24 December): it restores,
       and Today plays that day's rounds as before (the same words in multiple choice and typing).
+- [ ] Milestone 13: save a backup and restore it: the summary matches what the phone held and Today
+      is as before.
+- [ ] Milestone 13: a backup saved before this update still restores (version 6), with every word,
+      its progress and its back-to-front progress.
 
 ## Settings
 
