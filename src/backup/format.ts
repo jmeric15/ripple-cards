@@ -1,4 +1,5 @@
 import { cardKey } from '../cards/cardKey';
+import { DECK_NAME_MAX, isDeckName } from '../decks/deck';
 import { localDayKey } from '../schedule/day';
 import { isOutcome, OUTCOMES } from '../schedule/scheduler';
 import { REVIEW_GAMES } from '../schedule/stage';
@@ -10,8 +11,9 @@ import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
 // v3 (milestone 6): cards may carry `best` (1–5), and days `stepsAtStart`.
 // v4 (milestone 9): days may carry `games` (card key → a review game). A day built before
 // milestone 9 keeps its `typing` list, so a v4 file may hold either.
+// v5 (milestone 10): cards may carry `deck`; a card without one is in the default deck.
 export const BACKUP_FORMAT = 'ripple-backup';
-export const BACKUP_VERSION = 4;
+export const BACKUP_VERSION = 5;
 
 /** Everything Ripple stores, each record exactly as stored; the log in the order it was added. */
 export interface Backup {
@@ -157,7 +159,11 @@ function checkCard(card: Fields, path: string): void {
   const key = cardKey(card as { id?: string; front: string });
   check(card.key === key, `${path}.key`, JSON.stringify(key));
   check(card.best === undefined || isLevel(card.best), `${path}.best`, 'a level from 1 to 5');
+  const { deck } = card;
+  check(deck === undefined || (isText(deck) && isDeckName(deck)), `${path}.deck`, A_DECK_NAME);
 }
+
+const A_DECK_NAME = `a deck name (1–${DECK_NAME_MAX} characters, no / \\ :)`;
 
 function checkDay(day: Fields, path: string): void {
   check(isDayKey(day.day), `${path}.day`, 'a date (YYYY-MM-DD)');
