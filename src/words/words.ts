@@ -107,3 +107,20 @@ function decksFocus({ editing, focusDeck }: NonNullable<ListView['decks']>) {
   }
   return { key: 'decks', selector: '[data-focus="screen"]' };
 }
+
+type RenameOutcome = { refusal: string } | { from: string; to: string };
+
+/**
+ * The view once a rename of `from` answers. Only while that rename is still open, so a second tap
+ * on Save can't undo the first; a refusal keeps what was typed meanwhile.
+ */
+export function renameLanded(current: ListView, from: string, outcome: RenameOutcome): ListView {
+  if (!current.decks || current.decks.editing !== from) return current;
+  if ('refusal' in outcome) return { decks: { ...current.decks, refusal: outcome.refusal } };
+  return { decks: { draft: '', renamed: outcome, focusDeck: outcome.to } };
+}
+
+/** Cancel on a rename: the form closes and focus returns to that deck's Rename button. */
+export const renameCancelled = (decks: NonNullable<ListView['decks']>): ListView => ({
+  decks: { draft: '', focusDeck: decks.editing },
+});

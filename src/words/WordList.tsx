@@ -13,6 +13,8 @@ import {
   listDay,
   listFocus,
   nextReview,
+  renameCancelled,
+  renameLanded,
   searchWords,
   withArchived,
   withSaved,
@@ -197,17 +199,14 @@ export function WordListScreen({
     if (!decks?.editing) return;
     const from = decks.editing;
     const result = await renameDeckAction(from, decks.draft);
-    // Only while this rename is still open: a second tap on Save mustn't undo the first's result.
-    const still = (update: ListView) =>
-      setView((current) => (current.decks?.editing === from ? update : current));
     if (!result.ok) {
-      still({ decks: { ...decks, refusal: result.message } });
+      setView((current) => renameLanded(current, from, { refusal: result.message }));
       return;
     }
     const renamed = new Map(result.cards.map((card) => [card.key, card]));
     setCards((current) => current.map((card) => renamed.get(card.key) ?? card));
     const to = result.cards[0] ? deckOf(result.cards[0]) : normaliseDeckName(decks.draft);
-    still({ decks: { draft: '', renamed: { from, to }, focusDeck: to } });
+    setView((current) => renameLanded(current, from, { from, to }));
   };
   const editing = view.editing && cards.find((card) => card.key === view.editing);
   return (
@@ -219,7 +218,7 @@ export function WordListScreen({
           onRename={(deck) => setView({ decks: { editing: deck, draft: deck } })}
           onDraft={(draft) => setView({ decks: { ...decks, draft, refusal: undefined } })}
           onSave={() => void saveRename()}
-          onCancel={() => setView({ decks: { draft: '', focusDeck: decks.editing } })}
+          onCancel={() => setView(renameCancelled(decks))}
           onBack={() => setView({ fromDecks: true })}
         />
       ) : editing ? (
