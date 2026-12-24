@@ -30,9 +30,10 @@ describe('short names (Step 1)', () => {
   // request.md:138-139 "one map beside GAME_NAMES"
   // request.md:160 Gate 1: flip "Flip", matching "Matching"
   it('GAME_SHORT_NAMES: Choice, Flip, Typing, Matching', () => {
-    // M9 7.3 adds Hint; 7.4 Unscramble; M11 9.2 Gap.
+    // M9 7.3 adds Hint; 7.4 Unscramble; M11 9.2 Gap, 9.3 Sentence.
     const expected = {
       ...{ choice: 'Choice', flip: 'Flip', unscramble: 'Unscramble', hint: 'Hint', gap: 'Gap' },
+      ...{ sentence: 'Sentence' },
       ...{ typing: 'Typing', matching: 'Matching' },
     };
     expect(mod.GAME_SHORT_NAMES).toEqual(expected);

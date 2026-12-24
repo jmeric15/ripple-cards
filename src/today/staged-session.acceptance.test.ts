@@ -204,6 +204,7 @@ describe('stage names (plan step 1, C7, amendment F5)', () => {
       unscramble: 'Unscramble', // M9 7.4
       hint: 'Typing with a hint', // M9 7.3
       gap: 'Fill the gap', // M11 9.2
+      sentence: 'Sentence builder', // M11 9.3
       typing: 'Typing',
       matching: 'Matching pairs',
     });

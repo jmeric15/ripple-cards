@@ -1,6 +1,7 @@
 import type { LevelRise } from '../schedule/stage';
 import type { StoredCard } from '../storage/db';
 import { AnswerPanel } from './AnswerPanel';
+import { STAGE_LINES } from './rounds';
 import { builtText, type Puzzle, type PuzzleSlot } from './unscramble';
 
 interface UnscrambleViewProps {
@@ -38,12 +39,16 @@ function words(slots: PuzzleSlot[]): Numbered[][] {
   return groups.filter((group) => group.length > 0);
 }
 
-/** An unscramble card: the front, the slots to fill, the tray of tiles, Check, then the panel. */
+/**
+ * An unscramble card: the front, the slots to fill, the tray of tiles, Check, then the panel. For
+ * Sentence builder the tiles are the example's words, with the meaning shown under the front.
+ */
 export function UnscrambleView(props: UnscrambleViewProps) {
   const { card, puzzle, placed, result, onPlace, onRemove, onCheck } = props;
   const full = placed.length === puzzle.letters.length;
   const state = result ? ` unscramble__slots--${result}` : '';
   const shake = result === 'wrong' ? ' motion-shake' : '';
+  const tileName = puzzle.words ? 'Word' : 'Letter';
   const slotView = ({ slot, tile }: Numbered, i: number) => {
     if ('fixed' in slot) {
       return (
@@ -70,11 +75,12 @@ export function UnscrambleView(props: UnscrambleViewProps) {
   };
   return (
     <>
-      <div class="card unscramble">
+      <div class={puzzle.words ? 'card unscramble unscramble--words' : 'card unscramble'}>
         <p class="flip-card__front" data-focus="question" tabIndex={-1}>
           {card.front}
         </p>
-        <p class="muted">Tap the letters into order.</p>
+        {puzzle.words && <p>{card.back}</p>}
+        <p class="muted">{STAGE_LINES[puzzle.words ? 'sentence' : 'unscramble']}</p>
         <div class={`unscramble__slots${state}${shake}`}>
           {words(puzzle.slots).map((word, w) => (
             <span key={w} class="unscramble__word">
@@ -97,7 +103,7 @@ export function UnscrambleView(props: UnscrambleViewProps) {
                 // The round moves focus to the first tile left after each tap (or to Check), since
                 // a tile placed is disabled and would drop VoiceOver's focus.
                 data-focus={used ? undefined : 'tile'}
-                aria-label={`Letter ${letter}`}
+                aria-label={`${tileName} ${letter}`}
                 aria-hidden={used || undefined}
                 disabled={used}
                 aria-disabled={result !== undefined}
@@ -118,7 +124,7 @@ export function UnscrambleView(props: UnscrambleViewProps) {
         result={
           result && {
             tone: result,
-            status: result === 'right' ? 'Correct!' : `Not quite — the answer is ${card.back}`,
+            status: result === 'right' ? 'Correct!' : `Not quite — the answer is ${puzzle.answer}`,
           }
         }
         levelUp={props.levelUp}
@@ -127,7 +133,8 @@ export function UnscrambleView(props: UnscrambleViewProps) {
         onHold={props.onHold}
         onEdit={props.onEdit}
       >
-        {card.example && <p>{card.example}</p>}
+        {/* A sentence's miss already quotes the example. */}
+        {card.example && !puzzle.words && <p>{card.example}</p>}
         {card.notes && <p class="muted">{card.notes}</p>}
       </AnswerPanel>
     </>

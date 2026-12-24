@@ -30,9 +30,9 @@ import {
   type Tile,
 } from './matching';
 import { MatchBoardView } from './MatchBoardView';
-import { isTypedGame, playedGame, stageName, type Game } from './rounds';
+import { isBuild, isTypedGame, playedGame, STAGE_LINES, stageName, type Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
-import { checkBuilt, placeTile, puzzleFor, removeAt, tileLetters, type Puzzle } from './unscramble';
+import { checkBuilt, placeTile, puzzleOf, removeAt, type Puzzle } from './unscramble';
 import { UnscrambleView } from './UnscrambleView';
 import { checkTyped, firstAnswer, hintable, typedOutcome, type TypedAnswer } from './typing';
 import {
@@ -219,7 +219,10 @@ export function roundFocus(
   }
   // A tile placed or sent back is disabled or gone, which drops VoiceOver's focus: move it on.
   if (step.built) {
-    const full = step.built.placed.length === tileLetters(session.pending[0].card.back).length;
+    // Only a Build question builds, so its game is unscramble or Sentence builder.
+    const { card, game } = session.pending[0];
+    const tiles = puzzleOf(card, playedGame(game ?? 'unscramble', card), '').letters;
+    const full = step.built.placed.length === tiles.length;
     const selector = target(full ? 'check' : 'tile');
     return { key: `${key}|built${step.built.placed.length}`, selector };
   }
@@ -358,16 +361,6 @@ interface NextStage {
   words: number;
   onStart: () => void;
 }
-
-const STAGE_LINES: Record<Game, string> = {
-  choice: 'Pick the answer for each word.',
-  flip: 'Turn each card, then say how well you knew it.',
-  unscramble: 'Tap the letters into order.',
-  hint: 'Type the answer. Its first letter and length are shown.',
-  gap: 'Type the missing word in each sentence.',
-  typing: 'Type the answer for each word.',
-  matching: 'Match each word to its answer.',
-};
 
 /** What a stage asks, in one line: new words are met first, then played. */
 const stageLine = ({ game, intro }: Stage) =>
@@ -595,10 +588,10 @@ export function RoundView({
     if (intro) return { kind: 'intro' } as const;
     if (matching) return { kind: 'matching' } as const;
     if (isTypedGame(game)) return { kind: 'typing' } as const;
-    if (game === 'unscramble') {
+    if (isBuild(game)) {
       // A re-ask deals afresh, as a choice re-ask reorders its options.
       const seed = `${dayKey}|${head.card.key}|${head.reask}`;
-      return { kind: 'unscramble', puzzle: puzzleFor(head.card.back, seed) } as const;
+      return { kind: 'unscramble', puzzle: puzzleOf(head.card, game, seed) } as const;
     }
     if (game === 'matching') return { kind: 'flip' } as const;
     // Practice salts the seed, so its options aren't laid out as in today's own round.
