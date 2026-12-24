@@ -191,10 +191,7 @@ export function playedGame(game: Game, card: StoredCard | undefined): Game {
  * can regroup; answers and kept misses are by card, so nothing is lost.
  */
 export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
-  const choice = gameFor(backPool(cards));
   const games = dayGames(day);
-  const live = new Map(cards.map((card) => [card.key, card]));
-  const played = (key: string) => playedGame(games[key] ?? 'choice', live.get(key));
   const count = Math.min(
     MAX_ROUNDS,
     Math.max(1, Math.floor((day.reviews.length + day.newCards.length) / ROUND_MIN)),
@@ -222,20 +219,96 @@ export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
     smallest.reviews[stored(key)].push(key);
   }
   return rounds
-    .map((r) => {
-      const fresh = liveCards(r.fresh, cards);
-      return liveRound(day, [
-        ...PLAYED_STAGES.map(([stage, from]) => ({
-          game: stage === 'choice' ? choice : stage,
-          cards: liveCards(
-            from.flatMap((game) => r.reviews[game]),
-            cards,
-          ).filter((card) => played(card.key) === stage),
-        })),
-        { game: newWordsGame(choice, fresh.length), cards: fresh, intro: true },
-      ]);
-    })
+    .map((r) => roundOf(day, cards, r.reviews, r.fresh))
     .filter((round) => round.cards.length > 0);
+}
+
+/**
+ * One round over `reviews` (keys by stored game) and `fresh` new words: each review in the stage of
+ * the game it plays now (PLAYED_STAGES order), then the new words, introduced first. The one rule
+ * for a round's stages, today's and the 5-minute one alike.
+ */
+function roundOf(
+  day: DayRecord,
+  cards: StoredCard[],
+  reviews: Partial<Record<ReviewGame, string[]>>,
+  fresh: string[],
+): TodayRound {
+  const choice = gameFor(backPool(cards));
+  const games = dayGames(day);
+  const live = new Map(cards.map((card) => [card.key, card]));
+  const played = (key: string) => playedGame(games[key] ?? 'choice', live.get(key));
+  const newWords = liveCards(fresh, cards);
+  return liveRound(day, [
+    ...PLAYED_STAGES.map(([stage, from]) => ({
+      game: stage === 'choice' ? choice : stage,
+      cards: liveCards(
+        from.flatMap((game) => reviews[game] ?? []),
+        cards,
+      ).filter((card) => played(card.key) === stage),
+    })),
+    { game: newWordsGame(choice, newWords.length), cards: newWords, intro: true },
+  ]);
+}
+
+/** "I have 5 minutes": its round takes cards while their estimates fit this many seconds. */
+export const QUICK_SECONDS = 300;
+
+/**
+ * "I have 5 minutes": the most valuable cards left today that fit QUICK_SECONDS by their stages'
+ * estimates. Reviews first, most overdue first (ties: key), then new words in queue order; both
+ * directions, as they're the day's work. The caller keeps the pick, so the round doesn't change
+ * under the user as answers land.
+ */
+export function quickKeys(day: DayRecord, cards: StoredCard[]): string[] {
+  const left = todayRounds(day, cards).flatMap((round) =>
+    round.stages.flatMap((stage) =>
+      stage.cards
+        .filter((card) => !(card.key in day.answered))
+        .map((card) => ({ card, seconds: secondsFor(stage), fresh: stage.intro === true })),
+    ),
+  );
+  const due = (card: StoredCard) => card.schedule?.due ?? Infinity;
+  const queued = new Map(day.newCards.map((key, i) => [key, i]));
+  const reviews = left
+    .filter((item) => !item.fresh)
+    .sort((a, b) => due(a.card) - due(b.card) || byKey(a.card, b.card));
+  const fresh = left
+    .filter((item) => item.fresh)
+    .sort((a, b) => queued.get(a.card.key)! - queued.get(b.card.key)!);
+  const keys: string[] = [];
+  let seconds = 0;
+  for (const item of [...reviews, ...fresh]) {
+    if (seconds + item.seconds > QUICK_SECONDS) break;
+    seconds += item.seconds;
+    keys.push(item.card.key);
+  }
+  return keys;
+}
+
+/** The 5-minute round over `keys` (quickKeys), staged as a day's round is (roundOf). */
+export function quickRound(day: DayRecord, cards: StoredCard[], keys: string[]): TodayRound {
+  const picked = new Set(keys);
+  const games = dayGames(day);
+  const reviews = Object.fromEntries(
+    REVIEW_STAGES.map((game) => [
+      game,
+      day.reviews.filter((key) => picked.has(key) && (games[key] ?? 'choice') === game),
+    ]),
+  );
+  return roundOf(
+    day,
+    cards,
+    reviews,
+    day.newCards.filter((key) => picked.has(key)),
+  );
+}
+
+/** The 5-minute round to run, as roundAt gives a day's round, or undefined with none of it live. */
+export function quickRoundAt(state: TodayState | undefined, keys: string[]) {
+  if (state?.status !== 'ready' || !state.day) return undefined;
+  const round = quickRound(state.day, openCards(state), keys);
+  return round.cards.length > 0 ? { day: state.day, round, ...poolsOf(state.cards) } : undefined;
 }
 
 /**
