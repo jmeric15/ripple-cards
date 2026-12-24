@@ -1,4 +1,4 @@
-import { DECK_RULE, deckNames, inDeck, isDeckName } from './deck';
+import { DECK_RULE, deckKey, deckNames, inDeck, isDeckName, type PauseAction } from './deck';
 import { Icon } from '../design/Icon';
 import { plural } from '../import/ImportScreen';
 import type { StoredCard } from '../storage/db';
@@ -18,11 +18,32 @@ interface DecksViewProps {
   onSave: () => void;
   onCancel: () => void;
   onBack: () => void;
+  /** The paused decks (Settings.pausedDecks). */
+  paused: string[];
+  /** The last pause change, for the status line. */
+  lastPause?: PauseAction;
+  /** Why the last change couldn't be saved. */
+  error?: string;
+  onPause: (deck: string) => void;
+  onOnly: (deck: string) => void;
+  onAll: () => void;
+}
+
+/** What the status line says after a pause change, read against the paused decks after it. */
+function pauseLine(action: PauseAction, isPaused: (deck: string) => boolean): string {
+  if (action.kind === 'all') return 'All decks are back in your days.';
+  if (action.kind === 'only') return `Studying only ${action.deck}.`;
+  return isPaused(action.deck) ? `Paused ${action.deck}.` : `${action.deck} is back in your days.`;
 }
 
 /** Every deck with its word count and a Rename button; the Word list screen holds the state. */
 export function DecksView(props: DecksViewProps) {
-  const { cards, editing, renamed, onRename, onBack } = props;
+  const { cards, editing, renamed, onRename, onBack, lastPause, error } = props;
+  const decks = deckNames(cards);
+  const isPaused = (deck: string) => props.paused.some((name) => deckKey(name) === deckKey(deck));
+  const status = renamed
+    ? `Renamed ${renamed.from} to ${renamed.to}.`
+    : lastPause && pauseLine(lastPause, isPaused);
   return (
     <section class="decks">
       <h2 class="screen-title" data-focus="screen" tabIndex={-1}>
@@ -30,15 +51,45 @@ export function DecksView(props: DecksViewProps) {
       </h2>
       {/* Always rendered, so iOS announces it when it fills. */}
       <p class="muted" role="status">
-        {renamed && `Renamed ${renamed.from} to ${renamed.to}.`}
+        {status}
       </p>
+      {error && (
+        <p class="inline-alert" role="alert">
+          {error}
+        </p>
+      )}
       <ul class="deck-rows">
-        {deckNames(cards).map((deck) => {
+        {decks.map((deck) => {
           const active = cards.filter((card) => !card.archived && inDeck(card, deck)).length;
+          const paused = isPaused(deck);
           return (
             <li key={deck} class="card deck-row">
               <span class="deck-row__name">{deck}</span>
-              <span class="deck-row__count muted">{plural(active, 'word')}</span>
+              <span class="deck-row__count muted">
+                {plural(active, 'word') + (paused ? ' · Paused' : '')}
+              </span>
+              <button
+                type="button"
+                class="btn btn--ghost deck-switch"
+                role="switch"
+                aria-checked={paused}
+                aria-label={`Pause ${deck}`}
+                data-focus="pause"
+                data-deck={deck}
+                onClick={() => props.onPause(deck)}
+              >
+                Pause
+              </button>
+              {decks.length > 1 && (
+                <button
+                  type="button"
+                  class="btn btn--ghost"
+                  aria-label={`Study only ${deck}`}
+                  onClick={() => props.onOnly(deck)}
+                >
+                  Study only this deck
+                </button>
+              )}
               <button
                 type="button"
                 class="btn btn--ghost"
@@ -54,6 +105,11 @@ export function DecksView(props: DecksViewProps) {
           );
         })}
       </ul>
+      {decks.some(isPaused) && (
+        <button type="button" class="btn btn--secondary btn--block" onClick={props.onAll}>
+          Study all decks
+        </button>
+      )}
       <button type="button" class="btn btn--ghost btn--block" onClick={onBack}>
         <Icon name="arrow-left" />
         Back

@@ -21,7 +21,8 @@ const CARDS = [
 const noop = () => {};
 const props = (over: Partial<Props> = {}): Props => ({
   ...{ cards: CARDS, draft: '', onRename: noop, onDraft: noop, onSave: noop, onCancel: noop },
-  ...{ onBack: noop, ...over },
+  ...{ onBack: noop, paused: [], onPause: noop, onOnly: noop, onAll: noop }, // + M10 8.2b-2
+  ...over,
 });
 const all = (over: Partial<Props> = {}) => elements(DecksView(props(over)));
 const button = (over: Partial<Props>, label: string) =>

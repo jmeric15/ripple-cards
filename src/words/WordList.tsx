@@ -1,14 +1,16 @@
 import { useRef, useState } from 'preact/hooks';
 import { archiveWord, renameDeckAction } from '../cards/cardActions';
 import { CardFormScreen } from '../cards/CardForm';
-import { deckOf, normaliseDeckName } from '../decks/deck';
+import { deckNames, deckOf, normaliseDeckName, pausedAfter, type PauseAction } from '../decks/deck';
 import { DecksView } from '../decks/DecksScreen';
 import { useFocusOnChange } from '../design/focus';
 import { Icon } from '../design/Icon';
 import { LevelChip } from '../progress/LevelChip';
 import { levelOf } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
+import { readSettings, saveSettings } from '../settings/settings';
 import { rekeyDay } from '../storage/rekey';
+import { pauseChanged } from '../today/todayActions';
 import {
   listDay,
   listFocus,
@@ -37,6 +39,8 @@ interface WordListViewProps {
   onUnarchive: (key: string) => void;
   onBack: () => void;
   onDecks: () => void;
+  /** Paused decks: their words say "Paused" in place of a next review. */
+  paused?: string[];
 }
 
 /** The Word list for a given search and toast; `WordListScreen` holds the state. */
@@ -93,7 +97,7 @@ export function WordListView(props: WordListViewProps) {
               >
                 <span class="word-row__front">{card.front}</span>
                 <span class="word-row__back">{card.back}</span>
-                <span class="word-row__next">{nextReview(card, today, now)}</span>
+                <span class="word-row__next">{nextReview(card, today, now, props.paused)}</span>
                 <span class="visually-hidden">Level </span>
                 <LevelChip level={levelOf(card)} />
               </button>
@@ -177,6 +181,7 @@ export function WordListScreen({
   const [query, setQuery] = useState('');
   const [view, setView] = useState<ListView>({});
   const [error, setError] = useState<string>();
+  const [paused, setPaused] = useState(() => readSettings().pausedDecks);
   const root = useRef<HTMLDivElement>(null);
   const focus = listFocus(view);
   useFocusOnChange(root, focus.key, focus.selector);
@@ -207,6 +212,21 @@ export function WordListScreen({
     setCards((current) => current.map((card) => renamed.get(card.key) ?? card));
     const to = result.cards[0] ? deckOf(result.cards[0]) : normaliseDeckName(decks.draft);
     setView((current) => renameLanded(current, from, { from, to }));
+    setPaused(readSettings().pausedDecks); // a paused deck keeps its pause under the new name
+  };
+  // Saved first, so today's next load builds from it even if telling today fails.
+  const changePause = async (action: PauseAction) => {
+    const after = pausedAfter(paused, deckNames(cards), action);
+    saveSettings({ ...readSettings(), pausedDecks: after });
+    setPaused(after);
+    setView((current) =>
+      current.decks
+        ? { decks: { ...current.decks, lastPause: action, renamed: undefined } }
+        : current,
+    );
+    const result = await pauseChanged(Date.now(), paused, after);
+    setError(result.ok ? undefined : result.message);
+    if (result.ok && result.day) setDay(result.day);
   };
   const editing = view.editing && cards.find((card) => card.key === view.editing);
   return (
@@ -220,6 +240,11 @@ export function WordListScreen({
           onSave={() => void saveRename()}
           onCancel={() => setView(renameCancelled(decks))}
           onBack={() => setView({ fromDecks: true })}
+          paused={paused}
+          error={error}
+          onPause={(deck) => void changePause({ kind: 'toggle', deck })}
+          onOnly={(deck) => void changePause({ kind: 'only', deck })}
+          onAll={() => void changePause({ kind: 'all' })}
         />
       ) : editing ? (
         <CardFormScreen
@@ -243,6 +268,7 @@ export function WordListScreen({
           cards={cards}
           day={day}
           now={now}
+          paused={paused}
           query={query}
           onQuery={setQuery}
           toast={view.toast}

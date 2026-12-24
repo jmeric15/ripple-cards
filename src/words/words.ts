@@ -1,4 +1,4 @@
-import { inDeck } from '../decks/deck';
+import { inDeck, type PauseAction } from '../decks/deck';
 import { addDays, localDayKey, localKeyStart, nextLocalMidnight } from '../schedule/day';
 import { buildDailyQueue } from '../schedule/queue';
 import { dayKeys, type DayRecord, type StoredCard } from '../storage/db';
@@ -82,6 +82,8 @@ export interface ListView {
     draft: string;
     refusal?: string;
     renamed?: { from: string; to: string };
+    /** The last pause change, for the status line. */
+    lastPause?: PauseAction;
     /** The deck whose Rename button takes focus, after a Save or Cancel. */
     focusDeck?: string;
   };
