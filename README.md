@@ -194,8 +194,8 @@ the next stop past it). Back returns to Today.
   a repeated word may go in either of its places. Words joined by an apostrophe or hyphen ("l'eau",
   "x-ray") are one tile, and a long word wraps inside its tile. In a script written without spaces
   (Chinese, Japanese, Thai) each run between punctuation reads as one word, so most such examples
-  keep Unscramble. Graded as Unscramble: a right answer
-  counts as known but hard; a miss shows the example. VoiceOver reads tiles as "Word perro".
+  keep Unscramble. Graded as Unscramble: a right answer counts as known but hard; a miss shows the
+  example. VoiceOver reads tiles as "Word perro".
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once: a match as
   known but hard, as for multiple choice; a missed card comes back at the end as a flip card, where "Knew it" counts as known. The last card on a board that still counts could be found
