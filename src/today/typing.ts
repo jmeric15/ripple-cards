@@ -153,7 +153,8 @@ const isLetter = (grapheme: string) => /^\p{L}/u.test(grapheme);
 
 /** Whether a hint can help: an answer with no letter ("123", "🐶") would show itself whole. */
 export const hintable = (answer: string) => /\p{L}/u.test(answer);
-const graphemes = (word: string) =>
+/** A text's user-perceived characters (an accented letter is one, however it is encoded). */
+export const graphemes = (word: string) =>
   [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(word)].map(
     (part) => part.segment,
   );
