@@ -197,6 +197,10 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 4: Next: New words slides in too; with Reduce Motion it appears without moving.
 - [ ] Milestone 4: Stop a Round after its multiple choice, then Continue: it opens on the first
       typed word, with no Next card.
+- [ ] Milestone 13: take two Typing with a hint words with the same next review (met the same day,
+      never missed). Type one right; get the other wrong, then tap I was right (still known but
+      hard). In the Word list the first one's next review is later (about 20 days against 15 for a
+      word last seen 9 days before).
 
 ## Multiple choice
 

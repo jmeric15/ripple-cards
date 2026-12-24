@@ -8,6 +8,8 @@ import { forecastLine, reviewRatios, simulateReviews } from './forecast';
 // The 150 example is flagged wrong in plan.md "Flagged before planning"; the expected ranges come
 // from that hand simulation (an independent source): month ratio 4.6-4.9, month ratio 3.0 with no
 // wrong answers; request.md:68 (Gate 1, answer 1): three months ≈10, so 15 a day → [130, 170].
+// M13 13.1 grades right answers at Build and above Good: the milestone plan's simulation gives three
+// months 9.7 → 7.8 and 15 a day 145 → 115, so those two bounds move to [7, 9] and [100, 130].
 const DAY = 86_400_000;
 const numbers = (line: string) => [...line.matchAll(/\d+/g)].map(([n]) => Number(n));
 const mean = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
@@ -88,25 +90,26 @@ describe('reviewRatios (plan step 1)', () => {
     expect(threeMonths).toBeGreaterThan(month);
   });
 
-  // request.md:68 (Gate 1, answer 1): re-simulated three-month ratio ≈10 (9.4-10.06)
-  it('after three months: about 9 to 11 reviews a day per new word a day', () => {
+  // 13.1 (milestone plan: 9.7 → 7.8 once Build and above grade Good); was ≈10, request.md:68
+  it('after three months: about 7 to 9 reviews a day per new word a day', () => {
     const { threeMonths } = reviewRatios();
-    expect(threeMonths).toBeGreaterThanOrEqual(9);
-    expect(threeMonths).toBeLessThanOrEqual(11);
+    expect(threeMonths).toBeGreaterThanOrEqual(7);
+    expect(threeMonths).toBeLessThanOrEqual(9);
   });
 });
 
 describe('forecastLine (plan step 1)', () => {
   // request.md:58-59 the 15-a-day example, "described as a rough guide"; month range plan.md
   // Tests; three-month range request.md:68 (Gate 1, answer 1)
-  it('15 a day: about 60-90 reviews after a month and 130-170 after three, a rough guide', () => {
+  // 13.1: the three-month figure moves to [100, 130] (milestone plan: 145 → 115)
+  it('15 a day: about 60-90 reviews after a month and 100-130 after three, a rough guide', () => {
     const line = forecastLine(15);
     const [month, threeMonths, ...rest] = numbers(line);
     expect(rest).toEqual([]);
     expect(month).toBeGreaterThanOrEqual(60);
     expect(month).toBeLessThanOrEqual(90);
-    expect(threeMonths).toBeGreaterThanOrEqual(130);
-    expect(threeMonths).toBeLessThanOrEqual(170);
+    expect(threeMonths).toBeGreaterThanOrEqual(100);
+    expect(threeMonths).toBeLessThanOrEqual(130);
     expect(line).toMatch(/rough guide/i);
     expect(line).toMatch(
       /^About \d+ reviews a day after a month, and about \d+ after three months/,

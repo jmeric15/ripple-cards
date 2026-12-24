@@ -84,7 +84,7 @@ describe('step 1, the daily goal (plan step 3)', () => {
   });
 
   // request.md:58-59 the forecast line, a rough guide; 15 → [60, 90] (plan.md Tests) and
-  // [130, 170] (request.md:68, Gate 1 answer 1)
+  // [100, 130] after three months (M13 13.1 grades Build and above Good: 145 → 115; was [130, 170])
   it("shows the forecast for the goal as the Stepper's description, not a live region", () => {
     const els = all({ newPerDay: 15 });
     const forecast = byId(els, group(els)?.props['aria-describedby']);
@@ -94,8 +94,8 @@ describe('step 1, the daily goal (plan step 3)', () => {
     const [month, threeMonths] = numbers(line);
     expect(month).toBeGreaterThanOrEqual(60);
     expect(month).toBeLessThanOrEqual(90);
-    expect(threeMonths).toBeGreaterThanOrEqual(130);
-    expect(threeMonths).toBeLessThanOrEqual(170);
+    expect(threeMonths).toBeGreaterThanOrEqual(100);
+    expect(threeMonths).toBeLessThanOrEqual(130);
     expect(forecast!.props['aria-live']).toBeUndefined();
     expect(forecast!.props.role).toBeUndefined();
   });

@@ -44,7 +44,7 @@ import { isBuild, isTypedGame, playedGame, STAGE_LINES, stageName, type Game } f
 import { TypeCardView } from './TypeCardView';
 import { checkBuilt, placeTile, puzzleOf, removeAt, type Puzzle } from './unscramble';
 import { UnscrambleView } from './UnscrambleView';
-import { checkTyped, firstAnswer, hintable, typedOutcome, type TypedAnswer } from './typing';
+import { checkTyped, firstAnswer, hintable, type TypedAnswer } from './typing';
 import {
   answer,
   pendingReasks,
@@ -249,12 +249,6 @@ export function withPick(step: Step, index: number, now: number, right: boolean)
 /** A word missed this many times (its schedule's lapses) gets a nudge to rewrite it. */
 export const LEECH_LAPSES = 6;
 
-/** An unscramble right is known but hard: the letters were given, only their order recalled. */
-const BUILT_OUTCOMES = { right: 'recognised', wrong: 'wrong' } as const satisfies Record<
-  string,
-  Outcome
->;
-
 /**
  * What Next records for the head's answered question, the level chip the panel shows with it,
  * and whether the miss shown brings the word to LEECH_LAPSES: RoundView draws them and Round times
@@ -264,15 +258,11 @@ export function shownAnswer(
   step: Step,
   head: Session['pending'][number],
   practice: boolean,
-  game: Game,
 ): { answered?: Outcome; levelUp?: LevelRise; leech: boolean } {
-  // Fill the gap shows the sentence, so like a hint its right answer is known but hard.
-  const hinted = game === 'gap' || (game === 'hint' && hintFor(head.card.back) !== undefined);
-  const answered = step.typed
-    ? typedOutcome(step.typed.result, hinted)
-    : step.built?.result
-      ? BUILT_OUTCOMES[step.built.result]
-      : step.pick && choiceOutcome(step.pick.right);
+  // A typed or built answer is its outcome: a right one recalls the word (Good), as a hint or the
+  // letters don't give it away; a right pick only spots it (Hard).
+  const answered =
+    step.typed?.result ?? step.built?.result ?? (step.pick && choiceOutcome(step.pick.right));
   // Re-asks and practice save nothing, so they raise nothing.
   const levelUp =
     answered && step.answeredAt !== undefined && !practice && !head.reask
@@ -619,7 +609,7 @@ export function RoundView({
   const cardOf = (key: string) => matching?.cards.find((card) => card.key === key);
   const { pick, typed } = step;
   // What Next records for an answered typing or choice question; Edit word fixes that same outcome.
-  const { answered, levelUp, leech } = shownAnswer(step, head, practice, game);
+  const { answered, levelUp, leech } = shownAnswer(step, head, practice);
   const onAnswered = (then: (outcome: Outcome) => void) => () => answered && then(answered);
   return (
     <section class="round">
@@ -973,10 +963,7 @@ export function Round(
   useFocusOnChange(root, refusals ? `${focus.key}|refused${refusals}` : focus.key, focus.selector);
   // A right answer moves on by itself: the same save as Next, at most once per answer (keyed on
   // primitives, so a failed save waits for Next rather than retrying itself).
-  const { answered, levelUp } =
-    head && !editing
-      ? shownAnswer(step, head, practice, playedGame(head.game ?? game, head.card))
-      : {};
+  const { answered, levelUp } = head && !editing ? shownAnswer(step, head, practice) : {};
   const delay =
     answered &&
     advanceDelay({
@@ -1036,7 +1023,7 @@ export function Round(
         onCheck: (puzzle) => {
           if (!step.built || step.built.result || undoOnce.busy()) return; // one check
           const result = checkBuilt(puzzle, step.built.placed);
-          play(answerCue(BUILT_OUTCOMES[result]));
+          play(answerCue(result));
           setStep({ ...step, built: { ...step.built, result }, answeredAt: Date.now() });
         },
       }}

@@ -27,8 +27,9 @@ export interface Schedule {
 /** How a game round went for one card. */
 export type Outcome = 'wrong' | 'slow' | 'typo' | 'recognised' | 'right';
 
-// Scoring by game: recognising the answer (a multiple-choice pick, a first-try match) or a typed
-// answer with a typo → Hard; recalling it (typed right, or a flip card known) → Good; wrong → Again.
+// Scoring by game: spotting the answer (a multiple-choice pick, a first-try match) or a typed answer
+// with a slip → Hard; recalling it (typed, with or without a hint, Fill the gap, built from tiles,
+// or a flip card known) → Good; wrong → Again.
 // 'slow' (a pick over 10 s) is no longer given but stays valid in stored days and backups.
 const RATINGS: Record<Outcome, Grade> = {
   wrong: Rating.Again,

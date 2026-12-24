@@ -10,7 +10,7 @@ import { recordAnswer } from './todayActions';
 // Q3 "Tap tiles into the slots … Check appears once every slot is filled, and you get one check.
 // Right counts as known but hard. Wrong counts as a miss: the answer is shown and the word is
 // asked again at the end"; roadmap M9 "unscramble … count[s] as known but hard (`recognised`…)".
-// Plan step 3: right → `recognised`, wrong → `wrong`; focus to [data-focus="tile"] while building,
+// Plan step 3: right → `recognised` (13.1, M13 design Build = Good: now `right`), wrong → `wrong`; focus to [data-focus="tile"] while building,
 // [data-focus="check"] when full, Next after the check. Harness: hint-round.acceptance.test.tsx.
 const hooks = vi.hoisted(() => ({ slots: [] as { v: unknown }[], i: 0, owned: false }));
 vi.mock('preact/hooks', async (importOriginal) => {
@@ -99,12 +99,12 @@ describe('playing unscramble in a round (plan step 3; Gate 0 Q3)', () => {
     expect(button(build(render, 'o'), 'Check')).toBeDefined();
   });
 
-  it('a right build, Check, then Next saves recognised (known but hard)', async () => {
+  it('a right build, Check, then Next saves right (known; 13.1, was recognised)', async () => {
     const render = unscramble();
     build(render, 'perro');
     expect(text(await tap(render, 'Check'))).toContain('Correct!');
     await tap(render, 'Next');
-    expect(saved()).toEqual([['k0', 'recognised']]);
+    expect(saved()).toEqual([['k0', 'right']]);
   });
 
   it('a wrong build saves wrong, shows the answer, and asks again at the end', async () => {
@@ -117,7 +117,7 @@ describe('playing unscramble in a round (plan step 3; Gate 0 Q3)', () => {
     const again = elements(await tap(render, 'Next'));
     expect(saved()).toEqual([
       ['k0', 'wrong'],
-      ['k1', 'recognised'],
+      ['k1', 'right'], // 13.1: a right build is Good
     ]);
     const front = again.find((el) => el.props['data-focus'] === 'question')!;
     expect(text(front.props.children)).toBe('word k0');

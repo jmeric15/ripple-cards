@@ -19,10 +19,12 @@ const items = checklist
 const bullets = readme.split(' - ');
 
 describe('README (plan step 5)', () => {
-  it('has an Unscramble game bullet: letter tiles, known but hard', () => {
+  // M13 13.1 (design: Build right = Good) changed "known but hard" to "known".
+  it('has an Unscramble game bullet: letter tiles, a right answer known', () => {
     const bullet = bullets.find((b) => b.startsWith('**Unscramble**')) ?? '';
     expect(bullet).toMatch(/tile/i);
-    expect(bullet).toMatch(/known but hard/);
+    expect(bullet).toMatch(/right answer counts as known/);
+    expect(bullet).not.toMatch(/known but hard/);
   });
 
   it('lists Build words (3 days or more) as reviewed by unscramble', () => {
