@@ -360,6 +360,18 @@ catch-up), and its new words up to New cards per day. Today shows "2 decks pause
 your decks are paused"), which opens Decks; the Word list says "Paused" for those words.
 Paused decks are this phone's choice, like Settings: a restore keeps them as they are.
 
+**Back to front** on a deck asks its words the other way round too: you see the meaning and give
+the word. Each word you've met gets a back-to-front card with its own schedule and level, labelled
+"Back to front" in a round; any word of the deck with the same meaning counts as right. Due ones
+come with your reviews, and new ones follow each day's new words, inside New cards per day (at 0,
+no new back-to-front cards join; ones already started still come back). It about doubles that
+deck's reviews, and the Decks screen says so when you switch it on. Today's planned list is kept,
+though Keep going and extra new words can already include them; switching it off leaves them out
+of today. The day's work (rounds, cards left, Day complete, the streak, accuracy, the Stats
+forecast) counts both directions, while levels, steps, words met and the Word list count words.
+Past days are judged with the decks switched on now, so switching can change the streak shown.
+Back-to-front progress is in your backups; the switch, like Pause, is this phone's choice.
+
 **Share as CSV** on a deck with words sends them through the share sheet (Files, Mail, AirDrop),
 or downloads them where a browser can't share files, as `<deck>.csv`: one row per word (archived
 words left out) with the columns `id,front,back,example,notes,tags`, tags joined with `;` (a `;` or
@@ -411,7 +423,8 @@ phone holds now, and replaces everything only after you tap **Replace everything
 older version of Ripple still restores; restoring any older backup puts your progress back to
 what it was then. A backup keeps the game each of the day's reviews plays, so a restored day
 plays as it did; one saved by a newer version of Ripple is refused until the app updates.
-Backups are version 6: each card may name its deck and keep the word's back-to-front progress. An
+Backups are version 6: each card may name its deck and keep the word's back-to-front progress
+(see **Back to front**). An
 older backup, saved before decks, restores with every word in My words.
 
 ## Install, offline and updates
