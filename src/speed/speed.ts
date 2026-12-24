@@ -2,8 +2,7 @@ import { isReverseKey } from '../cards/reverse';
 import { deckKey, deckOf } from '../decks/deck';
 import { bestLevel } from '../schedule/stage';
 import type { StoredCard } from '../storage/db';
-import { sameKey } from '../today/choice';
-import { answerParts } from '../today/typing';
+import { answerKeys, sameKey } from '../today/choice';
 
 /** How long a Speed round lasts. */
 export const SPEED_MS = 60_000;
@@ -33,11 +32,14 @@ export const speedWords = (cards: StoredCard[]): StoredCard[] =>
     (card) => !card.archived && !isReverseKey(card.key) && bestLevel(card) >= KNOWN_LEVEL,
   );
 
-/** Enough known words, with at least two meanings between them, for a false card to exist. */
-export const canSpeed = (words: StoredCard[]): boolean =>
-  words.length >= SPEED_MIN_WORDS && new Set(words.map((word) => sameKey(word.back))).size >= 2;
+/** Seconds-left marks VoiceOver is told of. */
+const HALF_MINUTE_MS = 30_000;
+const LAST_SECONDS_MS = 10_000;
 
-const meaningsOf = (word: StoredCard) => answerParts(word.back).map(sameKey);
+/** Enough known words, and a false card possible for one of them (falseMeaning's own rule). */
+export const canSpeed = (words: StoredCard[]): boolean =>
+  words.length >= SPEED_MIN_WORDS &&
+  words.some((word) => falseMeaning(word, words, () => 0) !== undefined);
 
 /**
  * A meaning that is false for `word`: another word's, sharing no answer with `word` or with any
@@ -45,8 +47,10 @@ const meaningsOf = (word: StoredCard) => answerParts(word.back).map(sameKey);
  */
 function falseMeaning(word: StoredCard, words: StoredCard[], random: () => number) {
   const front = sameKey(word.front);
-  const right = new Set(words.filter((w) => sameKey(w.front) === front).flatMap(meaningsOf));
-  const others = words.filter((w) => !meaningsOf(w).some((meaning) => right.has(meaning)));
+  const right = new Set(
+    words.filter((w) => sameKey(w.front) === front).flatMap((w) => answerKeys(w.back)),
+  );
+  const others = words.filter((w) => !answerKeys(w.back).some((meaning) => right.has(meaning)));
   const deck = deckKey(deckOf(word));
   const sameDeck = others.filter((w) => deckKey(deckOf(w)) === deck);
   const from = sameDeck.length > 0 ? sameDeck : others;
@@ -79,7 +83,7 @@ export const timeLeft = (startedAt: number, now: number): number =>
 /** What VoiceOver is told of the time: once each, as the text changes. */
 export function timeNote(left: number): string | undefined {
   if (left === 0) return "Time's up";
-  if (left <= 10_000) return '10 seconds left';
-  if (left <= 30_000) return '30 seconds left';
+  if (left <= LAST_SECONDS_MS) return '10 seconds left';
+  if (left <= HALF_MINUTE_MS) return '30 seconds left';
   return undefined;
 }

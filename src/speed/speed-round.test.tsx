@@ -9,7 +9,10 @@ import { SpeedRound, type SpeedRoundProps } from './SpeedRound';
 // M12 10.1a, plan step 2 and v2 C3/C4: True/False on "word means meaning"; the injected clock
 // decides time up and the 300 ms lock; each answer's result is read with the next card; saves
 // nothing (SpeedRound imports nothing from storage but its card type).
-const hooks = vi.hoisted(() => ({ slots: [] as { v: unknown }[], i: 0, owned: false }));
+const hooks = vi.hoisted(() => ({
+  ...{ slots: [] as { v: unknown }[], i: 0, owned: false },
+  effects: [] as (() => unknown)[],
+}));
 vi.mock('preact/hooks', async (importOriginal) => {
   const real = await importOriginal<typeof import('preact/hooks')>();
   const slot = <T,>(make: () => T): { v: T } => {
@@ -28,7 +31,10 @@ vi.mock('preact/hooks', async (importOriginal) => {
       return [s.v, set];
     },
     useRef: (init: unknown) => slot(() => ({ current: init })).v,
-    useEffect: () => {},
+    // Kept, not run: a test runs the last render's effect itself.
+    useEffect: (fn: () => unknown) => {
+      if (hooks.owned) hooks.effects.push(fn);
+    },
   };
 });
 vi.mock('../sound/sound', async (importOriginal) => ({
@@ -58,6 +64,7 @@ const mount = (extra: Partial<SpeedRoundProps> = {}) => {
   hooks.slots = [];
   const render = () => {
     hooks.i = 0;
+    hooks.effects = [];
     hooks.owned = true;
     try {
       return (SpeedRound as unknown as (p: SpeedRoundProps) => ComponentChildren)(props);
@@ -138,6 +145,29 @@ describe('SpeedRound', () => {
     expect(text(byClass(root, 'speed__over')[0])).toContain('1 right of 2');
     expect(statuses(root)).toContain("Time's up");
     expect(buttons(root).map((b) => text(b).trim())).toEqual(['Stop', 'Play again', 'Back']);
+  });
+
+  it('sounds the end once, from the time-up render, and not once left or with Sound off', () => {
+    const cueAtEnd = (extra: Partial<SpeedRoundProps>, stop: boolean) => {
+      vi.mocked(playCue).mockClear();
+      const { render } = mount(extra);
+      const playing = render();
+      hooks.effects.forEach((fn) => fn()); // the interval's effect: no cue
+      if (stop) press(playing, 'Stop');
+      clock += SPEED_MS;
+      render();
+      hooks.effects.forEach((fn) => fn());
+      clock -= SPEED_MS;
+      return vi.mocked(playCue).mock.calls.filter(([cue]) => cue === 'done').length;
+    };
+    vi.useFakeTimers();
+    try {
+      expect(cueAtEnd({}, false)).toBe(1);
+      expect(cueAtEnd({ sound: false }, false)).toBe(0);
+      expect(cueAtEnd({}, true)).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('tells the time at 30 and 10 seconds', () => {

@@ -39,6 +39,12 @@ describe('Keep going: Speed round', () => {
     expect(speedButton(done(['a', 'b', 'c', 'd'].map((k) => known(k, 'same'))))).toBeUndefined();
     expect(speedButton(ready(FOUR, ['a']))).toBeUndefined();
   });
+
+  it('leaves out words in paused decks, as Practise does', () => {
+    const inDeck = [...FOUR.slice(0, 3), { ...FOUR[3], deck: 'Travel' }];
+    expect(speedButton(done(inDeck))).toBeDefined();
+    expect(speedButton({ ...done(inDeck), paused: ['Travel'] } as TodayState)).toBeUndefined();
+  });
 });
 
 describe('screenFor the Speed round', () => {

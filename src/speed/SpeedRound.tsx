@@ -31,7 +31,7 @@ interface Play {
   card: SpeedCard;
   score: SpeedScore;
   lastTapAt?: number;
-  /** The last answer and the card it answered. */
+  /** Whether the last answer was right. */
   last?: { right: boolean };
 }
 
@@ -51,11 +51,17 @@ export function SpeedRound(props: SpeedRoundProps) {
   const [play, setPlay] = useState(() => begin(props));
   const [, redraw] = useState(0);
   const root = useRef<HTMLElement>(null);
+  // The leaving screen stays mounted a moment (ScreenTransition): no time-up cue once left.
+  const exited = useRef(false);
+  const leave = () => {
+    exited.current = true;
+    onExit();
+  };
   const left = timeLeft(play.startedAt, now());
   const over = left === 0;
   useEffect(() => {
     if (over) {
-      if (sound) playCue('done', appAudio());
+      if (sound && !exited.current) playCue('done', appAudio());
       return undefined;
     }
     const id = setInterval(() => redraw((n) => n + 1), TICK_MS);
@@ -81,7 +87,7 @@ export function SpeedRound(props: SpeedRoundProps) {
   return (
     <section class="speed" ref={root}>
       <div class="round-head">
-        <button type="button" class="btn--close" onClick={onExit}>
+        <button type="button" class="btn--close" onClick={leave}>
           <Icon name="x" />
           <span class="visually-hidden">Stop</span>
         </button>
@@ -107,7 +113,7 @@ export function SpeedRound(props: SpeedRoundProps) {
           <button type="button" class="btn btn--block" onClick={() => setPlay(begin(props))}>
             Play again
           </button>
-          <button type="button" class="btn btn--ghost btn--block" onClick={onExit}>
+          <button type="button" class="btn btn--ghost btn--block" onClick={leave}>
             Back
           </button>
         </div>

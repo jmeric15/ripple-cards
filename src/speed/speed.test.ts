@@ -42,6 +42,9 @@ describe('canSpeed', () => {
     expect(canSpeed([word('a', '1'), word('b', '2'), word('c', '3')])).toBe(false);
     expect(canSpeed([word('a', 'x'), word('b', 'X'), word('c', ' x'), word('d', 'x')])).toBe(false);
     expect(canSpeed([word('a', 'x'), word('b', 'x'), word('c', 'x'), word('d', 'y')])).toBe(true);
+    // Distinct backs, but every one holds "x": no word has a false meaning.
+    const shared = [word('a', 'x'), word('b', 'x / y'), word('c', 'y / x'), word('d', 'X.')];
+    expect(canSpeed(shared)).toBe(false);
   });
 });
 
@@ -79,6 +82,26 @@ describe('dealSpeed', () => {
       const bank = dealSpeed(tricky, seq(0.5, FALSE, r)); // bank: river edge
       expect(bank.meaning).not.toBe('financial institution');
       if (!grande.truth) expect(grande.meaning).toMatch(/river edge|financial|dog/);
+    }
+  });
+
+  it('compares meanings as typing does: brackets, accents and punctuation free', () => {
+    const loose = [
+      word('correr', '(to) run'),
+      word('x', 'to run'),
+      word('cafe', 'café'),
+      word('y', 'cafe'),
+      word('perro', 'dog'),
+      word('z', 'Dog.'),
+    ];
+    const pairs: Record<string, string> = { correr: 'to run', cafe: 'cafe', perro: 'Dog.' };
+    for (const [key, twin] of Object.entries(pairs)) {
+      const at = loose.findIndex((w) => w.key === key) / loose.length + 0.01;
+      for (let r = 0; r < 1; r += 0.05) {
+        const card = dealSpeed(loose, seq(at, FALSE, r));
+        expect(card.key).toBe(key);
+        if (!card.truth) expect(card.meaning).not.toBe(twin);
+      }
     }
   });
 
