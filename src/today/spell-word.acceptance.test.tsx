@@ -3,9 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { reverseOf } from '../cards/reverse';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { frontGroups } from './choice';
-import { Round, roundFocus, type Step } from './Round';
+import { Round } from './Round';
 import { playedGame } from './rounds';
-import type { Session } from './session';
 import { buttons, classes, elements, text } from './testVnodes';
 import { recordAnswer } from './todayActions';
 import { puzzleOf } from './unscramble';
@@ -231,15 +230,8 @@ describe('playing Spell the word in a round (plan step 1)', () => {
     expect(saved()).toEqual([['front:perro', 'wrong']]);
   });
 
-  // plan Facts: roundFocus (Round.tsx:239) reads the puzzle's letters, so Check takes focus only
-  // once every letter of the word ("perro", 5) is placed, not after the meaning's 3
-  it('focus stays on the tiles until all five letters of "perro" are placed', () => {
-    const session = { pending: [{ card: PERRO, reask: false, game: 'unscramble' }], missed: 0 };
-    const focus = (placed: number[]) =>
-      roundFocus(session as Session, { revealed: false, built: { placed } } as Step, undefined);
-    expect(focus([0, 1, 2]).selector).toBe('[data-focus="tile"]');
-    expect(focus([0, 1, 2, 3, 4]).selector).toBe('[data-focus="check"]');
-  });
+  // (Focus waits for all five letters of "perro": M13 13.5 moved this through Round, to
+  // tile-focus.acceptance.test.tsx, as the step now records the dealt puzzle's tile count.)
 
   // D10; plan step 1 re-pin of grade-good: a reverse Build card "plays choice and saves
   // `recognised`"

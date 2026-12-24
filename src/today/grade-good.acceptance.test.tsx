@@ -279,7 +279,11 @@ describe('shownAnswer(step, head, practice) with no game (plan step 1)', () => {
   const card: StoredCard = { key: 'k0', front: 'word k0', back: 'perro', ...base };
   const head = { card, reask: false };
   const at = { revealed: false, answeredAt: 1 };
-  const built = (result: 'right' | 'wrong'): Step => ({ ...at, built: { placed: [], result } });
+  // M13 13.5: a built step records its puzzle's tile count.
+  const built = (result: 'right' | 'wrong'): Step => ({
+    ...at,
+    built: { placed: [], tileCount: 0, result },
+  });
   const typed = (result: 'right' | 'typo' | 'wrong'): Step => ({
     ...at,
     typed: { text: 'x', result },

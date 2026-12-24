@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { decls, parse } from '../design/testReading';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { stylesheets } from './fixtures';
-import { Round, roundFocus, type Step } from './Round';
+import { Round } from './Round';
 import { todayRounds } from './rounds';
-import type { Session, Stage } from './session';
+import type { Stage } from './session';
 import { buttons, classes, elements, text } from './testVnodes';
 import { recordAnswer } from './todayActions';
 
@@ -162,17 +162,8 @@ it('the Next card before a sentence stage names it and says what it asks', async
   expect(text(card)).toContain('Tap the words into order.');
 });
 
-// plan v2 F4: back "dog" (3 letters) with a 4-word example: the full check counts the words
-describe('roundFocus while building a sentence (plan step 3)', () => {
-  const dog: StoredCard = { ...S, example: 'Veo un perro grande.' };
-  const session = { pending: [{ card: dog, reask: false, game: 'unscramble' }], missed: 0 };
-  const focus = (placed: number[]) =>
-    roundFocus(session as Session, { revealed: false, built: { placed } } as Step, undefined);
-  it('targets a tile at 3 placed and Check at 4', () => {
-    expect(focus([0, 1, 2]).selector).toBe('[data-focus="tile"]');
-    expect(focus([0, 1, 2, 3]).selector).toBe('[data-focus="check"]');
-  });
-});
+// plan v2 F4 (the full check counts the sentence's words): M13 13.5 moved it through Round, to
+// tile-focus.acceptance.test.tsx, as the step now records the dealt puzzle's tile count.
 
 // plan v2 F1, F5: a word tile wraps inside itself at 320 pt; an empty slot stays a 44 px target
 describe('word tile CSS (plan step 3)', () => {
