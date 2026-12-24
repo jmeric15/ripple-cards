@@ -1002,12 +1002,15 @@ function nothingDueNote(cards: StoredCard[], newPerDay: number, now: number): st
   const active = cards.filter((card) => !card.archived);
   // Cards there are, but none open: they're archived or in a paused deck.
   if (active.length === 0) return 'Nothing to study while your decks are paused.';
-  const waiting = active.filter((card) => !card.schedule);
+  // At 0 a new reverse card joins no day (and raising it adds only words today): the next review
+  // date says when to come back.
+  const waiting = active.filter(
+    (card) => !card.schedule && (newPerDay > 0 || !isReverseKey(card.key)),
+  );
   if (waiting.length > 0) {
-    if (newPerDay > 0) return "New cards join tomorrow's queue.";
-    // Raising it adds new words today, never a new reverse card (nextExtraKeys).
-    const words = waiting.some((card) => !isReverseKey(card.key));
-    return `New cards per day is 0. Change it in Settings.${words ? ' Raising it adds new words today.' : ''}`;
+    return newPerDay === 0
+      ? 'New cards per day is 0. Change it in Settings. Raising it adds new words today.'
+      : "New cards join tomorrow's queue.";
   }
   const due = Math.min(...active.map((card) => card.schedule?.due ?? Infinity));
   // A card due today but not in today's queue (fixed at the day's first open) only joins tomorrow's.

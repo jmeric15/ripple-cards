@@ -28,7 +28,7 @@ const day = (
   answered: Object.fromEntries(rec.answered.map((k) => [k, 'right' as const])),
 });
 const state = (today: DayRecord, reverseDecks?: string[], days: DayRecord[] = [today]): Ready => ({
-  // A streak of 1 (loadToday's, from two days ago), so the band shows its forgiven line.
+  // A streak above 0, so the band can show its forgiven line (which reads the freeze, not this).
   ...{ status: 'ready', day: today, cards: CARDS, streak: 1, days },
   ...(reverseDecks && { reverseDecks }),
 });
@@ -111,19 +111,25 @@ describe('what comes next with back-to-front cards', () => {
     expect(page(only(cards, LISTED))).toContain("New words wait until you've caught up.");
   });
 
-  it('with New cards per day at 0, promises no new words today for a new reverse card alone', () => {
+  describe('with New cards per day at 0', () => {
     const nothingDue = day({ answered: [] });
-    const met = [card('k0')];
-    const markup = (reverseDecks?: string[]) =>
+    const markup = (cards: StoredCard[]) =>
       shown(
         renderToString(
-          <TodayView
-            {...props({ ...state(nothingDue, reverseDecks), cards: met })}
-            newPerDay={0}
-          />,
+          <TodayView {...props({ ...state(nothingDue, LISTED), cards })} newPerDay={0} />,
         ),
       );
-    expect(markup(LISTED)).toContain('New cards per day is 0. Change it in Settings.');
-    expect(markup(LISTED)).not.toContain('Raising it adds new words today');
+
+    it('shows the next review for a new reverse card alone: it joins no day', () => {
+      const text = markup([card('k0')]);
+      expect(text).toContain('Next review:');
+      expect(text).not.toContain('New cards per day is 0');
+    });
+
+    it('offers raising it while a word waits, beside a new reverse card', () => {
+      expect(markup([card('k0'), card('k1', false)])).toContain(
+        'New cards per day is 0. Change it in Settings. Raising it adds new words today.',
+      );
+    });
   });
 });
