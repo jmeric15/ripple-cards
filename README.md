@@ -99,7 +99,7 @@ Import cards and Settings, and the short last row is centred.
 The checklist is a learning path: the game depends on how well each card is known. Today's cards
 are shared over up to three mixed rounds of about 10 cards or more (under 20 cards make one round,
 30 or more make three), started in any order. Inside a round each game is a stage: multiple
-choice, then Spell the word, then Sentence builder, then typing with a hint, then Fill the gap, then typing, then new words, and a card such as
+choice, then Pick the word, then Spell the word, then Sentence builder, then typing with a hint, then Fill the gap, then typing, then new words, and a card such as
 **Next: Spell the word**, **Next: Typing** or **Next: New words** marks each change. New words go to the last
 rounds in groups of at least 4, enough for a matching board, so on a day of 30 cards 10 new words
 make 5 + 5 in the last two rounds; the reviews then even out the rounds' sizes.
@@ -110,7 +110,9 @@ words once the day is done (that card says "New words wait until you've caught u
 says how it's going:
 "Catching up: 50 today, the rest over the next 3 days".
 
-- **Review, multiple choice**: cards whose last gap was under 3 days (Recognise).
+- **Review, multiple choice**: cards whose last gap was under 3 days (Recognise). A card whose
+  example holds its word plays Pick the word instead, when its deck has the words to offer; a
+  back-to-front card never does.
 - **Review, Spell the word**: cards whose gap has grown to 3 days or more (Build). A word that makes
   no puzzle (over 20 letters, or one letter repeated) plays multiple choice instead, and so does a
   back-to-front card.
@@ -168,6 +170,14 @@ the next stop past it). Back returns to Today.
   easier than recalling it, so the card comes back sooner than after a typed answer), and a wrong
   pick as "didn't know"; the answer log keeps the option you picked. With fewer backs, these rounds are flip cards: "Knew it" and "Didn't
   know".
+- **Pick the word** (Recognise words whose example holds the word): the example with the word
+  blanked out and the meaning under it; pick the word that fits from 4 words of the same deck. The
+  other 3 have other meanings, are shaped like the word (as many words, a capital and punctuation
+  only when it has them) and aren't already in the example. A right pick counts as known but hard,
+  as for multiple choice, and a wrong pick as "didn't know"; the answer log keeps the word you
+  picked, and a missed word comes back at the end of the stage. A deck without 3 such words plays
+  multiple choice instead, and so does a back-to-front card or a word edited so its example no
+  longer holds it.
 - **Typing**: type the back. A back with alternatives accepts any one of them: parts split by `/`
   or `;`, or by commas when each part is one or two words ("dog, hound", "to run, to jog", but not
   "Hello, how are you"), and words in brackets may be left out ("(to) run" accepts "run"). A slash

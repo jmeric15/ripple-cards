@@ -210,6 +210,18 @@ mode (Settings → Display & Brightness).
       switch to `aria-disabled`.)
 - [ ] Milestone 3: a right pick's next date (Stats, due next 7 days) is sooner than a right typed
       answer's for a card at the same stage, and an 11-second pick still says "Correct!".
+- [ ] Milestone 13: a Recognise word whose example holds it, in a deck of 4 or more words, plays
+      **Pick the word** after a **Next: Pick the word** card: the sentence with a blank, the meaning
+      under it and 4 words to tap. It fits at 320 pt, in light and dark, and the bar fills blue.
+- [ ] Milestone 13: Pick the word with VoiceOver: the sentence reads "blank" where the word was, and
+      the options are a group called "Words"; nothing reads the answer before you pick.
+- [ ] Milestone 13: Pick the word in dark mode: the sentence, the meaning and the words read
+      clearly; a right pick turns green and a wrong one shakes (no shake with Reduce Motion on).
+- [ ] Milestone 13: a Pick the word miss reads "Not quite — the answer is" and the word, with the
+      example under it; the word comes back at the end of the stage, and editing it from the miss
+      still saves.
+- [ ] Milestone 13: a deck of 3 words never plays Pick the word: its Recognise words play Multiple
+      choice (or flip cards), and so does a back-to-front card.
 
 ## Typing
 
