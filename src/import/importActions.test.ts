@@ -4,12 +4,18 @@ import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDb } from '../storage/connection';
 import { getAllCards } from '../storage/db';
-import { archiveMissing, importFile } from './importActions';
+import { archiveMissing, importFileInto, readFile } from './importActions';
 
 // Sources: plan.md Step 3 (importActions rules and test list); project-plan PR 5
 // (`navigator.storage.persist()` on first import; missing cards offered for archiving).
 const NOW = 1_800_000_000_000;
 const csv = (text: string) => new File([text], 'cards.csv');
+// M10 8.1c: importFile became readFile (the deck step) then importFileInto; one deck: My words.
+const importFile = async (file: File, now: number, asked: boolean, storage?: StorageManager) => {
+  const state = await readFile(file);
+  if (state.status !== 'deck') return { state };
+  return importFileInto(state.read, 'My words', now, asked, storage);
+};
 const THREE = csv('hola,hello\nadiós,goodbye\ngato,cat\n');
 // The browser storage API is the external seam (plan Step 3): a fake that grants or denies.
 const fakeStorage = (grant: boolean) => {
@@ -74,6 +80,16 @@ describe('importFile', () => {
     const { state } = await importFile(THREE, NOW, true, fakeStorage(true).storage);
     expect(state).toEqual({ status: 'error', message: expect.stringMatching(/\S/) });
   });
+});
+
+// M10 8.1c review: a database that fails to open after the deck step must not leave a stuck screen.
+it('importFileInto returns the error state when the database cannot be opened', async () => {
+  const state = await readFile(THREE);
+  if (state.status !== 'deck') throw new Error(`expected the deck step, got ${state.status}`);
+  await closeShared();
+  failOpen();
+  const { state: after } = await importFileInto(state.read, 'My words', NOW, true);
+  expect(after).toEqual({ status: 'error', message: expect.stringMatching(/\S/) });
 });
 
 describe('archiveMissing', () => {

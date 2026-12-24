@@ -2,6 +2,7 @@ import { cardKey, isAppMade, newAppId } from '../cards/cardKey';
 import type { ParsedCard } from '../cards/parseCards';
 import {
   DEFAULT_DECK,
+  compareDecks,
   deckKey,
   deckOf,
   deckSpelling,
@@ -195,9 +196,8 @@ export function suggestDeck(
     const entry = counts.get(deckKey(deck)) ?? { deck, rows: 0 };
     counts.set(deckKey(deck), { ...entry, rows: entry.rows + 1 });
   }
-  const rank = (deck: string) => (deck === DEFAULT_DECK ? '' : deckKey(deck));
   const [best] = [...counts.values()].sort(
-    (a, b) => b.rows - a.rows || (rank(a.deck) < rank(b.deck) ? -1 : 1),
+    (a, b) => b.rows - a.rows || compareDecks(a.deck, b.deck),
   );
   return best && best.rows * 2 >= parsed.length ? best.deck : fileDeckName(fileName);
 }

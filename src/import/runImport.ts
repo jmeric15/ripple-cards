@@ -1,5 +1,10 @@
-import { parseCards, type DuplicateKey, type SkippedRow } from '../cards/parseCards';
-import { DEFAULT_DECK, inDeck } from '../decks/deck';
+import {
+  parseCards,
+  type DuplicateKey,
+  type ParsedCard,
+  type SkippedRow,
+} from '../cards/parseCards';
+import { deckNames } from '../decks/deck';
 import { importCards, type ImportSummary } from '../storage/cards';
 import { suggestDeck } from '../storage/merge';
 import type { RippleDb } from '../storage/db';
@@ -30,19 +35,49 @@ export function decodeCardFile(bytes: ArrayBuffer): { text: string; fallback: bo
   }
 }
 
+/** A card file read and parsed but not yet imported, with the deck it suggests. */
+export interface ReadCardFile {
+  fileName: string;
+  cards: ParsedCard[];
+  skipped: SkippedRow[];
+  duplicates: DuplicateKey[];
+  fallback: boolean;
+  /** The deck at least half its words are in, else the file's own name (suggestDeck). */
+  suggested: string;
+  /** The decks there are now, to pick from (deckNames). */
+  decks: string[];
+}
+
+/** Reads and parses a card file, and suggests its deck; stores nothing. */
+export async function readCardFile(db: RippleDb, file: File): Promise<ReadCardFile> {
+  const { text, fallback } = decodeCardFile(await file.arrayBuffer());
+  const { cards, skipped, duplicates } = parseCards(text, file.name);
+  const stored = await db.getAll('cards');
+  const suggested = suggestDeck(stored, cards, file.name);
+  return {
+    fileName: file.name,
+    cards,
+    skipped,
+    duplicates,
+    fallback,
+    suggested,
+    decks: deckNames(stored),
+  };
+}
+
 /**
- * Reads, parses and imports a card file into the deck it suggests when that deck exists, else the
- * default deck (choosing a new deck arrives with the import screen's deck field). A file with no
+ * Imports a read file into `deck` (`move`: words in other decks move into it too). A file with no
  * usable rows imports nothing: the merge would otherwise list every stored card as missing, and a
  * broken file never means "archive all".
  */
-export async function runImport(db: RippleDb, file: File, now: number): Promise<ImportResult> {
-  const { text, fallback } = decodeCardFile(await file.arrayBuffer());
-  const { cards, skipped, duplicates } = parseCards(text, file.name);
-  if (cards.length === 0) return { summary: null, skipped, duplicates, fallback };
-  const stored = await db.getAll('cards');
-  const suggested = suggestDeck(stored, cards, file.name);
-  const exists = stored.some((card) => inDeck(card, suggested));
-  const summary = await importCards(db, cards, now, exists ? suggested : DEFAULT_DECK);
+export async function importInto(
+  db: RippleDb,
+  read: ReadCardFile,
+  deck: string,
+  now: number,
+  { move = false } = {},
+): Promise<ImportResult> {
+  const { cards, skipped, duplicates, fallback } = read;
+  const summary = cards.length > 0 ? await importCards(db, cards, now, deck, { move }) : null;
   return { summary, skipped, duplicates, fallback };
 }

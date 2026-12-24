@@ -66,3 +66,18 @@ export function fileDeckName(fileName: string): string {
   const name = normaliseDeckName(cut.join(''));
   return isDeckName(name) ? name : DEFAULT_DECK;
 }
+
+/** The order decks are listed in: My words first, then by name ignoring case. */
+export const compareDecks = (a: string, b: string) => {
+  const rank = (name: string) => (deckKey(name) === deckKey(DEFAULT_DECK) ? '' : deckKey(name));
+  return rank(a).localeCompare(rank(b));
+};
+
+/** Each deck once, in its first card's spelling, in `compareDecks` order. Archived cards count:
+ * their deck still exists. */
+export function deckNames(cards: StoredCard[]): string[] {
+  const names = new Map(
+    cards.map((card): [string, string] => [deckKey(deckOf(card)), deckOf(card)]).reverse(),
+  );
+  return [...names.values()].sort(compareDecks);
+}

@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ParsedCard } from '../cards/parseCards';
 import { importCards } from '../storage/cards';
 import { getAllCards, openRippleDb, type RippleDb, type StoredCard } from '../storage/db';
-import { runImport } from './runImport';
 
 // Acceptance, plan step 4 (importCards/runImport take a deck). m10 plan N6 "in 8.1b the import
 // passes the suggestion only when it names an existing deck, else My words"; plan step 4
@@ -19,8 +18,6 @@ const stored = (key: string, front: string, extra: Partial<StoredCard> = {}): St
   ...{ key, front, back: 'b', tags: [], archived: false, createdAt: 1 },
   ...extra,
 });
-const byFront = async () =>
-  Object.fromEntries((await getAllCards(db)).map((c) => [c.front, { key: c.key, deck: c.deck }]));
 
 let db: RippleDb;
 beforeEach(async () => {
@@ -64,30 +61,5 @@ describe('importCards into a deck (plan step 4)', () => {
     expect((await db.getAll('reviewLog')).map((e) => e.cardKey)).toEqual(['id:c9']);
   });
 });
-
-describe('runImport picks the deck (plan step 4)', () => {
-  // plan Tests: "runImport for a one-deck user imports into My words exactly as before (missing =
-  // all unclaimed)"; N6: no file-name deck yet
-  it('imports into My words for a one-deck user, as before', async () => {
-    const gato = stored('front:gato', 'gato');
-    await db.put('cards', stored('front:perro', 'perro', { back: 'dog' }));
-    await db.put('cards', gato);
-    const csv = 'perro,dog\nhola,hello\n';
-    const result = await runImport(db, new File([csv], 'spanish.csv'), NOW);
-    expect(result.summary).toEqual({
-      ...{ added: 1, updated: 0, unchanged: 1, missing: [gato], inOtherDecks: 0 },
-    });
-    expect((await byFront()).hola).toEqual({ key: 'front:hola', deck: undefined });
-  });
-
-  // N6: "passes the suggestion only when it names an existing deck" (e.g. from a restored backup)
-  it('imports into the suggested deck when it already exists', async () => {
-    await db.put('cards', stored('front:hola', 'hola', { deck: 'Spanish' }));
-    await db.put('cards', stored('front:adiós', 'adiós', { deck: 'Spanish' }));
-    await db.put('cards', stored('front:perro', 'perro'));
-    const csv = 'hola,b\nadiós,b\nnuevo,new\n';
-    const { summary } = await runImport(db, new File([csv], 'words.csv'), NOW);
-    expect(summary).toMatchObject({ added: 1, unchanged: 2, missing: [], inOtherDecks: 0 });
-    expect((await byFront()).nuevo).toEqual({ key: 'front:nuevo', deck: 'Spanish' });
-  });
-});
+// M10 8.1c: 'runImport picks the deck' (8.1b's stopgap, N6) is gone: the import screen's deck
+// step chooses the deck (importDeck.acceptance.test.ts).
