@@ -37,6 +37,11 @@ describe('deck names (review round 1)', () => {
     expect(normaliseDeckName(once)).toBe(once);
   });
 
+  // Review round 3: toLowerCase of Ώͅ isn't NFC, which keyed one name as two decks.
+  it('keys spellings that lowercase to the same text as one deck', () => {
+    expect(deckKey('\u038F\u0345')).toBe(deckKey('\u1FF4'));
+  });
+
   it('refuses to store a name that breaks the rules', () => {
     expect(() => storedDeck('French: verbs')).toThrow(RangeError);
     expect(() => storedDeck('   ')).toThrow(RangeError);

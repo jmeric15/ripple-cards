@@ -15,16 +15,16 @@ const BANNED = /[/\\:\p{Cc}]/u;
 const INVISIBLE = /[\u00AD\u180E\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069]/gu;
 
 /**
- * A deck name as stored and shown: invisible characters dropped (first, so NFC can then compose
- * across them), NFC, trimmed, each run of
- * whitespace one space.
+ * A deck name as stored and shown: invisible characters dropped (first, so NFC then composes across
+ * them), NFC, trimmed, and each run of whitespace one space.
  */
 export const normaliseDeckName = (raw: string): string =>
   raw.replace(INVISIBLE, '').normalize('NFC').trim().replace(/\s+/gu, ' ');
 
 /** How deck names compare: "Spanish" and " spanish " are one deck (toLowerCase, so "straße" and
  * "STRASSE" stay two). */
-export const deckKey = (name: string): string => normaliseDeckName(name).toLowerCase();
+export const deckKey = (name: string): string =>
+  normaliseDeckName(name).toLowerCase().normalize('NFC'); // lowercasing can undo NFC (Greek iota)
 
 /** Whether `raw` makes a deck name: 1 to DECK_NAME_MAX characters once normalised, none banned. */
 export function isDeckName(raw: string): boolean {
