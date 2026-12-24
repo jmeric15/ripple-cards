@@ -1,5 +1,6 @@
 import { localKeyStart } from '../schedule/day';
 import { backlogged, byKey, heldBack, newInImportOrder } from '../schedule/queue';
+import { dayGames, type ReviewGame } from '../schedule/stage';
 import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { backPool, gameFor } from './choice';
 import { MATCH_MIN } from './matching';
@@ -98,6 +99,15 @@ function liveRound(day: DayRecord, lists: Stage[]): TodayRound {
   return { stages, cards: live, ...todayProgress(day, live), estimate };
 }
 
+// The stage each stored review game plays in. Hint typing and unscramble have no view yet (they
+// arrive in later parts), so a day holding them, restored from a newer backup, still plays.
+const PLAYED: Record<ReviewGame, 'choice' | 'typing'> = {
+  choice: 'choice',
+  unscramble: 'choice',
+  hint: 'typing',
+  typing: 'typing',
+};
+
 /**
  * Today's rounds: the stored queue shared over up to MAX_ROUNDS rounds of about ROUND_MIN cards or
  * more. New words go in blocks of at least MATCH_MIN (a matching board) to the last rounds, then
@@ -110,7 +120,8 @@ function liveRound(day: DayRecord, lists: Stage[]): TodayRound {
  */
 export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
   const choice = gameFor(backPool(cards));
-  const typing = new Set(day.typing ?? []);
+  const games = dayGames(day);
+  const played = (key: string) => PLAYED[games[key] ?? 'choice'];
   const count = Math.min(
     MAX_ROUNDS,
     Math.max(1, Math.floor((day.reviews.length + day.newCards.length) / ROUND_MIN)),
@@ -125,12 +136,12 @@ export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
   splitInto(day.newCards, blocks).forEach((keys, i) => (rounds[count - blocks + i].fresh = keys));
   const size = (r: (typeof rounds)[number]) => r.choice.length + r.typing.length + r.fresh.length;
   const reviews = [
-    ...day.reviews.filter((key) => !typing.has(key)),
-    ...day.reviews.filter((key) => typing.has(key)),
+    ...day.reviews.filter((key) => played(key) === 'choice'),
+    ...day.reviews.filter((key) => played(key) === 'typing'),
   ];
   for (const key of reviews) {
     const smallest = rounds.reduce((min, r) => (size(r) < size(min) ? r : min));
-    smallest[typing.has(key) ? 'typing' : 'choice'].push(key);
+    smallest[played(key)].push(key);
   }
   return rounds
     .map((r) => {
