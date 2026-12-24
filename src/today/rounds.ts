@@ -14,6 +14,7 @@ import {
 import { MATCH_MIN } from './matching';
 import { gapOf } from './gap';
 import { suitsSentence, suitsUnscramble } from './unscramble';
+import { hasFalseMeaning } from './swipe';
 import { liveCards, todayProgress, type Stage } from './session';
 import { dayComplete } from './streak';
 import type { TodayState } from './todayActions';
@@ -166,6 +167,26 @@ function liveRound(day: DayRecord, lists: Stage[]): TodayRound {
   return { stages, cards: live, ...todayProgress(day, live), estimate };
 }
 
+/** About this share of a round's forward Recognise words swipe (Q6), drawn by day and word. */
+const SWIPE_SHARE = 0.5;
+/** A round needs this many swipe words: a lone word's two questions would come back to back. */
+const SWIPE_MIN = 2;
+
+/**
+ * The keys of a round's `recognise` words that swipe: the forward ones drawn into SWIPE_SHARE that
+ * have a false meaning among the open words (the list Round draws them from), or none under SWIPE_MIN.
+ */
+function swipeKeys(dayKey: string, recognise: StoredCard[], cards: StoredCard[]): Set<string> {
+  const words = openWords(cards);
+  const swipes = recognise.filter(
+    (card) =>
+      !isReverseKey(card.key) &&
+      seededRandom(`${dayKey}|${card.key}|swipe`)() < SWIPE_SHARE &&
+      hasFalseMeaning(card, words),
+  );
+  return new Set(swipes.length >= SWIPE_MIN ? swipes.map((card) => card.key) : []);
+}
+
 /** A review's stored game; a day without one for it plays multiple choice. */
 const storedGame = (games: Record<string, ReviewGame>, key: string): ReviewGame =>
   games[key] ?? 'choice';
@@ -175,14 +196,17 @@ const REVIEW_STAGES = ['choice', 'unscramble', 'hint', 'typing'] as const satisf
 
 /**
  * The stages a round plays, in order, each with the stored games whose cards may play it: a
- * Recognise review plays multiple choice or Pick the word; a Build review Spell the word or (no
+ * Recognise review plays multiple choice, Pick the word or Swipe (last: the design's Sort
+ * comes after Recognise);
+ * a Build review Spell the word or (no
  * puzzle) multiple choice; a Recall review Sentence builder, Fill the gap or the hint game
  * (Sentence builder first, as the easiest). Pick the word takes stored `choice` because roundOf
- * asks it as `pick` (`asked`): edit both.
+ * asks it as `pick` (`asked`), and Swipe because roundOf draws it (`swipeKeys`): edit both.
  */
 const PLAYED_STAGES: [Game, ReviewGame[]][] = [
   ['choice', ['choice', 'unscramble']],
   ['pick', ['choice']],
+  ['swipe', ['choice']],
   ['unscramble', ['unscramble']],
   ['sentence', ['hint']],
   ['hint', ['hint']],
@@ -235,7 +259,7 @@ function recallGame(card: StoredCard, dayKey: string): Game {
  * more. New words go in blocks of at least MATCH_MIN (a matching board) to the last rounds, then
  * reviews, in stored stage order (multiple choice, unscramble, hint, typing), go one at a time to the round with the fewest cards so
  * far (ties: the earliest). Each round plays multiple choice (flip cards under 4 distinct backs),
- * Pick the word, unscramble, Sentence builder, hint, Fill the gap, typing, then its new words, introduced first. Cut from the stored queue, not the live
+ * Pick the word, Swipe, unscramble, Sentence builder, hint, Fill the gap, typing, then its new words, introduced first. Cut from the stored queue, not the live
  * cards, so a round keeps its cards all day: a card archived since leaves only its own stage (a
  * re-keyed one keeps its place under its new key), and an empty round is dropped. Raising New cards per day changes the queue, so the rows
  * can regroup; answers and kept misses are by card, so nothing is lost.
@@ -293,13 +317,16 @@ function roundOf(
   const live = new Map(cards.map((card) => [card.key, card]));
   // A Recognise review is asked as Pick the word, which playedGame turns into choice when it can't.
   const asked = (game: ReviewGame): Game => (game === 'choice' ? 'pick' : game);
+  const swiping = swipeKeys(day.day, liveCards(reviews.choice ?? [], cards), cards);
   // Once per review: a stored game feeds more than one stage, and suitsPickWord may scan the deck.
   const played = new Map<string, Game>(
     Object.values(reviews)
       .flatMap((keys) => keys ?? [])
       .map((key) => [
         key,
-        playedGame(asked(storedGame(games, key)), live.get(key), day.day, fronts),
+        swiping.has(key)
+          ? 'swipe'
+          : playedGame(asked(storedGame(games, key)), live.get(key), day.day, fronts),
       ]),
   );
   const newWords = liveCards(fresh, cards);

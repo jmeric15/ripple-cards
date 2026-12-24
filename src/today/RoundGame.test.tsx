@@ -134,8 +134,9 @@ describe('roundAt pool and Round', () => {
     const active = 'abcdefghijklmnopqrstuv';
     const cards = [...deck(active), card('w', true)];
     const found = roundAt(ready(active.slice(0, 20), cards), 1);
-    // M4: reviews dealt in turn
-    expect(found?.round.cards.map((c) => c.key).join('')).toBe('bdfhjlnprt');
+    // M4: reviews dealt in turn (M13 13.7c-2: sorted, as a Swipe stage plays some after the rest)
+    const dealt = found?.round.cards.map((c) => c.key).sort();
+    expect(dealt?.join('')).toBe('bdfhjlnprt');
     expect([...(found?.pool ?? [])].sort()).toEqual(active.split('').map((k) => `back-${k}`));
   });
 

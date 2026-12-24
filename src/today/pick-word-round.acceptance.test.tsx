@@ -9,7 +9,6 @@ import { parseBackup } from '../backup/format';
 import { CardFormScreen } from '../cards/CardForm';
 import { reverseOf } from '../cards/reverse';
 import { decls, parse } from '../design/testReading';
-import { localDayKey } from '../schedule/day';
 import type { Schedule } from '../schedule/scheduler';
 import type { ReviewGame } from '../schedule/stage';
 import { getDb } from '../storage/connection';
@@ -94,7 +93,8 @@ vi.mock('../design/focus', async (importOriginal) => {
 
 const DAY_MS = 86_400_000;
 const NOW = Date.UTC(2026, 11, 24, 9);
-const TODAY = localDayKey(NOW);
+// M13 13.7c-2: a literal day, under UTC (beforeEach), as the swipe draw is seeded by the day key.
+const TODAY = '2026-12-24';
 const MET: Schedule = {
   ...{ due: NOW, lastReview: NOW - 2 * DAY_MS, stability: 2, difficulty: 5, reps: 3, lapses: 0 },
 };
@@ -170,8 +170,8 @@ type Render = ReturnType<typeof mountRound>;
 const todayRound = (day: DayRecord) => {
   const running = roundAt(stateOf(day), 0);
   if (!running) throw new Error('no round to run');
-  const { round, pool, fronts } = running;
-  const render = mountRound({ day: running.day, stages: round.stages, pool, fronts });
+  const { round, pool, fronts, words } = running;
+  const render = mountRound({ day: running.day, stages: round.stages, pool, fronts, words });
   return { stages: round.stages, fronts, render };
 };
 
@@ -212,7 +212,14 @@ const choose = (render: Render, shown: string) => {
   ).toBeDefined();
   option!.props.onClick?.();
 };
-type Asked = { sentence?: string; group?: string; options: string[] };
+/** The swipe statement on screen, if any: its stage card and the meaning shown. */
+const swipeWord = (tree: ComponentChildren, stage: Stage) => {
+  const read = (name: string) =>
+    elements(tree).find((el) => classes(el).includes(name))?.props.children as string | undefined;
+  const card = stage.cards.find((c) => c.front === read('swipe-card__word'));
+  return card && { card, meaning: read('swipe-card__meaning') };
+};
+type Asked = { sentence?: string; group?: string; options: string[]; swiped?: true };
 /** Plays every stage through, each card right first time; what each card was asked, by key. */
 const playRight = async (render: Render, stages: Stage[], fronts: FrontGroups) => {
   const asked: Record<string, Asked> = {};
@@ -220,7 +227,12 @@ const playRight = async (render: Render, stages: Stage[], fronts: FrontGroups) =
     if (i > 0) await tap(render, 'Start');
     const intros = stage.intro ? stage.cards.length : 0;
     for (let n = 0; n < intros; n += 1) await tap(render, 'Got it');
-    for (const card of stage.cards) {
+    // M13 13.7c-2: a swipe stage's statements, each said right (True when it shows the word's meaning).
+    for (let word = swipeWord(render(), stage); word; word = swipeWord(render(), stage)) {
+      asked[word.card.key] = { options: [], swiped: true };
+      await tap(render, word.meaning === word.card.back ? 'True' : 'False');
+    }
+    for (const card of stage.game === 'swipe' ? [] : stage.cards) {
       const shown = question(render());
       asked[card.key] = shown;
       choose(render, shown.sentence ? card.front : askedCard(card, fronts).back);
@@ -245,6 +257,7 @@ const stagesOf = (stages: Stage[]) =>
 
 let undoKey = 0;
 beforeEach(() => {
+  vi.stubEnv('TZ', 'UTC');
   vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
   vi.mocked(recordAnswer)
     .mockReset()
@@ -258,6 +271,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllEnvs();
 });
 
 describe('which cards play Pick the word (plan.md step 1)', () => {
@@ -321,11 +335,14 @@ describe('Today\'s round: the stage matches the question (plan.md step 1; plan "
   // `['pick', ['choice']]` right after `choice`"; "In `roundOf`, a stored `choice` review is asked
   // as `pick`"; plan "Tests" "a Build word without a puzzle, a new word in a short block; other
   // decks supply 4 backs, so the choice stage is Multiple choice, not flip"
-  it('the Pick the word stage holds exactly the suiting Recognise words', () => {
+  it("the Pick the word stage holds exactly the suiting Recognise words that don't swipe", () => {
     const { stages } = todayRound(MIXED);
     expect(stagesOf(stages)).toEqual([
       ['choice', false, [KOT, MOSKVA, LUNA, REV_DOM, YA].map((card) => card.key).sort()],
-      ['pick', false, [SOBAKA, KNIGA, DOM].map((card) => card.key).sort()],
+      ['pick', false, [KNIGA.key]],
+      // M13 13.7c-2: Q6 swipes about half the forward Recognise words (seeded by day and word)
+      // before Pick the word takes the rest; on this day собака and дом swipe.
+      ['swipe', false, [SOBAKA, DOM].map((card) => card.key).sort()],
       ['choice', true, [STOL.key]],
     ]);
   });
@@ -336,12 +353,15 @@ describe('Today\'s round: the stage matches the question (plan.md step 1; plan "
     const { stages, fronts, render } = todayRound(MIXED);
     const asked = await playRight(render, stages, fronts);
     const by = Object.fromEntries(
-      Object.entries(asked).map(([key, { sentence, group }]) => [key, { sentence, group }]),
+      Object.entries(asked).map(([key, { sentence, group, swiped }]) => [
+        key,
+        { sentence, group, swiped },
+      ]),
     );
     expect(by).toEqual({
-      [SOBAKA.key]: { sentence: 'Моя blank большая.', group: 'Words' },
+      [SOBAKA.key]: { swiped: true }, // M13 13.7c-2: swipes (see above)
       [KNIGA.key]: { sentence: 'Это моя blank.', group: 'Words' },
-      [DOM.key]: { sentence: 'Мой blank большой.', group: 'Words' },
+      [DOM.key]: { swiped: true },
       [KOT.key]: { sentence: undefined, group: 'кот' },
       [MOSKVA.key]: { sentence: undefined, group: 'Москва' },
       [LUNA.key]: { sentence: undefined, group: 'luna' },
@@ -350,7 +370,7 @@ describe('Today\'s round: the stage matches the question (plan.md step 1; plan "
       [STOL.key]: { sentence: undefined, group: 'стол' },
     });
     // "4 words from the same deck": the word and three of its deck's other words.
-    for (const card of [SOBAKA, KNIGA, DOM]) {
+    for (const card of [KNIGA]) {
       const { options } = asked[card.key];
       expect(options, card.key).toHaveLength(4);
       expect(options, card.key).toContain(card.front);
@@ -401,9 +421,12 @@ describe('names (plan.md step 1)', () => {
 
   // plan step 1 names; README "Each row … its games in play order, in short words ("Choice ·
   // Typing · New")"
-  it('Today\'s row lists the round\'s games as "Choice · Pick · New"', () => {
+  it('Today\'s row lists the round\'s games as "Choice · Pick · Swipe · New"', () => {
     const html = renderToString(<TodayView {...todayProps(stateOf(MIXED))} />);
-    expect(markupOf(html, 'round-row__meta').map(shownText)).toEqual(['Choice · Pick · New']);
+    // M13 13.7c-2: собака and дом swipe on this day (see above).
+    expect(markupOf(html, 'round-row__meta').map(shownText)).toEqual([
+      'Choice · Pick · Swipe · New',
+    ]);
   });
 });
 

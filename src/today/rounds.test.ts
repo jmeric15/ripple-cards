@@ -9,10 +9,13 @@ import { liveCards } from './session';
 // up to three rounds; M6 PR 6.1: of about 10 cards or more).
 // Notation: 'a b' = cards a, b in order; 'x!' = archived.
 const words = (list: string) => list.split(' ').filter(Boolean);
+// M13 13.7c-2: every back holds the meaning "shared", so no word has a false meaning to swipe:
+// these tests pin the split, not which Recognise game a word plays.
 const cards = (list: string): StoredCard[] =>
   words(list).map((w) => {
     const key = w.replace('!', '');
-    return { key, front: key, back: key, tags: [], archived: w.endsWith('!'), createdAt: 1 };
+    const back = `${key}; shared`;
+    return { key, front: key, back, tags: [], archived: w.endsWith('!'), createdAt: 1 };
   });
 // The first n letters, 'a b c …'.
 const letters = (n: number) =>

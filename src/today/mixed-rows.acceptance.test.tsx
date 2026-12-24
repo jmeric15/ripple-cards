@@ -174,9 +174,14 @@ describe("Today's rows (plan step 3)", () => {
 
   // M7 T1.4: one short name per stage, in play order ("Choice · Typing · New"), shown and read.
   it.each([
-    ['the seed day', SEED, ['Choice · Typing', 'Choice · Typing · New', 'Choice · Typing · New']],
+    // M13 13.7c-2: a round with 2+ Recognise words in the seeded swipe share names Swipe.
+    [
+      'the seed day',
+      SEED,
+      ['Choice · Swipe · Typing', 'Choice · Typing · New', 'Choice · Typing · New'],
+    ],
     ['a flip deck', { mc: 2, fresh: 3, sameBack: true }, ['Flip · New']],
-    ['3 new words on choice', { mc: 17, fresh: 3 }, ['Choice', 'Choice · New']],
+    ['3 new words on choice', { mc: 17, fresh: 3 }, ['Choice · Swipe', 'Choice · Swipe · New']],
   ])('names each stage in words for %s', (_, spec, want) => {
     const metas = rowMarkup(today(spec)).map((row) =>
       shown(htmlElements(row, 'round-row__meta')[0]),

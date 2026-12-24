@@ -189,8 +189,9 @@ describe('VoiceOver reads each row as one phrase (plan Step 2)', () => {
     ]);
   });
 
-  it('a fresh single round: "Round 1 — Choice, 11 cards"', () => {
-    expect(voice(rowsOf(html(FRESH_11))[0])).toBe('Round 1 — Choice, 11 cards');
+  // M13 13.7c-2: about half the Recognise words swipe (seeded), so the row names Swipe too.
+  it('a fresh single round: "Round 1 — Choice · Swipe, 11 cards"', () => {
+    expect(voice(rowsOf(html(FRESH_11))[0])).toBe('Round 1 — Choice · Swipe, 11 cards');
   });
 
   it.each([

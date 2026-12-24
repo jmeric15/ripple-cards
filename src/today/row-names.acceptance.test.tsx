@@ -61,7 +61,8 @@ describe("Today's rows show their games in words (Step 1)", () => {
 
   // request.md:138 a round of reviews only shows its one game's short name
   it('a single round of reviews: "Choice"', () => {
-    expect(metas(ready(deck(11), keys(2))).map(shown)).toEqual(['Choice']);
+    // M13 13.7c-2: about half the Recognise words swipe (seeded by day and word).
+    expect(metas(ready(deck(11), keys(2))).map(shown)).toEqual(['Choice · Swipe']);
   });
 
   // request.md:140 "replacing the icon strip and its hidden names"
