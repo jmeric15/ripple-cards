@@ -1,3 +1,4 @@
+import { inDeck } from '../decks/deck';
 import { addDays, localDayKey, localKeyStart, nextLocalMidnight } from '../schedule/day';
 import { buildDailyQueue } from '../schedule/queue';
 import { dayKeys, type DayRecord, type StoredCard } from '../storage/db';
@@ -34,7 +35,13 @@ export const listDay = (day: DayRecord | undefined, cards: StoredCard[], now: nu
  * day's catch-up share), "Tomorrow", "In N days" or a date. A card due today but not in the day
  * (fixed at its first open) only joins tomorrow's.
  */
-export function nextReview(card: StoredCard, day: DayRecord, now: number): string {
+export function nextReview(
+  card: StoredCard,
+  day: DayRecord,
+  now: number,
+  paused: string[] = [],
+): string {
+  if (paused.some((deck) => inDeck(card, deck))) return 'Paused';
   if (dayKeys(day).includes(card.key) && !(card.key in day.answered)) return 'Today';
   if (!card.schedule) return 'New';
   if (card.schedule.due < localKeyStart(day.day)) return 'Catching up';
