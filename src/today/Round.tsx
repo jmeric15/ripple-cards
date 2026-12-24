@@ -40,7 +40,7 @@ import {
   type Tile,
 } from './matching';
 import { MatchBoardView } from './MatchBoardView';
-import { isBuild, isTypedGame, playedGame, STAGE_LINES, stageName, type Game } from './rounds';
+import { isTileGame, isTypedGame, playedGame, STAGE_LINES, stageName, type Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
 import { checkBuilt, placeTile, puzzleOf, removeAt, type Puzzle } from './unscramble';
 import { UnscrambleView } from './UnscrambleView';
@@ -596,14 +596,14 @@ export function RoundView({
       />
     );
   }
-  const game = playedGame(head.game ?? roundGame, head.card);
+  const game = playedGame(head.game ?? roundGame, head.card, dayKey);
   const asked = askedCard(head.card, fronts);
   const question = (() => {
     if (nextStage) return { kind: 'stage' } as const;
     if (intro) return { kind: 'intro' } as const;
     if (matching) return { kind: 'matching' } as const;
     if (isTypedGame(game)) return { kind: 'typing' } as const;
-    if (isBuild(game)) {
+    if (isTileGame(game)) {
       // A re-ask deals afresh, as a choice re-ask reorders its options.
       const seed = `${dayKey}|${head.card.key}|${head.reask}`;
       return { kind: 'unscramble', puzzle: puzzleOf(head.card, game, seed) } as const;
@@ -1035,7 +1035,7 @@ export function Round(
         const head = session.pending[0];
         if (!head || step.typed || undoOnce.busy()) return; // only the first answer counts
         const asked = askedCard(head.card, fronts);
-        const answer = expectedAnswer(asked, playedGame(head.game ?? game, head.card));
+        const answer = expectedAnswer(asked, playedGame(head.game ?? game, head.card, day.day));
         const next = withTyped(step, text, answer, Date.now(), accentsMustMatch);
         play(next.typed && answerCue(next.typed.result));
         setStep(next);

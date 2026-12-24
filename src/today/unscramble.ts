@@ -8,8 +8,8 @@ import { firstAnswer, graphemes } from './typing';
 
 /** Answers with more tiles than this play multiple choice instead. */
 export const MAX_TILES = 20;
-/** Examples with more words than this keep the letter puzzle. */
-export const MAX_WORDS = 12;
+/** Examples with more words than this play the other Recall games. */
+export const MAX_WORDS = 8;
 
 /** A place in the answer: a tile to fill, or text placed for you (a space, punctuation). */
 export type PuzzleSlot = { tile: true } | { fixed: string };

@@ -9,6 +9,9 @@ import type { Session } from './session';
 import { buttons, classes, elements, text } from './testVnodes';
 import { recordAnswer } from './todayActions';
 
+// M13 13.5: playedGame takes the day (a Recall card's choice is seeded by day and card).
+const PLAY_DAY = '2026-12-24';
+
 // Acceptance, 13.1 plan step 1 ("A right Build or Recall answer saves `right` (Good)").
 // design "Levels and games" (accepted, request.md item 10 "Ok I like all the above" and item 20
 // "Iam happy with this"): "3 Build … Good", "4 Recall | Typing with a hint; Fill the gap; Sentence
@@ -60,9 +63,14 @@ const CARDS: StoredCard[] = BACKS.map((back, i) => ({
   ...{ key: `k${i}`, front: `word k${i}`, back, ...base },
 }));
 const EXAMPLE = '¿Dónde está el perro?';
-const SENTENCE: StoredCard = { key: 's', front: 'perro', back: 'dog', example: EXAMPLE, ...base };
+// M13 13.5: fixtures suit one Recall game by construction (a Recall card suiting both plays the
+// day's pick): SENTENCE's example doesn't hold its word (no gap), GAP's has 10 words (no sentence).
+const SENTENCE: StoredCard = {
+  ...{ key: 's', front: 'perrito', back: 'puppy', example: EXAMPLE, ...base },
+};
 const GAP: StoredCard = {
-  ...{ key: 'g', front: 'gato', back: 'cat', example: 'Un gato ve otro gato.', ...base },
+  ...{ key: 'g', front: 'gato', back: 'cat', ...base },
+  example: 'Un gato ve otro gato en la casa de mi amigo.',
 };
 // A back-to-front card: "dog" asked, "perro" answered (reverseOf swaps the sides, key "rev:f").
 const REVERSE = reverseOf({ key: 'f', front: 'perro', back: 'dog', ...base });
@@ -145,12 +153,12 @@ describe('Build: a right answer saves right (design "3 Build … Good"; plan ste
   // forward word), so it is graded as a pick (was: a right Unscramble saves right). Its round-level
   // save (recognised) is in spell-word.acceptance.test.tsx.
   it('a back-to-front Build card plays choice', () => {
-    expect(playedGame('unscramble', REVERSE)).toBe('choice');
+    expect(playedGame('unscramble', REVERSE, PLAY_DAY)).toBe('choice');
   });
 
-  // design "4 Recall | … Sentence builder … Good" (today it plays in Build: same grade either way)
+  // design "4 Recall | … Sentence builder … Good" (M13 13.5: it plays at Recall, stored hint)
   it('a right Sentence builder saves right', async () => {
-    const render = mount([SENTENCE, CARDS[1]], 'unscramble');
+    const render = mount([SENTENCE, CARDS[1]], 'hint');
     const after = await builtAnswer(render, 'Word', ['Dónde', 'está', 'el', 'perro']);
     expect(after).toContain('Correct!');
     expect(saved()).toEqual([['s', 'right']]);
@@ -165,7 +173,7 @@ describe('Build: a right answer saves right (design "3 Build … Good"; plan ste
 
   // design "Wrong is Again everywhere, as now" (unchanged-behaviour guard)
   it('a wrong Sentence builder order still saves wrong', async () => {
-    await builtAnswer(mount([SENTENCE, CARDS[1]], 'unscramble'), 'Word', [
+    await builtAnswer(mount([SENTENCE, CARDS[1]], 'hint'), 'Word', [
       ...['perro', 'el', 'está', 'Dónde'],
     ]);
     expect(saved()).toEqual([['s', 'wrong']]);
@@ -200,7 +208,10 @@ describe('Recall: a right answer saves right (design "4 Recall … Good"; plan s
 // plan Facts "Stays Hard: a typo (one slip), "I was right" … Stays Again: wrong."
 // All unchanged-behaviour guards: they pass on base and must still pass.
 describe('Recall slips, "I was right" and misses keep their grades (plan step 1 Facts)', () => {
-  const perroGap: StoredCard = { ...GAP, front: 'perro', back: 'dog', example: 'El perro come.' };
+  const perroGap: StoredCard = {
+    ...{ ...GAP, front: 'perro', back: 'dog' },
+    example: 'El perro come en la casa de mi buen amigo.', // M13 13.5: 10 words, gap only
+  };
 
   it.each([
     ['Typing with a hint', () => mount(CARDS.slice(0, 2), 'hint'), 'k0'],

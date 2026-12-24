@@ -4,6 +4,9 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { stylesheets } from './fixtures';
 import { GAME_NAMES, GAME_SHORT_NAMES, playedGame, todayRounds } from './rounds';
 
+// M13 13.5: playedGame takes the day (a Recall card's choice is seeded by day and card).
+const PLAY_DAY = '2026-12-24';
+
 // Acceptance, plan step 2 (Game/stage plumbing). request.md:39 "Fill the gap at Recall (instead of
 // the hint). Other cards keep their usual game"; :63 "REVIEW_STAGES gains `gap` after `hint` as its
 // own played stage". Plan: names "Fill the gap"/"Gap", SECONDS gap 15, F1 playedGame both ways,
@@ -11,7 +14,9 @@ import { GAME_NAMES, GAME_SHORT_NAMES, playedGame, todayRounds } from './rounds'
 const card = (key: string, example?: string): StoredCard => ({
   ...{ key, front: key, back: `back ${key}`, example, tags: [], archived: false, createdAt: 1 },
 });
-const fits = (key: string) => card(key, `Veo ${key} hoy.`);
+// M13 13.5: 10 words, so the example suits Fill the gap only (Sentence builder takes 2–8 words and
+// would share a Recall card that suits both).
+const fits = (key: string) => card(key, `Veo ${key} hoy en la casa de mi buen amigo.`);
 const day = (fields: Partial<DayRecord>): DayRecord => ({
   ...{ day: '2026-12-24', reviews: ['a', 'b', 'c', 'd'], newCards: [], answered: {} },
   ...fields,
@@ -24,10 +29,11 @@ describe('the gap game (plan step 2)', () => {
 
   // plan v2 F1: per question, so an example edited mid-round changes the game either way
   it('plays for a hint card whose example fits, and back to hint when it no longer does', () => {
-    expect(playedGame('hint', fits('gato'))).toBe('gap');
-    expect(playedGame('hint', card('gato', 'Un perro.'))).toBe('hint');
-    expect(playedGame('gap', card('gato', 'Un perro.'))).toBe('hint');
-    expect(playedGame('typing', fits('gato'))).toBe('typing'); // Master keeps plain typing
+    expect(playedGame('hint', fits('gato'), PLAY_DAY)).toBe('gap');
+    // M13 13.5: a one-word example, as two words would now suit Sentence builder.
+    expect(playedGame('hint', card('gato', 'Perro.'), PLAY_DAY)).toBe('hint');
+    expect(playedGame('gap', card('gato', 'Perro.'), PLAY_DAY)).toBe('hint');
+    expect(playedGame('typing', fits('gato'), PLAY_DAY)).toBe('typing'); // Master keeps plain typing
   });
 
   it('is its own stage after hint, before typing', () => {

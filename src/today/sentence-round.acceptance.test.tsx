@@ -55,7 +55,9 @@ vi.mock('../design/focus', async (importOriginal) => {
 
 const base = { tags: [], archived: false, createdAt: 1 };
 const EXAMPLE = '¿Dónde está el perro?';
-const S: StoredCard = { key: 's', front: 'perro', back: 'dog', example: EXAMPLE, ...base };
+// M13 13.5: Sentence builder is a Recall game (stored hint), and its word isn't in the example, so
+// only Sentence builder fits (a Recall card suiting Fill the gap too plays the day's pick).
+const S: StoredCard = { key: 's', front: 'perrito', back: 'dog', example: EXAMPLE, ...base };
 const OTHERS: StoredCard[] = ['gato', 'casa', 'mesa', 'libro'].map((back, i) => ({
   ...{ key: `k${i}`, front: `word k${i}`, back, ...base },
 }));
@@ -79,7 +81,7 @@ const mount = (games: { stages: Stage[] } | { live: StoredCard[]; game: string }
   };
 };
 type Render = ReturnType<typeof mount>;
-const sentenceRound = () => mount({ live: [S, OTHERS[0]], game: 'unscramble' });
+const sentenceRound = () => mount({ live: [S, OTHERS[0]], game: 'hint' });
 const button = (tree: ComponentChildren, label: string) =>
   buttons(tree).find((b) => text(b.props.children).trim() === label);
 const tap = async (render: Render, label: string) => {
@@ -107,7 +109,7 @@ describe('a sentence question (plan step 3; request.md:54)', () => {
   it('shows the front as the question, the back under it, and asks to tap the words', () => {
     const els = elements(sentenceRound()());
     const front = els.findIndex((el) => el.props['data-focus'] === 'question');
-    expect(text(els[front].props.children)).toBe('perro');
+    expect(text(els[front].props.children)).toBe('perrito');
     expect(els.findIndex((el) => text(el.props.children).trim() === 'dog')).toBeGreaterThan(front);
     expect(text(els)).toContain('Tap the words into order.');
     expect(els.some((el) => classes(el).includes('unscramble--words'))).toBe(true);
@@ -152,7 +154,7 @@ describe('sentence grading (plan step 3; request.md:18 "known but hard", :56)', 
 
 // plan v2 F11: dealt by todayRounds, the stage card names the game and says what it asks
 it('the Next card before a sentence stage names it and says what it asks', async () => {
-  const games = { k0: 'choice', s: 'unscramble' } as const;
+  const games = { k0: 'choice', s: 'hint' } as const; // M13 13.5: a Recall card
   const [round] = todayRounds({ ...DAY, games }, [S, ...OTHERS]);
   const render = mount({ stages: round.stages });
   const choice = elements(render()).find((el) => classes(el).includes('choice'));
