@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { StoredCard } from '../storage/db';
 import { classes, elements, text } from './testVnodes';
 import { TypeCardView } from './TypeCardView';
+import { shownAnswer, type Step } from './Round';
 import { hintable } from './typing';
 
 const card: StoredCard = {
@@ -43,4 +44,12 @@ describe('the hint line (7.3 review fixes)', () => {
   ])('hintable(%j) is %s', (answer, want) => {
     expect(hintable(answer)).toBe(want);
   });
+});
+
+// A hint card with no letter to hint shows no line, so a right answer is typed cold: known.
+it('a right answer on a letterless hint card counts as known', () => {
+  const step: Step = { revealed: false, typed: { text: '1984', result: 'right' }, answeredAt: 1 };
+  const head = { card: { ...card, back: '1984' }, reask: false };
+  expect(shownAnswer(step, head, false, 'hint').answered).toBe('right');
+  expect(shownAnswer(step, { ...head, card }, false, 'hint').answered).toBe('recognised');
 });

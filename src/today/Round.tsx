@@ -33,12 +33,6 @@ import { MatchBoardView } from './MatchBoardView';
 import { stageName, type Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
 import { checkTyped, firstAnswer, hintable, typedOutcome, type TypedAnswer } from './typing';
-
-/** The answer a hint line shows for `back`, or none when it has no letter to hint. */
-const hintFor = (back: string) => {
-  const answer = firstAnswer(back);
-  return hintable(answer) ? answer : undefined;
-};
 import {
   answer,
   pendingReasks,
@@ -49,6 +43,12 @@ import {
   type Stage,
 } from './session';
 import { recordAnswer, undoAnswer, type Rise, type UndoToken } from './todayActions';
+
+/** The answer a hint line shows for `back`, or none when it has no letter to hint. */
+const hintFor = (back: string) => {
+  const answer = firstAnswer(back);
+  return hintable(answer) ? answer : undefined;
+};
 
 /**
  * Answers the current card (or the one `key` names), saving it when it counts (not a re-ask). If the save fails, the
@@ -235,7 +235,7 @@ export function shownAnswer(
   game: Game,
 ): { answered?: Outcome; levelUp?: LevelRise; leech: boolean } {
   const answered = step.typed
-    ? typedOutcome(step.typed.result, game === 'hint')
+    ? typedOutcome(step.typed.result, game === 'hint' && hintFor(head.card.back) !== undefined)
     : step.pick && choiceOutcome(step.pick.right);
   // Re-asks and practice save nothing, so they raise nothing.
   const levelUp =

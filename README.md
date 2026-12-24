@@ -170,8 +170,8 @@ the next stop past it). Back returns to Today.
   and it isn't asked again.
 - **Typing with a hint** (Recall words): as Typing, with a hint line under the word showing the
   first letter of each word and a dash for every other letter (`p _ _ _ _`, `t _   g _   o _ _`, with
-  a wider gap between words; for a back with alternatives, its first one; none for an answer with
-  no letters). VoiceOver reads it as "5 letters, starts with p". A right answer counts as known but
+  a wider gap between words; for a back with alternatives, its first one; an answer with no letters
+  gets no hint and counts as plain typing). VoiceOver reads it as "5 letters, starts with p". A right answer counts as known but
   hard, as does one slip; I was right works as in Typing.
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once: a match as
