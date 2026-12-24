@@ -165,18 +165,19 @@ const PLAYED_STAGES: [Game, ReviewGame[]][] = [
  * The game a card plays, from its card as it is now (it may have been edited today, even
  * mid-round): a Build review whose example suits plays Sentence builder, else unscramble, or
  * multiple choice when its back makes no puzzle; a Recall review whose example holds its word
- * plays Fill the gap, else the hint game. A back-to-front card plays neither sentence game. Rounds use it to stage reviews, and Round again per
- * question, since an edit doesn't rebuild the stages.
+ * plays Fill the gap, else the hint game. A back-to-front card plays neither sentence game.
+ * Rounds use it to stage reviews, and Round again per question, since an edit doesn't rebuild the
+ * stages.
  */
 export function playedGame(game: Game, card: StoredCard | undefined): Game {
   if (!card) return game;
   // The example is in the word's language, so a back-to-front card plays no sentence game.
-  const examples = !isReverseKey(card.key);
+  const usesExample = !isReverseKey(card.key);
   if (isBuild(game)) {
-    if (examples && suitsSentence(card.example)) return 'sentence';
+    if (usesExample && suitsSentence(card.example)) return 'sentence';
     return suitsUnscramble(card.back) ? 'unscramble' : 'choice';
   }
-  if (isRecall(game)) return examples && gapOf(card) ? 'gap' : 'hint';
+  if (isRecall(game)) return usesExample && gapOf(card) ? 'gap' : 'hint';
   return game;
 }
 

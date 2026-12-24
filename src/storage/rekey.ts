@@ -58,9 +58,9 @@ export function rekeyDay(day: DayRecord, wordMoves: KeyMoves): DayRecord {
 
 /**
  * The writes that point every day record and review-log entry at the moved keys (each word's
- * back-to-front key too), for the caller
- * to run with `commitWrites` in the same transaction as the cards it re-keys. Log entries are put
- * back under their own primary keys, so their order and count don't change.
+ * back-to-front key too), for the caller to run with `commitWrites` in the same transaction as the
+ * cards it re-keys. Log entries are put back under their own primary keys, so their order and
+ * count don't change.
  */
 export async function moveHistory(tx: HistoryTx, moves: KeyMoves) {
   if (moves.size === 0) return [];

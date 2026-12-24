@@ -3,6 +3,7 @@
 // an edit, archive, deck move or re-key of the word carries both directions at once.
 import { deckOf, isListedDeck } from '../decks/deck';
 import type { StoredCard } from '../storage/db';
+import { withoutUndefined } from '../storage/merge';
 
 const REVERSE_PREFIX = 'rev:';
 
@@ -21,27 +22,30 @@ export const baseKeyOf = (key: string): string =>
  * own schedule and best level. Never stored: an answer is written back through foldReverse.
  */
 export function reverseOf(card: StoredCard): StoredCard {
-  const reversed: StoredCard = {
-    ...card,
+  // Field by field, so nothing stray in `reverse` (a hand-edited backup) can change its key.
+  const { tags, deck, archived, createdAt, example, notes, reverse } = card;
+  return withoutUndefined({
     key: reverseKey(card.key),
     front: card.back,
     back: card.front,
-    ...card.reverse,
-  };
-  // The forward direction's own fields: a reverse card keeps only what its direction has.
-  if (!card.reverse?.schedule) delete reversed.schedule;
-  if (card.reverse?.best === undefined) delete reversed.best;
-  delete reversed.id;
-  delete reversed.reverse;
-  return reversed;
+    ...{ example, notes, tags, deck, archived, createdAt },
+    schedule: reverse?.schedule,
+    best: reverse?.best,
+  });
 }
 
-/** The forward card `base` with the reverse card `answered`'s progress, ready to store. */
+/**
+ * The forward card `base` with the reverse card `answered`'s progress, ready to store; with none
+ * (an undo back to before its first answer), without the field.
+ */
 export function foldReverse(base: StoredCard, answered: StoredCard): StoredCard {
-  const reverse: NonNullable<StoredCard['reverse']> = {};
-  if (answered.schedule) reverse.schedule = answered.schedule;
-  if (answered.best !== undefined) reverse.best = answered.best;
-  return { ...base, reverse };
+  const forward = { ...base };
+  delete forward.reverse;
+  if (!answered.schedule && answered.best === undefined) return forward;
+  return {
+    ...forward,
+    reverse: withoutUndefined({ schedule: answered.schedule, best: answered.best }),
+  };
 }
 
 /**

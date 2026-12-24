@@ -101,3 +101,21 @@ describe('withReverses', () => {
     expect(withReverses([archived], ['Spanish'])[1]).toMatchObject({ archived: true });
   });
 });
+
+// Review round 1: a stray field in `reverse` can't change the reverse card; an undo to an
+// unanswered reverse stores no empty `reverse`.
+describe('reverseOf and foldReverse edges', () => {
+  it('ignores anything in reverse but its schedule and best', () => {
+    const stray = { reverse: { key: 'front:x', front: 'y', best: 2 } } as unknown as StoredCard;
+    expect(reverseOf({ ...card('perro'), ...stray })).toMatchObject({
+      key: 'rev:front:perro',
+      front: 'perro-back',
+      best: 2,
+    });
+  });
+
+  it('folds an unanswered reverse card back to no reverse field', () => {
+    const forward = card('perro', { reverse: { schedule: REV_SCHEDULE } });
+    expect('reverse' in foldReverse(forward, reverseOf(card('perro')))).toBe(false);
+  });
+});
