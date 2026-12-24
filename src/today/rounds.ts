@@ -1,5 +1,4 @@
-import { isReverseKey } from '../cards/reverse';
-import { studiable } from '../decks/deck';
+import { isReverseKey, openCardsOf } from '../cards/reverse';
 import { localKeyStart } from '../schedule/day';
 import { backlogged, byKey, heldBack, newInImportOrder } from '../schedule/queue';
 import { dayGames, type ReviewGame } from '../schedule/stage';
@@ -303,12 +302,16 @@ export const openExtraRound = (day: DayRecord, cards: StoredCard[]): number =>
   keepGoingRounds(day, cards).findIndex((round) => !round.complete);
 
 /**
- * New words answered today, from the day's own list and Keep going's, each counted once. Day
- * complete calls them "met today"; in code, learnt means a 21-day gap.
+ * New words answered today, from the day's own list and Keep going's, each counted once; a new
+ * reverse card is no new word. Day complete calls them "met today"; in code, learnt means a 21-day
+ * gap.
  */
 export const newWordsAnswered = (day: DayRecord): number =>
-  new Set([...day.newCards, ...(day.extraRounds ?? []).flat()].filter((key) => key in day.answered))
-    .size;
+  new Set(
+    [...day.newCards, ...(day.extraRounds ?? []).flat()].filter(
+      (key) => key in day.answered && !isReverseKey(key),
+    ),
+  ).size;
 
 /** Keep going offers something (new words or practice) only while no extra round is open. */
 export const keepGoingOpen = (day: DayRecord, cards: StoredCard[]): boolean =>
@@ -330,9 +333,9 @@ export function roundsComplete(day: DayRecord, cards: StoredCard[]): boolean {
   return live.length > 0 && todayProgress(day, live).complete;
 }
 
-/** The cards the open day reads: every card but a paused deck's (TodayState.paused). */
+/** The cards the open day reads: every card but a paused deck's, with reverses (openCardsOf). */
 export const openCards = (state: Extract<TodayState, { status: 'ready' }>): StoredCard[] =>
-  studiable(state.cards, state.paused ?? []);
+  openCardsOf(state.cards, state.paused ?? [], state.reverseDecks ?? []);
 
 /**
  * The round to run, its day and the deck's distinct backs (the whole active deck, not the round,
@@ -347,11 +350,12 @@ export function roundAt(state: TodayState | undefined, index: number) {
 
 /**
  * The words to practise: reviewed, not archived, least stable first (ties: most lapses, then
- * key), at most `size`. Words answered today count too; practice saves nothing.
+ * key), at most `size`; words, never reverse cards. Words answered today count too; practice
+ * saves nothing.
  */
 export function weakCards(cards: StoredCard[], size: number): StoredCard[] {
   return cards
-    .filter((card) => !card.archived && card.schedule)
+    .filter((card) => !card.archived && card.schedule && !isReverseKey(card.key))
     .sort(
       (a, b) =>
         a.schedule!.stability - b.schedule!.stability ||
