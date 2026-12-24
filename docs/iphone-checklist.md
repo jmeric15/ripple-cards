@@ -317,10 +317,10 @@ mode (Settings → Display & Brightness).
       mode, each label staying beside its own switch; with Back to front on, the note sits under
       the row, and the row says "Back to front".
 - [ ] Milestone 11: VoiceOver reads "Back to front for Spanish, switch, off", then after a
-      double-tap "on" and the note; the status line reads "Back to front on for Spanish. About
-      doubles its reviews."
-- [ ] Milestone 11: turn on Back to front for a deck, answer some words, come back tomorrow: their
-      back-to-front cards come with the "Back to front" label in each game (choice, flip, typing,
+      double-tap "on" and the note; the status line reads "Back to front on for Spanish. In time,
+      about doubles its reviews."
+- [ ] Milestone 11: turn on Back to front for a small deck whose words you've all met (or set New
+      cards per day above the words not yet met), come back tomorrow: back-to-front cards come with the "Back to front" label in each game (choice, flip, typing,
       letters), and Stats' forecast counts them.
 - [ ] Milestone 11: a word with a synonym in the same deck (two words, same meaning): typing
       either is right; choice options never show the other as wrong; long "a / b" options wrap.

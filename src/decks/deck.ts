@@ -128,9 +128,9 @@ export type PauseAction =
  * born on the list.
  */
 export function deckListAfter(list: string[], decks: string[], action: PauseAction): string[] {
-  const isPaused = (name: string) => isListedDeck(list, name);
+  const isListed = (name: string) => isListedDeck(list, name);
   if (action.kind === 'all') return [];
   const target = deckKey(action.deck);
   if (action.kind === 'only') return decks.filter((name) => deckKey(name) !== target);
-  return decks.filter((name) => (deckKey(name) === target ? !isPaused(name) : isPaused(name)));
+  return decks.filter((name) => (deckKey(name) === target ? !isListed(name) : isListed(name)));
 }

@@ -162,6 +162,19 @@ function decksFocus(decks: NonNullable<ListView['decks']>) {
 type RenameOutcome = { refusal: string } | { from: string; to: string };
 
 /**
+ * The Decks screen after a Pause or Back to front change: that change alone is the status line's
+ * news (it clears the other's, a rename's and a share's) and its control keeps focus.
+ */
+export function switchedDeck(
+  current: ListView,
+  change: { lastPause: PauseAction } | { lastReverse: string },
+): ListView {
+  if (!current.decks) return current;
+  const { editing, draft, refusal } = current.decks; // a rename being typed stays open
+  return { decks: { editing, draft, refusal, ...change } };
+}
+
+/**
  * The view once a rename of `from` answers. Only while that rename is still open, so a second tap
  * on Save can't undo the first; a refusal keeps what was typed meanwhile.
  */

@@ -30,6 +30,7 @@ import {
   withArchived,
   withSaved,
   type ListView,
+  switchedDeck,
 } from './words';
 
 type Toast = NonNullable<ListView['toast']>;
@@ -237,21 +238,7 @@ export function WordListScreen({
     const after = deckListAfter(paused, deckNames(cards), action);
     saveSettings({ ...readSettings(), pausedDecks: after });
     setPaused(after);
-    setView((current) =>
-      current.decks
-        ? {
-            decks: {
-              ...current.decks,
-              lastPause: action,
-              lastReverse: undefined,
-              renamed: undefined,
-              shared: undefined,
-              shareFrom: undefined,
-              focusDeck: undefined,
-            },
-          }
-        : current,
-    );
+    setView((current) => switchedDeck(current, { lastPause: action }));
     const result = await pauseChanged(Date.now(), paused, after);
     setDecksError(result.ok ? undefined : result.message);
     if (result.ok && result.day) setDay(result.day);
@@ -261,21 +248,7 @@ export function WordListScreen({
     const after = deckListAfter(reverse, deckNames(cards), { kind: 'toggle', deck });
     saveSettings({ ...readSettings(), reverseDecks: after });
     setReverse(after);
-    setView((current) =>
-      current.decks
-        ? {
-            decks: {
-              ...current.decks,
-              lastReverse: deck,
-              lastPause: undefined,
-              renamed: undefined,
-              shared: undefined,
-              shareFrom: undefined,
-              focusDeck: undefined,
-            },
-          }
-        : current,
-    );
+    setView((current) => switchedDeck(current, { lastReverse: deck }));
   };
   // Straight from the tap, with nothing awaited first: iOS only shares while the tap's permission lasts.
   const shareDeck = (deck: string) => {

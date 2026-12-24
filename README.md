@@ -362,15 +362,16 @@ Paused decks are this phone's choice, like Settings: a restore keeps them as the
 
 **Back to front** on a deck asks its words the other way round too: you see the meaning and give
 the word. Each word you've met gets a back-to-front card with its own schedule and level, labelled
-"Back to front" in a round; any word of the deck with the same meaning counts as right. Due ones
-come with your reviews, and new ones follow each day's new words, inside New cards per day (at 0,
-no new back-to-front cards join; ones already started still come back). It about doubles that
-deck's reviews, and the Decks screen says so when you switch it on. Today's planned list is kept,
-though Keep going and extra new words can already include them; switching it off leaves them out
-of today. The day's work (rounds, cards left, Day complete, the streak, accuracy, the Stats
-forecast) counts both directions, while levels, steps, words met and the Word list count words.
-Past days are judged with the decks switched on now, so switching can change the streak shown.
-Back-to-front progress is in your backups; the switch, like Pause, is this phone's choice.
+"Back to front" in a round; any word of the deck with the same meaning counts as right. Ones
+already started come with your reviews when due. New ones join a day's list, inside New cards per
+day, only once every word not yet met (in all your open decks) has come up; at 0 new cards a day
+none join. In time it about doubles that deck's reviews, and the Decks screen says so when you
+switch it on. Today's list is kept, and Keep going and extra new words stay with words, so
+back-to-front cards first come in the next day's list; switching it off leaves them out of today.
+The day's work (rounds, cards left, Day complete, the streak, accuracy, the Stats forecast) counts
+both directions, while levels, steps, words met and the Word list count words. Past days are
+judged with the decks switched on now, so switching can change the streak shown. Back-to-front
+progress is in your backups; the switch, like Pause, is this phone's choice.
 
 **Share as CSV** on a deck with words sends them through the share sheet (Files, Mail, AirDrop),
 or downloads them where a browser can't share files, as `<deck>.csv`: one row per word (archived

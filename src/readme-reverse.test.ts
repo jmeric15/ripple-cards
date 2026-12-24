@@ -17,10 +17,10 @@ describe('README Back to front paragraph', () => {
   it('says the cost, when cards join, what counts them, the streak and the backup', () => {
     for (const words of [
       'about doubles',
-      "follow each day's new words",
-      'at 0, no new back-to-front cards join',
-      "Today's planned list is kept",
-      'Keep going',
+      'only once every word not yet met (in all your open decks) has come up',
+      'at 0 new cards a day none join',
+      'Keep going and extra new words stay with words',
+      "first come in the next day's list",
       'switching can change the streak shown',
       'in your backups',
       "this phone's choice",

@@ -50,8 +50,8 @@ export function StatsView(props: StatsViewProps) {
 }
 
 function StatsContent(props: StatsViewProps) {
-  const { state, cards, streak, reverseDecks = [], now, onBack, onRetry } = props;
-  const { onChooseDeck = () => {} } = props;
+  const { state, cards, streak, now, onBack, onRetry, onChooseDeck = () => {} } = props;
+  const { reverseDecks = [] } = props; // optional, so older StatsView fixtures need no change
   const back = (
     <button type="button" class="btn btn--ghost btn--block" onClick={onBack}>
       <Icon name="arrow-left" />
