@@ -142,12 +142,12 @@ describe('simulateSteps: cumulative steps a day, beside simulateReviews (plan st
     for (let d = 1; d < steps.length; d++) expect(steps[d]).toBeGreaterThanOrEqual(steps[d - 1]);
   });
 
-  // plan.md Step 1: simulateReviews keeps its signature and output. Literal captured from base
-  // 6901edd (simulateReviews(10, 30, 10) before this PR).
-  it('leaves simulateReviews unchanged', () => {
+  // A regression pin of simulateReviews(10, 30, 10). Re-captured in M13 13.1, which grades right
+  // answers at Build and above Good (its planning simulation): days 12–30 are lighter than before.
+  it('pins simulateReviews under 13.1 grades', () => {
     expect(simulateReviews(10, 30, 10)).toEqual([
-      0, 1, 10, 12, 12, 13, 22, 25, 23, 25, 28, 28, 28, 30, 30, 38, 41, 40, 40, 44, 46, 43, 48, 47,
-      45, 48, 50, 50, 52, 50,
+      0, 1, 10, 12, 12, 13, 22, 25, 23, 25, 28, 27, 28, 30, 28, 33, 30, 33, 40, 40, 41, 42, 41, 43,
+      43, 47, 43, 48, 46, 51,
     ]);
   });
 });
