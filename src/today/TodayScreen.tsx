@@ -51,6 +51,7 @@ import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
 import { levelCounts, wordsMet } from '../stats/stats';
+import { DeckChips, deckShown } from '../decks/DeckChips';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
@@ -121,6 +122,10 @@ interface TodayViewProps {
   onDecks?: () => void;
   /** Opens the Journey screen (the Your journey button on the Your words card). */
   onJourney?: () => void;
+  /** The deck Your words shows; undefined = All (see deckShown). */
+  chosenDeck?: string;
+  /** A deck chip on Your words: the deck's name, or undefined for All. */
+  onChooseDeck?: (deck: string | undefined) => void;
   /** No cards yet: adds a starter deck (see StarterDecksCard). */
   onAddDeck?: (deck: StarterDeck) => void;
   /** A starter deck is being added: its buttons are disabled. */
@@ -230,6 +235,7 @@ function ReadyDay(props: ReadyDayProps) {
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
   const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
   const { onWords = () => {}, onJourney = () => {}, onDecks = () => {} } = props;
+  const { chosenDeck, onChooseDeck = () => {} } = props;
   const active = state.cards.filter((card) => !card.archived).length;
   return (
     // The same wrapper loaded or reloading, so nothing remounts while fresh values arrive.
@@ -275,7 +281,14 @@ function ReadyDay(props: ReadyDayProps) {
             </div>
           )
         )}
-        {active > 0 && <DeckProgress cards={state.cards} onJourney={onJourney} />}
+        {active > 0 && (
+          <DeckProgress
+            cards={state.cards}
+            chosen={chosenDeck}
+            onChoose={onChooseDeck}
+            onJourney={onJourney}
+          />
+        )}
         <nav class="today-nav" aria-label="More">
           {active === 0 && <Tile label="Add a word" onClick={onAddWord} />}
           {/* Also with every card archived: the list is the only way to bring them back. */}
@@ -298,12 +311,19 @@ function ReadyDay(props: ReadyDayProps) {
 }
 
 /**
- * The whole deck's words by level (archived cards left out): five tiles from Meet to Master, each the
- * level's count on its colour over its name. VoiceOver skips the tiles and reads one phrase instead.
- * Last, after that phrase, the button that opens the Journey screen.
+ * The words by level (archived cards left out), of every deck or the one chosen by the deck chips
+ * (shown with 2+ decks): five tiles from Meet to Master, each the level's count on its colour over
+ * its name. VoiceOver skips the tiles and reads one phrase instead. Last, after that phrase, the
+ * button that opens the Journey screen.
  */
-function DeckProgress({ cards, onJourney }: { cards: StoredCard[]; onJourney: () => void }) {
-  const counts = levelCounts(cards);
+function DeckProgress(props: {
+  cards: StoredCard[];
+  chosen: string | undefined;
+  onChoose: (deck: string | undefined) => void;
+  onJourney: () => void;
+}) {
+  const { decks, chosen, shown } = deckShown(props.cards, props.chosen);
+  const counts = levelCounts(shown);
   const total = counts.reduce((sum, count) => sum + count, 0);
   const levels = LEVEL_NAMES.map((name, i) => ({
     name,
@@ -318,6 +338,7 @@ function DeckProgress({ cards, onJourney }: { cards: StoredCard[]; onJourney: ()
         </h2>
         <span class="deck-progress__total">{`${total} ${total === 1 ? 'word' : 'words'}`}</span>
       </div>
+      <DeckChips decks={decks} chosen={chosen} onChoose={props.onChoose} />
       <div class="deck-progress__tiles" aria-hidden="true">
         {levels.map(({ name, count, css }) => (
           <span key={css} class="level-tile">
@@ -332,7 +353,7 @@ function DeckProgress({ cards, onJourney }: { cards: StoredCard[]; onJourney: ()
       <button
         type="button"
         class="btn btn--ghost btn--block deck-progress__journey"
-        onClick={onJourney}
+        onClick={props.onJourney}
       >
         Your journey
       </button>
@@ -1149,6 +1170,8 @@ export function TodayScreen() {
   // The backup prompt's flags live in localStorage: a dismissal bumps this to show it at once.
   const [, setPromptDismissals] = useState(0);
   const [welcomed, setWelcomed] = useState(() => readSettings().welcomed);
+  // Your words' deck chip: kept while Today stays mounted, so a trip to Stats or a round keeps it.
+  const [progressDeck, setProgressDeck] = useState<string>();
   const shown = screenFor(mode, state);
   // Display only: decisions below still read `state`, which is cleared on every return so a Start
   // can't act on the day from before a round. An error clears it, so Retry shows no old day.
@@ -1341,6 +1364,8 @@ export function TodayScreen() {
         onImport={() => setMode({ screen: 'import' })}
         onStats={() => setMode({ screen: 'stats' })}
         onJourney={() => setMode({ screen: 'journey' })}
+        chosenDeck={progressDeck}
+        onChooseDeck={setProgressDeck}
         onBackup={() => setMode({ screen: 'backup' })}
         onSettings={() => setMode({ screen: 'settings' })}
         previous={lastReady.current}

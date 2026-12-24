@@ -6,6 +6,7 @@ import { isInstalledApp } from '../pwa/isInstalledApp';
 import { FilePicker } from '../design/FilePicker';
 import { StatTile } from '../design/StatTile';
 import { DECK_RULE, deckKey, isDeckName } from '../decks/deck';
+import { DeckChip } from '../decks/DeckChips';
 import {
   addStarterDeck,
   archiveMissing,
@@ -137,16 +138,13 @@ function DeckStep(props: ImportViewProps & { read: ReadCardFile }) {
           <p class="muted">Your decks</p>
           <div class="deck-choices">
             {read.decks.map((name) => (
-              <button
+              <DeckChip
                 key={name}
-                type="button"
-                class="btn btn--secondary"
-                aria-pressed={deckKey(name) === deckKey(deck)}
+                label={name}
+                pressed={deckKey(name) === deckKey(deck)}
                 disabled={busy}
                 onClick={() => onDeckInput?.(name)}
-              >
-                {name}
-              </button>
+              />
             ))}
           </div>
         </>
