@@ -1,5 +1,5 @@
 import type { LevelRise } from '../schedule/stage';
-import { questionFront } from './questionFront';
+import { gapPrompt, questionFront } from './questionFront';
 import type { StoredCard } from '../storage/db';
 import { hintLabel, hintOf, WORD_GAP, type TypedAnswer } from './typing';
 import { AnswerPanel } from './AnswerPanel';
@@ -52,29 +52,6 @@ const statusOf = (typed: TypedAnswer, answer: string) =>
     ? `Marked right (known but hard) — the answer is ${answer}`
     : STATUS[typed.result](answer);
 
-/** How a blank looks, and what VoiceOver says for it. */
-const BLANK = '_____';
-const BLANK_SPOKEN = 'blank';
-
-/** Fill the gap's prompt: the sentence with its word blanked, then the meaning as the cue. */
-function GapPrompt({ gap, meaning }: { gap: string[]; meaning: string }) {
-  return (
-    <>
-      {/* role="img": VoiceOver reads the label ("… blank …"), not a run of underscores. */}
-      <p
-        class="flip-card__front gap-sentence"
-        role="img"
-        aria-label={gap.join(BLANK_SPOKEN)}
-        data-focus="question"
-        tabIndex={-1}
-      >
-        {gap.join(BLANK)}
-      </p>
-      <p class="muted">{meaning}</p>
-    </>
-  );
-}
-
 /** A type-the-answer card: the front and a text box, then the result panel with Next. */
 export function TypeCardView({
   card,
@@ -95,7 +72,7 @@ export function TypeCardView({
   return (
     <>
       <div class="card flip-card">
-        {gap ? <GapPrompt gap={gap} meaning={card.back} /> : questionFront(card)}
+        {gap ? gapPrompt(gap, card.back) : questionFront(card)}
         {hint && (
           // role="img": VoiceOver reads a paragraph's text, not its label, and the dashes mean
           // nothing spoken. Each word is one unbreakable span, so a long word keeps its length.
