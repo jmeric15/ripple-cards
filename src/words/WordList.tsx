@@ -1,6 +1,8 @@
 import { useRef, useState } from 'preact/hooks';
-import { archiveWord } from '../cards/cardActions';
+import { archiveWord, renameDeckAction } from '../cards/cardActions';
 import { CardFormScreen } from '../cards/CardForm';
+import { deckOf } from '../decks/deck';
+import { DecksView } from '../decks/DecksScreen';
 import { useFocusOnChange } from '../design/focus';
 import { Icon } from '../design/Icon';
 import { LevelChip } from '../progress/LevelChip';
@@ -32,6 +34,7 @@ interface WordListViewProps {
   onUndo: () => void;
   onUnarchive: (key: string) => void;
   onBack: () => void;
+  onDecks?: () => void;
 }
 
 /** The Word list for a given search and toast; `WordListScreen` holds the state. */
@@ -56,6 +59,9 @@ export function WordListView(props: WordListViewProps) {
           onInput={(event) => onQuery((event.currentTarget as HTMLInputElement).value)}
         />
       </label>
+      <button type="button" class="btn btn--secondary btn--block" onClick={props.onDecks}>
+        Decks
+      </button>
       {/* Always rendered, so iOS announces it when it fills; in flow, clear of the update bar. */}
       <div class="word-toast" role="status">
         {toast && <ToastMessage toast={toast} cards={cards} onUndo={onUndo} />}
@@ -181,10 +187,34 @@ export function WordListScreen({
     const kind = archived ? 'archived' : 'restored';
     setView({ toast: { kind, key }, focusWord: archived ? undefined : key });
   };
+  const decks = view.decks;
+  const saveRename = async () => {
+    if (!decks?.editing) return;
+    const from = decks.editing;
+    const result = await renameDeckAction(from, decks.draft);
+    if (!result.ok) {
+      setView({ decks: { ...decks, refusal: result.message } });
+      return;
+    }
+    const renamed = new Map(result.cards.map((card) => [card.key, card]));
+    setCards((current) => current.map((card) => renamed.get(card.key) ?? card));
+    const to = result.cards[0] ? deckOf(result.cards[0]) : decks.draft;
+    setView({ decks: { draft: '', renamed: { from, to } } });
+  };
   const editing = view.editing && cards.find((card) => card.key === view.editing);
   return (
     <div ref={root}>
-      {editing ? (
+      {decks ? (
+        <DecksView
+          cards={cards}
+          {...decks}
+          onRename={(deck) => setView({ decks: { editing: deck, draft: deck } })}
+          onDraft={(draft) => setView({ decks: { ...decks, draft, refusal: undefined } })}
+          onSave={() => void saveRename()}
+          onCancel={() => setView({ decks: { draft: '' } })}
+          onBack={() => setView({})}
+        />
+      ) : editing ? (
         <CardFormScreen
           card={editing}
           onSaved={(card, from) => {
@@ -217,6 +247,7 @@ export function WordListScreen({
           onUndo={() => view.toast && void setArchivedTo(view.toast.key, false)}
           onUnarchive={(key) => void setArchivedTo(key, false)}
           onBack={onBack}
+          onDecks={() => setView({ decks: { draft: '' } })}
         />
       )}
     </div>

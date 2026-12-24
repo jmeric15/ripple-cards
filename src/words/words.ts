@@ -67,20 +67,38 @@ export interface ListView {
   editing?: string;
   focusWord?: string;
   toast?: { kind: 'archived' | 'restored'; key: string };
+  /** The Decks screen, open over the list: the rename being typed, the last rename. */
+  decks?: {
+    editing?: string;
+    draft: string;
+    refusal?: string;
+    renamed?: { from: string; to: string };
+  };
 }
 
-// Escaped by hand: the key sits in a quoted attribute value, and tests run without CSS.escape.
-const rowSelector = (key: string) =>
-  `[data-focus="word"][data-key="${key.replace(/["\\]/g, '\\$&')}"]`;
+// Escaped by hand: the value sits in a quoted attribute, and tests run without CSS.escape.
+const quoted = (value: string) => `"${value.replace(/["\\]/g, '\\$&')}"`;
+const rowSelector = (key: string) => `[data-focus="word"][data-key=${quoted(key)}]`;
 
 /** Where focus goes on the Word list, and the key that moves it there when it changes. */
-export function listFocus({ editing, focusWord, toast }: ListView): {
+export function listFocus({ editing, focusWord, toast, decks }: ListView): {
   key: string;
   selector: string;
 } {
+  if (decks) return decksFocus(decks);
   if (editing) return { key: `edit|${editing}`, selector: '[data-focus="screen"]' };
   if (toast?.kind === 'archived')
     return { key: `undo|${toast.key}`, selector: '[data-focus="undo"]' };
   if (focusWord) return { key: `word|${focusWord}`, selector: rowSelector(focusWord) };
   return { key: 'list', selector: '[data-focus="screen"]' };
+}
+
+/** On the Decks screen: the name field while renaming, then the renamed deck's Rename button. */
+function decksFocus({ editing, renamed }: NonNullable<ListView['decks']>) {
+  if (editing) return { key: `rename|${editing}`, selector: '.deck-rename input' };
+  if (renamed) {
+    const selector = `[data-focus="rename"][data-deck=${quoted(renamed.to)}]`;
+    return { key: `renamed|${renamed.to}`, selector };
+  }
+  return { key: 'decks', selector: '[data-focus="screen"]' };
 }
