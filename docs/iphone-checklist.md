@@ -260,8 +260,17 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 11: with VoiceOver on, the sentence reads "El blank come." and the box is "Missing
       word" — the word itself is never read out before you answer.
 
-## Unscramble
+## Spell the word
 
+Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items below still apply.
+
+- [ ] Milestone 13: a Build word plays **Spell the word**: the card shows its meaning ("dog"), never
+      the word itself, until you check, and the tiles are the word's letters ("perro").
+- [ ] Milestone 13: an accented or stressed letter is one tile: "café" deals 4 tiles with "é" one,
+      and "соба́ка" deals 6 with the stressed "а́" one tile, unlike the plain "а".
+- [ ] Milestone 13: a back-to-front card at Build plays Multiple choice, not Spell the word or
+      Sentence builder.
+- [ ] Milestone 13: with VoiceOver, a Russian word's tiles read clearly, such as "Letter ж".
 - [ ] Milestone 9: a Build word plays unscramble at 320 pt: a word of 7 letters or more wraps inside
       the card (no sideways scroll), a two-word answer shows its space, and the tiles are easy to tap.
 - [ ] Milestone 9: unscramble in dark mode: the slots, tiles and magenta border are designed, not
