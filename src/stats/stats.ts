@@ -99,7 +99,10 @@ export function accuracy(days: DayRecord[], todayKey: string) {
   return { answered: outcomes.length, right: outcomes.filter(countsRight).length };
 }
 
-/** A share of right answers as a whole percent, never 100 while one was wrong (199 of 200 is 99). */
+/**
+ * A share of right answers as a whole percent, never 100 while one was wrong (199 of 200 is 99).
+ * `answered` must be above 0: callers show "—" for none.
+ */
 export const percentRight = (answered: number, right: number): number =>
   Math.min(Math.round((100 * right) / answered), right < answered ? 99 : 100);
 

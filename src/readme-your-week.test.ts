@@ -11,7 +11,7 @@ describe('README: Your week', () => {
     for (const words of [
       '**Stats** (from Today) opens with **Your week**',
       'this week so far (Monday to today) and last week',
-      "reached a gap of 21 days or more then and hadn't before the week began",
+      "words with a gap of 21 days or more at the week's end that hadn't one when it began",
       'its accuracy and its best day',
       'the earliest on a tie',
       'It covers every deck',

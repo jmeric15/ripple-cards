@@ -34,7 +34,7 @@ const view = (days: DayRecord[], log: ReviewEntry[], cards: StoredCard[], chosen
   );
 const text = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 const recap = (html: string) =>
-  text(html.slice(html.indexOf('Your week'), html.indexOf('Words learnt are words')));
+  text(html.slice(html.indexOf('Your week'), html.indexOf('Words learnt:')));
 
 describe('Stats: Your week', () => {
   it('comes first, with this week and last week', () => {

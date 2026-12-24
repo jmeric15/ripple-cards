@@ -38,7 +38,8 @@ export function YourWeek(props: { thisWeek: WeekRecap; lastWeek: WeekRecap; toda
       <Week title="This week" week={props.thisWeek} todayKey={props.todayKey} />
       <Week title="Last week" week={props.lastWeek} todayKey={props.todayKey} />
       <p class="muted">
-        Words learnt are words that reached a 21-day gap that week. Weeks run Monday to Sunday.
+        Words learnt: words with a 21-day gap by the week&rsquo;s end that hadn&rsquo;t one when it
+        began. Weeks run Monday to Sunday.
       </p>
     </section>
   );

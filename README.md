@@ -257,8 +257,9 @@ it's right, and an encouraging tilt and wave when it's wrong. With Reduce Motion
 pose without moving.
 
 **Stats** (from Today) opens with **Your week**: this week so far (Monday to today) and last
-week, each with the words learnt that week (words that reached a gap of 21 days or more then and
-hadn't before the week began, from the saved answers), its accuracy and its best day (the day
+week, each with the words learnt that week (words with a gap of 21 days or more at the week's end
+that hadn't one when it began, from the saved answers; a word last answered before milestone 3
+counts once it's next learnt), its accuracy and its best day (the day
 with most answers, the earliest on a tie; "Today" when it's today). It covers every deck and
 both directions of a back-to-front deck for accuracy and the best day, while words learnt counts
 words. Under it, Stats shows the streak and how many answers were right over the last 30 days.

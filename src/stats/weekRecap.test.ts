@@ -90,6 +90,14 @@ describe('weekRecap: accuracy and best day', () => {
     expect(lastWeek.best).toEqual({ day: '2026-03-03', answers: 3 });
   });
 
+  it('takes the earliest of a tie whatever order the days come in', () => {
+    const tied = [
+      record('2026-03-11', ['right', 'right']),
+      record('2026-03-10', ['right', 'wrong']),
+    ];
+    expect(weekRecap(tied, [], [], TODAY).thisWeek.best).toEqual({ day: '2026-03-10', answers: 2 });
+  });
+
   it('has no best day and nothing answered in an empty week', () => {
     const empty = weekRecap([], [], [], TODAY).thisWeek;
     expect(empty).toEqual({ learnt: 0, answered: 0, right: 0, best: undefined });
