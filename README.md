@@ -355,6 +355,8 @@ phone holds now, and replaces everything only after you tap **Replace everything
 older version of Ripple still restores; restoring any older backup puts your progress back to
 what it was then. A backup keeps the game each of the day's reviews plays, so a restored day
 plays as it did; one saved by a newer version of Ripple is refused until the app updates.
+Backups are version 5: each card may name its deck. An older backup, saved before decks, restores
+with every word in My words.
 
 ## Install, offline and updates
 

@@ -1,0 +1,46 @@
+// Decks: each card names its deck, or leaves it out for the default. One place for the name rules,
+// which backups of version 5 freeze.
+import type { StoredCard } from '../storage/db';
+
+/** The deck of every card that names none: all cards from before decks existed. */
+export const DEFAULT_DECK = 'My words';
+/** The longest deck name, in characters. */
+export const DECK_NAME_MAX = 40;
+
+// File names and share sheets mangle these, and control characters can't be seen.
+const BANNED = /[/\\:\p{Cc}]/u;
+// Invisible characters pasted from the web or right-to-left text (soft hyphen, zero-width space,
+// direction marks, embeddings and isolates), which would make "Spanish" and a look-alike two decks.
+// Joiners stay: emoji and some scripts need them.
+const INVISIBLE = /[\u00AD\u180E\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069]/gu;
+
+/**
+ * A deck name as stored and shown: invisible characters dropped (first, so NFC then composes across
+ * them), NFC, trimmed, and each run of whitespace one space.
+ */
+export const normaliseDeckName = (raw: string): string =>
+  raw.replace(INVISIBLE, '').normalize('NFC').trim().replace(/\s+/gu, ' ');
+
+/** How deck names compare: "Spanish" and " spanish " are one deck (toLowerCase, so "straße" and
+ * "STRASSE" stay two). */
+export const deckKey = (name: string): string =>
+  normaliseDeckName(name).toLowerCase().normalize('NFC'); // lowercasing can undo NFC (Greek iota)
+
+/** Whether `raw` makes a deck name: 1 to DECK_NAME_MAX characters once normalised, none banned. */
+export function isDeckName(raw: string): boolean {
+  const name = normaliseDeckName(raw);
+  const length = [...name].length;
+  return length >= 1 && length <= DECK_NAME_MAX && !BANNED.test(name);
+}
+
+/** A card's deck. Stored names are already normalised (storedDeck), so this is a plain read. */
+export const deckOf = (card: StoredCard): string => card.deck ?? DEFAULT_DECK;
+
+/**
+ * What to store for deck `name`: nothing for the default deck, else the normalised name. Throws
+ * for a name that isn't a deck name, since a stored one would make every later backup unrestorable.
+ */
+export function storedDeck(name: string): string | undefined {
+  if (!isDeckName(name)) throw new RangeError(`Not a deck name: ${JSON.stringify(name)}`);
+  return deckKey(name) === deckKey(DEFAULT_DECK) ? undefined : normaliseDeckName(name);
+}

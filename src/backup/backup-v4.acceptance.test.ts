@@ -65,20 +65,20 @@ afterEach(async () => {
 });
 
 describe('backup version 4 (plan step 5)', () => {
-  it('BACKUP_VERSION is 4, and readBackup writes it', async () => {
-    expect(BACKUP_VERSION).toBe(4);
-    expect(await readBackup(NOW)).toMatchObject({ format: 'ripple-backup', version: 4 });
+  it('BACKUP_VERSION is 5 (M10 8.1a), and readBackup writes it', async () => {
+    expect(BACKUP_VERSION).toBe(5);
+    expect(await readBackup(NOW)).toMatchObject({ format: 'ripple-backup', version: 5 });
   });
 
   it('a v4 file with every game reads to itself and round-trips through restore', async () => {
     const backup = v4({ 'front:hola': 'choice', a: 'unscramble', b: 'hint', 'id:c2': 'typing' });
     expect(parseBackup(JSON.stringify(backup))).toEqual({ ok: true, backup });
     await restoreBackup(parsed(backup));
-    expect(await readBackup(NOW)).toEqual({ ...backup, exportedAt: NOW });
+    expect(await readBackup(NOW)).toEqual({ ...backup, version: 5, exportedAt: NOW }); // M10 8.1a
   });
 
-  it('version 5 is refused as newer', () => {
-    expect(refusal({ ...v4(), version: 5 })).toEqual({ ok: false, message: NEWER });
+  it('version 6 is refused as newer (M10 8.1a: 5 is current)', () => {
+    expect(refusal({ ...v4(), version: 6 })).toEqual({ ok: false, message: NEWER });
   });
 
   it.each([

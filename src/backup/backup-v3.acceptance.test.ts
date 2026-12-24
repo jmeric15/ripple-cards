@@ -72,12 +72,12 @@ afterEach(async () => {
 });
 
 describe('backup version 3 (plan step 5)', () => {
-  it('BACKUP_VERSION is 4', () => {
-    expect(BACKUP_VERSION).toBe(4); // M9 7.2: the version moves on
+  it('BACKUP_VERSION is 5', () => {
+    expect(BACKUP_VERSION).toBe(5); // M9 7.2, M10 8.1a: the version moves on
   });
 
-  it('readBackup writes version 4', async () => {
-    expect(await readBackup(NOW)).toMatchObject({ format: 'ripple-backup', version: 4 }); // M9 7.2
+  it('readBackup writes version 5', async () => {
+    expect(await readBackup(NOW)).toMatchObject({ format: 'ripple-backup', version: 5 }); // M9 7.2, M10 8.1a
   });
 
   it('a v3 file reads, to itself', () => {
@@ -89,8 +89,8 @@ describe('backup version 3 (plan step 5)', () => {
     const backup = v3();
     await restoreBackup(parsed(backup));
     const read = await readBackup(NOW);
-    // M9 7.2: read back as the current version (4), every record unchanged.
-    expect(read).toEqual({ ...backup, version: 4, exportedAt: NOW });
+    // M9 7.2, M10 8.1a: read back as the current version (5), every record unchanged.
+    expect(read).toEqual({ ...backup, version: 5, exportedAt: NOW });
     expect(parseBackup(JSON.stringify(read))).toEqual({ ok: true, backup: read });
   });
 
@@ -100,8 +100,8 @@ describe('backup version 3 (plan step 5)', () => {
     expect(stepsOf((await readBackup(NOW)).cards)).toBe(2);
   });
 
-  it('version 5 is refused as newer', () => {
-    expect(refusal({ ...v3(), version: 5 })).toEqual({ ok: false, message: NEWER });
+  it('version 6 is refused as newer', () => {
+    expect(refusal({ ...v3(), version: 6 })).toEqual({ ok: false, message: NEWER });
   });
 });
 

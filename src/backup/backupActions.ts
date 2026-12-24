@@ -1,6 +1,7 @@
+import { deckKey, storedDeck } from '../decks/deck';
 import { requestPersistence } from '../storage/cards';
 import { getDb } from '../storage/connection';
-import { commitWrites, writeTransaction } from '../storage/db';
+import { commitWrites, writeTransaction, type StoredCard } from '../storage/db';
 import { describeError } from '../import/importActions';
 import {
   BACKUP_FORMAT,
@@ -44,6 +45,21 @@ export async function readBackupFile(file: File): Promise<ParsedBackup> {
   }
 }
 
+/**
+ * The cards with their decks as the app stores them: normalised ("my words" as none), and one
+ * spelling per deck (the first card's), so later code can compare stored names directly.
+ */
+function withStoredDecks(cards: StoredCard[]): StoredCard[] {
+  const spellings = new Map<string, string>();
+  return cards.map(({ deck, ...card }) => {
+    const stored = deck === undefined ? undefined : storedDeck(deck);
+    if (stored === undefined) return card;
+    const key = deckKey(stored);
+    if (!spellings.has(key)) spellings.set(key, stored);
+    return { ...card, deck: spellings.get(key) };
+  });
+}
+
 /** Replaces every card, day and log entry with the backup's, all or nothing. */
 export async function restoreBackup({ cards, days, reviewLog }: Backup): Promise<void> {
   const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
@@ -54,7 +70,7 @@ export async function restoreBackup({ cards, days, reviewLog }: Backup): Promise
     () => cardStore.clear(),
     () => dayStore.clear(),
     () => logStore.clear(),
-    ...cards.map((card) => () => cardStore.put(card)),
+    ...withStoredDecks(cards).map((card) => () => cardStore.put(card)),
     ...days.map((day) => () => dayStore.put(day)),
     ...reviewLog.map((entry) => () => logStore.add(entry)), // in file order
   ]);
