@@ -138,16 +138,6 @@ mode (Settings → Display & Brightness).
       it fits at 320 pt and large text; VoiceOver reads it after the level counts.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
       VoiceOver reads its title, the line and "Learn N new words".
-- [ ] Milestone 12: on a finished day with known words, **Speed round** in Keep going opens 60
-      seconds of True/False at 320 pt in light and dark; a long meaning wraps; the seconds count
-      down; a fast double tap counts once; at 0 the score shows with Play again and Back, and
-      Back leaves without the Day complete confetti. With VoiceOver: each answer reads the result
-      and the next card, the time is read at 30 s, 10 s and the end, and focus lands on the score.
-      Switch apps for a minute mid-round: back, the round has ended. Sound off: silent.
-- [ ] Milestone 12: in the Speed round, the card moves and tilts while dragging; a swipe right
-      past about a thumb's width says True, left False; a short drag springs back; the page still
-      scrolls vertically; a long press then a swipe still answers (no text selection); the bar runs down under the seconds. With Reduce Motion: the card follows without tilt or spring,
-      no slide-in, the bar steps.
 - [ ] With reviewed words, the card also shows an outlined **Practise N weak words** under Learn
       (or on its own once no new word is left), in light and dark.
 
@@ -232,9 +222,11 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 13: on a day with several Recognise words, about half play **Swipe true or false**
       after Pick the word and before Spell the word (after a **Next: Swipe true or false** card), and
       the round's row names "Swipe". The card and its True and False buttons fit at 320 pt, in light
-      and dark, and the bar fills blue.
-- [ ] Milestone 13: a swipe right answers True and a swipe left False; a short drag springs back and
-      answers nothing, and the page still scrolls up and down. The True and False buttons answer too.
+      and dark, a long meaning wraps, and the bar fills blue.
+- [ ] Milestone 13: the card moves and tilts while dragging; a swipe right past about a thumb's width
+      answers True and a swipe left False; a short drag springs back and answers nothing, and the page
+      still scrolls up and down; a long press then a swipe still answers (no text selection). The True
+      and False buttons answer too.
 - [ ] Milestone 13: after a right answer the next statement slides in, and VoiceOver reads "Right —
       … means …" or "Right — … doesn't mean …". A wrong one shows "Not quite — … means …" with the example and notes,
       and waits for **Next**; that word is asked twice more at the end of the stage. When it's the

@@ -182,7 +182,9 @@ the next stop past it). Back returns to Today.
   longer holds it.
 - **Swipe true or false** (about half the forward Recognise words): a word and a meaning, "perro means dog";
   swipe the card right for True or left for False, or tap **True** or **False** (as VoiceOver does).
-  Each word is asked twice, once with its meaning and once with a false one (another word's, from
+  The card follows your finger and tilts with it; a short drag springs back and answers nothing, and
+  the page still scrolls up and down. With Reduce Motion on the card still follows your finger, but
+  without the tilt, the spring or the slide-in. Each word is asked twice, once with its meaning and once with a false one (another word's, from
   the same deck where possible, never one that is also right), spread out so the same word never
   comes twice running while another waits. Both right counts as known but hard, as for multiple
   choice; after each right answer the next card slides in and VoiceOver reads "Right — perro means
@@ -281,20 +283,6 @@ multiple-choice miss comes back before the typed pass. Nothing is saved: no sche
 or answer, so the streak, Stats and the counts stay as they were, and Round done counts
 answers rather than cards. The card hides only once there's no new word left and no word has been
 reviewed yet.
-
-Once you know at least 4 words (words you've answered right at least once) with 2 meanings or
-more between them, the card also offers **Speed round: true or false, 60 seconds**: a word and a
-meaning, "perro means dog", and you swipe the card right for True or left for False (or tap
-**True** or **False**), as many as you can in a minute. The card follows your finger and tilts
-with it; a short drag springs back and answers nothing, and the page still scrolls up and down.
-A false meaning is another word's, from the same deck where possible, and never one that is also
-right (a shared meaning, or another word with the same spelling). The seconds left show beside
-the title, over a bar running down; with Reduce Motion on the card still follows your finger, but
-without the tilt, the spring or the slide-in, and the bar steps instead of gliding; VoiceOver hears each result with the next card, and the time with thirty and with ten
-seconds left, and at the end; a double tap counts once. At the end it shows "18 right of 22", with **Play again**
-and **Back**. The minute is the game, so it doesn't pause: back from another app after it, the
-round has ended. Like Practise, nothing is saved, and words in paused decks stay out; sounds
-follow the Sound setting.
 
 Pip, Ripple's brain mascot (drawn for Ripple), also reacts to each multiple-choice or typed answer: a proud nod when
 it's right, and an encouraging tilt and wave when it's wrong. With Reduce Motion on it keeps the
