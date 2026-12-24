@@ -43,7 +43,7 @@ describe('deckCsv (plan step 2)', () => {
 
   // request.md:64-65 N7 "the header puts `id` first (`id,front,back,example,notes,tags`)"
   it('starts with the header id,front,back,example,notes,tags', async () => {
-    const text = (await deckCsv(SPANISH, 'Spanish').text()).replace(/^﻿/, '');
+    const text = (await deckCsv(SPANISH, 'Spanish').text()).replace(/^\uFEFF/, '');
     expect(text.split(/\r?\n/)[0]).toBe('id,front,back,example,notes,tags');
   });
 

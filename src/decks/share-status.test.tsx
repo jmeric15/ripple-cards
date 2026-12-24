@@ -1,7 +1,7 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import type { StoredCard } from '../storage/db';
-import { buttons, text } from '../today/testVnodes';
+import { buttons, text, type ElementNode } from '../today/testVnodes';
 import { deckShared, listFocus, type ListView } from '../words/words';
 import { DecksView } from './DecksScreen';
 
@@ -22,7 +22,7 @@ const status = (p: Props) =>
 
 describe('Share as CSV on the Decks screen', () => {
   it('has no button for a deck whose words are all archived', () => {
-    const labels = buttons(DecksView(props())).map((b) => b.props['aria-label']);
+    const labels = buttons(DecksView(props())).map((b) => (b as ElementNode).props['aria-label']);
     expect(labels).toContain('Share Spanish as CSV');
     expect(labels).not.toContain('Share Old as CSV');
     expect(buttons(DecksView(props())).filter((b) => text(b) === 'Share as CSV')).toHaveLength(1);
