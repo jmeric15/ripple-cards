@@ -9,16 +9,18 @@ export const DECK_NAME_MAX = 40;
 
 // File names and share sheets mangle these, and control characters can't be seen.
 const BANNED = /[/\\:\p{Cc}]/u;
-// Invisible characters pasted from the web or right-to-left text, which would make "Spanish" and a
-// look-alike two decks. (Joiners stay: emoji and some scripts need them.)
-const INVISIBLE = /[\u00AD\u200B\u200E\u200F\u2060]/gu;
+// Invisible characters pasted from the web or right-to-left text (soft hyphen, zero-width space,
+// direction marks, embeddings and isolates), which would make "Spanish" and a look-alike two decks.
+// Joiners stay: emoji and some scripts need them.
+const INVISIBLE = /[\u00AD\u180E\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069]/gu;
 
 /**
- * A deck name as stored and shown: NFC, invisible characters dropped, trimmed, each run of
+ * A deck name as stored and shown: invisible characters dropped (first, so NFC can then compose
+ * across them), NFC, trimmed, each run of
  * whitespace one space.
  */
 export const normaliseDeckName = (raw: string): string =>
-  raw.normalize('NFC').replace(INVISIBLE, '').trim().replace(/\s+/gu, ' ');
+  raw.replace(INVISIBLE, '').normalize('NFC').trim().replace(/\s+/gu, ' ');
 
 /** How deck names compare: "Spanish" and " spanish " are one deck (toLowerCase, so "straße" and
  * "STRASSE" stay two). */
