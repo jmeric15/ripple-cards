@@ -197,9 +197,9 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 4: Next: New words slides in too; with Reduce Motion it appears without moving.
 - [ ] Milestone 4: Stop a Round after its multiple choice, then Continue: it opens on the first
       typed word, with no Next card.
-- [ ] Milestone 13: answer an Unscramble word right, and a Typing with a hint word right (hint line
-      shown); in the Word list each word's next review is days out, not tomorrow. Try a
-      back-to-front word in the same games too.
+- [ ] Milestone 13: answer a Typing with a hint word right (hint line shown): the panel's level
+      chip rises to Master and the Word list puts its next review about a month out (before, it
+      stayed at Recall, about two weeks out). The same for a back-to-front word.
 
 ## Multiple choice
 

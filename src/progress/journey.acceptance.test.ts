@@ -143,7 +143,7 @@ describe('simulateSteps: cumulative steps a day, beside simulateReviews (plan st
   });
 
   // A regression pin of simulateReviews(10, 30, 10). Re-captured in M13 13.1, which grades right
-  // answers at Build and above Good (its planning simulation): days 12–30 are lighter than before.
+  // answers at Build and above Good (its planning simulation): most days from 12 on are lighter.
   it('pins simulateReviews under 13.1 grades', () => {
     expect(simulateReviews(10, 30, 10)).toEqual([
       0, 1, 10, 12, 12, 13, 22, 25, 23, 25, 28, 27, 28, 30, 28, 33, 30, 33, 40, 40, 41, 42, 41, 43,
