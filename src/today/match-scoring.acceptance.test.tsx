@@ -160,6 +160,22 @@ describe('matching in a round (plan.md step 2)', () => {
     expect(saved()).toEqual([[DAY, 'k0', 'recognised']]);
   });
 
+  // M13 13.7d (plan review C1): a match whose save fails isn't applied, so the same tap saves it.
+  it('a match whose save fails shows the error, stays open and saves when tapped again', async () => {
+    const render = mount(CARDS.slice(0, 4), { game: 'matching' });
+    vi.mocked(recordAnswer).mockResolvedValueOnce({ ok: false, message: 'Disk full' });
+    const failed = await tapAll(render, ['word k0', 'meaning k0']);
+    expect(text(failed)).toContain('Disk full');
+    expect(classes(tileButton(failed, 'meaning k0'))).not.toContain('match__tile--done');
+    const retried = await tapAll(render, ['meaning k0']);
+    expect(classes(tileButton(retried, 'meaning k0'))).toContain('match__tile--done');
+    expect(text(retried)).not.toContain('Disk full');
+    expect(saved()).toEqual([
+      [DAY, 'k0', 'recognised'],
+      [DAY, 'k0', 'recognised'],
+    ]);
+  });
+
   // plan.md step 2 "a miss stays 'wrong'"
   it("a first-try miss saves 'wrong'", async () => {
     const render = mount(CARDS.slice(0, 4), { game: 'matching' });

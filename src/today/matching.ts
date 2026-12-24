@@ -1,9 +1,8 @@
-import type { Outcome } from '../schedule/scheduler';
 import type { Cue } from '../sound/sound';
 import { backSide } from '../cards/reverse';
-import type { CardSide, StoredCard, WrongPick } from '../storage/db';
+import type { CardSide, StoredCard } from '../storage/db';
 import { sameKey, seededRandom, shuffle } from './choice';
-import { answer, pendingReasks, type Session } from './session';
+import { answer, pendingReasks, type RunnerAnswer, type Session } from './session';
 
 /** The most pairs on one board; the project plan asks for 4–5. */
 export const BOARD_MAX = 5;
@@ -38,7 +37,7 @@ export function tapCue(before: MatchStep, after: MatchStep): Cue | undefined {
 /** A tap's effect: the new step, plus a first try to save, or a card to ask at the end instead. */
 export type TapResult =
   | { step: MatchStep }
-  | { step: MatchStep; answer: { key: string; outcome: Outcome; picked?: WrongPick } }
+  | { step: MatchStep; answer: RunnerAnswer }
   | { step: MatchStep; defer: string };
 
 /** The runner's state while a matching round plays; `deferred` cards wait for the flip-card end. */

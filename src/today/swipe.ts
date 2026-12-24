@@ -1,9 +1,8 @@
 import { isReverseKey } from '../cards/reverse';
 import { deckKey, deckOf } from '../decks/deck';
-import type { Outcome } from '../schedule/scheduler';
-import type { StoredCard, WrongPick } from '../storage/db';
+import type { StoredCard } from '../storage/db';
 import { answerKeys, choiceOutcome, sameKey, shuffle } from './choice';
-import { answer, type Session } from './session';
+import { answer, type RunnerAnswer, type Session } from './session';
 
 // Normalising every back is the cost of a false-meaning check on each Today render: once per card
 // object.
@@ -128,7 +127,7 @@ export const currentSwipe = (run: SwipeRun): SwipeQuestion | undefined =>
 export interface SwipeResult {
   run: SwipeRun;
   right: boolean;
-  answer?: { key: string; outcome: Outcome; picked?: WrongPick };
+  answer?: RunnerAnswer;
 }
 
 /**

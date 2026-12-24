@@ -1,7 +1,14 @@
 import { reverseKey, reverseOf } from '../cards/reverse';
 import { countsRight, type Outcome } from '../schedule/scheduler';
-import type { DayRecord, StoredCard } from '../storage/db';
+import type { DayRecord, StoredCard, WrongPick } from '../storage/db';
 import type { Game } from './rounds';
+
+/** An answer a runner (a matching board or a swipe stage) hands Round to save. */
+export interface RunnerAnswer {
+  key: string;
+  outcome: Outcome;
+  picked?: WrongPick;
+}
 
 /**
  * The cards for `keys`, in that order. Skips a key with no card (re-keyed while this round was

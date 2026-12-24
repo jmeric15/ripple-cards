@@ -54,6 +54,7 @@ import {
   practiceStages,
   stagedSession,
   withEditedWord,
+  type RunnerAnswer,
   type Session,
   type Stage,
 } from './session';
@@ -979,6 +980,17 @@ export function Round(
   const play = (cue: Cue | undefined) => {
     if (sound && cue) playCue(cue, appAudio());
   };
+  // A match's or a swipe's save: whether it went through (nothing to save counts as through).
+  const saveAnswer = async (current: Session, answer: RunnerAnswer | undefined, at: number) => {
+    if (!answer) return true;
+    const { key, outcome, picked } = answer;
+    const submitted = await submitAnswer(current, outcome, day.day, at, save, key, picked);
+    setError(submitted.error);
+    // Functional: tapOnce and swipeOnce are made once, so `rises` here would be the first render's.
+    setRises((prev) => addRise(prev, submitted.rise));
+    if (submitted.recorded) setOutcomes((prev) => [...prev, outcome]);
+    return !submitted.error;
+  };
   // One handler for every tap, so a tap made while a save is in flight is dropped, not applied
   // on top of the step that save will set.
   const tapOnce = useMemo(
@@ -990,24 +1002,9 @@ export function Round(
         const result = tapTile(state.step, state.session, cards, tile);
         play(tapCue(state.step, result.step));
         setError(undefined);
-        let saved: boolean | undefined;
-        if ('answer' in result) {
-          const { key, outcome, picked } = result.answer;
-          const submitted = await submitAnswer(
-            state.session,
-            outcome,
-            day.day,
-            Date.now(),
-            save,
-            key,
-            picked,
-          );
-          saved = !submitted.error;
-          setError(submitted.error);
-          // Functional: this handler is made once, so `rises` here would be the first render's.
-          setRises((prev) => addRise(prev, submitted.rise));
-          if (submitted.recorded) setOutcomes((prev) => [...prev, outcome]);
-        }
+        // A tap with nothing to save moves on at once (applyTapResult reads `saved` only for an answer).
+        const saved =
+          'answer' in result && (await saveAnswer(state.session, result.answer, Date.now()));
         const next = applyTapResult(state, result, saved);
         if (next.session.pending.length === 0) play('done');
         moveOn(state.session, next.session);
@@ -1049,23 +1046,6 @@ export function Round(
       ),
     [day.day, sound],
   );
-  // A swipe's save, counted as tapOnce counts one: whether it went through (nothing to save does).
-  const saveSwipe = async (current: Session, { answer }: SwipeResult, at: number) => {
-    if (!answer) return true;
-    const submitted = await submitAnswer(
-      current,
-      answer.outcome,
-      day.day,
-      at,
-      save,
-      answer.key,
-      answer.picked,
-    );
-    setError(submitted.error);
-    setRises((prev) => addRise(prev, submitted.rise));
-    if (submitted.recorded) setOutcomes((prev) => [...prev, answer.outcome]);
-    return !submitted.error;
-  };
   // A swipe: saved at once; a right one moves on, a miss waits for Next, saved or not.
   const swipeOnce = useMemo(
     () =>
@@ -1078,7 +1058,7 @@ export function Round(
         const result = answerSwipe(state.run, said, swipeRandom);
         play(answerCue(choiceOutcome(result.right)));
         const at = Date.now();
-        const saved = await saveSwipe(state.session, result, at);
+        const saved = await saveAnswer(state.session, result.answer, at);
         const last = { question, right: result.right };
         if (!result.right) {
           setSwiping({ run: state.run, shownAt: Date.now(), last, held: { result, saved, at } });
@@ -1098,7 +1078,7 @@ export function Round(
     () =>
       oneAtATime(async (state: SwipeState, miss: HeldSwipe) => {
         if (undoOnce.busy()) return;
-        if (!miss.saved && !(await saveSwipe(state.session, miss.result, miss.at))) return;
+        if (!miss.saved && !(await saveAnswer(state.session, miss.result.answer, miss.at))) return;
         const next = applySwipeResult(state, miss.result, true);
         if (next.session.pending.length === 0) play('done');
         moveOn(state.session, next.session);
