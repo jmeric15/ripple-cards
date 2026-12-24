@@ -36,21 +36,28 @@ export const speedWords = (cards: StoredCard[]): StoredCard[] =>
 const HALF_MINUTE_MS = 30_000;
 const LAST_SECONDS_MS = 10_000;
 
-/** Enough known words, and a false card possible for one of them (falseMeaning's own rule). */
+/** Enough known words, and a false card possible for one of them (falseMeanings' own rule). */
 export const canSpeed = (words: StoredCard[]): boolean =>
-  words.length >= SPEED_MIN_WORDS &&
-  words.some((word) => falseMeaning(word, words, () => 0) !== undefined);
+  words.length >= SPEED_MIN_WORDS && words.some((word) => falseMeanings(word, words).length > 0);
 
-/**
- * A meaning that is false for `word`: another word's, sharing no answer with `word` or with any
- * word of the same front ("bank" twice), the same deck's first. Undefined when none is left.
- */
-function falseMeaning(word: StoredCard, words: StoredCard[], random: () => number) {
+// Normalising every back is the cost of canSpeed on each Today render: once per card object.
+const keysByCard = new WeakMap<StoredCard, string[]>();
+function meaningsOf(word: StoredCard): string[] {
+  let keys = keysByCard.get(word);
+  if (!keys) keysByCard.set(word, (keys = answerKeys(word.back)));
+  return keys;
+}
+
+/** The words whose meaning is false for `word`: sharing no answer with it or a same-front word. */
+function falseMeanings(word: StoredCard, words: StoredCard[]): StoredCard[] {
   const front = sameKey(word.front);
-  const right = new Set(
-    words.filter((w) => sameKey(w.front) === front).flatMap((w) => answerKeys(w.back)),
-  );
-  const others = words.filter((w) => !answerKeys(w.back).some((meaning) => right.has(meaning)));
+  const right = new Set(words.filter((w) => sameKey(w.front) === front).flatMap(meaningsOf));
+  return words.filter((w) => !meaningsOf(w).some((meaning) => right.has(meaning)));
+}
+
+/** A meaning false for `word` ("bank" twice counts as one word), the same deck's first. */
+function falseMeaning(word: StoredCard, words: StoredCard[], random: () => number) {
+  const others = falseMeanings(word, words);
   const deck = deckKey(deckOf(word));
   const sameDeck = others.filter((w) => deckKey(deckOf(w)) === deck);
   const from = sameDeck.length > 0 ? sameDeck : others;
