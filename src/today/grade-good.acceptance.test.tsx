@@ -4,6 +4,7 @@ import { reverseOf } from '../cards/reverse';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { tapTile, type MatchStep, type TapResult, type Tile } from './matching';
 import { Round, shownAnswer, type Step } from './Round';
+import { playedGame } from './rounds';
 import type { Session } from './session';
 import { buttons, classes, elements, text } from './testVnodes';
 import { recordAnswer } from './todayActions';
@@ -131,17 +132,20 @@ beforeEach(() => vi.mocked(recordAnswer).mockClear());
 
 describe('Build: a right answer saves right (design "3 Build … Good"; plan step 1)', () => {
   // design "Levels and games": Build right grades Good; plan Facts: Unscramble sets built.result
+  // M13 13.4: Spell the word deals the front ("word k0"; its space is placed), not the back.
   it('a right Unscramble saves right', async () => {
-    const after = await builtAnswer(mount(CARDS.slice(0, 2), 'unscramble'), 'Letter', [...'perro']);
+    const after = await builtAnswer(mount(CARDS.slice(0, 2), 'unscramble'), 'Letter', [
+      ...'wordk0',
+    ]);
     expect(after).toContain('Correct!');
     expect(saved()).toEqual([['k0', 'right']]);
   });
 
-  // plan Facts "Reverse (`rev:`) cards play the same games … grade the same (both directions)";
-  // milestone plan 13.1 "Both directions."
-  it('a right Unscramble on a back-to-front card saves right', async () => {
-    await builtAnswer(mount([REVERSE, CARDS[1]], 'unscramble'), 'Letter', [...'perro']);
-    expect(saved()).toEqual([['rev:f', 'right']]);
+  // M13 13.4 (D10): a back-to-front Build card plays Multiple choice (Spell the word would deal its
+  // forward word), so it is graded as a pick (was: a right Unscramble saves right). Its round-level
+  // save (recognised) is in spell-word.acceptance.test.tsx.
+  it('a back-to-front Build card plays choice', () => {
+    expect(playedGame('unscramble', REVERSE)).toBe('choice');
   });
 
   // design "4 Recall | … Sentence builder … Good" (today it plays in Build: same grade either way)
@@ -154,7 +158,8 @@ describe('Build: a right answer saves right (design "3 Build … Good"; plan ste
 
   // design "Wrong is Again everywhere, as now" (unchanged-behaviour guard)
   it('a wrong Unscramble still saves wrong', async () => {
-    await builtAnswer(mount(CARDS.slice(0, 2), 'unscramble'), 'Letter', [...'oprer']);
+    // M13 13.4: tiles of the front "word k0", out of order.
+    await builtAnswer(mount(CARDS.slice(0, 2), 'unscramble'), 'Letter', [...'drowk0']);
     expect(saved()).toEqual([['k0', 'wrong']]);
   });
 

@@ -140,8 +140,8 @@ export function answerParts(back: string): string[] {
 export const isSingleAnswer = (text: string) =>
   answerParts(text).every((part) => part.trim() === text.trim());
 
-/** The answer hints and unscramble show: the back's first alternative, bracketed words left out
- * ("dog, hound" → "dog", "(to) run" → "run"). */
+/** The answer hints show and Spell the word deals: a text's first alternative, bracketed words left
+ * out ("dog, hound" → "dog", "(to) run" → "run"). */
 export function firstAnswer(back: string): string {
   const first = (alternatives(back)[0] ?? back).normalize('NFC').trim();
   return withoutBrackets(first) || first;

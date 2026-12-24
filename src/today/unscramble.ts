@@ -1,5 +1,6 @@
-// Unscramble: tap a word's letter tiles into order; Sentence builder: tap an example's word tiles
-// into order. The engine for UnscrambleView, which Build words play.
+// Spell the word (internal id unscramble): tap a word's letter tiles into order, its meaning shown;
+// Sentence builder: tap an example's word tiles into order. The engine for UnscrambleView, which
+// Build words play.
 import { seededRandom, shuffle } from './choice';
 import type { StoredCard } from '../storage/db';
 import type { Game } from './rounds';
@@ -19,7 +20,7 @@ export interface Puzzle {
   tiles: string[];
   /** The tile slots' text in the answer's order: letters, or words for a sentence. */
   letters: string[];
-  /** What a miss quotes: the back, or the example for a sentence. */
+  /** What a miss quotes: the word, or the example for a sentence. */
   answer: string;
   /** Sentence builder: the tiles are words. */
   words: boolean;
@@ -27,8 +28,8 @@ export interface Puzzle {
 
 const isTile = (grapheme: string) => /^[\p{L}\p{N}]/u.test(grapheme);
 
-/** The first answer's characters (firstAnswer is NFC): letters and digits are tiles, the rest is placed for you. */
-const answerOf = (back: string) => graphemes(firstAnswer(back));
+/** The first form's characters (firstAnswer is NFC): letters and digits are tiles, the rest is placed for you. */
+const answerOf = (word: string) => graphemes(firstAnswer(word));
 
 /**
  * `letters` shuffled by `seed`, so the same answer and seed always deal the same tiles. Never in the
@@ -41,13 +42,13 @@ function deal(letters: string[], seed: string): string[] {
   return inOrder ? [...dealt.slice(1), ...dealt.slice(0, 1)] : dealt;
 }
 
-/** The puzzle for `back`: its first answer's slots, and its letters dealt by `seed`. */
-export function puzzleFor(back: string, seed: string): Puzzle {
-  const slots = answerOf(back).map((grapheme): PuzzleSlot =>
+/** The puzzle for `word`: its first form's slots, and its letters dealt by `seed`. */
+export function puzzleFor(word: string, seed: string): Puzzle {
+  const slots = answerOf(word).map((grapheme): PuzzleSlot =>
     isTile(grapheme) ? { tile: true } : { fixed: grapheme },
   );
-  const letters = tileLetters(back);
-  return { slots, tiles: deal(letters, seed), letters, answer: back, words: false };
+  const letters = tileLetters(word);
+  return { slots, tiles: deal(letters, seed), letters, answer: word, words: false };
 }
 
 /**
@@ -80,18 +81,18 @@ export function suitsSentence(example: string | undefined): boolean {
   return words.length >= 2 && words.length <= MAX_WORDS && new Set(words).size > 1;
 }
 
-/** A Build question's puzzle: the example's words for Sentence builder, else the back's letters. */
-export const puzzleOf = (card: Pick<StoredCard, 'back' | 'example'>, game: Game, seed: string) =>
+/** A Build question's puzzle: the example's words for Sentence builder, else the word's letters. */
+export const puzzleOf = (card: Pick<StoredCard, 'front' | 'example'>, game: Game, seed: string) =>
   game === 'sentence' && card.example !== undefined
     ? sentencePuzzle(card.example, seed)
-    : puzzleFor(card.back, seed);
+    : puzzleFor(card.front, seed);
 
-/** The letters `back` deals as tiles, in the answer's order. */
-export const tileLetters = (back: string): string[] => answerOf(back).filter(isTile);
+/** The letters `word` deals as tiles, in order. */
+export const tileLetters = (word: string): string[] => answerOf(word).filter(isTile);
 
-/** Whether `back` makes a puzzle: 2 to MAX_TILES tiles, not all the same letter. */
-export function suitsUnscramble(back: string): boolean {
-  const letters = tileLetters(back);
+/** Whether `word` makes a puzzle: 2 to MAX_TILES tiles, not all the same letter. */
+export function suitsUnscramble(word: string): boolean {
+  const letters = tileLetters(word);
   return letters.length >= 2 && letters.length <= MAX_TILES && new Set(letters).size > 1;
 }
 

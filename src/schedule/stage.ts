@@ -101,7 +101,7 @@ export type ReviewGame = (typeof REVIEW_GAMES)[number];
 const LEVEL_GAMES: Record<Level, ReviewGame> = {
   1: 'choice', // never a review: new words play their own game
   2: 'choice',
-  3: 'unscramble', // rounds play choice for a back that doesn't make a puzzle (suitsUnscramble)
+  3: 'unscramble', // Spell the word; rounds play choice for a word that makes no puzzle (suitsUnscramble)
   4: 'hint',
   5: 'typing',
 };

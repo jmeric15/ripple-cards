@@ -13,8 +13,9 @@ import { GAME_NAMES, GAME_SHORT_NAMES, todayRounds } from './rounds';
 // "Unscramble"; SECONDS 12.
 const DAY = 86_400_000;
 const AT = Date.UTC(2026, 11, 1);
-const card = (key: string, back = `back ${key}`): StoredCard => ({
-  ...{ key, front: key, back, tags: [], archived: false, createdAt: 1 },
+// M13 13.4: Spell the word deals the front, so the fronts carry the puzzles (were the backs).
+const card = (key: string, front = `front ${key}`): StoredCard => ({
+  ...{ key, front, back: `back ${key}`, tags: [], archived: false, createdAt: 1 },
 });
 const scheduled = (gapDays: number) => ({
   ...{ due: AT + gapDays * DAY, lastReview: AT, stability: 3, difficulty: 5, reps: 1, lapses: 0 },
@@ -66,7 +67,7 @@ describe('the unscramble stage (plan step 2)', () => {
   });
 
   // Gate 0 Q1: over 20 letters → choice; alternatives use the first; word breaks are placed.
-  it('a stored unscramble plays choice only when its back does not suit', () => {
+  it('a stored unscramble plays choice only when its front does not suit', () => {
     const keys = ['long', 'same', 'twenty', 'alt', 'phrase'];
     const games = Object.fromEntries(keys.map((key) => [key, 'unscramble'] as const));
     expect(stagesOf(day({ reviews: keys, games }))).toEqual([

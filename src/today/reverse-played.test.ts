@@ -15,14 +15,15 @@ const forward: StoredCard = {
 };
 
 describe('playedGame for a back-to-front card', () => {
-  it('forward plays the sentence games; the reverse plays their plain forms', () => {
+  // M13 13.4 (D10): a reverse Build card plays choice, as Spell the word would deal the forward word.
+  it('forward plays the sentence games; the reverse plays choice or hint', () => {
     const reversed = reverseOf(forward); // asks "dog", answers "perro"
     expect([playedGame('unscramble', forward), playedGame('hint', forward)]).toEqual([
       'sentence',
       'gap',
     ]);
-    expect(playedGame('unscramble', reversed)).toBe('unscramble');
-    expect(playedGame('sentence', reversed)).toBe('unscramble');
+    expect(playedGame('unscramble', reversed)).toBe('choice');
+    expect(playedGame('sentence', reversed)).toBe('choice');
     expect(playedGame('hint', reversed)).toBe('hint');
     expect(playedGame('gap', reversed)).toBe('hint');
   });

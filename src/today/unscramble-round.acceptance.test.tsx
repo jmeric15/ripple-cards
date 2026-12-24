@@ -92,16 +92,18 @@ const saved = () => vi.mocked(recordAnswer).mock.calls.map((c) => [c[1], c[2]]);
 
 beforeEach(() => vi.mocked(recordAnswer).mockClear());
 
+// M13 13.4: Spell the word deals the front ("word k0": letters w o r d k 0, the space placed) and
+// asks the back; these built the back before.
 describe('playing unscramble in a round (plan step 3; Gate 0 Q3)', () => {
   it('shows Check only once every slot is filled', () => {
     const render = unscramble();
-    expect(button(build(render, 'perr'), 'Check')).toBeUndefined();
-    expect(button(build(render, 'o'), 'Check')).toBeDefined();
+    expect(button(build(render, 'wordk'), 'Check')).toBeUndefined();
+    expect(button(build(render, '0'), 'Check')).toBeDefined();
   });
 
   it('a right build, Check, then Next saves right (known; 13.1, was recognised)', async () => {
     const render = unscramble();
-    build(render, 'perro');
+    build(render, 'wordk0');
     expect(text(await tap(render, 'Check'))).toContain('Correct!');
     await tap(render, 'Next');
     expect(saved()).toEqual([['k0', 'right']]);
@@ -109,10 +111,10 @@ describe('playing unscramble in a round (plan step 3; Gate 0 Q3)', () => {
 
   it('a wrong build saves wrong, shows the answer, and asks again at the end', async () => {
     const render = unscramble();
-    build(render, 'oprer');
-    expect(text(await tap(render, 'Check'))).toContain('Not quite — the answer is perro');
+    build(render, 'drowk0');
+    expect(text(await tap(render, 'Check'))).toContain('Not quite — the answer is word k0');
     await tap(render, 'Next');
-    build(render, 'gatos');
+    build(render, 'wordk1');
     await tap(render, 'Check');
     const again = elements(await tap(render, 'Next'));
     expect(saved()).toEqual([
@@ -120,8 +122,8 @@ describe('playing unscramble in a round (plan step 3; Gate 0 Q3)', () => {
       ['k1', 'right'], // 13.1: a right build is Good
     ]);
     const front = again.find((el) => el.props['data-focus'] === 'question')!;
-    expect(text(front.props.children)).toBe('word k0');
-    expect(again.some((el) => el.props['aria-label'] === 'Letter p')).toBe(true);
+    expect(text(front.props.children)).toBe('perro');
+    expect(again.some((el) => el.props['aria-label'] === 'Letter w')).toBe(true);
   });
 });
 
@@ -143,16 +145,17 @@ it('the Next card before an unscramble stage names it and says what it asks', as
 });
 
 // Review round 1: an edit mid-round (say, after a wrong check) doesn't rebuild the stages, so Round
-// itself plays a back that makes no puzzle as multiple choice; with no letters it would stick.
-it.each(['aa', '🐶'])('plays a back that makes no puzzle (%j) as multiple choice', (back) => {
-  const render = mount({ live: [{ ...CARDS[0], back }, CARDS[1]], game: 'unscramble' });
+// itself plays a front that makes no puzzle as multiple choice; with no letters it would stick.
+// M13 13.4: the front, as Spell the word deals it (was the back).
+it.each(['aa', '🐶'])('plays a front that makes no puzzle (%j) as multiple choice', (front) => {
+  const render = mount({ live: [{ ...CARDS[0], front }, CARDS[1]], game: 'unscramble' });
   const all = elements(render());
   expect(all.some((el) => classes(el).includes('choice'))).toBe(true);
   expect(all.some((el) => classes(el).includes('unscramble'))).toBe(false);
 });
 
 describe('roundFocus while building (plan step 3 "Focus")', () => {
-  const dog: StoredCard = { ...CARDS[0], key: 'dog', back: 'dog' };
+  const dog: StoredCard = { ...CARDS[0], key: 'dog', front: 'dog' }; // M13 13.4: the front is dealt
   const session = { pending: [{ card: dog, reask: false, game: 'unscramble' }], missed: 0 };
   const focus = (built: object) =>
     roundFocus(session as Session, { revealed: false, built } as Step, undefined);

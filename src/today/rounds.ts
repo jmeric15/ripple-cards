@@ -174,13 +174,14 @@ const PLAYED_STAGES: [Game, ReviewGame[]][] = [
  */
 export function playedGame(game: Game, card: StoredCard | undefined): Game {
   if (!card) return game;
-  // The example is in the word's language, so a back-to-front card plays no sentence game.
-  const usesExample = !isReverseKey(card.key);
+  // The example is in the word's language, so a back-to-front card plays no sentence game; nor
+  // Spell the word, which would deal the word its forward card spells.
+  const forward = !isReverseKey(card.key);
   if (isBuild(game)) {
-    if (usesExample && suitsSentence(card.example)) return 'sentence';
-    return suitsUnscramble(card.back) ? 'unscramble' : 'choice';
+    if (forward && suitsSentence(card.example)) return 'sentence';
+    return forward && suitsUnscramble(card.front) ? 'unscramble' : 'choice';
   }
-  if (isRecall(game)) return usesExample && gapOf(card) ? 'gap' : 'hint';
+  if (isRecall(game)) return forward && gapOf(card) ? 'gap' : 'hint';
   return game;
 }
 

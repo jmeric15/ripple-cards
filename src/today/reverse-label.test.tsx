@@ -6,8 +6,6 @@ import { shown } from './fixtures';
 import { FlipCardView } from './FlipCardView';
 import { IntroCardView } from './IntroCardView';
 import { TypeCardView } from './TypeCardView';
-import { UnscrambleView } from './UnscrambleView';
-import { puzzleOf } from './unscramble';
 
 // M11 9.1d: a reverse card's question says "Back to front" before the meaning it asks.
 const card = (key: string): StoredCard => ({
@@ -25,20 +23,8 @@ const views: [string, (c: StoredCard) => preact.JSX.Element][] = [
     ),
   ],
   ['typing', (c) => <TypeCardView card={c} answer={c.back} onSubmit={noop} onNext={noop} />],
-  [
-    'unscramble',
-    (c) => (
-      <UnscrambleView
-        card={c}
-        puzzle={puzzleOf(c, 'unscramble', 'seed')}
-        placed={[]}
-        onPlace={noop}
-        onRemove={noop}
-        onCheck={noop}
-        onNext={noop}
-      />
-    ),
-  ],
+  // M13 13.4: no Spell the word row: a reverse card never reaches a letter puzzle (D10), and the
+  // forward one's prompt is its meaning, with no label.
 ];
 
 describe('the "Back to front" label', () => {

@@ -32,10 +32,11 @@ const buttonText = (els: ElementNode[], words: string) =>
   els.find((el) => el.type === 'button' && text(el.props.children) === words);
 
 describe('the question (plan step 2)', () => {
-  it('shows the front as the focus target, and the instruction', () => {
+  // M13 13.4: Spell the word asks the meaning (was the front).
+  it('shows the meaning as the focus target, and the instruction', () => {
     const { els } = view();
     const front = els.find((el) => el.props['data-focus'] === 'question')!;
-    expect(text(front.props.children)).toBe('perro');
+    expect(text(front.props.children)).toBe('dog, hound');
     expect(text(els)).toContain('Tap the letters into order.');
   });
 });

@@ -6,9 +6,10 @@ import { todayRounds } from './rounds';
 // game in ladder order — choice (flip under 4 backs, as now), unscramble, hint, typing — then new
 // words"; "In this PR a stored `hint` plays as typing and a stored `unscramble` as choice";
 // "a review with no entry plays choice"; "an empty list → all choice". Five distinct backs, so
-// choice plays as choice (not flip).
+// choice plays as choice (not flip). M13 13.4: fronts of several letters, as Spell the word deals
+// the front (a one-letter front plays choice).
 const card = (key: string): StoredCard => ({
-  ...{ key, front: key, back: `back ${key}`, tags: [], archived: false, createdAt: 1 },
+  ...{ key, front: `front ${key}`, back: `back ${key}`, tags: [], archived: false, createdAt: 1 },
 });
 const DECK = ['a', 'b', 'c', 'd', 'e'].map(card);
 const day = (fields: Partial<DayRecord>): DayRecord => ({
