@@ -255,7 +255,8 @@ updated and left unchanged. Cards on this phone that aren't in the file are fold
 **Show N cards**, with **Archive these N cards** below for a file that replaced them. A file that
 adds or drops an id column moves each matching card to its new key, and its progress, today's
 answers and its answer history move with it.
-A file imports into a deck: the one most of its words are already in, or else My words. Only the
+A file imports into a deck: the one at least half its words are already in, else the deck the
+file is named after if there is one, else My words. Only the
 deck it's imported into is checked for cards not in the file, and a word already in another deck
 isn't changed (each word lives in one deck).
 

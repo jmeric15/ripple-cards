@@ -6,6 +6,7 @@ import {
   deckOf,
   deckSpelling,
   fileDeckName,
+  inDeck,
   storedDeck,
 } from '../decks/deck';
 import type { StoredCard } from './db';
@@ -55,8 +56,6 @@ export function mergeImport(
 ): ImportPlan {
   const matches = matchRows(existing, parsed);
   const plan: ImportPlan & { inOtherDecks: number } = { ...emptyPlan(), inOtherDecks: 0 };
-  const target = deckKey(deck);
-  const inDeck = (card: StoredCard) => deckKey(deckOf(card)) === target;
   const deckValue = storedDeck(deckSpelling(existing, deck));
 
   for (const row of parsed) {
@@ -73,7 +72,7 @@ export function mergeImport(
       plan.added++;
       continue;
     }
-    const moving = !inDeck(stored);
+    const moving = !inDeck(stored, deck);
     if (moving && !move) {
       plan.inOtherDecks++;
       continue;
@@ -90,7 +89,7 @@ export function mergeImport(
 
   const claimed = new Set([...matches.values()]);
   plan.missing = existing.filter(
-    (card) => inDeck(card) && !card.archived && !isAppMade(card) && !claimed.has(card),
+    (card) => inDeck(card, deck) && !card.archived && !isAppMade(card) && !claimed.has(card),
   );
   return plan;
 }

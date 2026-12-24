@@ -1,5 +1,5 @@
 import { parseCards, type DuplicateKey, type SkippedRow } from '../cards/parseCards';
-import { DEFAULT_DECK, deckKey, deckOf } from '../decks/deck';
+import { DEFAULT_DECK, inDeck } from '../decks/deck';
 import { importCards, type ImportSummary } from '../storage/cards';
 import { suggestDeck } from '../storage/merge';
 import type { RippleDb } from '../storage/db';
@@ -42,7 +42,7 @@ export async function runImport(db: RippleDb, file: File, now: number): Promise<
   if (cards.length === 0) return { summary: null, skipped, duplicates, fallback };
   const stored = await db.getAll('cards');
   const suggested = suggestDeck(stored, cards, file.name);
-  const exists = stored.some((card) => deckKey(deckOf(card)) === deckKey(suggested));
+  const exists = stored.some((card) => inDeck(card, suggested));
   const summary = await importCards(db, cards, now, exists ? suggested : DEFAULT_DECK);
   return { summary, skipped, duplicates, fallback };
 }
