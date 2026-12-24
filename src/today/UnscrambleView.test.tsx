@@ -37,7 +37,7 @@ describe('the question (plan step 2)', () => {
     const { els } = view();
     const front = els.find((el) => el.props['data-focus'] === 'question')!;
     expect(text(front.props.children)).toBe('dog, hound');
-    expect(text(els)).toContain('Tap the letters into order.');
+    expect(text(els)).toContain('Tap the letters to spell the word.'); // M13 13.4: shown as Spell the word
   });
 });
 

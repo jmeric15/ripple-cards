@@ -50,7 +50,7 @@ export type Game =
 export const GAME_NAMES: Record<Game, string> = {
   choice: 'Multiple choice',
   flip: 'Flip cards',
-  unscramble: 'Unscramble',
+  unscramble: 'Spell the word',
   sentence: 'Sentence builder',
   hint: 'Typing with a hint',
   gap: 'Fill the gap',
@@ -62,7 +62,7 @@ export const GAME_NAMES: Record<Game, string> = {
 export const STAGE_LINES: Record<Game, string> = {
   choice: 'Pick the answer for each word.',
   flip: 'Turn each card, then say how well you knew it.',
-  unscramble: 'Tap the letters into order.',
+  unscramble: 'Tap the letters to spell the word.',
   sentence: 'Tap the words into order.',
   hint: 'Type the answer. Its first letter and length are shown.',
   gap: 'Type the missing word in each sentence.',
@@ -77,7 +77,7 @@ export const KIND_NAMES = { new: 'New words', extra: 'More new words' } as const
 export const GAME_SHORT_NAMES: Record<Game, string> = {
   choice: 'Choice',
   flip: 'Flip',
-  unscramble: 'Unscramble',
+  unscramble: 'Spell',
   sentence: 'Sentence',
   hint: 'Hint',
   gap: 'Gap',

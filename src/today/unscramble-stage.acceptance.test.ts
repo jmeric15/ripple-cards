@@ -49,10 +49,11 @@ describe('reviewGame by level (plan step 1; roadmap "Build | 3–7 days | Unscra
 });
 
 describe('the unscramble stage (plan step 2)', () => {
-  it('is named "Unscramble", short "Unscramble"', () => {
+  // M13 13.4: shown as Spell the word, short Spell (the id stays unscramble).
+  it('is named "Spell the word", short "Spell"', () => {
     expect([GAME_NAMES.unscramble, GAME_SHORT_NAMES.unscramble]).toEqual([
-      'Unscramble',
-      'Unscramble',
+      'Spell the word',
+      'Spell',
     ]);
   });
 

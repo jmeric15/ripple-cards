@@ -36,7 +36,7 @@ describe('the sentence game (plan step 2)', () => {
       'Sentence',
     ]);
     expect(STAGE_LINES.sentence).toBe('Tap the words into order.');
-    expect(STAGE_LINES.unscramble).toBe('Tap the letters into order.');
+    expect(STAGE_LINES.unscramble).toBe('Tap the letters to spell the word.'); // M13 13.4: shown as Spell the word
   });
 
   // request.md:39, :58; plan: playedGame both ways, per question. M13 13.4: Spell the word deals

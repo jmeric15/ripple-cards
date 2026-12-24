@@ -32,7 +32,8 @@ describe('short names (Step 1)', () => {
   it('GAME_SHORT_NAMES: Choice, Flip, Typing, Matching', () => {
     // M9 7.3 adds Hint; 7.4 Unscramble; M11 9.2 Gap, 9.3 Sentence.
     const expected = {
-      ...{ choice: 'Choice', flip: 'Flip', unscramble: 'Unscramble', hint: 'Hint', gap: 'Gap' },
+      // M13 13.4: unscramble is shown as Spell.
+      ...{ choice: 'Choice', flip: 'Flip', unscramble: 'Spell', hint: 'Hint', gap: 'Gap' },
       ...{ sentence: 'Sentence' },
       ...{ typing: 'Typing', matching: 'Matching' },
     };

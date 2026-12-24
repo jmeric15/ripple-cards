@@ -9,7 +9,7 @@ const page = shown(renderToString(<JourneyScreen cards={[]} day={undefined} onBa
 
 describe('Journey word levels (plan step 4)', () => {
   it('Build says it plays unscramble', () => {
-    expect(page).toContain('3 days or more · Unscramble');
+    expect(page).toContain('3 days or more · Spell the word'); // M13 13.4: shown as Spell the word
     expect(page).not.toContain('3 days or more · Multiple choice');
   });
 });

@@ -140,8 +140,9 @@ it('the Next card before an unscramble stage names it and says what it asks', as
     'perro',
   )!.props.onClick?.();
   const card = elements(await tap(render, 'Next')).find((el) => classes(el).includes('stage-card'));
-  expect(text(card)).toContain('Next: Unscramble');
-  expect(text(card)).toContain('Tap the letters into order.');
+  // M13 13.4: shown as Spell the word.
+  expect(text(card)).toContain('Next: Spell the word');
+  expect(text(card)).toContain('Tap the letters to spell the word.');
 });
 
 // Review round 1: an edit mid-round (say, after a wrong check) doesn't rebuild the stages, so Round
