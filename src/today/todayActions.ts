@@ -1,3 +1,4 @@
+import { baseKeyOf, isReverseKey, reverseOf, storedForm, studyCardOf } from '../cards/reverse';
 import { describeError } from '../import/importActions';
 import { studiable } from '../decks/deck';
 import { localDayKey, localDayStart } from '../schedule/day';
@@ -133,9 +134,11 @@ export async function loadToday(
 
 /**
  * Saves a card's first answer of the day (schedule, best level, log entry, `answered`), all or nothing; a later
- * answer, or a card re-keyed since (its key no longer stored), writes nothing. Returns the rise
- * in best level when this save raised it. An answer that finishes the day's open cards (not in a
- * `paused` deck) stores its tick then and there. Never throws: failures become `{ ok: false }`.
+ * answer, or a card re-keyed since (its key no longer stored) or a reverse card no longer offered
+ * (studyCardOf), writes nothing. Returns the rise in best level when this save raised it (never for
+ * a reverse card: levels are the word's). An answer that finishes the day's open cards (not in a
+ * `paused` deck, reverses of `reverseDecks` included) stores its tick then and there. Never
+ * throws: failures become `{ ok: false }`.
  */
 export async function recordAnswer(
   dayKey: string,
@@ -143,24 +146,27 @@ export async function recordAnswer(
   outcome: Outcome,
   now: number,
   paused = readSettings().pausedDecks,
+  reverseDecks = readSettings().reverseDecks,
 ): Promise<AnswerResult> {
   try {
     const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
-    const [day, card] = await Promise.all([
+    // A day key's card, read before this answer's put (a reverse card from its stored word).
+    const studyCard = async (k: string) =>
+      studyCardOf(await tx.objectStore('cards').get(baseKeyOf(k)), k, reverseDecks);
+    const [day, base] = await Promise.all([
       tx.objectStore('days').get(dayKey),
-      tx.objectStore('cards').get(key),
+      tx.objectStore('cards').get(baseKeyOf(key)),
     ]);
+    const card = studyCardOf(base, key, reverseDecks);
     // A card re-keyed since the round began writes nothing: its day record has moved with it.
     if (day && !card) return { ok: true, day };
     if (!day || !dayKeys(day).includes(key)) {
       throw new Error(`card "${key}" isn't in the queue or an extra round for ${dayKey}`);
     }
-    if (!card || key in day.answered) return { ok: true, day };
+    if (!base || !card || key in day.answered) return { ok: true, day };
     const answered: DayRecord = { ...day, answered: { ...day.answered, [key]: outcome } };
     // Stored as soon as it's seen: past days are later judged with every card, paused or not.
-    const queued = await Promise.all(
-      queueKeys(answered).map((k) => tx.objectStore('cards').get(k)),
-    );
+    const queued = await Promise.all(queueKeys(answered).map(studyCard));
     const open = studiable(
       queued.filter((c): c is StoredCard => c !== undefined),
       paused,
@@ -170,7 +176,7 @@ export async function recordAnswer(
     const best = bestFrom(card, outcome, schedule);
     let logKey = 0;
     await commitWrites(tx, [
-      () => tx.objectStore('cards').put({ ...card, schedule, best }),
+      () => tx.objectStore('cards').put(storedForm(base, { ...card, schedule, best })),
       () =>
         tx
           .objectStore('reviewLog')
@@ -187,7 +193,7 @@ export async function recordAnswer(
     return {
       ok: true,
       day: next,
-      ...(best > from && { rise: { word: card.front, from, to: best } }),
+      ...(best > from && !isReverseKey(key) && { rise: { word: card.front, from, to: best } }),
       undo: { dayKey, key, logKey, before, lastReview: schedule.lastReview, reps: schedule.reps },
     };
   } catch (error) {
@@ -204,13 +210,15 @@ export async function recordAnswer(
 export async function undoAnswer(token: UndoToken): Promise<AnswerResult> {
   try {
     const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
-    const [card, day, entry] = await Promise.all([
-      tx.objectStore('cards').get(token.key),
+    const [base, day, entry] = await Promise.all([
+      tx.objectStore('cards').get(baseKeyOf(token.key)),
       tx.objectStore('days').get(token.dayKey),
       tx.objectStore('reviewLog').get(token.logKey),
     ]);
+    // A reverse answer is undone on the word's reverse progress, whatever the setting is now.
+    const card = base && isReverseKey(token.key) ? reverseOf(base) : base;
     const saved = card?.schedule;
-    if (!card || saved?.lastReview !== token.lastReview || saved.reps !== token.reps) {
+    if (!base || !card || saved?.lastReview !== token.lastReview || saved.reps !== token.reps) {
       throw new Error(`"${token.key}" has changed since that answer`);
     }
     if (!day || !(token.key in day.answered) || entry?.cardKey !== token.key) {
@@ -226,7 +234,7 @@ export async function undoAnswer(token: UndoToken): Promise<AnswerResult> {
     delete next.complete;
     if (token.before.complete) next.complete = true;
     await commitWrites(tx, [
-      () => tx.objectStore('cards').put(restored),
+      () => tx.objectStore('cards').put(storedForm(base, restored)),
       () => tx.objectStore('reviewLog').delete(token.logKey),
       () => tx.objectStore('days').put(next),
     ]);
