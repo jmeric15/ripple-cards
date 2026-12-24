@@ -2,7 +2,6 @@ import type { LevelRise } from '../schedule/stage';
 import type { StoredCard } from '../storage/db';
 import { hintLabel, hintOf, WORD_GAP, type TypedAnswer } from './typing';
 import { AnswerPanel } from './AnswerPanel';
-import { expectedAnswer } from './gap';
 
 const ANSWER_FIELD = 'answer';
 
@@ -12,6 +11,8 @@ interface TypeCardViewProps {
   hint?: string;
   /** Fill the gap: the example's pieces around each blank (gapOf); the word is typed, not the meaning. */
   gap?: string[];
+  /** What the answer is checked against (expectedAnswer): the status quotes it. */
+  answer?: string;
   /** What was typed and how it compared, once the answer is checked. */
   typed?: TypedAnswer;
   onSubmit: (text: string) => void;
@@ -78,6 +79,7 @@ export function TypeCardView({
   card,
   hint,
   gap,
+  answer = card.back,
   typed,
   onSubmit,
   levelUp,
@@ -89,7 +91,6 @@ export function TypeCardView({
 }: TypeCardViewProps) {
   // A blank submit is a skip, not an answer that could have been right.
   const canOverrule = onOverrule && typed?.result === 'wrong' && typed.text.trim() !== '';
-  const answer = expectedAnswer(card, gap ? 'gap' : 'typing');
   return (
     <>
       <div class="card flip-card">

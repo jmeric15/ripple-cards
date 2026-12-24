@@ -90,13 +90,18 @@ export const roundName = (n: number) => `Round ${n}`;
 const newWordsGame = (choice: Game, cards: number): Game =>
   cards < MATCH_MIN ? choice : 'matching';
 
+/** The games answered by typing. */
+export const isTypedGame = (game: Game): game is 'hint' | 'gap' | 'typing' =>
+  game === 'hint' || game === 'gap' || game === 'typing';
+
+/** The Recall games: a Recall review plays Fill the gap when its example holds its word, else a hint. */
+const isRecall = (game: Game) => game === 'hint' || game === 'gap';
+
 /** A stage's seconds a card (SECONDS). */
 const secondsFor = (stage: Stage): number => {
   if (stage.intro) return SECONDS.new;
   const { game } = stage;
-  return game === 'unscramble' || game === 'hint' || game === 'gap' || game === 'typing'
-    ? SECONDS[game]
-    : SECONDS.review;
+  return game === 'unscramble' || isTypedGame(game) ? SECONDS[game] : SECONDS.review;
 };
 
 /** A round of these stages over live cards, empty stages dropped, with its progress and estimate. */
@@ -127,7 +132,7 @@ const PLAYED_STAGES = ['choice', 'unscramble', 'hint', 'gap', 'typing'] as const
 export function playedGame(game: Game, card: StoredCard | undefined): Game {
   if (!card) return game;
   if (game === 'unscramble' && !suitsUnscramble(card.back)) return 'choice';
-  if (game === 'hint' || game === 'gap') return gapOf(card) ? 'gap' : 'hint';
+  if (isRecall(game)) return gapOf(card) ? 'gap' : 'hint';
   return game;
 }
 
@@ -150,7 +155,6 @@ export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
   // move a card to another round; each round then splits its Recall cards by game.
   const dealt = (key: string): ReviewGame =>
     played(key) === 'choice' ? 'choice' : (games[key] ?? 'choice');
-  const recall = (stage: Game) => stage === 'hint' || stage === 'gap';
   const count = Math.min(
     MAX_ROUNDS,
     Math.max(1, Math.floor((day.reviews.length + day.newCards.length) / ROUND_MIN)),
@@ -180,8 +184,8 @@ export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
       return liveRound(day, [
         ...PLAYED_STAGES.map((stage) => ({
           game: stage === 'choice' ? choice : stage,
-          cards: liveCards(r.reviews[recall(stage) ? 'hint' : stage], cards).filter(
-            (card) => !recall(stage) || played(card.key) === stage,
+          cards: liveCards(r.reviews[isRecall(stage) ? 'hint' : stage], cards).filter(
+            (card) => !isRecall(stage) || played(card.key) === stage,
           ),
         })),
         { game: newWordsGame(choice, fresh.length), cards: fresh, intro: true },

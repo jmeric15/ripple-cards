@@ -1,5 +1,6 @@
 import type { StoredCard } from '../storage/db';
 import type { Game } from './rounds';
+import { isSingleAnswer } from './typing';
 
 /** A letter, combining mark or digit: a front next to one sits inside a longer word. */
 const WORD_CHAR = /[\p{L}\p{M}\p{N}]/u;
@@ -10,12 +11,13 @@ const isWordEdge = (text: string, at: number) =>
 /**
  * Fill the gap's sentence: the card's example split around every place its front appears exactly
  * as written (NFC, case kept) as a whole word, so the answer is never on screen. Undefined when the
- * card has no example or the front isn't in it as a word.
+ * card has no example, the front isn't in it as a word, or the front holds alternatives.
  */
 export function gapOf(card: Pick<StoredCard, 'front' | 'example'>): string[] | undefined {
   const front = card.front.normalize('NFC').trim();
   const example = card.example?.normalize('NFC');
-  if (!front || !example) return undefined;
+  // A front with alternatives ("sí, claro") would take half the blank as right: it never fits.
+  if (!front || !example || !isSingleAnswer(front)) return undefined;
   const pieces: string[] = [];
   let from = 0;
   // indexOf, not a RegExp built from the front: fronts may hold "?", "(" or ".".

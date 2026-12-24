@@ -30,7 +30,7 @@ import {
   type Tile,
 } from './matching';
 import { MatchBoardView } from './MatchBoardView';
-import { playedGame, stageName, type Game } from './rounds';
+import { isTypedGame, playedGame, stageName, type Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
 import { checkBuilt, placeTile, puzzleFor, removeAt, tileLetters, type Puzzle } from './unscramble';
 import { UnscrambleView } from './UnscrambleView';
@@ -594,7 +594,7 @@ export function RoundView({
     if (nextStage) return { kind: 'stage' } as const;
     if (intro) return { kind: 'intro' } as const;
     if (matching) return { kind: 'matching' } as const;
-    if (game === 'typing' || game === 'hint' || game === 'gap') return { kind: 'typing' } as const;
+    if (isTypedGame(game)) return { kind: 'typing' } as const;
     if (game === 'unscramble') {
       // A re-ask deals afresh, as a choice re-ask reorders its options.
       const seed = `${dayKey}|${head.card.key}|${head.reask}`;
@@ -656,6 +656,7 @@ export function RoundView({
             card={head.card}
             hint={game === 'hint' ? hintFor(head.card.back) : undefined}
             gap={game === 'gap' ? gapOf(head.card) : undefined}
+            answer={expectedAnswer(head.card, game)}
             typed={typed}
             onSubmit={onSubmit}
             levelUp={levelUp}
