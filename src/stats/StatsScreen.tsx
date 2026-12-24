@@ -17,6 +17,7 @@ import {
   HEATMAP_WEEKS,
   LEARNT_POINTS,
   learntByDay,
+  percentRight,
 } from './stats';
 import { SlippingWords } from './SlippingWords';
 import { loadStats, type StatsState } from './statsActions';
@@ -138,9 +139,7 @@ function StatsContent(props: StatsViewProps) {
 function AccuracyTile({ answered, right }: { answered: number; right: number }) {
   if (answered === 0) return <StatTile label="Accuracy" value="—" note="No answers yet" />;
   const note = `of ${plural(answered, 'answer')}, last ${ACCURACY_DAYS} days`;
-  // Rounded, but never 100% while a wrong answer is in the window (199 of 200 is 99%).
-  const percent = Math.min(Math.round((100 * right) / answered), right < answered ? 99 : 100);
-  return <StatTile label="Accuracy" value={`${percent}%`} note={note} />;
+  return <StatTile label="Accuracy" value={`${percentRight(answered, right)}%`} note={note} />;
 }
 
 const LEARNT_SPAN = `${LEARNT_POINTS - 1} days`;
