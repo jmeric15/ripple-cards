@@ -12,8 +12,10 @@ import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
 // v4 (milestone 9): days may carry `games` (card key → a review game). A day built before
 // milestone 9 keeps its `typing` list, so a v4 file may hold either.
 // v5 (milestone 10): cards may carry `deck`; a card without one is in the default deck.
+// v6 (milestone 11): cards may carry `reverse` ({schedule?, best?}): the word's back-to-front
+// progress, as foldReverse writes it.
 export const BACKUP_FORMAT = 'ripple-backup';
-export const BACKUP_VERSION = 5;
+export const BACKUP_VERSION = 6;
 
 /** Everything Ripple stores, each record exactly as stored; the log in the order it was added. */
 export interface Backup {
@@ -147,7 +149,21 @@ function checkCard(card: Fields, path: string): void {
   checkTextList(card.tags, `${path}.tags`);
   check(typeof card.archived === 'boolean', `${path}.archived`, 'true or false');
   check(isTime(card.createdAt), `${path}.createdAt`, A_TIME);
-  const { schedule } = card;
+  checkProgress(card, path);
+  // Import merges by this key, so a card stored under another key would be duplicated later.
+  const key = cardKey(card as { id?: string; front: string });
+  check(card.key === key, `${path}.key`, JSON.stringify(key));
+  const { deck, reverse } = card;
+  if (reverse !== undefined) {
+    check(isRecord(reverse), `${path}.reverse`, A_RECORD);
+    checkProgress(reverse as Fields, `${path}.reverse`);
+  }
+  check(deck === undefined || (isText(deck) && isDeckName(deck)), `${path}.deck`, A_DECK_NAME);
+}
+
+/** A direction's progress: `schedule` absent or one the scheduler accepts, `best` absent or a level. */
+function checkProgress(fields: Fields, path: string): void {
+  const { schedule, best } = fields;
   if (schedule !== undefined) {
     check(isRecord(schedule), `${path}.schedule`, A_RECORD);
     for (const [field, ok, expected] of SCHEDULE_FIELDS) {
@@ -155,12 +171,7 @@ function checkCard(card: Fields, path: string): void {
       check(isNumber(value) && ok(value as number), `${path}.schedule.${field}`, expected);
     }
   }
-  // Import merges by this key, so a card stored under another key would be duplicated later.
-  const key = cardKey(card as { id?: string; front: string });
-  check(card.key === key, `${path}.key`, JSON.stringify(key));
-  check(card.best === undefined || isLevel(card.best), `${path}.best`, 'a level from 1 to 5');
-  const { deck } = card;
-  check(deck === undefined || (isText(deck) && isDeckName(deck)), `${path}.deck`, A_DECK_NAME);
+  check(best === undefined || isLevel(best), `${path}.best`, 'a level from 1 to 5');
 }
 
 const A_DECK_NAME = `a deck name (1–${DECK_NAME_MAX} characters, no / \\ :)`;
