@@ -1,7 +1,6 @@
 import { describeError } from '../import/importActions';
-import { localDayKey } from '../schedule/day';
 import { studiable } from '../decks/deck';
-import { localDayStart } from '../schedule/day';
+import { localDayKey, localDayStart } from '../schedule/day';
 import { assertNewPerDay, buildDailyQueue, CATCH_UP_PER_DAY } from '../schedule/queue';
 import {
   bestFrom,
@@ -61,6 +60,10 @@ export interface UndoToken {
 export type AnswerResult =
   { ok: true; day: DayRecord; rise?: Rise; undo?: UndoToken } | { ok: false; message: string };
 
+/** `day` ticked if its open cards are done; a tick already stored stays. */
+const ticked = (day: DayRecord, open: StoredCard[]): DayRecord =>
+  !day.complete && dayComplete(day, open) ? { ...day, complete: true } : day;
+
 /**
  * Today's record, every stored card, every day record up to today and the streak. The first open of a day with an active card
  * stores its queue, and later imports don't change it; with none there's no record yet, so a first
@@ -70,8 +73,9 @@ export type AnswerResult =
  * stored as such. `newPerDay` caps a new queue's new cards and
  * also decides which idle days count as complete; the back-fill uses the current value, not the
  * one in force during the gap. A raised setting reaches today through addNewToday, never here, so
- * an import later in the day doesn't change today's words. Never throws: failures become the
- * error state.
+ * an import later in the day doesn't change today's words. `paused` decks stay out of the open
+ * day (its queue, idle gap days and tick); past days and the streak read every card. Never throws:
+ * failures become the error state.
  */
 export async function loadToday(
   now: number,
@@ -101,7 +105,7 @@ export async function loadToday(
     }
     // Built before journey steps: counted from the first open after the update, once.
     if (day && day.stepsAtStart === undefined) day = { ...day, stepsAtStart: stepsOf(cards) };
-    if (day && !day.complete && dayComplete(day, open)) day = { ...day, complete: true };
+    if (day) day = ticked(day, open);
     if (day && day !== stored) writes.push(day);
     // The puts are issued first and the records read before the commit is awaited: the
     // transaction closes once nothing is pending, and the read must see the new records.
@@ -130,7 +134,8 @@ export async function loadToday(
 /**
  * Saves a card's first answer of the day (schedule, best level, log entry, `answered`), all or nothing; a later
  * answer, or a card re-keyed since (its key no longer stored), writes nothing. Returns the rise
- * in best level when this save raised it. Never throws: failures become `{ ok: false }`.
+ * in best level when this save raised it. An answer that finishes the day's open cards (not in a
+ * `paused` deck) stores its tick then and there. Never throws: failures become `{ ok: false }`.
  */
 export async function recordAnswer(
   dayKey: string,
@@ -160,10 +165,7 @@ export async function recordAnswer(
       queued.filter((c): c is StoredCard => c !== undefined),
       paused,
     );
-    const next =
-      !answered.complete && dayComplete(answered, open)
-        ? { ...answered, complete: true as const }
-        : answered;
+    const next = ticked(answered, open);
     const schedule = nextSchedule(card.schedule, outcome, now);
     const best = bestFrom(card, outcome, schedule);
     let logKey = 0;
@@ -319,10 +321,6 @@ export async function pauseChanged(
   }
 }
 
-/** `day` ticked if its open cards are done; a tick already stored stays. */
-const ticked = (day: DayRecord, open: StoredCard[]): DayRecord =>
-  !day.complete && dayComplete(day, open) ? { ...day, complete: true } : day;
-
 /** pauseChanged's record, worked out without storage. */
 function withPauseChange(
   day: DayRecord,
@@ -338,19 +336,20 @@ function withPauseChange(
   const taken = new Set(dayKeys(day));
   const dayStart = localDayStart(now);
   const dueAt = new Map(reopened.map((card) => [card.key, card.schedule?.due ?? 0]));
-  let room = Math.max(0, CATCH_UP_PER_DAY - day.reviews.length);
+  const fresh = buildDailyQueue(reopened, now, newPerDay).reviews.filter((key) => !taken.has(key));
   // Due today always joins, as in a fresh queue; overdue only within the day's catch-up room.
-  const added = buildDailyQueue(reopened, now, newPerDay).reviews.filter(
-    (key) => !taken.has(key) && ((dueAt.get(key) ?? 0) >= dayStart || room-- > 0),
-  );
+  const room = Math.max(0, CATCH_UP_PER_DAY - day.reviews.length);
+  const dueToday = fresh.filter((key) => (dueAt.get(key) ?? 0) >= dayStart);
+  const overdue = fresh.filter((key) => (dueAt.get(key) ?? 0) < dayStart).slice(0, room);
+  const added = fresh.filter((key) => dueToday.includes(key) || overdue.includes(key));
+  // New words only: withNewCap's own rules keep a tick the user earned.
+  if (added.length === 0) return ticked(withNewCap(day, open, newPerDay), open);
   const reviewed: DayRecord = {
     ...day,
     reviews: [...day.reviews, ...added],
     ...(day.typing === undefined && { games: { ...day.games, ...reviewGames(added, cards) } }),
   };
-  // Without the tick, so withNewCap puts new words in the day rather than an extra round.
+  // New reviews reopen the day: without the tick, withNewCap puts new words in the day too.
   delete reviewed.complete;
-  const next = withNewCap(reviewed, open, newPerDay);
-  if (added.length === 0 && next === reviewed) return ticked(day, open);
-  return ticked(next, open);
+  return ticked(withNewCap(reviewed, open, newPerDay), open);
 }

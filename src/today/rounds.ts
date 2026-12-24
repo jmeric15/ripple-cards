@@ -261,15 +261,15 @@ export function roundsComplete(day: DayRecord, cards: StoredCard[]): boolean {
   return live.length > 0 && todayProgress(day, live).complete;
 }
 
+/** The cards the open day reads: every card but a paused deck's (TodayState.paused). */
+export const openCards = (state: Extract<TodayState, { status: 'ready' }>): StoredCard[] =>
+  studiable(state.cards, state.paused ?? []);
+
 /**
  * The round to run, its day and the deck's distinct backs (the whole active deck, not the round,
  * so a short round still has distractors), or undefined when the state isn't ready, has no day, or `index`
  * is out of range (a reload landing just after Start can leave fewer rounds).
  */
-/** The cards the open day reads: every card but a paused deck's (TodayState.paused). */
-export const openCards = (state: Extract<TodayState, { status: 'ready' }>): StoredCard[] =>
-  studiable(state.cards, state.paused ?? []);
-
 export function roundAt(state: TodayState | undefined, index: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
   const round = todayRounds(state.day, openCards(state))[index];

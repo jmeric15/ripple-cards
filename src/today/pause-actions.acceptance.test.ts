@@ -223,4 +223,16 @@ describe('pauseChanged (plan step 2, R3-2)', () => {
     expect([day.complete, day.extraRounds]).toEqual([undefined, undefined]);
     expect(Object.keys(day.games ?? {})).toContain('f0');
   });
+
+  // Review r1-1: the day's only word answered (tick stored), then archived from the Word list;
+  // unpausing a deck with only a new word keeps the tick (withNewCap's own rule).
+  it('unpausing a deck of new words keeps a tick earned on since-archived words', async () => {
+    await seed([due('s1', SP, DUE_TODAY), fresh('f1', FR)]);
+    expect((await load(NOW, 10, [FR])).day.reviews).toEqual(['s1']);
+    await answer(['s1'], [FR]);
+    const db = await getDb();
+    await db.put('cards', { ...due('s1', SP, DUE_TODAY), archived: true });
+    const day = await changed([FR], []);
+    expect([day.newCards, day.complete]).toEqual([['f1'], true]);
+  });
 });

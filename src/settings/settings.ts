@@ -34,13 +34,14 @@ const KEY = 'ripple.settings';
 /** The deck names in a stored list, normalised, one per deck; anything else reads as none. */
 function pausedFrom(stored: unknown): string[] {
   if (!Array.isArray(stored)) return [];
-  const names = stored.filter(
-    (name): name is string => typeof name === 'string' && isDeckName(name),
-  );
-  const byKey = new Map(
-    names.map((name): [string, string] => [deckKey(name), normaliseDeckName(name)]).reverse(),
-  );
-  return [...byKey.values()].reverse();
+  const seen = new Set<string>();
+  const names: string[] = [];
+  for (const name of stored) {
+    if (typeof name !== 'string' || !isDeckName(name) || seen.has(deckKey(name))) continue;
+    seen.add(deckKey(name));
+    names.push(normaliseDeckName(name));
+  }
+  return names;
 }
 
 const isIntIn = (value: unknown, min: number, max: number): value is number =>
