@@ -10,6 +10,7 @@ import { buttons, classes, elements, text } from './testVnodes';
 import { recordAnswer } from './todayActions';
 
 // M13 13.5: playedGame takes the day (a Recall card's choice is seeded by day and card).
+// M13 13.6b: playedGame also takes the deck's words; `{}`: none, so no Pick the word.
 const PLAY_DAY = '2026-12-24';
 
 // Acceptance, 13.1 plan step 1 ("A right Build or Recall answer saves `right` (Good)").
@@ -154,7 +155,7 @@ describe('Tile games: a right answer saves right (design "3 Build … Good"; pla
   // forward word), so it is graded as a pick (was: a right Unscramble saves right). Its round-level
   // save (recognised) is in spell-word.acceptance.test.tsx.
   it('a back-to-front Build card plays choice', () => {
-    expect(playedGame('unscramble', REVERSE, PLAY_DAY)).toBe('choice');
+    expect(playedGame('unscramble', REVERSE, PLAY_DAY, {})).toBe('choice');
   });
 
   // design "4 Recall | … Sentence builder … Good" (M13 13.5: it plays at Recall, stored hint)

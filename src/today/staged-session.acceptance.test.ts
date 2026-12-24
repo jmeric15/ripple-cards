@@ -200,6 +200,7 @@ describe('stage names (plan step 1, C7, amendment F5)', () => {
   it('GAME_NAMES and KIND_NAMES live in rounds.ts with their current labels', () => {
     expect(GAME_NAMES).toEqual({
       choice: 'Multiple choice',
+      pick: 'Pick the word', // M13 13.6b
       flip: 'Flip cards',
       unscramble: 'Spell the word', // M9 7.4; M13 13.4 renamed
       hint: 'Typing with a hint', // M9 7.3

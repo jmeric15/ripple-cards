@@ -70,6 +70,7 @@ const EIGHT_WORDS = 'Veo un gato muy grande en la casa.'; // no "perro"
 const NINE_WORDS = 'Veo un gato muy grande en la casa hoy.'; // no "perro"
 const OTHERS = [word('gato', 'cat'), word('casa', 'house'), word('mesa', 'table')];
 const DECK = [word('perro', 'dog'), ...OTHERS, word('libro', 'book')];
+// M13 13.6b: playedGame also takes the deck's words; `{}`: none, so no Pick the word.
 const TODAY = '2026-12-24';
 const dayOf = (fields: Partial<DayRecord>): DayRecord => ({
   ...{ day: TODAY, reviews: [], newCards: [], answered: {} },
@@ -162,12 +163,12 @@ describe('Build plays only Spell the word or Multiple choice (plan step 2)', () 
   // milestone plan 13.5 "Build plays only Spell the word"; plan step 2 test list "a Build card
   // with a suiting example plays Spell the word"
   it('a Build card whose example suits Sentence builder plays Spell the word', () => {
-    expect(playedGame('unscramble', perro, TODAY)).toBe('unscramble');
+    expect(playedGame('unscramble', perro, TODAY, {})).toBe('unscramble');
   });
 
   // milestone plan 13.5 "(or Multiple choice)": a word making no puzzle still plays choice
   it('a Build card whose word makes no puzzle plays Multiple choice, even with a suiting example', () => {
-    expect(playedGame('unscramble', word('aa', 'dog', SENTENCE_ONLY), TODAY)).toBe('choice');
+    expect(playedGame('unscramble', word('aa', 'dog', SENTENCE_ONLY), TODAY, {})).toBe('choice');
   });
 
   // plan step 2 "`unscramble` → Spell the word or choice"; dealt as Today deals it
@@ -185,7 +186,7 @@ describe('the game a forward Recall card plays (plan step 2)', () => {
   // Sentence builder plays it"
   it('an example that suits only Sentence builder plays Sentence builder', () => {
     const card = word('perro', 'dog', SENTENCE_ONLY);
-    expect(playedGame('hint', card, TODAY)).toBe('sentence');
+    expect(playedGame('hint', card, TODAY, {})).toBe('sentence');
     expect(stageOf(dueAs('hint', [card]), card, [card, ...OTHERS])).toBe('sentence');
   });
 
@@ -193,7 +194,7 @@ describe('the game a forward Recall card plays (plan step 2)', () => {
   // gap"
   it('an example that suits only Fill the gap (9 words holding the word) plays Fill the gap', () => {
     const card = word('perro', 'dog', GAP_ONLY);
-    expect(playedGame('hint', card, TODAY)).toBe('gap');
+    expect(playedGame('hint', card, TODAY, {})).toBe('gap');
     expect(stageOf(dueAs('hint', [card]), card, [card, ...OTHERS])).toBe('gap');
   });
 
@@ -203,7 +204,7 @@ describe('the game a forward Recall card plays (plan step 2)', () => {
     ['no example', undefined],
     ['a one-word example without the word', '¡Hola!'],
   ])('%s plays typing with a hint', (_, example) => {
-    expect(playedGame('hint', word('perro', 'dog', example), TODAY)).toBe('hint');
+    expect(playedGame('hint', word('perro', 'dog', example), TODAY, {})).toBe('hint');
   });
 
   // milestone plan 13.5 "examples of 2–8 words (MAX_WORDS 12 → 8)"; design "only examples of 8
@@ -211,8 +212,8 @@ describe('the game a forward Recall card plays (plan step 2)', () => {
   // example holds "perro", so neither suits Fill the gap.
   it('an 8-word example suits Sentence builder; a 9-word one does not and plays the hint', () => {
     expect([suitsSentence(EIGHT_WORDS), suitsSentence(NINE_WORDS)]).toEqual([true, false]);
-    expect(playedGame('hint', word('perro', 'dog', EIGHT_WORDS), TODAY)).toBe('sentence');
-    expect(playedGame('hint', word('perro', 'dog', NINE_WORDS), TODAY)).toBe('hint');
+    expect(playedGame('hint', word('perro', 'dog', EIGHT_WORDS), TODAY, {})).toBe('sentence');
+    expect(playedGame('hint', word('perro', 'dog', NINE_WORDS), TODAY, {})).toBe('hint');
   });
 });
 
@@ -226,7 +227,7 @@ describe('a back-to-front Recall card (plan step 2)', () => {
   ])('whose example %s plays typing with a hint at every Recall stage', (_, example) => {
     const reversed = reverseOf(word('perro', 'dog', example));
     const games: Game[] = ['hint', 'gap', 'sentence'];
-    expect(games.map((game) => playedGame(game, reversed, TODAY))).toEqual([
+    expect(games.map((game) => playedGame(game, reversed, TODAY, {}))).toEqual([
       'hint',
       'hint',
       'hint',
@@ -248,7 +249,7 @@ describe('a card whose example suits both Recall games (plan step 2; mapping rul
   // milestone plan 13.5 "Both … fit → seeded between them"; plan step 2 "over many cards/days
   // both games occur"
   it('plays Fill the gap for some cards and days and Sentence builder for others', () => {
-    const played = new Set(pairs.map(([card, day]) => playedGame('hint', card, day)));
+    const played = new Set(pairs.map(([card, day]) => playedGame('hint', card, day, {})));
     expect([...played].sort()).toEqual(['gap', 'sentence']);
   });
 
@@ -272,8 +273,8 @@ describe('a card whose example suits both Recall games (plan step 2; mapping rul
       schedule: { due: 0, stability: 9, difficulty: 5, reps: 7, lapses: 1, lastReview: 0 },
     });
     for (const [card, day] of pairs) {
-      expect(playedGame('hint', answered(card), day), `${card.key} on ${day}`).toBe(
-        playedGame('hint', card, day),
+      expect(playedGame('hint', answered(card), day, {}), `${card.key} on ${day}`).toBe(
+        playedGame('hint', card, day, {}),
       );
     }
   });

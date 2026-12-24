@@ -5,6 +5,7 @@ import { stylesheets } from './fixtures';
 import { GAME_NAMES, GAME_SHORT_NAMES, playedGame, todayRounds } from './rounds';
 
 // M13 13.5: playedGame takes the day (a Recall card's choice is seeded by day and card).
+// M13 13.6b: playedGame also takes the deck's words; `{}`: none, so no Pick the word.
 const PLAY_DAY = '2026-12-24';
 
 // Acceptance, plan step 2 (Game/stage plumbing). request.md:39 "Fill the gap at Recall (instead of
@@ -29,11 +30,11 @@ describe('the gap game (plan step 2)', () => {
 
   // plan v2 F1: per question, so an example edited mid-round changes the game either way
   it('plays for a hint card whose example fits, and back to hint when it no longer does', () => {
-    expect(playedGame('hint', fits('gato'), PLAY_DAY)).toBe('gap');
+    expect(playedGame('hint', fits('gato'), PLAY_DAY, {})).toBe('gap');
     // M13 13.5: a one-word example, as two words would now suit Sentence builder.
-    expect(playedGame('hint', card('gato', 'Perro.'), PLAY_DAY)).toBe('hint');
-    expect(playedGame('gap', card('gato', 'Perro.'), PLAY_DAY)).toBe('hint');
-    expect(playedGame('typing', fits('gato'), PLAY_DAY)).toBe('typing'); // Master keeps plain typing
+    expect(playedGame('hint', card('gato', 'Perro.'), PLAY_DAY, {})).toBe('hint');
+    expect(playedGame('gap', card('gato', 'Perro.'), PLAY_DAY, {})).toBe('hint');
+    expect(playedGame('typing', fits('gato'), PLAY_DAY, {})).toBe('typing'); // Master keeps plain typing
   });
 
   it('is its own stage after hint, before typing', () => {

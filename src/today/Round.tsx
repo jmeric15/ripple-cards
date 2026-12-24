@@ -20,6 +20,8 @@ import {
   editedPool,
   gameFor,
   optionPool,
+  pickWordFor,
+  pickWordPool,
   questionFor,
   type FrontGroups,
 } from './choice';
@@ -323,7 +325,7 @@ interface RoundViewProps {
   dayKey: string;
   /** The deck's distinct backs (backPool): decides the game and supplies the options. */
   pool: string[];
-  /** Reverse cards' answers and options (frontGroups); none without reverse cards. */
+  /** Each deck's words by meaning (frontGroups): reverse cards' options, Pick the word's words. */
   fronts?: FrontGroups;
   /** The round's game; multiple choice still falls back to a flip card for a small deck. */
   game: Game;
@@ -332,8 +334,8 @@ interface RoundViewProps {
   step: Step;
   error?: string;
   onReveal: () => void;
-  /** A choice picked, whether it's the answer and its text (only the view knows the question). */
-  onPick: (index: number, right: boolean, text: string) => void;
+  /** A choice picked, whether it's the answer and what it is (only the view knows the question). */
+  onPick: (index: number, right: boolean, option: WrongPick) => void;
   onSubmit: (text: string) => void;
   /** A tile puzzle: a tile placed, a filled slot sent back, and Check, each on the question's puzzle. */
   build?: {
@@ -596,7 +598,7 @@ export function RoundView({
       />
     );
   }
-  const game = playedGame(head.game ?? roundGame, head.card, dayKey);
+  const game = playedGame(head.game ?? roundGame, head.card, dayKey, fronts);
   const asked = askedCard(head.card, fronts);
   const question = (() => {
     if (nextStage) return { kind: 'stage' } as const;
@@ -613,6 +615,10 @@ export function RoundView({
     const seed = practice
       ? `${dayKey}|${head.card.key}|${head.game}`
       : `${dayKey}|${head.card.key}`;
+    // Before the flip check: a deck under 4 backs may still have the words Pick the word needs.
+    const pickWord =
+      game === 'pick' && pickWordFor(head.card, pickWordPool(head.card, fronts), seed, head.reask);
+    if (pickWord) return { kind: 'choice', ...pickWord } as const;
     // Choice or flip by the words' backs, for both directions, as the round's game was picked.
     if (gameFor(pool) === 'flip') return { kind: 'flip' } as const;
     return questionFor(asked, optionPool(head.card, pool, fronts), seed, head.reask);
@@ -697,10 +703,17 @@ export function RoundView({
         {question.kind === 'choice' && (
           <ChoiceCardView
             card={asked}
+            gap={'gap' in question ? question.gap : undefined}
             options={question.options}
             answer={question.answer}
             picked={pick?.index}
-            onPick={(index) => onPick(index, index === question.answer, question.options[index])}
+            onPick={(index) =>
+              onPick(index, index === question.answer, {
+                // Pick the word offers words (fronts); Multiple choice the other side.
+                side: 'gap' in question ? 'front' : backSide(head.card.key),
+                text: question.options[index],
+              })
+            }
             levelUp={levelUp}
             leech={leech}
             onNext={onAnswered(onAnswer)}
@@ -778,7 +791,7 @@ export function Round(
   props: RoundGames & {
     day: DayRecord;
     pool: string[];
-    /** Reverse cards' answers and options (frontGroups); none without reverse cards. */
+    /** Each deck's words by meaning (frontGroups): reverse cards' options, Pick the word's words. */
     fronts?: FrontGroups;
     /** Leaving: Stop or Round done's Back, with the keys of the misses still to be asked again. */
     onExit: (reasks: string[]) => void;
@@ -1025,17 +1038,19 @@ export function Round(
       step={step}
       error={error}
       onReveal={() => setStep({ ...step, revealed: true, revealedAt: Date.now() })}
-      onPick={(index, right, text) => {
+      onPick={(index, right, option) => {
         if (step.pick || undoOnce.busy() || !head) return; // only the first pick counts
         play(answerCue(choiceOutcome(right)));
-        const picked = right ? undefined : { side: backSide(head.card.key), text };
-        setStep(withPick(step, index, Date.now(), right, picked));
+        setStep(withPick(step, index, Date.now(), right, right ? undefined : option));
       }}
       onSubmit={(text) => {
         const head = session.pending[0];
         if (!head || step.typed || undoOnce.busy()) return; // only the first answer counts
         const asked = askedCard(head.card, fronts);
-        const answer = expectedAnswer(asked, playedGame(head.game ?? game, head.card, day.day));
+        const answer = expectedAnswer(
+          asked,
+          playedGame(head.game ?? game, head.card, day.day, fronts),
+        );
         const next = withTyped(step, text, answer, Date.now(), accentsMustMatch);
         play(next.typed && answerCue(next.typed.result));
         setStep(next);

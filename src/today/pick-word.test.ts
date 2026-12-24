@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StoredCard } from '../storage/db';
-import { frontGroups, pickWordFor, pickWordPool } from './choice';
+import { frontGroups, pickWordFor, pickWordPool, suitsPickWord } from './choice';
 
 // M13 13.6a plan step 1. Milestone plan 13.6a: "The example with a blank and 4 words: the word and
 // 3 other fronts of its deck sharing no answer with it (seeded like questionFor)". Design table:
@@ -145,5 +145,29 @@ describe('pickWordFor: the question', () => {
     ]);
     for (const [first, again] of pairs) expect([...again].sort()).toEqual([...first].sort());
     expect(pairs.some(([first, again]) => first.join() !== again.join())).toBe(true);
+  });
+});
+
+// M13 13.6b: staging asks suitsPickWord (which stops at the third word); Round deals pickWordFor.
+// They must agree, or a card would sit in Pick the word's stage and be asked something else.
+describe('suitsPickWord', () => {
+  it('agrees with pickWordFor for every card of a mixed deck', () => {
+    const cards = [
+      ...SPANISH,
+      word('libro', 'book', 'Spanish', 'Leo un libro.'),
+      word('gato', 'cat', 'Spanish', 'Sin la palabra.'),
+      word('Madrid', 'Madrid', 'Spanish', 'Vivo en Madrid.'),
+      word('sol', 'sun', 'Small', 'El sol sale.'),
+      word('mar', 'sea', 'Small'),
+      word('собака', 'dog', 'Russian', 'Моя собака большая.'),
+    ];
+    const fronts = frontGroups(cards);
+    const suits = cards.map((card) => suitsPickWord(card, fronts));
+    const deals = cards.map(
+      (card) => pickWordFor(card, pickWordPool(card, fronts), SEEDS[0], false) !== undefined,
+    );
+    expect(suits).toEqual(deals);
+    expect(suits.filter(Boolean).length).toBeGreaterThan(0);
+    expect(suits.filter((s) => !s).length).toBeGreaterThan(0);
   });
 });
