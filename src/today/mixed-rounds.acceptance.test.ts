@@ -16,8 +16,8 @@ import type { Stage } from './session';
 
 const keys = (prefix: string, n: number, from = 0) =>
   Array.from({ length: n }, (_, i) => `${prefix}${from + i}`);
-// M13 13.7c-2: every back holds the meaning "shared", so no word has a false meaning to swipe:
-// these tests pin the split, not which Recognise game a word plays.
+// M13 13.7c-2: every back holds the meaning "shared", so no word has a false meaning (no Swipe)
+// nor another word to offer (no Pick the word): these tests pin the split, not the Recognise game.
 const card = (key: string, sameBack = false, archived = false): StoredCard => ({
   ...{ key, front: key, back: sameBack ? 'same' : `back ${key}; shared`, tags: [] },
   ...{ archived, createdAt: 1 },

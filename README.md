@@ -172,7 +172,7 @@ the next stop past it). Back returns to Today.
   easier than recalling it, so the card comes back sooner than after a typed answer), and a wrong
   pick as "didn't know"; the answer log keeps the option you picked. With fewer backs, these rounds are flip cards: "Knew it" and "Didn't
   know".
-- **Pick the word** (Recognise words whose example holds the word): the example with the word
+- **Pick the word** (forward Recognise words whose example holds the word, unless they swipe): the example with the word
   blanked out and the meaning under it; pick the word that fits from 4 words of the same deck. The
   other 3 have other meanings, are shaped like the word (as many words, a capital and punctuation
   only when it has them) and aren't already in the example. A right pick counts as known but hard,
@@ -180,7 +180,7 @@ the next stop past it). Back returns to Today.
   picked, and a missed word comes back at the end of the stage. A deck without 3 such words plays
   multiple choice instead, and so does a back-to-front card or a word edited so its example no
   longer holds it.
-- **Swipe true or false** (about half the Recognise words): a word and a meaning, "perro means dog";
+- **Swipe true or false** (about half the forward Recognise words): a word and a meaning, "perro means dog";
   swipe the card right for True or left for False, or tap **True** or **False** (as VoiceOver does).
   Each word is asked twice, once with its meaning and once with a false one (another word's, from
   the same deck where possible, never one that is also right), spread out so the same word never

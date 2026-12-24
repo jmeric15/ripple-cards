@@ -16,8 +16,8 @@ const NOW = Date.UTC(2026, 2, 10, 14, 58);
 const TODAY = '2026-03-10';
 const YESTERDAY = Date.UTC(2026, 2, 9);
 const OLD = Date.UTC(2025, 0, 1);
-// M13 13.7c-2: every back holds the meaning "shared", so no word has a false meaning to swipe:
-// these tests pin loading the day, not which Recognise game a word plays.
+// M13 13.7c-2: every back holds the meaning "shared", so no word has a false meaning (no Swipe)
+// nor another word to offer (no Pick the word): these tests pin loading the day, not the Recognise game.
 const fresh = (key: string): StoredCard => ({
   ...{ key, front: key, back: `back ${key}; shared`, tags: [], archived: false, createdAt: OLD },
 });

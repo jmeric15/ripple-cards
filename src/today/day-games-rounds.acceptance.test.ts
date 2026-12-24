@@ -8,8 +8,8 @@ import { todayRounds } from './rounds';
 // "a review with no entry plays choice"; "an empty list → all choice". Five distinct backs, so
 // choice plays as choice (not flip). M13 13.4: fronts of several letters, as Spell the word deals
 // the front (a one-letter front plays choice).
-// M13 13.7c-2: every back holds the meaning "shared", so no word has a false meaning to swipe:
-// these tests pin the stored games, not which Recognise game a word plays.
+// M13 13.7c-2: every back holds the meaning "shared", so no word has a false meaning (no Swipe)
+// nor another word to offer (no Pick the word): these tests pin the stored games, not the Recognise game.
 const card = (key: string): StoredCard => ({
   ...{ key, front: `front ${key}`, back: `back ${key}; shared`, tags: [] },
   ...{ archived: false, createdAt: 1 },

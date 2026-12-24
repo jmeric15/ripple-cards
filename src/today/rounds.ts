@@ -195,23 +195,20 @@ const storedGame = (games: Record<string, ReviewGame>, key: string): ReviewGame 
 const REVIEW_STAGES = ['choice', 'unscramble', 'hint', 'typing'] as const satisfies ReviewGame[];
 
 /**
- * The stages a round plays, in order, each with the stored games whose cards may play it: a
- * Recognise review plays multiple choice, Pick the word or Swipe (last: the design's Sort
- * comes after Recognise);
- * a Build review Spell the word or (no
- * puzzle) multiple choice; a Recall review Sentence builder, Fill the gap or the hint game
- * (Sentence builder first, as the easiest). Pick the word takes stored `choice` because roundOf
- * asks it as `pick` (`asked`), and Swipe because roundOf draws it (`swipeKeys`): edit both.
+ * The stages a round plays, in order; a review joins the stage of the game roundOf gives it. A
+ * Recognise review plays multiple choice, Pick the word or Swipe (the last Recognise game, as the
+ * design has it); a Build review Spell the word or (no puzzle) multiple choice; a Recall review
+ * Sentence builder, Fill the gap or the hint game (Sentence builder first, as the easiest).
  */
-const PLAYED_STAGES: [Game, ReviewGame[]][] = [
-  ['choice', ['choice', 'unscramble']],
-  ['pick', ['choice']],
-  ['swipe', ['choice']],
-  ['unscramble', ['unscramble']],
-  ['sentence', ['hint']],
-  ['hint', ['hint']],
-  ['gap', ['hint']],
-  ['typing', ['typing']],
+const PLAYED_STAGES: Game[] = [
+  'choice',
+  'pick',
+  'swipe',
+  'unscramble',
+  'sentence',
+  'hint',
+  'gap',
+  'typing',
 ];
 
 /**
@@ -315,7 +312,8 @@ function roundOf(
   const choice = gameFor(backPool(cards));
   const games = dayGames(day);
   const live = new Map(cards.map((card) => [card.key, card]));
-  // A Recognise review is asked as Pick the word, which playedGame turns into choice when it can't.
+  // A Recognise review not drawn to swipe is asked as Pick the word, which playedGame turns into
+  // choice when it can't.
   const asked = (game: ReviewGame): Game => (game === 'choice' ? 'pick' : game);
   const swiping = swipeKeys(day.day, liveCards(reviews.choice ?? [], cards), cards);
   // Once per review: a stored game feeds more than one stage, and suitsPickWord may scan the deck.
@@ -329,14 +327,15 @@ function roundOf(
           : playedGame(asked(storedGame(games, key)), live.get(key), day.day, fronts),
       ]),
   );
+  const reviewed = liveCards(
+    REVIEW_STAGES.flatMap((game) => reviews[game] ?? []),
+    cards,
+  );
   const newWords = liveCards(fresh, cards);
   return liveRound(day, [
-    ...PLAYED_STAGES.map(([stage, from]) => ({
+    ...PLAYED_STAGES.map((stage) => ({
       game: stage === 'choice' ? choice : stage,
-      cards: liveCards(
-        from.flatMap((game) => reviews[game] ?? []),
-        cards,
-      ).filter((card) => played.get(card.key) === stage),
+      cards: reviewed.filter((card) => played.get(card.key) === stage),
     })),
     { game: newWordsGame(choice, newWords.length), cards: newWords, intro: true },
   ]);

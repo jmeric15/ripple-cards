@@ -245,8 +245,8 @@ mode (Settings → Display & Brightness).
       haven't seen.
 - [ ] Milestone 13: with Reduce Motion on, the card follows your finger without the tilt, the spring
       or the slide-in.
-- [ ] Milestone 13: a back-to-front card and a deck whose words all share one meaning never swipe,
-      and there's no Undo after a swipe.
+- [ ] Milestone 13: a back-to-front card never swipes, nor does a deck whose words all share one
+      meaning while every other deck is paused; there's no Undo after a swipe.
 - [ ] Milestone 13: Stop in the middle of the swipe stage, then Continue: each word not yet saved is
       asked again (both its questions), then a missed word that was waiting to be asked again.
 
