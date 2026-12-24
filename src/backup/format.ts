@@ -1,14 +1,16 @@
 import { cardKey } from '../cards/cardKey';
 import { localDayKey } from '../schedule/day';
 import { isOutcome, OUTCOMES } from '../schedule/scheduler';
+import { REVIEW_GAMES } from '../schedule/stage';
 import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
 
 // The backup file's shape is frozen once a real backup exists: change it only by a new version
 // that readers of every older one still accept (src/backup/fixtures/v1-backup.json pins v1).
 // v2 (milestone 3): answers may be 'recognised', and log entries may carry `due`.
 // v3 (milestone 6): cards may carry `best` (1–5), and days `stepsAtStart`.
+// v4 (milestone 9): days may carry `games` (card key → a review game); `typing` is no longer written.
 export const BACKUP_FORMAT = 'ripple-backup';
-export const BACKUP_VERSION = 3;
+export const BACKUP_VERSION = 4;
 
 /** Everything Ripple stores, each record exactly as stored; the log in the order it was added. */
 export interface Backup {
@@ -77,6 +79,7 @@ const MAX_TIME = 8.64e15; // the largest time a Date can hold
 const A_TIME = 'a time';
 const A_RECORD = 'a record';
 const OUTCOME_LIST = `an outcome (${OUTCOMES.join(', ')})`;
+const GAME_LIST = `a game (${REVIEW_GAMES.join(', ')})`;
 
 const isRecord = (value: unknown): value is Fields =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -160,6 +163,13 @@ function checkDay(day: Fields, path: string): void {
   checkTextList(day.reviews, `${path}.reviews`);
   checkTextList(day.newCards, `${path}.newCards`);
   if (day.typing !== undefined) checkTextList(day.typing, `${path}.typing`);
+  if (day.games !== undefined) {
+    check(isRecord(day.games), `${path}.games`, A_RECORD);
+    for (const [key, game] of Object.entries(day.games as Fields)) {
+      const known = (REVIEW_GAMES as readonly unknown[]).includes(game);
+      check(known, `${path}.games[${JSON.stringify(key)}]`, GAME_LIST);
+    }
+  }
   check(isRecord(day.answered), `${path}.answered`, A_RECORD);
   for (const [key, outcome] of Object.entries(day.answered as Fields)) {
     check(isOutcome(outcome), `${path}.answered[${JSON.stringify(key)}]`, OUTCOME_LIST);
