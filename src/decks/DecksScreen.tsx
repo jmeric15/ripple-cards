@@ -64,7 +64,7 @@ function reverseLine(deck: string, on: boolean, newPerDay: number): string {
 const reverseNote = (newPerDay: number) =>
   newPerDay === 0
     ? 'New cards per day is 0, so no new back-to-front cards join.'
-    : "Words you've met here also come back to front, new ones once every word not yet met has come up. In time, about doubles this deck's reviews.";
+    : "Words you've met here also come back to front, new ones once every word not yet met, in all your decks, has come up. In time, about doubles this deck's reviews.";
 
 /** Every deck with its word count and a Rename button; the Word list screen holds the state. */
 export function DecksView(props: DecksViewProps) {

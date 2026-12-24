@@ -60,7 +60,7 @@ const switchOf = (els: ElementNode[], deck: string) =>
   els.find((el) => label(el) === `Back to front for ${deck}`);
 const status = (els: ElementNode[]) => text(els.find((el) => el.props.role === 'status')).trim();
 const NOTE =
-  "Words you've met here also come back to front, new ones once every word not yet met has come up. In time, about doubles this deck's reviews.";
+  "Words you've met here also come back to front, new ones once every word not yet met, in all your decks, has come up. In time, about doubles this deck's reviews.";
 
 describe('the Back to front switch on the Decks screen', () => {
   it('is on each row, beside its visible label, on only for a listed deck (any case)', () => {
