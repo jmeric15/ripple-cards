@@ -17,7 +17,7 @@ const LEVEL_NOTES: Record<Level, string> = {
   1: 'Not answered yet · New-word intro, then matching pairs',
   2: `Gap under ${BUILD_DAYS} days · Multiple choice`,
   3: `${BUILD_DAYS} days or more · Multiple choice`,
-  4: `${TYPING_DAYS} days or more · Typing`,
+  4: `${TYPING_DAYS} days or more · Typing with a hint`,
   5: `${MATURE_DAYS} days or more · Typing`,
 };
 
