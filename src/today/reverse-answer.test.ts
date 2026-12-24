@@ -31,7 +31,7 @@ const seed = async (cards: StoredCard[], day: DayRecord) => {
   return db;
 };
 const answer = (key: string, reverseDecks = LISTED, paused: string[] = []) =>
-  recordAnswer(TODAY, key, 'right', NOW, paused, reverseDecks);
+  recordAnswer(TODAY, key, 'right', NOW, undefined, paused, reverseDecks);
 const undo = async (result: AnswerResult) => {
   if (!result.ok || !result.undo) throw new Error('no undo token');
   return undoAnswer(result.undo);

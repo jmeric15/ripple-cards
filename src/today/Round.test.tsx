@@ -31,7 +31,8 @@ describe('submitAnswer', () => {
   ] as const)('saves a first-pass %s answer and moves on', async (outcome, next) => {
     const save = okSave();
     const result = await submitAnswer(session([A, false], [B, false]), outcome, DAY_KEY, NOW, save);
-    expect(save.mock.calls).toEqual([[DAY_KEY, 'a', outcome, NOW]]);
+    // M13 13.3: save also gets the wrong pick (`picked`), here none.
+    expect(save.mock.calls).toEqual([[DAY_KEY, 'a', outcome, NOW, undefined]]);
     expect(result.session).toEqual(next);
     expect(result.error).toBeUndefined();
   });

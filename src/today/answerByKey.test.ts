@@ -47,7 +47,14 @@ describe('submitAnswer with a key', () => {
   // plan Step 1: "a key that is NOT the head → save receives that key and the head stays pending;
   // a re-ask found by key → record false, no save; an unknown key → unchanged, no save"
   it.each([
-    ['saves the keyed card, not the head', 'a b c', 'b', [[DAY_KEY, 'b', 'wrong', NOW]], 'a c b*'],
+    // M13 13.3: save also gets the wrong pick (`picked`), here none.
+    [
+      'saves the keyed card, not the head',
+      'a b c',
+      'b',
+      [[DAY_KEY, 'b', 'wrong', NOW, undefined]],
+      'a c b*',
+    ],
     ['does not save a re-ask', 'b a*', 'a', [], 'b'],
     ['does not save an unknown key', 'a b', 'z', [], 'a b'],
   ])('%s', async (_, list, key, saves, want) => {

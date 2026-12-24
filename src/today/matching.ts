@@ -1,6 +1,7 @@
 import type { Outcome } from '../schedule/scheduler';
 import type { Cue } from '../sound/sound';
-import type { StoredCard } from '../storage/db';
+import { backSide } from '../cards/reverse';
+import type { CardSide, StoredCard, WrongPick } from '../storage/db';
 import { sameKey, seededRandom, shuffle } from './choice';
 import { answer, pendingReasks, type Session } from './session';
 
@@ -10,7 +11,7 @@ export const BOARD_MAX = 5;
 export const MATCH_MIN = 4;
 
 export interface Tile {
-  side: 'front' | 'back';
+  side: CardSide;
   key: string;
 }
 
@@ -37,7 +38,7 @@ export function tapCue(before: MatchStep, after: MatchStep): Cue | undefined {
 /** A tap's effect: the new step, plus a first try to save, or a card to ask at the end instead. */
 export type TapResult =
   | { step: MatchStep }
-  | { step: MatchStep; answer: { key: string; outcome: Outcome } }
+  | { step: MatchStep; answer: { key: string; outcome: Outcome; picked?: WrongPick } }
   | { step: MatchStep; defer: string };
 
 /** The runner's state while a matching round plays; `deferred` cards wait for the flip-card end. */
@@ -107,7 +108,8 @@ export function tapTile(
     return { step: { ...step, selected: again ? undefined : tile, missed: undefined } };
   }
   const [front, back] = tile.side === 'front' ? [tile.key, selected.key] : [selected.key, tile.key];
-  const backOf = (key: string) => sameKey(cards.find((card) => card.key === key)?.back ?? '');
+  const shownBack = (key: string) => cards.find((card) => card.key === key)?.back ?? '';
+  const backOf = (key: string) => sameKey(shownBack(key));
   const scores = firstPass(session, front);
   if (backOf(back) !== backOf(front)) {
     const missed: MatchStep = {
@@ -116,7 +118,10 @@ export function tapTile(
       last: 'miss',
       missed: [selected, tile],
     };
-    return scores ? { step: missed, answer: { key: front, outcome: 'wrong' } } : { step: missed };
+    const picked = { side: backSide(back), text: shownBack(back) };
+    return scores
+      ? { step: missed, answer: { key: front, outcome: 'wrong', picked } }
+      : { step: missed };
   }
   const open = step.board.filter((key) => !step.matched.includes(key));
   // Free: misses on fillers and missed cards cost nothing, so if every open scoring card's back

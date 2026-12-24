@@ -1,4 +1,4 @@
-import { baseKeyOf, isReverseKey, reverseOf, wordOf } from '../cards/reverse';
+import { backSide, baseKeyOf, isReverseKey, reverseOf, wordOf } from '../cards/reverse';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useFocusOnChange } from '../design/focus';
 import { motion } from '../design/tokens';
@@ -11,7 +11,7 @@ import { bestRun } from '../progress/history';
 import { levelRise, type LevelRise } from '../schedule/stage';
 import { DEFAULT_SETTINGS } from '../settings/settings';
 import { appAudio, playCue, type Cue } from '../sound/sound';
-import type { DayRecord, StoredCard } from '../storage/db';
+import type { DayRecord, StoredCard, WrongPick } from '../storage/db';
 import { CardFormScreen } from '../cards/CardForm';
 import {
   askedCard,
@@ -74,10 +74,11 @@ export async function submitAnswer(
   now: number,
   save = recordAnswer,
   key = session.pending[0]?.card.key,
+  picked?: WrongPick,
 ): Promise<{ session: Session; error?: string; rise?: Rise; recorded?: true; undo?: UndoToken }> {
   const next = answer(session, outcome, key);
   if (!key || !next.record) return { session: next.session };
-  const saved = await save(dayKey, key, outcome, now);
+  const saved = await save(dayKey, key, outcome, now, picked);
   if (!saved.ok) return { session, error: saved.message };
   return { session: next.session, rise: saved.rise, recorded: true, undo: saved.undo };
 }
@@ -114,6 +115,8 @@ export interface Step {
   revealed: boolean;
   /** The option picked and whether it was the answer, kept so Round can time the move on. */
   pick?: { index: number; right: boolean };
+  /** A wrong pick's option, for the answer log. */
+  picked?: WrongPick;
   typed?: TypedAnswer;
   /** An unscramble's tiles placed (indices, in slot order) and, once checked, its result. */
   built?: { placed: number[]; result?: 'right' | 'wrong' };
@@ -163,6 +166,8 @@ export interface Editing {
   outcome: Outcome;
   /** When the answer was given, so the edited answer saves at that time, as Next would. */
   at: number;
+  /** The wrong option picked, saved with the answer as Next would. */
+  picked?: WrongPick;
   saved?: true;
 }
 
@@ -240,10 +245,19 @@ export function roundFocus(
   return { key, selector: target('question') };
 }
 
-/** The step once option `index` (the answer or not: `right`) is picked at `now`; only the first pick counts. */
-export function withPick(step: Step, index: number, now: number, right: boolean): Step {
+/**
+ * The step once option `index` (the answer or not: `right`) is picked at `now`, keeping `picked`
+ * (the option, when wrong) for the log; only the first pick counts.
+ */
+export function withPick(
+  step: Step,
+  index: number,
+  now: number,
+  right: boolean,
+  picked?: WrongPick,
+): Step {
   if (step.pick) return step;
-  return { ...step, pick: { index, right }, answeredAt: now };
+  return { ...step, pick: { index, right }, answeredAt: now, ...(picked && { picked }) };
 }
 
 /** A word missed this many times (its schedule's lapses) gets a nudge to rewrite it. */
@@ -321,8 +335,8 @@ interface RoundViewProps {
   step: Step;
   error?: string;
   onReveal: () => void;
-  /** A choice picked, and whether it's the answer (only the view knows the question). */
-  onPick: (index: number, right: boolean) => void;
+  /** A choice picked, whether it's the answer and its text (only the view knows the question). */
+  onPick: (index: number, right: boolean, text: string) => void;
   onSubmit: (text: string) => void;
   /** Unscramble: a tile placed, a filled slot sent back, and Check on the question's puzzle. */
   build?: {
@@ -689,7 +703,7 @@ export function RoundView({
             options={question.options}
             answer={question.answer}
             picked={pick?.index}
-            onPick={(index) => onPick(index, index === question.answer)}
+            onPick={(index) => onPick(index, index === question.answer, question.options[index])}
             levelUp={levelUp}
             leech={leech}
             onNext={onAnswered(onAnswer)}
@@ -902,7 +916,7 @@ export function Round(
         setError(undefined);
         let saved: boolean | undefined;
         if ('answer' in result) {
-          const { key, outcome } = result.answer;
+          const { key, outcome, picked } = result.answer;
           const submitted = await submitAnswer(
             state.session,
             outcome,
@@ -910,6 +924,7 @@ export function Round(
             Date.now(),
             save,
             key,
+            picked,
           );
           saved = !submitted.error;
           setError(submitted.error);
@@ -930,10 +945,17 @@ export function Round(
       // A flip grade brings its tone, played inside this guard so a double tap plays one.
       oneAtATime(
         // `at`: when the answer was given, which the answer panel's level chip also used.
-        async (current: Session, outcome: Outcome, at: number, cue?: Cue, key?: string) => {
+        async (
+          current: Session,
+          outcome: Outcome,
+          at: number,
+          cue?: Cue,
+          key?: string,
+          picked?: WrongPick,
+        ) => {
           if (undoOnce.busy()) return undefined;
           play(cue);
-          const result = await submitAnswer(current, outcome, day.day, at, save, key);
+          const result = await submitAnswer(current, outcome, day.day, at, save, key, picked);
           // A failed save saved nothing, so the answer before it can still be undone.
           if (!result.error) {
             setLastSaved(
@@ -972,9 +994,18 @@ export function Round(
       on: autoAdvance,
       held: step.held === true,
     });
+  // Next's save, which auto-advance shares: at the answer's time, with its wrong pick.
+  const answerNext = (outcome: Outcome) =>
+    void answerOnce(
+      session,
+      outcome,
+      step.answeredAt ?? Date.now(),
+      undefined,
+      undefined,
+      step.picked,
+    );
   const advance = useRef(() => {});
-  advance.current = () =>
-    answered && void answerOnce(session, answered, step.answeredAt ?? Date.now());
+  advance.current = () => answered && answerNext(answered);
   useEffect(
     () => (delay ? scheduleAdvance(delay, () => advance.current()) : undefined),
     [delay, step.answeredAt],
@@ -997,10 +1028,11 @@ export function Round(
       step={step}
       error={error}
       onReveal={() => setStep({ ...step, revealed: true, revealedAt: Date.now() })}
-      onPick={(index, right) => {
-        if (step.pick || undoOnce.busy()) return; // only the first pick counts
+      onPick={(index, right, text) => {
+        if (step.pick || undoOnce.busy() || !head) return; // only the first pick counts
         play(answerCue(choiceOutcome(right)));
-        setStep(withPick(step, index, Date.now(), right));
+        const picked = right ? undefined : { side: backSide(head.card.key), text };
+        setStep(withPick(step, index, Date.now(), right, picked));
       }}
       onSubmit={(text) => {
         const head = session.pending[0];
@@ -1027,13 +1059,18 @@ export function Round(
           setStep({ ...step, built: { ...step.built, result }, answeredAt: Date.now() });
         },
       }}
-      onAnswer={(outcome) => void answerOnce(session, outcome, step.answeredAt ?? Date.now())}
+      onAnswer={answerNext}
       onEdit={(outcome) => {
         // An answer still saving would move the head on under the form.
         if (answerOnce.busy() || undoOnce.busy() || !head) return;
         setError(undefined); // an earlier answer's error isn't about the edit
         setStep({ ...step, held: true }); // so Cancel returns to an answer that waits for Next
-        setEditing({ card: head.card, outcome, at: step.answeredAt ?? Date.now() });
+        setEditing({
+          card: head.card,
+          outcome,
+          at: step.answeredAt ?? Date.now(),
+          picked: step.picked,
+        });
       }}
       onHold={() => step.answeredAt !== undefined && !step.held && setStep({ ...step, held: true })}
       onOverrule={() => {
@@ -1110,7 +1147,7 @@ export function Round(
     setSession(next); // first, so even a dropped answer leaves the session on the new key
     // Undo would rewind to a session from before the edit, which asks the card's old key.
     setLastSaved(undefined);
-    const result = await answerOnce(next, edit.outcome, edit.at, undefined, card.key);
+    const result = await answerOnce(next, edit.outcome, edit.at, undefined, card.key, edit.picked);
     if (result && !result.error) {
       setEditing(undefined);
       return;

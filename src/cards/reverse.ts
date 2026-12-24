@@ -2,7 +2,7 @@
 // stored card: it is derived from the forward card, whose `reverse` field keeps its progress, so
 // an edit, archive, deck move or re-key of the word carries both directions at once.
 import { deckOf, isListedDeck, studiable } from '../decks/deck';
-import type { StoredCard } from '../storage/db';
+import type { CardSide, StoredCard } from '../storage/db';
 import { withoutUndefined } from '../storage/merge';
 
 const REVERSE_PREFIX = 'rev:';
@@ -12,6 +12,9 @@ export const reverseKey = (key: string): string => REVERSE_PREFIX + key;
 
 /** Whether `key` is a reverse card's. */
 export const isReverseKey = (key: string): boolean => key.startsWith(REVERSE_PREFIX);
+
+/** Which field of its stored word a study card's back is: a reverse card's back is the word's front. */
+export const backSide = (key: string): CardSide => (isReverseKey(key) ? 'front' : 'back');
 
 /** The forward card's key, for a key of either direction. */
 export const baseKeyOf = (key: string): string =>

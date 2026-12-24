@@ -58,7 +58,7 @@ const load = async (now: number, newPerDay: number, paused: string[]) => {
   return { ...state, day: state.day };
 };
 const answer = async (keys: string[], paused: string[]) => {
-  for (const key of keys) await recordAnswer(TODAY, key, 'right', NOW, paused);
+  for (const key of keys) await recordAnswer(TODAY, key, 'right', NOW, undefined, paused);
 };
 const changed = async (before: string[], after: string[], newPerDay = 10) => {
   const result = await pauseChanged(NOW, before, after, newPerDay);
@@ -119,9 +119,9 @@ describe('recordAnswer stores complete when seen (plan step 2, F1/N1)', () => {
   it('stores complete on the last open answer, and undo takes it back', async () => {
     await seed([due('s0', SP, DUE_TODAY), due('s1', SP, DUE_TODAY), due('f0', FR, OLD)]);
     expect((await load(NOW, 10, [])).day.reviews).toEqual(['f0', 's0', 's1']);
-    const first = await recordAnswer(TODAY, 's0', 'right', NOW, [FR]);
+    const first = await recordAnswer(TODAY, 's0', 'right', NOW, undefined, [FR]);
     expect(first.ok && first.day.complete).toBeUndefined();
-    const last = await recordAnswer(TODAY, 's1', 'right', NOW, [FR]);
+    const last = await recordAnswer(TODAY, 's1', 'right', NOW, undefined, [FR]);
     if (!last.ok || !last.undo) throw new Error('not saved');
     expect(last.day.complete).toBe(true);
     expect((await storedDays())[0].complete).toBe(true);
