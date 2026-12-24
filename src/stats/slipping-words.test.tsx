@@ -38,6 +38,7 @@ describe('Stats: Words that keep slipping', () => {
     expect(html).toContain('5 slips');
     expect(html).toContain('2 slips');
     expect(html).toContain('Practise weak words starts with these.');
+    expect(html).toContain('aria-label="front c, back c, 5 slips"'); // VoiceOver: one phrase
   });
 
   it('shows 10, then "and N more"', () => {

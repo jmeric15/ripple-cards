@@ -26,7 +26,11 @@ export function SlippingWords(props: { title: string; cards: StoredCard[]; pause
         <>
           <ol class="slipping">
             {words.slice(0, SLIP_SHOWN).map((card) => (
-              <li key={card.key} class="slipping__row">
+              <li
+                key={card.key}
+                class="slipping__row"
+                aria-label={`${card.front}, ${card.back}, ${plural(card.schedule!.lapses, 'slip')}`}
+              >
                 <span class="slipping__word">{card.front}</span>
                 <span class="slipping__back muted">{card.back}</span>
                 <span class="slipping__count">{plural(card.schedule!.lapses, 'slip')}</span>

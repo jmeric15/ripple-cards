@@ -400,8 +400,8 @@ mode (Settings → Display & Brightness).
 - [ ] **Words learnt**: the 31 bars sit on the baseline with small gaps, in light and dark;
       VoiceOver reads one summary ("Words learnt over the last 30 days: from 2 to 12").
 - [ ] Milestone 12: **Words that keep slipping** at 320 pt in light and dark: a long word or
-      meaning wraps, and "3 slips" stays on its row; VoiceOver reads each row (word, meaning,
-      slips). After missing a word twice, it appears here and leads **Practise weak words**.
+      meaning wraps, and "3 slips" stays with its word (on the next line if need be); VoiceOver
+      reads each row as one phrase ("perro, dog, 3 slips"). After missing a word twice, it appears here and leads **Practise weak words**.
 - [ ] **Back** returns to Today.
 
 ## Import
