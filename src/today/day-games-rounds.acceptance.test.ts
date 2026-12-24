@@ -24,13 +24,11 @@ const played = (d: DayRecord) => {
 const gameOf = (d: DayRecord) => Object.fromEntries(played(d));
 
 describe('rounds from the day games (plan step 3)', () => {
-  // M9 7.3: hint now plays its own stage, between choice and typing.
-  it('hint plays as hint and unscramble as choice; choice, then hint, then typing', () => {
+  // M9 7.3: hint plays its own stage; 7.4: so does unscramble, between choice and hint.
+  it('each game plays its own stage: choice, unscramble, hint, then typing', () => {
     const d = day({ games: { a: 'typing', b: 'choice', c: 'hint', d: 'unscramble' } });
-    expect(gameOf(d)).toEqual({ a: 'typing', b: 'choice', c: 'hint', d: 'choice' });
-    const order = played(d).map(([key]) => key);
-    expect(order.slice(0, 2).sort()).toEqual(['b', 'd']);
-    expect(order.slice(2)).toEqual(['c', 'a']);
+    expect(gameOf(d)).toEqual({ a: 'typing', b: 'choice', c: 'hint', d: 'unscramble' });
+    expect(played(d).map(([key]) => key)).toEqual(['b', 'd', 'c', 'a']);
   });
 
   const ALL_CHOICE: Record<string, string> = { a: 'choice', b: 'choice', c: 'choice', d: 'choice' };

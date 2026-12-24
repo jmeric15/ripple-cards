@@ -36,7 +36,7 @@ describe('review games (plan step 1)', () => {
 
   it.each([
     [1, 'choice'], // Recognise
-    [3, 'choice'], // Build starts at 3 days
+    [3, 'unscramble'], // Build starts at 3 days (M9 7.4: unscramble)
     [7, 'hint'], // Recall starts at 7 days (M9 7.3: hint typing)
     [21, 'typing'], // Master
   ])('a %s-day gap plays %s', (gap, game) => {

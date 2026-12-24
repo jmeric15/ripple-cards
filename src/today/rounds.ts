@@ -4,6 +4,7 @@ import { dayGames, type ReviewGame } from '../schedule/stage';
 import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { backPool, gameFor } from './choice';
 import { MATCH_MIN } from './matching';
+import { suitsUnscramble } from './unscramble';
 import { liveCards, todayProgress, type Stage } from './session';
 import { dayComplete } from './streak';
 import type { TodayState } from './todayActions';
@@ -15,7 +16,7 @@ const MAX_ROUNDS = 3;
 /** ... each of about this many cards or more. */
 const ROUND_MIN = 10;
 /** A cheap guess at a card's seconds, by stage: rows show it only from ESTIMATE_MIN_SECONDS. */
-const SECONDS = { review: 8, hint: 12, typing: 15, new: 20 } as const;
+const SECONDS = { review: 8, unscramble: 12, hint: 12, typing: 15, new: 20 } as const;
 export const ESTIMATE_MIN_SECONDS = 300;
 
 /** Splits `items` into `count` rounds, sizes within one, larger first. */
@@ -32,12 +33,13 @@ function splitInto<T>(items: T[], count: number): T[][] {
   return rounds;
 }
 
-export type Game = 'choice' | 'flip' | 'hint' | 'typing' | 'matching';
+export type Game = 'choice' | 'flip' | 'unscramble' | 'hint' | 'typing' | 'matching';
 
 /** Each game's name, as the round's Next cards and Journey show it. */
 export const GAME_NAMES: Record<Game, string> = {
   choice: 'Multiple choice',
   flip: 'Flip cards',
+  unscramble: 'Unscramble',
   hint: 'Typing with a hint',
   typing: 'Typing',
   matching: 'Matching pairs',
@@ -50,6 +52,7 @@ export const KIND_NAMES = { new: 'New words', extra: 'More new words' } as const
 export const GAME_SHORT_NAMES: Record<Game, string> = {
   choice: 'Choice',
   flip: 'Flip',
+  unscramble: 'Unscramble',
   hint: 'Hint',
   typing: 'Typing',
   matching: 'Matching',
@@ -86,7 +89,9 @@ const newWordsGame = (choice: Game, cards: number): Game =>
 /** A stage's seconds a card (SECONDS). */
 const secondsFor = (stage: Stage): number => {
   if (stage.intro) return SECONDS.new;
-  if (stage.game === 'hint' || stage.game === 'typing') return SECONDS[stage.game];
+  if (stage.game === 'unscramble' || stage.game === 'hint' || stage.game === 'typing') {
+    return SECONDS[stage.game];
+  }
   return SECONDS.review;
 };
 
@@ -103,24 +108,21 @@ function liveRound(day: DayRecord, lists: Stage[]): TodayRound {
 }
 
 /** The review stages a round plays, in order; 'choice' becomes flip cards for a small deck. */
-const REVIEW_STAGES = ['choice', 'hint', 'typing'] as const;
-type ReviewStage = (typeof REVIEW_STAGES)[number];
+const REVIEW_STAGES = ['choice', 'unscramble', 'hint', 'typing'] as const satisfies ReviewGame[];
 
-// The stage each stored review game plays in. Unscramble has no view yet (it arrives in a later
-// part), so a day holding it, restored from a newer backup, still plays.
-const PLAYED: Record<ReviewGame, ReviewStage> = {
-  choice: 'choice',
-  unscramble: 'choice',
-  hint: 'hint',
-  typing: 'typing',
-};
+/**
+ * The stage a stored review game plays in: its own, except an unscramble whose card's back (as it
+ * is now: it may have been edited today) makes no puzzle, which plays multiple choice.
+ */
+const playedGame = (game: ReviewGame, card: StoredCard | undefined): ReviewGame =>
+  game === 'unscramble' && card && !suitsUnscramble(card.back) ? 'choice' : game;
 
 /**
  * Today's rounds: the stored queue shared over up to MAX_ROUNDS rounds of about ROUND_MIN cards or
  * more. New words go in blocks of at least MATCH_MIN (a matching board) to the last rounds, then
- * reviews, multiple choice before typing, go one at a time to the round with the fewest cards so
+ * reviews, in stage order (multiple choice, unscramble, hint, typing), go one at a time to the round with the fewest cards so
  * far (ties: the earliest). Each round plays multiple choice (flip cards under 4 distinct backs),
- * then typing, then its new words, introduced first. Cut from the stored queue, not the live
+ * unscramble, hint, typing, then its new words, introduced first. Cut from the stored queue, not the live
  * cards, so a round keeps its cards all day: a card archived since leaves only its own stage (a
  * re-keyed one keeps its place under its new key), and an empty round is dropped. Raising New cards per day changes the queue, so the rows
  * can regroup; answers and kept misses are by card, so nothing is lost.
@@ -128,7 +130,8 @@ const PLAYED: Record<ReviewGame, ReviewStage> = {
 export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
   const choice = gameFor(backPool(cards));
   const games = dayGames(day);
-  const played = (key: string) => PLAYED[games[key] ?? 'choice'];
+  const live = new Map(cards.map((card) => [card.key, card]));
+  const played = (key: string) => playedGame(games[key] ?? 'choice', live.get(key));
   const count = Math.min(
     MAX_ROUNDS,
     Math.max(1, Math.floor((day.reviews.length + day.newCards.length) / ROUND_MIN)),
@@ -137,7 +140,7 @@ export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
   const blocks = n === 0 ? 0 : n < 2 * MATCH_MIN ? 1 : Math.min(count, Math.floor(n / MATCH_MIN));
   const rounds = Array.from({ length: count }, () => ({
     reviews: Object.fromEntries(REVIEW_STAGES.map((stage) => [stage, [] as string[]])) as Record<
-      ReviewStage,
+      ReviewGame,
       string[]
     >,
     fresh: [] as string[],

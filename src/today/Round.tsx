@@ -333,6 +333,7 @@ interface NextStage {
 const STAGE_LINES: Record<Game, string> = {
   choice: 'Pick the answer for each word.',
   flip: 'Turn each card, then say how well you knew it.',
+  unscramble: 'Tap the letters into order.',
   hint: 'Type the answer. Its first letter and length are shown.',
   typing: 'Type the answer for each word.',
   matching: 'Match each word to its answer.',
