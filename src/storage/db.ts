@@ -60,7 +60,6 @@ export interface DayRecord {
   stepsAtStart?: number;
 }
 
-/** One answer that fed the scheduler. A re-ask at the end of a session isn't logged. */
 /** A card's two fields, as a wrong pick names the one its text comes from. */
 export const CARD_SIDES = ['front', 'back'] as const;
 export type CardSide = (typeof CARD_SIDES)[number];
@@ -76,6 +75,7 @@ export interface WrongPick {
   text: string;
 }
 
+/** One answer that fed the scheduler. A re-ask at the end of a session isn't logged. */
 export interface ReviewEntry {
   cardKey: string;
   day: string;

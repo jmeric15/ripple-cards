@@ -14,8 +14,8 @@ import { CARD_SIDES, type DayRecord, type ReviewEntry, type StoredCard } from '.
 // v5 (milestone 10): cards may carry `deck`; a card without one is in the default deck.
 // v6 (milestone 11): cards may carry `reverse` ({schedule?, best?}): the word's back-to-front
 // progress, as foldReverse writes it.
-// v7 (milestone 13): answers may be 'known' (knew it already), and log entries may carry `picked`
-// ({side, text}: the wrong option picked).
+// v7 (milestone 13): answers may be 'alreadyKnown' (knew it already), and log entries may carry
+// `picked` ({side, text}: the wrong option picked).
 export const BACKUP_FORMAT = 'ripple-backup';
 export const BACKUP_VERSION = 7;
 
@@ -212,10 +212,13 @@ function checkLogEntry(entry: Fields, path: string): void {
   check(isTime(entry.at), `${path}.at`, A_TIME);
   check(isOutcome(entry.outcome), `${path}.outcome`, OUTCOME_LIST);
   if (entry.due !== undefined) check(isTime(entry.due), `${path}.due`, A_TIME);
-  const { picked } = entry;
-  if (picked === undefined) return;
-  check(isRecord(picked), `${path}.picked`, A_RECORD);
+  if (entry.picked !== undefined) checkPicked(entry.picked, `${path}.picked`);
+}
+
+/** A wrong pick: a record with a side of a card and the text shown. */
+function checkPicked(picked: unknown, path: string): void {
+  check(isRecord(picked), path, A_RECORD);
   const { side, text } = picked as Fields;
-  check((CARD_SIDES as readonly unknown[]).includes(side), `${path}.picked.side`, SIDE_LIST);
-  check(isText(text), `${path}.picked.text`, 'text');
+  check((CARD_SIDES as readonly unknown[]).includes(side), `${path}.side`, SIDE_LIST);
+  check(isText(text), `${path}.text`, 'text');
 }

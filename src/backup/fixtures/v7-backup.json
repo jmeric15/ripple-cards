@@ -75,7 +75,7 @@
       "answered": {
         "front:hola": "wrong",
         "rev:front:hola": "wrong",
-        "id:c2": "known"
+        "id:c2": "alreadyKnown"
       },
       "games": {
         "front:hola": "choice",
@@ -116,7 +116,7 @@
       "cardKey": "id:c2",
       "day": "2026-12-13",
       "at": 1797216600000,
-      "outcome": "known",
+      "outcome": "alreadyKnown",
       "due": 1797907800000
     }
   ]

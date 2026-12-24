@@ -26,9 +26,9 @@ describe('the recognised outcome (plan.md step 1)', () => {
   it('is in the exported OUTCOMES list, alongside the old ones', () => {
     const outcomes = (scheduler as unknown as { OUTCOMES?: readonly string[] }).OUTCOMES;
     expect(outcomes, 'scheduler exports OUTCOMES').toBeDefined();
-    // M13 13.2 adds `known` (knew it already: Easy).
+    // M13 13.2 adds `alreadyKnown` (knew it already: Easy).
     expect([...outcomes!].sort()).toEqual([
-      'known',
+      'alreadyKnown',
       'recognised',
       'right',
       'slow',

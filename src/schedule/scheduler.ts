@@ -25,12 +25,13 @@ export interface Schedule {
 }
 
 /** How a game round went for one card. */
-export type Outcome = 'wrong' | 'slow' | 'typo' | 'recognised' | 'right' | 'known';
+export type Outcome = 'wrong' | 'slow' | 'typo' | 'recognised' | 'right' | 'alreadyKnown';
 
 // Scoring by game: spotting the answer (a multiple-choice pick, a first-try match) or a typed answer
 // with a slip → Hard; recalling it (typed, with or without a hint, Fill the gap, built from tiles,
-// or a flip card marked Knew it) → Good; wrong → Again. `known` is only "knew it already": a new
-// word typed right before it was taught (Test it first) → Easy.
+// or a flip card marked Knew it) → Good; wrong → Again. `alreadyKnown` is only "knew it already":
+// a new word typed right before it was taught (Test it first) → Easy. Not "known", which the README
+// uses for Good.
 // 'slow' (a pick over 10 s) is no longer given but stays valid in stored days and backups.
 const RATINGS: Record<Outcome, Grade> = {
   wrong: Rating.Again,
@@ -38,7 +39,7 @@ const RATINGS: Record<Outcome, Grade> = {
   typo: Rating.Hard,
   recognised: Rating.Hard,
   right: Rating.Good,
-  known: Rating.Easy,
+  alreadyKnown: Rating.Easy,
 };
 
 /** Whether a card's first answer of the day counts as right: anything answered but wrong. */

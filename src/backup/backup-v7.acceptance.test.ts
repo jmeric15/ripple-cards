@@ -10,8 +10,9 @@ import v6 from './fixtures/v6-backup.json';
 import v7 from './fixtures/v7-backup.json';
 import { BACKUP_VERSION, parseBackup } from './format';
 
-// Acceptance, M13 13.2 plan step 1 "Backup v7 with `known` and `picked`". Sources: request.md plan
-// gate Q4 "one backup version (7) for the "knew it already" (Easy) grade and the wrong option
+// Acceptance, M13 13.2 plan step 1 "Backup v7 with `known` and `picked`" (code review round 1
+// renamed the outcome `alreadyKnown`: the README says "counts as known" for Good). Sources: request.md
+// plan gate Q4 "one backup version (7) for the "knew it already" (Easy) grade and the wrong option
 // picked"; milestone plan "Stored data and backups": "v1–v6 files restore; a v7 file on an older app
 // says "made by a newer version""; plan.md Shapes (`picked` `{ side, text }`, its three messages,
 // "Checked in files of every version") and Steps 1 (the fixture and backup-v7.test.ts list).
@@ -92,15 +93,15 @@ describe('backup version 7 (plan step 1)', () => {
     expect(message(withPicked(6, { side: 'middle', text: 'goodbye' }))).toBe(PICKED_SIDE);
   });
 
-  // plan.md Shapes "`Outcome` gains `'known'`"; Step 1 "`known: Rating.Easy` in `RATINGS` (here, so
-  // the fixture's `known` parses in this commit)"; Facts "a new key is accepted everywhere outcomes
-  // are checked … used in `day.answered` … and log entries"
+  // plan.md Shapes "`Outcome` gains `'known'`" (now `alreadyKnown`); Step 1 "`known: Rating.Easy`
+  // in `RATINGS` (here, so the fixture's `known` parses in this commit)"; Facts "a new key is
+  // accepted everywhere outcomes are checked … used in `day.answered` … and log entries"
   it('accepts known in a log entry and in a day’s answered', () => {
     const logged = file(7, (backup) => {
-      backup.reviewLog[0].outcome = 'known';
+      backup.reviewLog[0].outcome = 'alreadyKnown';
     });
     const answered = file(7, (backup) => {
-      backup.days[0].answered['front:hola'] = 'known';
+      backup.days[0].answered['front:hola'] = 'alreadyKnown';
     });
     expect(message(logged)).toBe('ok');
     expect(message(answered)).toBe('ok');
@@ -119,9 +120,11 @@ describe('backup version 7 (plan step 1)', () => {
         backup.days[0].answered['front:hola'] = 'meh';
       }),
     );
-    expect(listed(logged, 'reviewLog[0].outcome')).toEqual(['known', ...OLD_OUTCOMES].sort());
+    expect(listed(logged, 'reviewLog[0].outcome')).toEqual(
+      ['alreadyKnown', ...OLD_OUTCOMES].sort(),
+    );
     expect(listed(answered, 'days[0].answered["front:hola"]')).toEqual(
-      ['known', ...OLD_OUTCOMES].sort(),
+      ['alreadyKnown', ...OLD_OUTCOMES].sort(),
     );
   });
 });
@@ -130,7 +133,7 @@ describe('the pinned v7 fixture (plan step 1)', () => {
   // plan.md Step 1 "New `src/backup/fixtures/v7-backup.json` (the v6 fixture at version 7; log
   // entries: a forward Multiple choice miss with `picked` side `back`, a back-to-front miss on
   // `rev:front:hola` with `picked` side `front` and a " / "-joined text, and a `known` answer, also
-  // in that day's `answered`)". Guard: passes on base (it reads only the JSON).
+  // in that day's `answered`)" (`known` is now `alreadyKnown`). Guard: passes on base (it reads only the JSON).
   it('is the v6 fixture at version 7 plus a day with the three answers', () => {
     expect(v7.version).toBe(7);
     expect(v7.cards).toEqual(v6.cards);
@@ -148,10 +151,10 @@ describe('the pinned v7 fixture (plan step 1)', () => {
         outcome: 'wrong',
         picked: { side: 'front', text: 'adiós / chao' },
       }),
-      expect.objectContaining({ cardKey: 'id:c2', outcome: 'known' }),
+      expect.objectContaining({ cardKey: 'id:c2', outcome: 'alreadyKnown' }),
     ]);
     const day = v7.days.find((d) => d.day === added[2].day);
-    expect(day?.answered).toMatchObject({ 'id:c2': 'known' });
+    expect(day?.answered).toMatchObject({ 'id:c2': 'alreadyKnown' });
   });
 });
 
