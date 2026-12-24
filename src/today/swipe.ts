@@ -161,6 +161,21 @@ export function answerSwipe(run: SwipeRun, said: boolean, random: () => number):
   return { run: next, right, answer: { key, outcome: choiceOutcome(right), picked } };
 }
 
+/**
+ * The run after Edit word saved the word under `from` as `word` (from its other direction, elsewhere
+ * in the round): its questions ask `word`, and one whose false meaning `word`'s back now shares an
+ * answer with turns true, as a pair with no false meaning is.
+ */
+export function withEditedSwipe(run: SwipeRun, from: string, word: StoredCard): SwipeRun {
+  const right = new Set(answerKeys(word.back));
+  const edited = (question: SwipeQuestion): SwipeQuestion => {
+    if (question.card.key !== from) return question;
+    const stillFalse = !answerKeys(question.wrong).some((key) => right.has(key));
+    return stillFalse ? { ...question, card: word } : { card: word, truth: true, wrong: word.back };
+  };
+  return { ...run, firstPass: run.firstPass.map(edited), reasks: run.reasks.map(edited) };
+}
+
 /** A Round session with its swipe stage in play. */
 export interface SwipeState {
   session: Session;

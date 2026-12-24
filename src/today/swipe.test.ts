@@ -10,6 +10,7 @@ import {
   currentSwipe,
   meaningOf,
   startSwipes,
+  withEditedSwipe,
   type SwipeQuestion,
   type SwipeRun,
   type SwipeState,
@@ -278,4 +279,23 @@ describe('the runner keeps a Round session in step (A9, seeded bursts)', () => {
       }
     },
   );
+});
+
+// 13.7c-1: Edit word on a word's other direction, elsewhere in the round, re-keys it in the stage.
+describe('withEditedSwipe', () => {
+  const edited = { ...A, key: 'a2', front: 'a fixed' };
+  it('asks the edited word under its new key, in both lists, its false meanings kept', () => {
+    const before = run([ask(A, true, 'b meaning'), ask(B, false)], [ask(A, false, 'b meaning')]);
+    const after = withEditedSwipe(before, 'a', edited);
+    expect(after.firstPass).toEqual([ask(edited, true, 'b meaning'), ask(B, false)]);
+    expect(after.reasks).toEqual([ask(edited, false, 'b meaning')]);
+    expect(after.asked).toBe(before.asked);
+  });
+
+  it('turns true a false meaning the new back now shares an answer with', () => {
+    const widened = { ...A, back: 'a meaning; b meaning' };
+    const after = withEditedSwipe(run([ask(A, false, 'b meaning')]), 'a', widened);
+    expect(after.firstPass).toEqual([ask(widened, true, 'a meaning; b meaning')]);
+    expect(meaningOf(after.firstPass[0])).toBe('a meaning; b meaning');
+  });
 });

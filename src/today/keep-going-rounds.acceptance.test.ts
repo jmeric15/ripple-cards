@@ -87,6 +87,7 @@ describe('extraRoundAt', () => {
     expect(found && { ...found, round: found.round.cards.map((c) => c.key) }).toEqual({
       day: record,
       round: ['k4'],
+      words: cards, // M13 13.7c-1: the open words a swipe stage draws false meanings from
       pool: ['back k0', 'back k1', 'back k2', 'back k3', 'back k4'],
       // M11 9.1d: reverse cards' answers, by deck and meaning.
       fronts: {

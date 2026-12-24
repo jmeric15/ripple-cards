@@ -220,6 +220,7 @@ describe('practiceAt (plan step 2, D3)', () => {
     expect(found && { ...found, cards: keysOf(found.cards) }).toEqual({
       day: state.status === 'ready' && state.day,
       cards: ['k1', 'k0'],
+      words: state.status === 'ready' && state.cards, // M13 13.7c-1: poolsOf's open words
       pool: ['back k0', 'back k1', 'back k2', 'back k3'],
       // M11 9.1d: reverse cards' answers, by deck and meaning.
       fronts: {

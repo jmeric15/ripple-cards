@@ -373,7 +373,7 @@ export function quickRound(day: DayRecord, cards: StoredCard[], keys: string[]):
 export function quickRoundAt(state: TodayState | undefined, keys: string[]) {
   if (state?.status !== 'ready' || !state.day) return undefined;
   const round = quickRound(state.day, openCards(state), keys);
-  return round.cards.length > 0 ? { day: state.day, round, ...poolsOf(state.cards) } : undefined;
+  return round.cards.length > 0 ? { day: state.day, round, ...poolsOf(state) } : undefined;
 }
 
 /**
@@ -471,12 +471,23 @@ export function roundsComplete(day: DayRecord, cards: StoredCard[]): boolean {
   return live.length > 0 && todayProgress(day, live).complete;
 }
 
-/** A round's answer options, both directions, from the stored words (Round's pool and fronts). */
-const poolsOf = (cards: StoredCard[]) => ({ pool: backPool(cards), fronts: frontGroups(cards) });
-
 /** The cards the open day reads: every card but a paused deck's, with reverses (openCardsOf). */
 export const openCards = (state: Extract<TodayState, { status: 'ready' }>): StoredCard[] =>
   openCardsOf(state.cards, state.paused ?? [], state.reverseDecks ?? []);
+
+/** The open day's words, forward and not archived: where a swipe stage's false meanings come from. */
+export const openWords = (state: Extract<TodayState, { status: 'ready' }>): StoredCard[] =>
+  openCards(state).filter((card) => !card.archived && !isReverseKey(card.key));
+
+/**
+ * A round's answer options from the stored words: both directions' (Round's pool and fronts), and
+ * the open words a swipe stage draws false meanings from, the same list its staging checks.
+ */
+const poolsOf = (state: Extract<TodayState, { status: 'ready' }>) => ({
+  pool: backPool(state.cards),
+  fronts: frontGroups(state.cards),
+  words: openWords(state),
+});
 
 /**
  * The round to run, its day and the deck's distinct backs (the whole active deck, not the round,
@@ -486,7 +497,7 @@ export const openCards = (state: Extract<TodayState, { status: 'ready' }>): Stor
 export function roundAt(state: TodayState | undefined, index: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
   const round = todayRounds(state.day, openCards(state))[index];
-  return round && { day: state.day, round, ...poolsOf(state.cards) };
+  return round && { day: state.day, round, ...poolsOf(state) };
 }
 
 /** Misses after a word's first answer (schedule.lapses) that make it slipping. */
@@ -538,14 +549,14 @@ export function weakCards(cards: StoredCard[], size: number): StoredCard[] {
 export function practiceAt(state: TodayState | undefined, size: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
   const cards = weakCards(openCards(state), size);
-  return cards.length > 0 ? { day: state.day, cards, ...poolsOf(state.cards) } : undefined;
+  return cards.length > 0 ? { day: state.day, cards, ...poolsOf(state) } : undefined;
 }
 
 /** An extra round to run, as roundAt gives a day's round, or undefined (see roundAt). */
 export function extraRoundAt(state: TodayState | undefined, index: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
   const round = keepGoingRounds(state.day, openCards(state))[index];
-  return round && { day: state.day, round, ...poolsOf(state.cards) };
+  return round && { day: state.day, round, ...poolsOf(state) };
 }
 
 /**
