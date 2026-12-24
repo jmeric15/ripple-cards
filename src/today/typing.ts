@@ -142,6 +142,10 @@ function answerParts(back: string): string[] {
   return [...parts, ...parts.filter((part) => part.includes('(')).map(withoutBrackets)];
 }
 
+/** Whether `text` is one answer only: no alternatives or optional bracketed words a part could match. */
+export const isSingleAnswer = (text: string) =>
+  answerParts(text).every((part) => part.trim() === text.trim());
+
 /** The answer hints and unscramble show: the back's first alternative, bracketed words left out
  * ("dog, hound" → "dog", "(to) run" → "run"). */
 export function firstAnswer(back: string): string {

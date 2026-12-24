@@ -230,12 +230,17 @@ mode (Settings → Display & Brightness).
       rewrite or a hint often helps." just above the button that edits the word. On a typed miss at
       320 pt the status, the nudge, I was right, Next and that button all fit without crowding, in
       light and dark.
-- [ ] Milestone 9: a Recall word (gap 7–20 days) plays **Typing with a hint**: the hint line under
+- [ ] Milestone 9: a Recall word (gap 7–20 days) whose example doesn't hold the word plays **Typing with a hint**: the hint line under
       the word reads "p _ _ _ _" for "perro", and a phrase keeps the wider gap between words. It fits
       on one line at 320 pt for a two-word answer and wraps cleanly for a longer one.
 - [ ] Milestone 9: with VoiceOver on, the hint line reads "5 letters, starts with p" (a phrase:
       "3 words: t, g, o"), not the dashes.
 - [ ] Milestone 9: the hint line in dark mode is readable (muted text on the card, not inverted).
+- [ ] Milestone 11: a Recall word whose example holds it ("perro" in "El perro come.") plays **Fill
+      the gap** after the hint stage: the sentence reads "El _____ come." with "dog" under it, and
+      typing "perro" then Return checks it. At 320 pt a long sentence wraps by word, in light and dark.
+- [ ] Milestone 11: with VoiceOver on, the sentence reads "El blank come." and the box is "Missing
+      word" — the word itself is never read out before you answer.
 
 ## Unscramble
 

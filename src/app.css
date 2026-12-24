@@ -566,6 +566,12 @@ textarea.field-input {
   margin: 0;
 }
 
+/* Fill the gap: a whole sentence, so a size down from a single word, and it wraps by word. */
+.gap-sentence {
+  font-size: var(--text-lg);
+  overflow-wrap: break-word;
+}
+
 .flip-card__answer {
   font-size: var(--text-xl);
   font-weight: 800;
@@ -1204,6 +1210,7 @@ textarea.field-input {
 }
 
 .round-progress__fill--hint,
+.round-progress__fill--gap,
 .round-progress__fill--typing {
   background: var(--color-game-typing);
 }
@@ -1544,6 +1551,7 @@ textarea.field-input {
 .round-row__node--choice .round-row__disc,
 .round-row__node--unscramble .round-row__disc,
 .round-row__node--hint .round-row__disc,
+.round-row__node--gap .round-row__disc,
 .round-row__node--typing .round-row__disc,
 .round-row__node--matching .round-row__disc,
 .round-row__node--flip .round-row__disc {
@@ -1556,6 +1564,7 @@ textarea.field-input {
 }
 
 .round-row__node--hint .round-row__disc,
+.round-row__node--gap .round-row__disc,
 .round-row__node--typing .round-row__disc {
   background: var(--color-game-typing);
 }

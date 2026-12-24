@@ -30,7 +30,7 @@ import {
   type Tile,
 } from './matching';
 import { MatchBoardView } from './MatchBoardView';
-import { playedGame, stageName, type Game } from './rounds';
+import { isTypedGame, playedGame, stageName, type Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
 import { checkBuilt, placeTile, puzzleFor, removeAt, tileLetters, type Puzzle } from './unscramble';
 import { UnscrambleView } from './UnscrambleView';
@@ -45,6 +45,7 @@ import {
   type Stage,
 } from './session';
 import { recordAnswer, undoAnswer, type Rise, type UndoToken } from './todayActions';
+import { expectedAnswer, gapOf } from './gap';
 
 /** The answer a hint line shows for `back`, or none when it has no letter to hint. */
 const hintFor = (back: string) => {
@@ -252,8 +253,10 @@ export function shownAnswer(
   practice: boolean,
   game: Game,
 ): { answered?: Outcome; levelUp?: LevelRise; leech: boolean } {
+  // Fill the gap shows the sentence, so like a hint its right answer is known but hard.
+  const hinted = game === 'gap' || (game === 'hint' && hintFor(head.card.back) !== undefined);
   const answered = step.typed
-    ? typedOutcome(step.typed.result, game === 'hint' && hintFor(head.card.back) !== undefined)
+    ? typedOutcome(step.typed.result, hinted)
     : step.built?.result
       ? BUILT_OUTCOMES[step.built.result]
       : step.pick && choiceOutcome(step.pick.right);
@@ -273,16 +276,16 @@ export function shownAnswer(
   return { answered, levelUp, leech };
 }
 
-/** The step once `text` is typed for `card` at `now`; only the first answer to a question counts. */
+/** The step once `text` is typed for `answer` at `now`; only the first answer to a question counts. */
 export function withTyped(
   step: Step,
   text: string,
-  card: StoredCard,
+  answer: string,
   now: number,
   accentsMustMatch = false,
 ): Step {
   if (step.typed) return step;
-  const typed = { text, result: checkTyped(text, card.back, accentsMustMatch) };
+  const typed = { text, result: checkTyped(text, answer, accentsMustMatch) };
   return { ...step, typed, answeredAt: now };
 }
 
@@ -361,6 +364,7 @@ const STAGE_LINES: Record<Game, string> = {
   flip: 'Turn each card, then say how well you knew it.',
   unscramble: 'Tap the letters into order.',
   hint: 'Type the answer. Its first letter and length are shown.',
+  gap: 'Type the missing word in each sentence.',
   typing: 'Type the answer for each word.',
   matching: 'Match each word to its answer.',
 };
@@ -590,7 +594,7 @@ export function RoundView({
     if (nextStage) return { kind: 'stage' } as const;
     if (intro) return { kind: 'intro' } as const;
     if (matching) return { kind: 'matching' } as const;
-    if (game === 'typing' || game === 'hint') return { kind: 'typing' } as const;
+    if (isTypedGame(game)) return { kind: 'typing' } as const;
     if (game === 'unscramble') {
       // A re-ask deals afresh, as a choice re-ask reorders its options.
       const seed = `${dayKey}|${head.card.key}|${head.reask}`;
@@ -651,6 +655,8 @@ export function RoundView({
             key={`${head.card.key}|${head.reask}`}
             card={head.card}
             hint={game === 'hint' ? hintFor(head.card.back) : undefined}
+            gap={game === 'gap' ? gapOf(head.card) : undefined}
+            answer={expectedAnswer(head.card, game)}
             typed={typed}
             onSubmit={onSubmit}
             levelUp={levelUp}
@@ -997,7 +1003,8 @@ export function Round(
       onSubmit={(text) => {
         const head = session.pending[0];
         if (!head || step.typed || undoOnce.busy()) return; // only the first answer counts
-        const next = withTyped(step, text, head.card, Date.now(), accentsMustMatch);
+        const answer = expectedAnswer(head.card, playedGame(head.game ?? game, head.card));
+        const next = withTyped(step, text, answer, Date.now(), accentsMustMatch);
         play(next.typed && answerCue(next.typed.result));
         setStep(next);
       }}
