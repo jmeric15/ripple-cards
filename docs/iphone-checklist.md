@@ -237,6 +237,19 @@ mode (Settings → Display & Brightness).
       "3 words: t, g, o"), not the dashes.
 - [ ] Milestone 9: the hint line in dark mode is readable (muted text on the card, not inverted).
 
+## Unscramble
+
+- [ ] Milestone 9: a Build word plays unscramble at 320 pt: a word of 7 letters or more wraps inside
+      the card (no sideways scroll), a two-word answer shows its space, and the tiles are easy to tap.
+- [ ] Milestone 9: unscramble in dark mode: the slots, tiles and magenta border are designed, not
+      inverted, and the right and wrong colours read clearly.
+- [ ] Milestone 9: unscramble under Reduce Motion: a placed tile doesn't pop and a wrong check
+      doesn't shake.
+- [ ] Milestone 9: unscramble with VoiceOver: tiles read "Letter o", a filled slot "Remove o", each
+      tap reads "Your answer so far: do", and focus moves to the next tile (then Check) by itself.
+- [ ] Milestone 9: a wrong unscramble check shakes the slots and shows the whole answer; the word
+      comes back at the end of the round.
+
 ## Flip cards
 
 - [ ] The card turns smoothly, and its back never shows mirrored.

@@ -337,6 +337,7 @@ function DeckProgress({ cards, onJourney }: { cards: StoredCard[]; onJourney: ()
 const GAME_ICONS: Record<Game, IconName> = {
   choice: 'list-checks',
   flip: 'cards',
+  unscramble: 'tiles',
   hint: 'keyboard',
   typing: 'keyboard',
   matching: 'link-simple',

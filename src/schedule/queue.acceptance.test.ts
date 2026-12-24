@@ -41,7 +41,7 @@ describe('buildDailyQueue typing', () => {
     expect(buildDailyQueue(cards, NOW, 10)).toEqual({
       reviews: ['z', 'y', 'x', 'w'],
       newCards: ['n1'],
-      games: { z: 'typing', y: 'choice', x: 'hint', w: 'choice' }, // M9 7.2 games; 7.3 hint
+      games: { z: 'typing', y: 'choice', x: 'hint', w: 'unscramble' }, // M9 7.2 games; 7.3 hint; 7.4 unscramble
     });
   });
 
@@ -55,8 +55,9 @@ describe('buildDailyQueue typing', () => {
   });
 
   // plan.md:10 "Reviews under 7 d play multiple choice"
+  // M9 7.4: Build (3 days or more) stores unscramble.
   it('is empty when every review is under 7 days', () => {
     const cards = [review('a', NOW - DAY, 1), review('b', NOW - DAY, 6.99)];
-    expect(buildDailyQueue(cards, NOW, 10).games).toEqual({ a: 'choice', b: 'choice' });
+    expect(buildDailyQueue(cards, NOW, 10).games).toEqual({ a: 'choice', b: 'unscramble' });
   });
 });

@@ -1,5 +1,5 @@
-// Unscramble: tap a word's letter tiles into order. The engine for UnscrambleView; Build words play
-// it once 7.4b wires it into the round.
+// Unscramble: tap a word's letter tiles into order. The engine for UnscrambleView, which Build
+// words play.
 import { seededRandom, shuffle } from './choice';
 import { firstAnswer, graphemes } from './typing';
 
@@ -32,15 +32,18 @@ export function puzzleFor(back: string, seed: string): Puzzle {
   const slots = answer.map((grapheme): PuzzleSlot =>
     isTile(grapheme) ? { tile: true } : { fixed: grapheme },
   );
-  const letters = answer.filter(isTile);
+  const letters = tileLetters(back);
   const dealt = shuffle(letters, seededRandom(seed));
   const inOrder = dealt.every((letter, i) => letter === letters[i]);
   return { slots, tiles: inOrder ? [...dealt.slice(1), ...dealt.slice(0, 1)] : dealt, letters };
 }
 
+/** The letters `back` deals as tiles, in the answer's order. */
+export const tileLetters = (back: string): string[] => answerOf(back).filter(isTile);
+
 /** Whether `back` makes a puzzle: 2 to MAX_TILES tiles, not all the same letter. */
 export function suitsUnscramble(back: string): boolean {
-  const letters = answerOf(back).filter(isTile);
+  const letters = tileLetters(back);
   return letters.length >= 2 && letters.length <= MAX_TILES && new Set(letters).size > 1;
 }
 

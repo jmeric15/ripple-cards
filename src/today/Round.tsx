@@ -30,8 +30,10 @@ import {
   type Tile,
 } from './matching';
 import { MatchBoardView } from './MatchBoardView';
-import { stageName, type Game } from './rounds';
+import { playedGame, stageName, type Game } from './rounds';
 import { TypeCardView } from './TypeCardView';
+import { checkBuilt, placeTile, puzzleFor, removeAt, tileLetters, type Puzzle } from './unscramble';
+import { UnscrambleView } from './UnscrambleView';
 import { checkTyped, firstAnswer, hintable, typedOutcome, type TypedAnswer } from './typing';
 import {
   answer,
@@ -102,6 +104,8 @@ export interface Step {
   /** The option picked and whether it was the answer, kept so Round can time the move on. */
   pick?: { index: number; right: boolean };
   typed?: TypedAnswer;
+  /** An unscramble's tiles placed (indices, in slot order) and, once checked, its result. */
+  built?: { placed: number[]; result?: 'right' | 'wrong' };
   /** When a flip card was turned over, so a grade can wait for the turn to end. */
   revealedAt?: number;
   /**
@@ -209,7 +213,15 @@ export function roundFocus(
   }
   // A re-mark removes the button that had focus: Next takes it, with the new status.
   if (step.typed?.overruled) return { key: `${key}|overruled`, selector: target('next') };
-  if (step.typed || step.pick) return { key: `${key}|answered`, selector: target('next') };
+  if (step.typed || step.pick || step.built?.result) {
+    return { key: `${key}|answered`, selector: target('next') };
+  }
+  // A tile placed or sent back is disabled or gone, which drops VoiceOver's focus: move it on.
+  if (step.built) {
+    const full = step.built.placed.length === tileLetters(session.pending[0].card.back).length;
+    const selector = target(full ? 'check' : 'tile');
+    return { key: `${key}|built${step.built.placed.length}`, selector };
+  }
   if (step.revealed) return { key: `${key}|revealed`, selector: target('answer') };
   return { key, selector: target('question') };
 }
@@ -222,6 +234,12 @@ export function withPick(step: Step, index: number, now: number, right: boolean)
 
 /** A word missed this many times (its schedule's lapses) gets a nudge to rewrite it. */
 export const LEECH_LAPSES = 6;
+
+/** An unscramble right is known but hard: the letters were given, only their order recalled. */
+const BUILT_OUTCOMES = { right: 'recognised', wrong: 'wrong' } as const satisfies Record<
+  string,
+  Outcome
+>;
 
 /**
  * What Next records for the head's answered question, the level chip the panel shows with it,
@@ -236,7 +254,9 @@ export function shownAnswer(
 ): { answered?: Outcome; levelUp?: LevelRise; leech: boolean } {
   const answered = step.typed
     ? typedOutcome(step.typed.result, game === 'hint' && hintFor(head.card.back) !== undefined)
-    : step.pick && choiceOutcome(step.pick.right);
+    : step.built?.result
+      ? BUILT_OUTCOMES[step.built.result]
+      : step.pick && choiceOutcome(step.pick.right);
   // Re-asks and practice save nothing, so they raise nothing.
   const levelUp =
     answered && step.answeredAt !== undefined && !practice && !head.reask
@@ -296,6 +316,12 @@ interface RoundViewProps {
   /** A choice picked, and whether it's the answer (only the view knows the question). */
   onPick: (index: number, right: boolean) => void;
   onSubmit: (text: string) => void;
+  /** Unscramble: a tile placed, a filled slot sent back, and Check on the question's puzzle. */
+  build?: {
+    onPlace: (tile: number) => void;
+    onRemove: (slot: number) => void;
+    onCheck: (puzzle: Puzzle) => void;
+  };
   onAnswer: (outcome: Outcome) => void;
   /** Edit word in the answer panel, with the outcome its Next would record. */
   onEdit?: (outcome: Outcome) => void;
@@ -333,6 +359,7 @@ interface NextStage {
 const STAGE_LINES: Record<Game, string> = {
   choice: 'Pick the answer for each word.',
   flip: 'Turn each card, then say how well you knew it.',
+  unscramble: 'Tap the letters into order.',
   hint: 'Type the answer. Its first letter and length are shown.',
   typing: 'Type the answer for each word.',
   matching: 'Match each word to its answer.',
@@ -526,6 +553,7 @@ export function RoundView({
   onReveal,
   onPick,
   onSubmit,
+  build,
   onAnswer,
   onEdit,
   onHold,
@@ -557,12 +585,17 @@ export function RoundView({
       />
     );
   }
-  const game = head.game ?? roundGame;
+  const game = playedGame(head.game ?? roundGame, head.card);
   const question = (() => {
     if (nextStage) return { kind: 'stage' } as const;
     if (intro) return { kind: 'intro' } as const;
     if (matching) return { kind: 'matching' } as const;
     if (game === 'typing' || game === 'hint') return { kind: 'typing' } as const;
+    if (game === 'unscramble') {
+      // A re-ask deals afresh, as a choice re-ask reorders its options.
+      const seed = `${dayKey}|${head.card.key}|${head.reask}`;
+      return { kind: 'unscramble', puzzle: puzzleFor(head.card.back, seed) } as const;
+    }
     if (game === 'matching') return { kind: 'flip' } as const;
     // Practice salts the seed, so its options aren't laid out as in today's own round.
     const seed = practice
@@ -627,6 +660,22 @@ export function RoundView({
             onHold={onHold}
             // A re-ask saves nothing and never comes back, so there's nothing to re-mark.
             onOverrule={head.reask ? undefined : onOverrule}
+          />
+        )}
+        {question.kind === 'unscramble' && build && (
+          <UnscrambleView
+            card={head.card}
+            puzzle={question.puzzle}
+            placed={step.built?.placed ?? []}
+            result={step.built?.result}
+            onPlace={build.onPlace}
+            onRemove={build.onRemove}
+            onCheck={() => build.onCheck(question.puzzle)}
+            levelUp={levelUp}
+            leech={leech}
+            onNext={onAnswered(onAnswer)}
+            onEdit={onEdit && onAnswered(onEdit)}
+            onHold={onHold}
           />
         )}
         {question.kind === 'choice' && (
@@ -903,7 +952,9 @@ export function Round(
   // A right answer moves on by itself: the same save as Next, at most once per answer (keyed on
   // primitives, so a failed save waits for Next rather than retrying itself).
   const { answered, levelUp } =
-    head && !editing ? shownAnswer(step, head, practice, head.game ?? game) : {};
+    head && !editing
+      ? shownAnswer(step, head, practice, playedGame(head.game ?? game, head.card))
+      : {};
   const delay =
     answered &&
     advanceDelay({
@@ -947,6 +998,22 @@ export function Round(
         const next = withTyped(step, text, head.card, Date.now(), accentsMustMatch);
         play(next.typed && answerCue(next.typed.result));
         setStep(next);
+      }}
+      build={{
+        onPlace: (tile) => {
+          if (step.built?.result || undoOnce.busy()) return;
+          setStep({ ...step, built: { placed: placeTile(step.built?.placed ?? [], tile) } });
+        },
+        onRemove: (slot) => {
+          if (!step.built || step.built.result || undoOnce.busy()) return;
+          setStep({ ...step, built: { placed: removeAt(step.built.placed, slot) } });
+        },
+        onCheck: (puzzle) => {
+          if (!step.built || step.built.result || undoOnce.busy()) return; // one check
+          const result = checkBuilt(puzzle, step.built.placed);
+          play(answerCue(BUILT_OUTCOMES[result]));
+          setStep({ ...step, built: { ...step.built, result }, answeredAt: Date.now() });
+        },
       }}
       onAnswer={(outcome) => void answerOnce(session, outcome, step.answeredAt ?? Date.now())}
       onEdit={(outcome) => {
