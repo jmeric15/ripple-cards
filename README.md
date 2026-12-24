@@ -255,10 +255,13 @@ updated and left unchanged. Cards on this phone that aren't in the file are fold
 **Show N cards**, with **Archive these N cards** below for a file that replaced them. A file that
 adds or drops an id column moves each matching card to its new key, and its progress, today's
 answers and its answer history move with it.
-A file imports into a deck: the one at least half its words are already in, else the deck the
-file is named after if there is one, else My words. Only the
-deck it's imported into is checked for cards not in the file, and a word already in another deck
-isn't changed (each word lives in one deck).
+After reading the file, Import asks which deck it goes into (**Add to a deck**): the Deck field
+suggests the deck at least half its words are already in, else a new deck named after the file
+(`spanish-a1.csv` → "spanish-a1"), and **Your decks** lists the decks there are to pick instead.
+A name matching a deck ignoring case and spacing goes into that deck. Only the deck it's imported
+into is checked for cards not in the file, and a word already in another deck isn't changed (each
+word lives in one deck): the report counts them, with **Move them into <deck>** to move them and
+take the file's wording. Words imported before decks are all in My words, so one tap moves them.
 
 **Paste a list** (on Import, and on an empty Today) adds cards from pasted text, one per line: the
 word, a dash (-, – or —) or = with a space each side, or a colon, then its meaning (`perro – dog`). A line splits at
@@ -318,8 +321,9 @@ own section with **Unarchive**. Words are never deleted: an archived word keeps 
 
 **Starter decks** (on an empty Today, and on Import, each an outlined button): Spanish basics,
 French basics and World capitals, 40 cards each, shipped in the app so they work offline. One tap on an empty Today adds a
-deck and shows its first round. A word you already have only gets the deck's name as a tag; its
-wording, progress and archived state don't change. Sources, licence and the answer convention are
+deck and shows its first round. Its new words go into their own deck, named after it. A word you
+already have only gets the deck's name as a tag; its wording, deck, progress and archived state
+don't change. Sources, licence and the answer convention are
 in [docs/starter-decks.md](docs/starter-decks.md).
 
 ## Settings

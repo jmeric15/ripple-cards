@@ -371,6 +371,13 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads the heading "Not in this file", then "Show 39 cards, collapsed" (your number);
       a double-tap expands the list.
 - [ ] **Archive these N cards** archives them.
+- [ ] Milestone 10: after picking a file, the **Add to a deck** step fits at 320 pt: the Deck field,
+      the **Your decks** buttons (wrapping), Import and Cancel, in light and dark mode.
+- [ ] Milestone 10: with VoiceOver, the deck step reads the file and word count, "Deck, text
+      field" with the suggested name, each deck button (selected when it matches), and the rule
+      when the name isn't allowed.
+- [ ] Milestone 10: re-importing a file whose words are in My words shows "N words are already in
+      another deck", and **Move them into <deck>** moves them.
 - [ ] In a Safari tab (not the installed app), Import shows the note that the tab keeps its own
       cards, and the installed app keeps its own.
 - [ ] Milestone 5: on an empty Today, **Paste a list** opens Import; the **Paste a list** card is
