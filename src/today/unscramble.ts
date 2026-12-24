@@ -51,24 +51,24 @@ export function puzzleFor(back: string, seed: string): Puzzle {
 }
 
 /**
- * A sentence's pieces in order: words (letters, marks and digits, joined by an inner apostrophe or
- * hyphen: "l'eau", "x-ray"), whitespace runs, and the other runs (punctuation, ¿¡) between them.
+ * A sentence's pieces in order: words (a letter or digit, then letters, marks and digits, joined by
+ * an inner apostrophe or hyphen: "l'eau", "x-ray"), whitespace runs, and the other runs between
+ * them (punctuation, ¿¡, emoji). A word starts with a letter or digit, so a stray mark (an emoji's
+ * variation selector) stays with the text before it rather than dealing an invisible tile.
  */
-const sentencePieces = (example: string) =>
-  example
-    .normalize('NFC')
-    .trim()
-    .match(/[\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*|\s+|[^\s\p{L}\p{M}\p{N}]+/gu) ?? [];
+const SENTENCE_PIECE =
+  /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’-][\p{L}\p{M}\p{N}]+)*|\s+|[^\s\p{L}\p{N}]+/gu;
 
-const isWord = (piece: string) => /^[\p{L}\p{M}\p{N}]/u.test(piece);
+const sentencePieces = (example: string) =>
+  example.normalize('NFC').trim().match(SENTENCE_PIECE) ?? [];
 
 /** The example's words, in order: Sentence builder's tiles. */
-const sentenceWords = (example: string) => sentencePieces(example).filter(isWord);
+const sentenceWords = (example: string) => sentencePieces(example).filter(isTile);
 
 /** The puzzle for an example: its words as tiles, dealt by `seed`; spaces and punctuation are placed for you. */
 export function sentencePuzzle(example: string, seed: string): Puzzle {
   const slots = sentencePieces(example).map((piece): PuzzleSlot =>
-    isWord(piece) ? { tile: true } : { fixed: piece },
+    isTile(piece) ? { tile: true } : { fixed: piece },
   );
   const letters = sentenceWords(example);
   return { slots, tiles: deal(letters, seed), letters, answer: example.trim(), words: true };
