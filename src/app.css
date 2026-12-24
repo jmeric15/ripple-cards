@@ -735,6 +735,19 @@ textarea.field-input {
   font-weight: 800;
 }
 
+/* Sentence builder: a tile is a word, so it sizes to it (an empty slot keeps a 44 pt target, not
+   the word's width, which would give the answer away) and a very long word wraps inside it. */
+.unscramble--words .unscramble__slot,
+.unscramble--words .unscramble__tile {
+  width: auto;
+  min-width: 44px;
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
+
 .unscramble__slot--filled {
   border-color: var(--color-game-unscramble);
 }
@@ -1215,7 +1228,8 @@ textarea.field-input {
   background: var(--color-game-typing);
 }
 
-.round-progress__fill--unscramble {
+.round-progress__fill--unscramble,
+.round-progress__fill--sentence {
   background: var(--color-game-unscramble);
 }
 
@@ -1550,6 +1564,7 @@ textarea.field-input {
 /* A Keep going round's disc takes its game's colour, its icon white. */
 .round-row__node--choice .round-row__disc,
 .round-row__node--unscramble .round-row__disc,
+.round-row__node--sentence .round-row__disc,
 .round-row__node--hint .round-row__disc,
 .round-row__node--gap .round-row__disc,
 .round-row__node--typing .round-row__disc,
@@ -1569,7 +1584,8 @@ textarea.field-input {
   background: var(--color-game-typing);
 }
 
-.round-row__node--unscramble .round-row__disc {
+.round-row__node--unscramble .round-row__disc,
+.round-row__node--sentence .round-row__disc {
   background: var(--color-game-unscramble);
 }
 

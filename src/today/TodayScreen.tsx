@@ -365,6 +365,7 @@ const GAME_ICONS: Record<Game, IconName> = {
   choice: 'list-checks',
   flip: 'cards',
   unscramble: 'tiles',
+  sentence: 'tiles',
   hint: 'keyboard',
   gap: 'keyboard',
   typing: 'keyboard',

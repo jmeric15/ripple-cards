@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import { decls, parse } from '../design/testReading';
+import type { DayRecord, StoredCard } from '../storage/db';
+import { stylesheets } from './fixtures';
+import {
+  GAME_NAMES,
+  GAME_SHORT_NAMES,
+  STAGE_LINES,
+  playedGame,
+  todayRounds,
+  type Game,
+} from './rounds';
+
+// Acceptance, plan step 2 (Game/stage plumbing). request.md:39 "Cards with a fitting example play
+// Sentence builder at Build (instead of unscramble) … Other cards keep their usual game"; :54
+// "copy 'Tap the words into order.'"; :58 "`suitsSentence` 2–12 words not all equal (else
+// unscramble, else choice), `sentence` Game + stage"; :63-64 "PLAYED_STAGES is the played order;
+// deal by stored game, split per round (as isRecall); 9.3 adds `sentence` the same way under
+// unscramble". Plan: names "Sentence builder"/"Sentence", SECONDS sentence 15, PLAYED_STAGES
+// choice, unscramble, sentence, hint, gap, typing; v2 F3 choice stage = stored-choice cards then
+// Build cards that play choice, and an edit never moves a card's round; CSS takes unscramble's colour.
+const card = (key: string, fields: Partial<StoredCard> = {}): StoredCard => ({
+  ...{ key, front: key, back: `back ${key}`, tags: [], archived: false, createdAt: 1 },
+  ...fields,
+});
+const sentence = (key: string) => card(key, { example: 'Veo el perro hoy.' });
+const day = (fields: Partial<DayRecord>): DayRecord => ({
+  ...{ day: '2026-12-24', reviews: [], newCards: [], answered: {} },
+  ...fields,
+});
+
+describe('the sentence game (plan step 2)', () => {
+  it('is named "Sentence builder", short "Sentence", and asks to tap the words', () => {
+    expect([GAME_NAMES.sentence, GAME_SHORT_NAMES.sentence]).toEqual([
+      'Sentence builder',
+      'Sentence',
+    ]);
+    expect(STAGE_LINES.sentence).toBe('Tap the words into order.');
+    expect(STAGE_LINES.unscramble).toBe('Tap the letters into order.');
+  });
+
+  // request.md:39, :58; plan: playedGame both ways, per question
+  it.each([
+    ['a 4-word example', 'unscramble', sentence('s'), 'sentence'],
+    ['its example removed', 'sentence', card('s', { back: 'perro' }), 'unscramble'],
+    ['no example, no puzzle', 'sentence', card('s', { back: 'aa' }), 'choice'],
+    [
+      'a 1-word example',
+      'unscramble',
+      card('s', { back: 'perro', example: '¡Hola!' }),
+      'unscramble',
+    ],
+    [
+      'one word repeated',
+      'unscramble',
+      card('s', { back: 'perro', example: 'sí sí sí' }),
+      'unscramble',
+    ],
+    ['a choice review', 'choice', sentence('s'), 'choice'], // other levels keep their game
+    ['a typing review', 'typing', sentence('s'), 'typing'],
+  ] as const)('%s: stored %s plays %s', (_, stored, c, played) => {
+    expect(playedGame(stored as Game, c)).toBe(played);
+  });
+
+  it('is its own stage after unscramble, before hint; Build cards playing choice join choice', () => {
+    const deck = [
+      card('c'),
+      card('p'),
+      sentence('s'),
+      card('x', { back: 'aa' }),
+      card('h'),
+      card('g', { example: 'Veo g hoy.' }),
+      card('t'),
+    ];
+    const games = { c: 'choice', p: 'unscramble', s: 'unscramble', x: 'unscramble' } as const;
+    const all = { ...games, h: 'hint', g: 'hint', t: 'typing' } as const;
+    const [round] = todayRounds(day({ reviews: deck.map((c) => c.key), games: all }), deck);
+    expect(round.stages.map((s) => [s.game, s.cards.map((c) => c.key)])).toEqual([
+      ['choice', ['c', 'x']],
+      ['unscramble', ['p']],
+      ['sentence', ['s']],
+      ['hint', ['h']],
+      ['gap', ['g']],
+      ['typing', ['t']],
+    ]);
+  });
+
+  it('guesses 15 seconds a card', () => {
+    const reviews = ['a', 'b'];
+    const [round] = todayRounds(
+      day({ reviews, games: { a: 'unscramble', b: 'unscramble' } }),
+      reviews.map(sentence),
+    );
+    expect(round.estimate).toBe(30);
+  });
+
+  // plan v2 F3: a card's round comes from its stored game, so an edit never moves it
+  it('keeps every card in its round when an example is added or a back edited', () => {
+    const keys = Array.from({ length: 20 }, (_, i) => `k${i}`);
+    const stored = day({
+      reviews: keys,
+      games: Object.fromEntries(keys.map((k) => [k, 'unscramble'])),
+    });
+    const sets = (deck: StoredCard[]) =>
+      todayRounds(stored, deck).map((r) => r.cards.map((c) => c.key).sort());
+    const plain = keys.map((k) => card(k));
+    // Reviews are dealt to the rounds in turn, so pairs give each round both kinds.
+    const mixed = keys.map((k, i) => (i % 4 < 2 ? sentence(k) : card(k)));
+    expect(todayRounds(stored, mixed)[0].stages.map((s) => s.game)).toEqual([
+      'unscramble',
+      'sentence',
+    ]);
+    expect(sets(mixed)).toEqual(sets(plain));
+    const edited = plain.map((c) => (c.key === 'k1' ? { ...c, back: 'aa' } : c));
+    expect(sets(edited)).toEqual(sets(plain));
+  });
+});
+
+describe('sentence stage colour (plan step 2: shares unscramble colour)', () => {
+  const rules = parse(stylesheets());
+  it.each(['.round-progress__fill--sentence', '.round-row__node--sentence .round-row__disc'])(
+    '%s takes --color-game-unscramble',
+    (selector) => {
+      const background = decls(rules, (s) => s === selector).filter(([p]) => p === 'background');
+      expect(background.map(([, v]) => v)).toContain('var(--color-game-unscramble)');
+    },
+  );
+});
