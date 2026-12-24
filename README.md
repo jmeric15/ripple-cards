@@ -165,7 +165,7 @@ the next stop past it). Back returns to Today.
 - **Multiple choice** (when the deck has at least 4 different backs): pick the back from 4 options,
   the other 3 taken from other cards. A right pick counts as known but hard (spotting an answer is
   easier than recalling it, so the card comes back sooner than after a typed answer), and a wrong
-  pick as "didn't know". With fewer backs, these rounds are flip cards: "Knew it" and "Didn't
+  pick as "didn't know"; the answer log keeps the option you picked. With fewer backs, these rounds are flip cards: "Knew it" and "Didn't
   know".
 - **Typing**: type the back. A back with alternatives accepts any one of them: parts split by `/`
   or `;`, or by commas when each part is one or two words ("dog, hound", "to run, to jog", but not
@@ -204,7 +204,7 @@ the next stop past it). Back returns to Today.
   keep Unscramble. Graded as Unscramble: a right answer counts as known; a miss shows the example. VoiceOver reads tiles as "Word perro".
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once: a match as
-  known but hard, as for multiple choice; a missed card comes back at the end as a flip card, where "Knew it" counts as known. The last card on a board that still counts could be found
+  known but hard, as for multiple choice (a miss keeps the back you tapped in the answer log); a missed card comes back at the end as a flip card, where "Knew it" counts as known. The last card on a board that still counts could be found
   by elimination, so it is asked as a flip card instead. A new-words round of fewer than 4 cards plays multiple choice (or flip cards) instead.
 
 Answers set each card's next review date; only the first answer of the day counts. A missed card is asked once
