@@ -113,10 +113,10 @@ says how it's going:
 - **Review, multiple choice**: cards whose last gap was under 3 days (Recognise).
 - **Review, Spell the word**: cards whose gap has grown to 3 days or more (Build). A word that makes
   no puzzle (over 20 letters, or one letter repeated) plays multiple choice instead, and so does a
-  back-to-front card. A card whose example has 2–12 words (not all the same) plays Sentence builder
-  instead.
+  back-to-front card.
 - **Review, typing with a hint**: cards whose gap has grown to 7 days or more (Recall). A card whose
-  example holds its word plays Fill the gap instead.
+  example holds its word, or has 2–8 words (not all the same), plays Fill the gap or Sentence builder
+  instead; when both fit, one is picked for the day.
 - **Review, typing**: learnt cards, whose gap has grown to 21 days or more (Master, the "Mature"
   count in Stats).
 - **New words, matching pairs**: cards seen for the first time. The round first shows each word
@@ -198,13 +198,13 @@ the next stop past it). Back returns to Today.
   counts as known (putting every letter in order is recalling it), and a wrong one as "didn't
   know", showing the word. A word of over 20 letters, or one letter repeated, plays multiple choice
   instead; so does a back-to-front card at Build, since spelling it would spell the word again.
-- **Sentence builder** (Build words whose example has 2–12 words): the word and its meaning, then
+- **Sentence builder** (Recall words whose example has 2–8 words): the word and its meaning, then
   the example's words as tiles to tap into order, as Spell the word does with letters. Spaces and
   punctuation are placed for you, so a capital first word and the closing stop are clues, by design;
   a repeated word may go in either of its places. Words joined by an apostrophe or hyphen ("l'eau",
   "x-ray") are one tile, and a long word wraps inside its tile. In a script written without spaces
   (Chinese, Japanese, Thai) each run between punctuation reads as one word, so most such examples
-  keep Spell the word. Graded as Spell the word: a right answer counts as known; a miss shows the example. VoiceOver reads tiles as "Word perro".
+  play Fill the gap or the hint. A right answer counts as known; a miss shows the example. VoiceOver reads tiles as "Word perro".
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once: a match as
   known but hard, as for multiple choice (a miss keeps the back you tapped in the answer log); a missed card comes back at the end as a flip card, where "Knew it" counts as known. The last card on a board that still counts could be found

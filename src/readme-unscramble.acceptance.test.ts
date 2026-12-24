@@ -58,6 +58,20 @@ describe('README (plan step 5)', () => {
     expect(readme).toContain('**Next: Spell the word**');
   });
 
+  // M13 13.5: Sentence builder moved to Recall (2–8 words; the day's pick when Fill the gap fits too).
+  it('lists Sentence builder under Recall, not Build', () => {
+    const review = (name: string) => bullets.find((b) => b.startsWith(`**Review, ${name}**`)) ?? '';
+    expect(review('Spell the word')).not.toMatch(/Sentence builder/);
+    expect(review('typing with a hint')).toMatch(/Fill the gap or Sentence builder/);
+    expect(review('typing with a hint')).toMatch(/picked for the day/);
+    const sentence = bullets.find((b) => b.startsWith('**Sentence builder**')) ?? '';
+    expect(sentence).toMatch(
+      /^\*\*Sentence builder\*\* \(Recall words whose example has 2–8 words\)/,
+    );
+    expect(sentence).toMatch(/play Fill the gap or the hint/);
+    expect(readme).not.toContain('2–12');
+  });
+
   // M13 13.4 plan step 3: every README place that named Unscramble now names Spell the word.
   it('no longer names Unscramble', () => {
     expect(readme).not.toMatch(/unscrambl/i);
@@ -69,6 +83,23 @@ describe('README (plan step 5)', () => {
 });
 
 describe('iPhone checklist (plan step 5)', () => {
+  // M13 13.5: Sentence builder's items say Recall, 2–8 words.
+  it('has Sentence builder at Recall, 2–8 words', () => {
+    expect(checklist).not.toMatch(/2–12|Build word whose example/);
+    expect(
+      items.some((item) =>
+        /Recall word whose example has 2–8 words plays \*\*Sentence builder\*\* before the hint stage/.test(
+          item,
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      items.some((item) =>
+        /^\[ \] Milestone 13: a Recall word .*Sentence builder.*Build word never/.test(item),
+      ),
+    ).toBe(true);
+  });
+
   // M13 13.4 plan step 3: the section is renamed and gets Milestone 13 items.
   it('has a Spell the word section with Milestone 13 items', () => {
     expect(checklist).toMatch(/^## Spell the word$/m);

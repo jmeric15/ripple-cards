@@ -271,6 +271,8 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Milestone 13: a back-to-front card at Build plays Multiple choice, not Spell the word or
       Sentence builder.
 - [ ] Milestone 13: with VoiceOver, a Russian word's tiles read clearly, such as "Letter ж".
+- [ ] Milestone 13: a Recall word whose example has 2–8 words plays Sentence builder (or, when its
+      example also holds the word, Fill the gap on some days); a Build word never does.
 - [ ] Milestone 9: a Build word plays unscramble at 320 pt: a word of 7 letters or more wraps inside
       the card (no sideways scroll), a two-word answer shows its space, and the tiles are easy to tap.
 - [ ] Milestone 9: unscramble in dark mode: the slots, tiles and magenta border are designed, not
@@ -281,8 +283,8 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       tap reads "Your answer so far: pe", and focus moves to the next tile (then Check) by itself.
 - [ ] Milestone 9: a wrong unscramble check shakes the slots and shows the whole answer; the word
       comes back at the end of the round.
-- [ ] Milestone 11: a Build word whose example has 2–12 words plays **Sentence builder** after the
-      unscramble stage: the word, its meaning, then word tiles. At 320 pt the tiles wrap between
+- [ ] Milestone 11 (moved in Milestone 13): a Recall word whose example has 2–8 words plays
+      **Sentence builder** before the hint stage: the word, its meaning, then word tiles. At 320 pt the tiles wrap between
       words, and the example "Ich wohne in der Donaudampfschifffahrtsgesellschaftsstraße 12." wraps
       its long word inside its tile (no sideways scroll), in light and dark.
 - [ ] Milestone 11: Sentence builder with VoiceOver: tiles read "Word wohne", each tap reads "Your
