@@ -107,7 +107,7 @@ export const mergeAdd = (
   now: number,
   newId = newAppId,
 ): ImportPlan =>
-  mergeAdditions(existing, parsed, now, newId, undefined, (stored, row) => {
+  mergeAdditions(existing, parsed, now, newId, (stored, row) => {
     // A pasted line rarely has an example or notes: keep the stored ones unless it brings its own.
     const { back } = row;
     const example = row.example ?? stored.example;
@@ -120,27 +120,19 @@ export const mergeAdd = (
 
 /**
  * Merges a starter deck as additions: a row whose front the user already has only adds the deck's
- * tags to that card, never changing its wording, deck, or bringing it back if archived; other rows
- * become cards made in the app in `deck`, as in `mergeAdd`. Nothing is re-keyed or missing.
+ * tags to that card, never changing its wording or bringing it back if archived; other rows
+ * become cards made in the app, as in `mergeAdd`. Nothing is re-keyed or missing.
  */
 export const mergeDeck = (
   existing: StoredCard[],
   parsed: ParsedCard[],
   now: number,
   newId = newAppId,
-  deck = DEFAULT_DECK,
 ): ImportPlan =>
-  mergeAdditions(
-    existing,
-    parsed,
-    now,
-    newId,
-    storedDeck(deckSpelling(existing, deck)),
-    (stored, row) => {
-      const tags = [...stored.tags, ...row.tags.filter((tag) => !stored.tags.includes(tag))];
-      return tags.length === stored.tags.length ? undefined : { ...stored, tags };
-    },
-  );
+  mergeAdditions(existing, parsed, now, newId, (stored, row) => {
+    const tags = [...stored.tags, ...row.tags.filter((tag) => !stored.tags.includes(tag))];
+    return tags.length === stored.tags.length ? undefined : { ...stored, tags };
+  });
 
 /**
  * Rows matched by normalised front (the active card first) go through `update`, which returns the
@@ -151,7 +143,6 @@ function mergeAdditions(
   parsed: ParsedCard[],
   now: number,
   newId: () => string,
-  deck: string | undefined,
   update: (stored: StoredCard, row: ParsedCard) => StoredCard | undefined,
 ): ImportPlan {
   const byFront = groupByFront(existing);
@@ -162,7 +153,7 @@ function mergeAdditions(
     if (!stored) {
       const id = newId();
       const { front, back, example, notes, tags } = row;
-      const card = { key: cardKey({ id, front }), front, back, example, notes, tags, id, deck };
+      const card = { key: cardKey({ id, front }), front, back, example, notes, tags, id };
       plan.put.push(withoutUndefined({ ...card, archived: false, createdAt: now + plan.added }));
       plan.added++;
       continue;

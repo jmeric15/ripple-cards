@@ -321,9 +321,8 @@ own section with **Unarchive**. Words are never deleted: an archived word keeps 
 
 **Starter decks** (on an empty Today, and on Import, each an outlined button): Spanish basics,
 French basics and World capitals, 40 cards each, shipped in the app so they work offline. One tap on an empty Today adds a
-deck and shows its first round. Its new words go into their own deck, named after it. A word you
-already have only gets the deck's name as a tag; its wording, deck, progress and archived state
-don't change. Sources, licence and the answer convention are
+deck and shows its first round. A word you already have only gets the deck's name as a tag; its
+wording, progress and archived state don't change. Sources, licence and the answer convention are
 in [docs/starter-decks.md](docs/starter-decks.md).
 
 ## Settings

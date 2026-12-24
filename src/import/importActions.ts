@@ -100,8 +100,7 @@ export const pasteCards = (
     storage,
   );
 
-/** Adds a starter deck into a deck of its name, its cards tagged with it, as `pasteCards` does a
- * paste. */
+/** Adds a starter deck, its cards tagged with its name, as `pasteCards` does a paste. */
 export const addStarterDeck = (
   deck: StarterDeck,
   now: number,
@@ -113,7 +112,7 @@ export const addStarterDeck = (
       const cards = deck.cards.map(([front, back], i) => {
         return { front, back, tags: [deck.name], line: i + 1 };
       });
-      const summary = await addDeckCards(await getDb(), cards, now, deck.name);
+      const summary = await addDeckCards(await getDb(), cards, now);
       return { summary, skipped: [], duplicates: [], fallback: false };
     },
     'deck',

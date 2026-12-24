@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 // Acceptance, plan step 4: "README Import paragraph: the deck step, the suggestion rule (at least
-// half the words, else the file's name), the Move button; starter decks go into their own deck.
+// half the words, else the file's name), the Move button.
 // docs/iphone-checklist.md: deck step at 320 pt (field, deck buttons wrap), VoiceOver labels, dark
 // mode."
 const { readFileSync } = (await import('node:fs' as string)) as {
@@ -14,7 +14,6 @@ const importParagraph = readme.slice(
   readme.indexOf('**Import cards** (from Today)'),
   readme.indexOf('**Paste a list**'),
 );
-const starterParagraph = readme.slice(readme.indexOf('**Starter decks**'));
 const checklist = read('../docs/iphone-checklist.md');
 const importSection = checklist.slice(checklist.indexOf('## Import'));
 
@@ -28,10 +27,6 @@ describe('README Import (plan step 4)', () => {
   it('suggests the deck at least half the words are in, else one named after the file', () => {
     expect(importParagraph).toMatch(/at least half/);
     expect(importParagraph).not.toMatch(/if there is one/); // 8.1b's interim rule (N6) is gone
-  });
-
-  it('says starter decks go into their own deck', () => {
-    expect(starterParagraph.slice(0, 600)).toMatch(/(its|their) own deck/);
   });
 });
 

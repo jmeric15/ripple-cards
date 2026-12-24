@@ -3,18 +3,15 @@ import { IDBFactory, forceCloseDatabase } from 'fake-indexeddb';
 import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deckNames } from '../decks/deck';
-import { STARTER_DECKS } from '../decks/starterDecks';
-import { importCards } from '../storage/cards';
 import { getDb } from '../storage/connection';
 import { getAllCards, type StoredCard } from '../storage/db';
-import { addStarterDeck, importFileInto, moveIntoDeck, readFile } from './importActions';
+import { importFileInto, moveIntoDeck, readFile } from './importActions';
 import { importInto, readCardFile } from './runImport';
 
 // Acceptance, plan step 1 (engine and actions). request.md Gate 0 Q2 "New deck, or pick one": "The
 // import screen offers a new deck named after the file (you can rename it), or any existing deck.
 // Re-importing the same file picks its deck again."
 const NOW = 1_800_000_000_000;
-const [spanish] = STARTER_DECKS;
 const card = (front: string, extra: Partial<StoredCard> = {}): StoredCard => ({
   ...{ key: `front:${front}`, front, back: 'b', tags: [], archived: false, createdAt: 1 },
   ...extra,
@@ -148,30 +145,5 @@ describe('import actions (plan step 1)', () => {
     expect(state).toMatchObject({ result: { summary: { inOtherDecks: 1, added: 0 } } });
     expect(await moveIntoDeck(read, 'Spanish', NOW + 1)).toBe(1);
     expect(await stored('perro')).toMatchObject({ archived: false, deck: 'Spanish', back: 'dog' });
-  });
-});
-
-describe('starter decks go into their own deck (plan step 1, R3-5)', () => {
-  const add = () => addStarterDeck(spanish, NOW, true, {} as StorageManager);
-
-  it('puts new words in the deck named after the starter deck; yours keep theirs', async () => {
-    const [front] = spanish.cards[0];
-    await importCards(await getDb(), [{ front, back: 'mine', tags: [], line: 1 }], NOW);
-    await add();
-    const cards = await getAllCards(await getDb());
-    const mine = cards.find((c) => c.front === front);
-    expect(mine).toMatchObject({ back: 'mine', tags: ['Spanish basics'] });
-    expect(mine?.deck).toBeUndefined();
-    const others = cards.filter((c) => c !== mine);
-    expect(others).toHaveLength(39);
-    for (const c of others) expect(c.deck).toBe('Spanish basics');
-  });
-
-  // plan step 1 "(existing deck's spelling if one matches)"
-  it("uses an existing deck's spelling", async () => {
-    await put(card('zzz', { deck: 'SPANISH BASICS' }));
-    await add();
-    const decks = new Set((await getAllCards(await getDb())).map((c) => c.deck));
-    expect([...decks]).toEqual(['SPANISH BASICS']);
   });
 });
