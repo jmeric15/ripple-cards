@@ -916,7 +916,7 @@ export function Round(
         setError(undefined);
         let saved: boolean | undefined;
         if ('answer' in result) {
-          const { key, outcome } = result.answer;
+          const { key, outcome, picked } = result.answer;
           const submitted = await submitAnswer(
             state.session,
             outcome,
@@ -924,6 +924,7 @@ export function Round(
             Date.now(),
             save,
             key,
+            picked,
           );
           saved = !submitted.error;
           setError(submitted.error);
