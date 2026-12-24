@@ -45,18 +45,29 @@ describe('deckShared', () => {
     decks: { draft: '', renamed: { from: 'a', to: 'b' }, lastPause: { kind: 'all' } },
   };
 
-  it('a save replaces the rename on the status line and keeps focus where it was', () => {
+  const statusOf = (view: ListView) => status(props({ ...view.decks, paused: ['Spanish'] }));
+
+  it('a save is the only line, and focus stays on that deck’s Share button', () => {
     const after = deckShared(open, 'Spanish', { status: 'saved', how: 'shared' });
-    expect(after.decks).toMatchObject({ shared: { deck: 'Spanish', how: 'shared' } });
-    expect(after.decks?.renamed).toBeUndefined();
-    expect(listFocus(after)).toEqual(listFocus(open));
+    expect(statusOf(after)).toBe('Shared Spanish.');
+    expect(listFocus(after).selector).toBe('[data-focus="share"][data-deck="Spanish"]');
   });
 
-  it('a closed share sheet or an error clears an earlier share line', () => {
-    const shared = deckShared(open, 'Spanish', { status: 'saved', how: 'downloaded' });
-    expect(deckShared(shared, 'Spanish', { status: 'cancelled' }).decks?.shared).toBeUndefined();
+  it('a closed share sheet or an error leaves the line empty, with no older line back', () => {
+    const paused: ListView = {
+      decks: { draft: '', lastPause: { kind: 'toggle', deck: 'Spanish' } },
+    };
+    expect(statusOf(paused)).toBe('Paused Spanish.');
+    const shared = deckShared(paused, 'French', { status: 'saved', how: 'downloaded' });
+    expect(statusOf(deckShared(shared, 'French', { status: 'cancelled' }))).toBe('');
     const error = { status: 'error', message: 'x' } as const;
-    expect(deckShared(shared, 'Spanish', error).decks?.shared).toBeUndefined();
+    expect(statusOf(deckShared(paused, 'French', error))).toBe('');
+  });
+
+  it('keeps an open rename open', () => {
+    const renaming: ListView = { decks: { editing: 'Spanish', draft: 'Españ' } };
+    const after = deckShared(renaming, 'French', { status: 'cancelled' });
+    expect(after.decks).toMatchObject({ editing: 'Spanish', draft: 'Españ' });
   });
 
   it('does nothing once the Decks screen has been left', () => {

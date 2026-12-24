@@ -236,6 +236,7 @@ export function WordListScreen({
               lastPause: action,
               renamed: undefined,
               shared: undefined,
+              shareFrom: undefined,
               focusDeck: undefined,
             },
           }

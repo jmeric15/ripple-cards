@@ -267,8 +267,8 @@ A name matching a deck ignoring case and spacing goes into that deck. Only the d
 into is checked for cards not in the file, and a word already in another deck isn't changed (each
 word lives in one deck): the report counts them, with **Move them into <deck>** to move them and
 take the file's wording. Words imported before decks are all in My words, so one tap moves them.
-In a .csv or .tsv, a row whose first cell starts with `#` is a comment and skipped, unless that
-cell is in quotes (`"#1"`).
+In a file read as a table (.csv, .tsv, or a .txt with columns), a row whose first cell starts with
+`#` is a comment and skipped, unless that cell is in quotes (`"#1"`).
 
 **Paste a list** (on Import, and on an empty Today) adds cards from pasted text, one per line: the
 word, a dash (-, – or —) or = with a space each side, or a colon, then its meaning (`perro – dog`). A line splits at
