@@ -296,6 +296,12 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 10: on the Decks screen, VoiceOver reads each Rename button with its deck ("Rename
       Spanish"); after Save, focus lands back on the renamed deck's Rename button.
 - [ ] Milestone 10: on the Decks screen, tapping the New name field doesn't zoom the page.
+- [ ] Milestone 10: each deck's Pause switch, Study only this deck and Study all decks fit at
+      320 pt in light and dark mode; a paused deck's row says "Paused".
+- [ ] Milestone 10: VoiceOver reads a deck's switch as "Pause Spanish, switch, off", and "on"
+      after a double-tap; the status line reads "Paused Spanish."
+- [ ] Milestone 10: with a deck paused, Today shows "1 deck paused", and tapping it opens Decks;
+      today's job leaves that deck's words out.
 
 ## Answer panel and Pip
 

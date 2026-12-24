@@ -7,7 +7,7 @@ import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { TopBar } from '../design/TopBar';
 import { CardFormScreen } from '../cards/CardForm';
-import { studiable } from '../decks/deck';
+import { deckNames, isPausedDeck, studiable } from '../decks/deck';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
 import { JourneyScreen } from '../progress/JourneyScreen';
@@ -54,7 +54,7 @@ import { levelCounts, wordsMet } from '../stats/stats';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
-import { keepReasks, rekeyKept, type KeptReasks } from './session';
+import { keepReasks, liveCards, rekeyKept, type KeptReasks } from './session';
 import { streakFreeze, type StreakFreeze } from './streak';
 import {
   GAME_SHORT_NAMES,
@@ -117,6 +117,8 @@ interface TodayViewProps {
   onAddWord?: () => void;
   /** Opens the Word list. */
   onWords?: () => void;
+  /** Opens the Decks screen (the paused-decks line). */
+  onDecks?: () => void;
   /** Opens the Journey screen (the Your journey button on the Your words card). */
   onJourney?: () => void;
   /** No cards yet: adds a starter deck (see StarterDecksCard). */
@@ -227,7 +229,7 @@ function ReadyDay(props: ReadyDayProps) {
   const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
   const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
-  const { onWords = () => {}, onJourney = () => {} } = props;
+  const { onWords = () => {}, onJourney = () => {}, onDecks = () => {} } = props;
   const active = state.cards.filter((card) => !card.archived).length;
   return (
     // The same wrapper loaded or reloading, so nothing remounts while fresh values arrive.
@@ -252,6 +254,7 @@ function ReadyDay(props: ReadyDayProps) {
           deckError={deckError}
           learnError={learnError}
           onWords={onWords}
+          onDecks={onDecks}
           onAddWord={onAddWord}
           onStats={onStats}
         />
@@ -369,6 +372,7 @@ interface TodayBodyProps {
   onWords: () => void;
   onAddWord: () => void;
   onStats: () => void;
+  onDecks: () => void;
 }
 
 // Checked in order, so the count only ever sees a day with at least one live card.
@@ -428,6 +432,7 @@ function TodayBody(props: TodayBodyProps) {
             </div>
           </div>
         </Band>
+        <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
         <SinceStarted days={days} cards={cards} now={now} />
         {shortcuts(true)}
       </>
@@ -475,7 +480,9 @@ function TodayBody(props: TodayBodyProps) {
             {`${done} of ${total} cards` + (minutes > 0 ? ` · about ${minutes} min left` : '')}
           </span>
         </div>
-        {catchUp > 0 && <CatchUp today={day?.reviews.length ?? 0} left={catchUp} />}
+        {catchUp > 0 && (
+          <CatchUp today={day ? liveCards(day.reviews, open).length : 0} left={catchUp} />
+        )}
         {/* Keyed by index: names repeat. */}
         <ul class="round-list">
           {rounds.map((round, index) =>
@@ -509,6 +516,7 @@ function TodayBody(props: TodayBodyProps) {
         )}
         {shortcuts(false)}
       </section>
+      <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
       {(more.length > 0 || weak > 0 || (complete && catchUp > 0 && keepGoingOpen(day, open))) && (
         <KeepGoing
           words={more.length}
@@ -772,6 +780,22 @@ function KeepGoing(props: {
   );
 }
 
+/** "2 decks paused", a link to the Decks screen; nothing while no deck with words is paused. */
+function PausedLine(props: { cards: StoredCard[]; paused?: string[]; onDecks: () => void }) {
+  const decks = deckNames(props.cards);
+  const count = decks.filter((deck) => isPausedDeck(props.paused ?? [], deck)).length;
+  if (count === 0) return null;
+  const line =
+    count === decks.length
+      ? 'All your decks are paused'
+      : `${count} ${count === 1 ? 'deck' : 'decks'} paused`;
+  return (
+    <button type="button" class="btn btn--ghost today-paused" onClick={props.onDecks}>
+      {line}
+    </button>
+  );
+}
+
 /** After time away: today's catch-up share and how many more days the rest takes. */
 function CatchUp({ today, left }: { today: number; left: number }) {
   const days = Math.ceil(left / CATCH_UP_PER_DAY);
@@ -1025,7 +1049,8 @@ type Mode =
   | { screen: 'today'; celebrate?: true }
   | { screen: 'import' }
   | { screen: 'add' }
-  | { screen: 'words' }
+  // `decks`: opened on the Decks screen (Today's paused-decks line).
+  | { screen: 'words'; decks?: true }
   | { screen: 'stats' }
   | { screen: 'journey' }
   | { screen: 'backup' }
@@ -1052,7 +1077,8 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
     return { name: 'journey', cards: state.cards, day: state.day } as const;
   }
   if (mode.screen === 'words' && state?.status === 'ready') {
-    return { name: 'words', cards: state.cards, day: state.day } as const;
+    const { cards, day } = state;
+    return { name: 'words', cards, day, ...(mode.decks && { decks: true as const }) } as const;
   }
   if (mode.screen === 'round' || mode.screen === 'extra') {
     const running =
@@ -1244,6 +1270,7 @@ export function TodayScreen() {
         now={Date.now()}
         onBack={backToToday}
         onEdited={editedInRound}
+        startOnDecks={shown.decks}
       />
     );
   } else if (shown.name === 'add') {
@@ -1308,6 +1335,7 @@ export function TodayScreen() {
         onAddDeck={(deck) => void addDeck(deck)}
         onAddWord={() => setMode({ screen: 'add' })}
         onWords={() => setMode({ screen: 'words' })}
+        onDecks={() => setMode({ screen: 'words', decks: true })}
         deckBusy={deckBusy}
         deckError={deckError}
         onImport={() => setMode({ screen: 'import' })}

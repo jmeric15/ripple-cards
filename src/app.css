@@ -259,6 +259,11 @@ main {
   text-align: start;
 }
 
+.today-paused {
+  align-self: center;
+  color: var(--color-text-muted);
+}
+
 .today-band__top {
   display: flex;
   flex-wrap: wrap;

@@ -120,7 +120,8 @@ export function SettingsScreen({
       );
     }
     setSettings(next);
-    saveSettings(next);
+    // Paused decks change on the Decks screen: keep what's stored, not this screen's snapshot.
+    saveSettings({ ...next, pausedDecks: readSettings().pausedDecks });
   };
   return <SettingsView settings={settings} onChange={change} onBack={onBack} addError={addError} />;
 }
