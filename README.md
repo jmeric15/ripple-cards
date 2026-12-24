@@ -75,7 +75,12 @@ the words met by the end of each week (VoiceOver reads it as one sentence, "Word
 13 December: 4 in week 1, 30 in week 3"). Then the **Today's job** card holds the day: its count, "14 of 30 cards · about 12 min
 left", the rounds' rows, and at its foot one big button that opens the round to do next:
 **Continue Round 2** for a round already begun, else **Start Round N** for the first not done. On
-Day complete the count reads "30 of 30 cards" and the button goes. Under Start, three shortcuts
+Day complete the count reads "30 of 30 cards" and the button goes. While more than 5 minutes are
+left, **I have 5 minutes** under it opens one round of the most valuable cards left today that fit
+5 minutes by the same guesses: reviews first, the most overdue first, then new words in their
+order, each played in its usual game. The cards are chosen when you tap, so the round doesn't
+change as you answer; the answers count in their own rounds, so leaving early loses nothing and
+the rows show what's left. Under Start, three shortcuts
 open Words (the Word list), Add (a word) and Stats; on a day with nothing due they sit under the
 band. Once a right answer starts a run, the job card says **Best run so far: N** under the rows:
 the longest run of right first answers today, in the order given. Under the job, once the day has

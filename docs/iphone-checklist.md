@@ -37,6 +37,10 @@ mode (Settings → Display & Brightness).
 
 ## Today
 
+- [ ] Milestone 12: with more than 5 minutes left, **I have 5 minutes** sits under Start at 320 pt
+      in light and dark; it opens one round mixing games (e.g. multiple choice, then typing);
+      leaving part-way, the rows show those cards done (two rounds may be part-done), and
+      Continue picks up the first.
 - [ ] Today looks right in light and dark: the band, the streak, and the Today's job card with its
       round rows, their game colours and their games in words ("Choice · Typing · New"); the card
       is as wide as the band.
