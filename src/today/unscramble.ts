@@ -1,20 +1,28 @@
-// Unscramble: tap a word's letter tiles into order. The engine for UnscrambleView, which Build
-// words play.
+// Unscramble: tap a word's letter tiles into order; Sentence builder: tap an example's word tiles
+// into order. The engine for UnscrambleView, which Build words play.
 import { seededRandom, shuffle } from './choice';
+import type { StoredCard } from '../storage/db';
+import type { Game } from './rounds';
 import { firstAnswer, graphemes } from './typing';
 
 /** Answers with more tiles than this play multiple choice instead. */
 export const MAX_TILES = 20;
+/** Examples with more words than this keep the letter puzzle. */
+export const MAX_WORDS = 12;
 
 /** A place in the answer: a tile to fill, or text placed for you (a space, punctuation). */
 export type PuzzleSlot = { tile: true } | { fixed: string };
 
 export interface Puzzle {
   slots: PuzzleSlot[];
-  /** The tile slots' letters, shuffled: what the tray shows. */
+  /** The tile slots' text, shuffled: what the tray shows. */
   tiles: string[];
-  /** The tile slots' letters in the answer's order. */
+  /** The tile slots' text in the answer's order: letters, or words for a sentence. */
   letters: string[];
+  /** What a miss quotes: the back, or the example for a sentence. */
+  answer: string;
+  /** Sentence builder: the tiles are words. */
+  words: boolean;
 }
 
 const isTile = (grapheme: string) => /^[\p{L}\p{N}]/u.test(grapheme);
@@ -23,20 +31,60 @@ const isTile = (grapheme: string) => /^[\p{L}\p{N}]/u.test(grapheme);
 const answerOf = (back: string) => graphemes(firstAnswer(back));
 
 /**
- * The puzzle for `back`: its first answer's slots, and its letters shuffled by `seed`, so the same
- * back and seed always deal the same tiles. Never dealt in the answer's order: that shuffle is
- * rotated by one, which differs unless every letter is the same (and such a back doesn't suit).
+ * `letters` shuffled by `seed`, so the same answer and seed always deal the same tiles. Never in the
+ * answer's order: that shuffle is rotated by one, which differs unless every tile is the same (and
+ * such an answer doesn't suit).
  */
+function deal(letters: string[], seed: string): string[] {
+  const dealt = shuffle(letters, seededRandom(seed));
+  const inOrder = dealt.every((letter, i) => letter === letters[i]);
+  return inOrder ? [...dealt.slice(1), ...dealt.slice(0, 1)] : dealt;
+}
+
+/** The puzzle for `back`: its first answer's slots, and its letters dealt by `seed`. */
 export function puzzleFor(back: string, seed: string): Puzzle {
-  const answer = answerOf(back);
-  const slots = answer.map((grapheme): PuzzleSlot =>
+  const slots = answerOf(back).map((grapheme): PuzzleSlot =>
     isTile(grapheme) ? { tile: true } : { fixed: grapheme },
   );
   const letters = tileLetters(back);
-  const dealt = shuffle(letters, seededRandom(seed));
-  const inOrder = dealt.every((letter, i) => letter === letters[i]);
-  return { slots, tiles: inOrder ? [...dealt.slice(1), ...dealt.slice(0, 1)] : dealt, letters };
+  return { slots, tiles: deal(letters, seed), letters, answer: back, words: false };
 }
+
+/**
+ * A sentence's pieces in order: words (letters, marks and digits, joined by an inner apostrophe or
+ * hyphen: "l'eau", "x-ray"), whitespace runs, and the other runs (punctuation, ¿¡) between them.
+ */
+const sentencePieces = (example: string) =>
+  example
+    .normalize('NFC')
+    .trim()
+    .match(/[\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*|\s+|[^\s\p{L}\p{M}\p{N}]+/gu) ?? [];
+
+const isWord = (piece: string) => /^[\p{L}\p{M}\p{N}]/u.test(piece);
+
+/** The example's words, in order: Sentence builder's tiles. */
+const sentenceWords = (example: string) => sentencePieces(example).filter(isWord);
+
+/** The puzzle for an example: its words as tiles, dealt by `seed`; spaces and punctuation are placed for you. */
+export function sentencePuzzle(example: string, seed: string): Puzzle {
+  const slots = sentencePieces(example).map((piece): PuzzleSlot =>
+    isWord(piece) ? { tile: true } : { fixed: piece },
+  );
+  const letters = sentenceWords(example);
+  return { slots, tiles: deal(letters, seed), letters, answer: example.trim(), words: true };
+}
+
+/** Whether an example makes a sentence puzzle: 2 to MAX_WORDS words, not all the same word. */
+export function suitsSentence(example: string | undefined): boolean {
+  const words = sentenceWords(example ?? '');
+  return words.length >= 2 && words.length <= MAX_WORDS && new Set(words).size > 1;
+}
+
+/** A Build question's puzzle: the example's words for Sentence builder, else the back's letters. */
+export const puzzleOf = (card: Pick<StoredCard, 'back' | 'example'>, game: Game, seed: string) =>
+  game === 'sentence' && card.example !== undefined
+    ? sentencePuzzle(card.example, seed)
+    : puzzleFor(card.back, seed);
 
 /** The letters `back` deals as tiles, in the answer's order. */
 export const tileLetters = (back: string): string[] => answerOf(back).filter(isTile);
