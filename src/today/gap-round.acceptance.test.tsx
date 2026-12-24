@@ -56,7 +56,7 @@ const GAP: StoredCard = {
   key: 'g',
   front: 'gato',
   back: 'cat',
-  // M13 13.5: 10 words, so it suits Fill the gap only (an example suiting Sentence builder too plays
+  // M13 13.5: 11 words, so it suits Fill the gap only (an example suiting Sentence builder too plays
   // the day's pick).
   example: 'Un gato ve otro gato en la casa de mi amigo.',
   ...base,

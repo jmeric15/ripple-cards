@@ -64,7 +64,7 @@ const CARDS: StoredCard[] = BACKS.map((back, i) => ({
 }));
 const EXAMPLE = '¿Dónde está el perro?';
 // M13 13.5: fixtures suit one Recall game by construction (a Recall card suiting both plays the
-// day's pick): SENTENCE's example doesn't hold its word (no gap), GAP's has 10 words (no sentence).
+// day's pick): SENTENCE's example doesn't hold its word (no gap), GAP's has 11 words (no sentence).
 const SENTENCE: StoredCard = {
   ...{ key: 's', front: 'perrito', back: 'puppy', example: EXAMPLE, ...base },
 };
