@@ -67,6 +67,12 @@ export function fileDeckName(fileName: string): string {
   return isDeckName(name) ? name : DEFAULT_DECK;
 }
 
+/** The cards whose deck isn't paused: the open day's cards. Stale names match nothing. */
+export function studiable(cards: StoredCard[], paused: string[]): StoredCard[] {
+  const keys = new Set(paused.map(deckKey));
+  return keys.size === 0 ? cards : cards.filter((card) => !keys.has(deckKey(deckOf(card))));
+}
+
 /** The order decks are listed in: My words first, then by name ignoring case. */
 export const compareDecks = (a: string, b: string) => {
   const rank = (name: string) => (deckKey(name) === deckKey(DEFAULT_DECK) ? '' : deckKey(name));

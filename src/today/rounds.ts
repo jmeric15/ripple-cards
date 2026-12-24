@@ -1,3 +1,4 @@
+import { studiable } from '../decks/deck';
 import { localKeyStart } from '../schedule/day';
 import { backlogged, byKey, heldBack, newInImportOrder } from '../schedule/queue';
 import { dayGames, type ReviewGame } from '../schedule/stage';
@@ -260,6 +261,10 @@ export function roundsComplete(day: DayRecord, cards: StoredCard[]): boolean {
   return live.length > 0 && todayProgress(day, live).complete;
 }
 
+/** The cards the open day reads: every card but a paused deck's (TodayState.paused). */
+export const openCards = (state: Extract<TodayState, { status: 'ready' }>): StoredCard[] =>
+  studiable(state.cards, state.paused ?? []);
+
 /**
  * The round to run, its day and the deck's distinct backs (the whole active deck, not the round,
  * so a short round still has distractors), or undefined when the state isn't ready, has no day, or `index`
@@ -267,7 +272,7 @@ export function roundsComplete(day: DayRecord, cards: StoredCard[]): boolean {
  */
 export function roundAt(state: TodayState | undefined, index: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
-  const round = todayRounds(state.day, state.cards)[index];
+  const round = todayRounds(state.day, openCards(state))[index];
   return round && { day: state.day, round, pool: backPool(state.cards) };
 }
 
@@ -290,14 +295,14 @@ export function weakCards(cards: StoredCard[], size: number): StoredCard[] {
 /** A practice round over today's weak words, or undefined before load or with none. */
 export function practiceAt(state: TodayState | undefined, size: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
-  const cards = weakCards(state.cards, size);
+  const cards = weakCards(openCards(state), size);
   return cards.length > 0 ? { day: state.day, cards, pool: backPool(state.cards) } : undefined;
 }
 
 /** An extra round to run, as roundAt gives a day's round, or undefined (see roundAt). */
 export function extraRoundAt(state: TodayState | undefined, index: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
-  const round = keepGoingRounds(state.day, state.cards)[index];
+  const round = keepGoingRounds(state.day, openCards(state))[index];
   return round && { day: state.day, round, pool: backPool(state.cards) };
 }
 

@@ -1,4 +1,6 @@
+import { deckKey, normaliseDeckName } from '../decks/deck';
 import { describeError } from '../import/importActions';
+import { readSettings, saveSettings } from '../settings/settings';
 import {
   renameDeck,
   saveCard,
@@ -64,10 +66,20 @@ export async function renameDeckAction(
 ): Promise<{ ok: true; cards: StoredCard[] } | { ok: false; message: string }> {
   try {
     const result = await renameDeck(await getDb(), from, to);
-    return result.status === 'renamed'
-      ? { ok: true, cards: result.cards }
-      : { ok: false, message: result.message };
+    if (result.status !== 'renamed') return { ok: false, message: result.message };
+    keepPause(from, to);
+    return { ok: true, cards: result.cards };
   } catch (error) {
     return { ok: false, message: describeError('rename the deck', error) };
   }
+}
+
+/** A paused deck stays paused under its new name. */
+function keepPause(from: string, to: string): void {
+  const settings = readSettings();
+  if (!settings.pausedDecks.some((name) => deckKey(name) === deckKey(from))) return;
+  const pausedDecks = settings.pausedDecks.map((name) =>
+    deckKey(name) === deckKey(from) ? normaliseDeckName(to) : name,
+  );
+  saveSettings({ ...settings, pausedDecks });
 }

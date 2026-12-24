@@ -24,6 +24,7 @@ const KEPT = {
   sound: true,
   autoAdvance: true,
   welcomed: false,
+  pausedDecks: [], // M10 8.2b-1
 }; // 6.9 added autoAdvance
 
 describe('Settings without roundSize (plan step 2)', () => {
@@ -32,6 +33,7 @@ describe('Settings without roundSize (plan step 2)', () => {
       'accentsMustMatch',
       'autoAdvance',
       'newPerDay',
+      'pausedDecks', // M10 8.2b-1
       'sound',
       'welcomed',
     ]);

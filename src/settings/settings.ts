@@ -1,4 +1,5 @@
 import type { KeyValueStore } from '../backup/lastBackup';
+import { deckKey, isDeckName, normaliseDeckName } from '../decks/deck';
 import { NEW_PER_DAY_DEFAULT, NEW_PER_DAY_MAX } from '../schedule/queue';
 
 /** This phone's preferences. Kept out of the backup file: a restore keeps the phone's own. */
@@ -13,6 +14,8 @@ export interface Settings {
   autoAdvance: boolean;
   /** Set once the first run's welcome is finished or skipped, so it shows only once. */
   welcomed: boolean;
+  /** Decks whose words stay out of the day (deck names, one per deckKey). */
+  pausedDecks: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -21,11 +24,25 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: false,
   autoAdvance: true,
   welcomed: false,
+  pausedDecks: [],
 };
 
 // One JSON object in localStorage rather than an IndexedDB store: a database version can only go
 // up, and a few preferences don't justify a migration.
 const KEY = 'ripple.settings';
+
+/** The deck names in a stored list, normalised, one per deck; anything else reads as none. */
+function pausedFrom(stored: unknown): string[] {
+  if (!Array.isArray(stored)) return [];
+  const seen = new Set<string>();
+  const names: string[] = [];
+  for (const name of stored) {
+    if (typeof name !== 'string' || !isDeckName(name) || seen.has(deckKey(name))) continue;
+    seen.add(deckKey(name));
+    names.push(normaliseDeckName(name));
+  }
+  return names;
+}
 
 const isIntIn = (value: unknown, min: number, max: number): value is number =>
   Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
@@ -40,10 +57,8 @@ export function readSettings(store?: KeyValueStore): Settings {
   }
   if (typeof stored !== 'object' || stored === null) return DEFAULT_SETTINGS;
   // A roundSize left from the removed Cards per round setting is dropped here and on the next save.
-  const { newPerDay, accentsMustMatch, sound, autoAdvance, welcomed } = stored as Record<
-    string,
-    unknown
-  >;
+  const { newPerDay, accentsMustMatch, sound, autoAdvance, welcomed, pausedDecks } =
+    stored as Record<string, unknown>;
   return {
     // buildDailyQueue throws outside this range, so a bad stored value must not reach it.
     newPerDay: isIntIn(newPerDay, 0, NEW_PER_DAY_MAX) ? newPerDay : DEFAULT_SETTINGS.newPerDay,
@@ -53,6 +68,7 @@ export function readSettings(store?: KeyValueStore): Settings {
     // Saved before this setting existed: it reads as on.
     autoAdvance: typeof autoAdvance === 'boolean' ? autoAdvance : DEFAULT_SETTINGS.autoAdvance,
     welcomed: typeof welcomed === 'boolean' ? welcomed : DEFAULT_SETTINGS.welcomed,
+    pausedDecks: pausedFrom(pausedDecks),
   };
 }
 
