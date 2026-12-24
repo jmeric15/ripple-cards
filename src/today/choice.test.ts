@@ -59,6 +59,18 @@ describe('backPool and gameFor', () => {
 });
 
 describe('questionFor', () => {
+  // M13 13.6a (Pick the word shares its dealing): the options a seed gives, as main 584e75a dealt
+  // them, so a refactor can't reshuffle the questions open on the day it ships.
+  it.each([
+    ['2026-12-24|k-cat', false, ['bee', 'fox', 'cat', 'dog'], 2],
+    ['2026-12-25|k-cat', false, ['bee', 'cat', 'dog', 'owl'], 1],
+    ['2026-12-24|k-cat', true, ['dog', 'fox', 'cat', 'bee'], 2],
+  ])('seed %s, re-ask %s: deals %j', (seed, reask, options, answer) => {
+    const cat: StoredCard = { ...card('cat', 0), key: 'k-cat' };
+    const pool = ['dog', 'cat', 'owl', 'fox', 'bee', 'cow'];
+    expect(questionFor(cat, pool, seed, reask)).toEqual({ kind: 'choice', options, answer });
+  });
+
   // Step 3: 4 options, exactly one correct, all distinct, never a duplicate of the right back
   // (duplicate, case-only and NFC-only different backs); request.md: distractors come from other
   // cards. Every card of a plain deck, and a card among its own variants, over 30 seeds.
