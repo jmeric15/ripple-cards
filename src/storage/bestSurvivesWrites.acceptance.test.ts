@@ -86,7 +86,7 @@ describe('best survives every card write (plan step 4)', () => {
   });
 
   it('a starter deck that tags the card keeps best 4', async () => {
-    await addDeckCards(await getDb(), [row('hola', 'hello', { tags: ['deck'] })], NOW);
+    await addDeckCards(await getDb(), [row('hola', 'hello', { tags: ['deck'] })], NOW, 'My words');
     expect(await cardAt('front:hola')).toMatchObject({ tags: ['greetings', 'deck'], best: 4 });
   });
 

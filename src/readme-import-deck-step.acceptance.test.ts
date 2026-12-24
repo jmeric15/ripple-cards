@@ -40,3 +40,11 @@ describe('iPhone checklist (plan step 4)', () => {
     expect(items.some((item) => /dark/.test(item))).toBe(true);
   });
 });
+
+// 8.1c-2 (R3-5): split from 8.1c's README pins.
+describe('README Starter decks (8.1c-2)', () => {
+  it('says starter decks go into their own deck', () => {
+    const starterParagraph = readme.slice(readme.indexOf('**Starter decks**'));
+    expect(starterParagraph.slice(0, 600)).toMatch(/(its|their) own deck/);
+  });
+});
