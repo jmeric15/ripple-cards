@@ -2,11 +2,14 @@ import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAllCards, openRippleDb, type RippleDb } from '../storage/db';
-import { decodeCardFile, runImport } from './runImport';
+import { decodeCardFile, importInto, readCardFile } from './runImport';
 
 // Sources: plan.md Step 1 (rules and test list); project-plan Notes PR 3c/PR 4 ("try UTF-8 with
 // `fatal: true`; on failure decode as windows-1252 and tell the user").
 const NOW = 1_800_000_000_000;
+// M10 8.1c: runImport became readCardFile then importInto; a one-deck import goes into My words.
+const runImport = async (db: RippleDb, file: File, now: number) =>
+  importInto(db, await readCardFile(db, file), 'My words', now);
 const latin1 = (text: string) => new Uint8Array(Array.from(text, (c) => c.charCodeAt(0)));
 const utf16 = (text: string, littleEndian: boolean) => {
   const view = new DataView(new ArrayBuffer(2 + text.length * 2));

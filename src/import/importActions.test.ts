@@ -4,12 +4,23 @@ import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDb } from '../storage/connection';
 import { getAllCards } from '../storage/db';
-import { archiveMissing, importFile } from './importActions';
+import { archiveMissing, importFileInto, readFile } from './importActions';
 
 // Sources: plan.md Step 3 (importActions rules and test list); project-plan PR 5
 // (`navigator.storage.persist()` on first import; missing cards offered for archiving).
 const NOW = 1_800_000_000_000;
 const csv = (text: string) => new File([text], 'cards.csv');
+// M10 8.1c: importFile became readFile (the deck step) then importFileInto; one deck: My words.
+const importFile = async (
+  file: File,
+  now: number,
+  asked: boolean,
+  storage: StorageManager | undefined,
+) => {
+  const state = await readFile(file);
+  if (state.status !== 'deck') return { state };
+  return importFileInto(state.read, 'My words', now, asked, storage);
+};
 const THREE = csv('hola,hello\nadiós,goodbye\ngato,cat\n');
 // The browser storage API is the external seam (plan Step 3): a fake that grants or denies.
 const fakeStorage = (grant: boolean) => {

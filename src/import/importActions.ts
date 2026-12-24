@@ -9,14 +9,24 @@ import {
 } from '../storage/cards';
 import { getDb } from '../storage/connection';
 import type { StoredCard } from '../storage/db';
-import { runImport, type ImportResult } from './runImport';
+import { deckSpelling } from '../decks/deck';
+import { importInto, readCardFile, type ImportResult, type ReadCardFile } from './runImport';
 
 /** Where the cards came from: a picked file, pasted text or a starter deck. */
 export type ImportSource = 'file' | 'paste' | 'deck';
 
 export type ImportState =
   | { status: 'idle' }
-  | { status: 'done'; result: ImportResult; source: ImportSource }
+  /** A file read, waiting for its deck. */
+  | { status: 'deck'; read: ReadCardFile }
+  /** A file's report carries its deck and the read file, for Move them into <deck>. */
+  | {
+      status: 'done';
+      result: ImportResult;
+      source: ImportSource;
+      deck?: string;
+      read?: ReadCardFile;
+    }
   | { status: 'error'; message: string };
 
 /** A plain sentence for a failed action, e.g. "Couldn't import the file: <reason>". */
@@ -24,22 +34,53 @@ export const describeError = (action: string, error: unknown) =>
   `Couldn't ${action}: ${error instanceof Error ? error.message : String(error)}`;
 
 /**
- * Imports a picked file. After the first import that stores cards, asks the browser to keep the
- * data (`persistence` is undefined when it didn't ask). Never throws: failures become the error
- * state.
+ * Reads a picked file for its deck step, or straight to the report when it has no usable rows.
+ * Never throws: failures become the error state.
  */
-export const importFile = (
-  file: File,
+export async function readFile(file: File): Promise<ImportState> {
+  try {
+    const read = await readCardFile(await getDb(), file);
+    if (read.cards.length > 0) return { status: 'deck', read };
+    const { skipped, duplicates, fallback } = read;
+    return {
+      status: 'done',
+      source: 'file',
+      result: { summary: null, skipped, duplicates, fallback },
+    };
+  } catch (error) {
+    return { status: 'error', message: describeError(FAILED.file, error) };
+  }
+}
+
+/**
+ * Imports a read file into `deck`. After the first import that stores cards, asks the browser to
+ * keep the data (`persistence` is undefined when it didn't ask). Never throws: failures become the
+ * error state.
+ */
+export async function importFileInto(
+  read: ReadCardFile,
+  deck: string,
   now: number,
   persistenceAsked: boolean,
   storage: StorageManager | undefined = globalThis.navigator?.storage,
-) =>
-  withPersistence(
-    async () => runImport(await getDb(), file, now),
+) {
+  const db = await getDb();
+  const out = await withPersistence(
+    async () => importInto(db, read, deck, now),
     'file',
     persistenceAsked,
     storage,
   );
+  if (out.state.status !== 'done') return out;
+  const stored = deckSpelling(await db.getAll('cards'), deck);
+  return { ...out, state: { ...out.state, deck: stored, read } };
+}
+
+/** Moves the read file's words that are in other decks into `deck`; returns how many moved. */
+export async function moveIntoDeck(read: ReadCardFile, deck: string, now: number): Promise<number> {
+  const { summary } = await importInto(await getDb(), read, deck, now, { move: true });
+  return summary?.updated ?? 0;
+}
 
 /** Adds pasted text, one card per line (see `parsePaste`), as `importFile` does a file. */
 export const pasteCards = (
@@ -59,7 +100,8 @@ export const pasteCards = (
     storage,
   );
 
-/** Adds a starter deck, its cards tagged with its name, as `pasteCards` does a paste. */
+/** Adds a starter deck into a deck of its name, its cards tagged with it, as `pasteCards` does a
+ * paste. */
 export const addStarterDeck = (
   deck: StarterDeck,
   now: number,
@@ -71,7 +113,7 @@ export const addStarterDeck = (
       const cards = deck.cards.map(([front, back], i) => {
         return { front, back, tags: [deck.name], line: i + 1 };
       });
-      const summary = await addDeckCards(await getDb(), cards, now);
+      const summary = await addDeckCards(await getDb(), cards, now, deck.name);
       return { summary, skipped: [], duplicates: [], fallback: false };
     },
     'deck',

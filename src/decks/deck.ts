@@ -66,3 +66,13 @@ export function fileDeckName(fileName: string): string {
   const name = normaliseDeckName(cut.join(''));
   return isDeckName(name) ? name : DEFAULT_DECK;
 }
+
+/** Each deck once, in the spelling of its first card: My words first when it has a card, then by
+ * name ignoring case. Archived cards count: their deck still exists. */
+export function deckNames(cards: StoredCard[]): string[] {
+  const names = new Map<string, string>();
+  for (const card of cards)
+    if (!names.has(deckKey(deckOf(card)))) names.set(deckKey(deckOf(card)), deckOf(card));
+  const rank = (name: string) => (name === DEFAULT_DECK ? '' : deckKey(name));
+  return [...names.values()].sort((a, b) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0));
+}
