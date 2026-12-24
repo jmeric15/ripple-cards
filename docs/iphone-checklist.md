@@ -196,7 +196,8 @@ mode (Settings → Display & Brightness).
       then the intro, then the board. VoiceOver lands on "Next: New words", then the first new word.
 - [ ] Milestone 4: Next: New words slides in too; with Reduce Motion it appears without moving.
 - [ ] Milestone 4: Stop a Round after its multiple choice, then Continue: it opens on the next
-      stage's first word (such as Pick the word, Spell the word or typing), with no Next card.
+      stage's first word (such as Pick the word, Swipe true or false, Spell the word or typing),
+      with no Next card.
 - [ ] Milestone 13: take two Typing with a hint words with the same next review (met the same day,
       never missed). Type one right; get the other wrong, then tap I was right (still known but
       hard). In the Word list the first one's next review is later (about 20 days against 15 for a
@@ -223,7 +224,31 @@ mode (Settings → Display & Brightness).
       example under it; the word comes back at the end of the stage, and editing it from the miss
       still saves.
 - [ ] Milestone 13: a deck of 3 words never plays Pick the word: its Recognise words play Multiple
-      choice (or flip cards), and so does a back-to-front card.
+      choice (or flip cards) or Swipe true or false; a back-to-front card plays Multiple choice (or
+      flip cards), never Pick the word or Swipe.
+
+## Swipe true or false
+
+- [ ] Milestone 13: on a day with several Recognise words, about half play **Swipe true or false**
+      after Pick the word and before Spell the word (after a **Next: Swipe true or false** card), and
+      the round's row names "Swipe". The card and its True and False buttons fit at 320 pt, in light
+      and dark, and the bar fills blue.
+- [ ] Milestone 13: a swipe right answers True and a swipe left False; a short drag springs back and
+      answers nothing, and the page still scrolls up and down. The True and False buttons answer too.
+- [ ] Milestone 13: after a right answer the next statement slides in, and VoiceOver reads "Right —
+      … means …" or "Right — … doesn't mean …". A wrong one shows "Not quite — … means …" with the example and notes,
+      and waits for **Next**; that word is asked twice more at the end of the stage. When it's the
+      only word left, its two questions come back to back: expected.
+- [ ] Milestone 13: with VoiceOver on and Sounds off, each result is read, focus moves to each new
+      statement, and after a miss to **Next**.
+- [ ] Milestone 13: a fast double tap on True, on Start or on Next never answers a statement you
+      haven't seen.
+- [ ] Milestone 13: with Reduce Motion on, the card follows your finger without the tilt, the spring
+      or the slide-in.
+- [ ] Milestone 13: a back-to-front card never swipes, nor does a deck whose words all share one
+      meaning while every other deck is paused; there's no Undo after a swipe.
+- [ ] Milestone 13: Stop in the middle of the swipe stage, then Continue: each word not yet saved is
+      asked again (both its questions), then a missed word that was waiting to be asked again.
 
 ## Typing
 
