@@ -1,0 +1,86 @@
+{
+  "format": "ripple-backup",
+  "version": 6,
+  "exportedAt": 1797130800000,
+  "cards": [
+    {
+      "key": "front:hola",
+      "front": "hola",
+      "back": "hello",
+      "tags": ["greetings"],
+      "deck": "Spanish",
+      "archived": false,
+      "createdAt": 1793502000000,
+      "schedule": {
+        "due": 1797303600000,
+        "stability": 3.5,
+        "difficulty": 5.25,
+        "reps": 2,
+        "lapses": 1,
+        "lastReview": 1796958000000
+      },
+      "best": 2,
+      "reverse": {
+        "schedule": {
+          "due": 1797217200000,
+          "stability": 1.25,
+          "difficulty": 6.5,
+          "reps": 1,
+          "lapses": 0,
+          "lastReview": 1797130500000
+        },
+        "best": 1
+      }
+    },
+    {
+      "key": "id:c2",
+      "front": "adiós",
+      "back": "goodbye",
+      "tags": [],
+      "id": "c2",
+      "archived": false,
+      "createdAt": 1796094000000
+    }
+  ],
+  "days": [
+    {
+      "day": "2026-12-11",
+      "reviews": ["front:hola"],
+      "newCards": ["id:c2"],
+      "answered": {
+        "front:hola": "right",
+        "id:c2": "wrong"
+      },
+      "games": {
+        "front:hola": "choice"
+      },
+      "complete": true
+    },
+    {
+      "day": "2026-12-12",
+      "reviews": ["front:hola", "rev:front:hola"],
+      "newCards": [],
+      "answered": {
+        "rev:front:hola": "recognised"
+      },
+      "games": {
+        "front:hola": "choice",
+        "rev:front:hola": "choice"
+      }
+    }
+  ],
+  "reviewLog": [
+    {
+      "cardKey": "front:hola",
+      "day": "2026-12-11",
+      "at": 1796958300000,
+      "outcome": "right"
+    },
+    {
+      "cardKey": "rev:front:hola",
+      "day": "2026-12-12",
+      "at": 1797130500000,
+      "outcome": "recognised"
+    }
+  ]
+}
