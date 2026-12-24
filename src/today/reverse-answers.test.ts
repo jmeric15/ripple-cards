@@ -106,6 +106,23 @@ describe('optionPool', () => {
     },
   );
 
+  it('never offers a group whose alternatives hold a right answer, nor the same synonyms twice', () => {
+    const fronts = frontGroups([
+      word('perro', 'dog', 'A'),
+      word('gato', 'cat', 'A'),
+      word('perro / chucho', 'dog', 'B'),
+      word('can', 'dog', 'C'),
+      word('lobo', 'dog', 'C'),
+      word('lobo', 'dog', 'D'),
+      word('can', 'dog', 'D'),
+    ]);
+    expect(optionPool(reverse(word('perro', 'dog', 'A')), [], fronts)).toEqual([
+      'perro',
+      'gato',
+      'can / lobo',
+    ]);
+  });
+
   it("never offers another deck's group sharing a right answer", () => {
     const fronts = frontGroups([
       word('perro', 'dog', 'A'),

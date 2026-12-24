@@ -2,6 +2,7 @@ import { isReverseKey } from '../cards/reverse';
 import { deckKey, deckOf } from '../decks/deck';
 import type { Outcome } from '../schedule/scheduler';
 import type { StoredCard } from '../storage/db';
+import { answerParts } from './typing';
 
 /** Options in a multiple-choice question: the right back and three from other cards. */
 export const CHOICE_COUNT = 4;
@@ -71,12 +72,17 @@ function rightFronts(card: StoredCard, fronts: FrontGroups): string[] {
 export function optionPool(card: StoredCard, pool: string[], fronts: FrontGroups): string[] {
   if (!isReverseKey(card.key)) return pool;
   const right = rightFronts(card, fronts);
-  const isRight = (front: string) => right.some((r) => sameKey(r) === sameKey(front));
-  const others = new Map(
-    Object.values(fronts)
-      .filter((group) => !group.some(isRight))
-      .map((group) => [sameKey(joined(group)), joined(group)]),
-  );
+  // Compared answer by answer, as checkTyped reads them: "perro / chucho" holds "perro".
+  const answers = (group: string[]) => group.flatMap(answerParts).map(sameKey);
+  const rightAnswers = new Set(answers(right));
+  const others = new Map<string, string>();
+  for (const group of Object.values(fronts)) {
+    // Keyed by its fronts in any order, first seen kept: two decks' same synonyms are one option.
+    const key = group.map(sameKey).sort().join('\n');
+    if (!others.has(key) && !answers(group).some((a) => rightAnswers.has(a))) {
+      others.set(key, joined(group));
+    }
+  }
   return [joined(right), ...others.values()];
 }
 
