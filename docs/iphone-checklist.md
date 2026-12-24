@@ -196,7 +196,7 @@ mode (Settings → Display & Brightness).
       then the intro, then the board. VoiceOver lands on "Next: New words", then the first new word.
 - [ ] Milestone 4: Next: New words slides in too; with Reduce Motion it appears without moving.
 - [ ] Milestone 4: Stop a Round after its multiple choice, then Continue: it opens on the next
-      stage's first word (Pick the word, Spell the word or typing), with no Next card.
+      stage's first word (such as Pick the word, Spell the word or typing), with no Next card.
 - [ ] Milestone 13: take two Typing with a hint words with the same next review (met the same day,
       never missed). Type one right; get the other wrong, then tap I was right (still known but
       hard). In the Word list the first one's next review is later (about 20 days against 15 for a
@@ -210,11 +210,11 @@ mode (Settings → Display & Brightness).
       switch to `aria-disabled`.)
 - [ ] Milestone 3: a right pick's next date (Stats, due next 7 days) is sooner than a right typed
       answer's for a card at the same stage, and an 11-second pick still says "Correct!".
-- [ ] Milestone 13: a Recognise word whose example holds it, in a deck with 3 other words shaped
-      like it (as many words; a capital or punctuation only if it has them), plays **Pick the word**
-      (after a **Next: Pick the word** card when multiple choice comes first): the sentence with a
-      blank, the meaning under it and 4 words to tap. It fits at 320 pt, in light and dark, and the
-      bar fills blue.
+- [ ] Milestone 13: a Recognise word whose example holds it, in a deck with 3 other words with
+      other meanings shaped like it (as many words, a capital and punctuation exactly when it has
+      them) and none of them in its example, plays **Pick the word** (after a **Next: Pick the
+      word** card when multiple choice comes first): the sentence with a blank, the meaning under it
+      and 4 words to tap. It fits at 320 pt, in light and dark, and the bar fills blue.
 - [ ] Milestone 13: Pick the word with VoiceOver: the sentence reads "blank" where the word was, and
       the options are a group called "Words"; nothing reads the answer before you pick.
 - [ ] Milestone 13: Pick the word in dark mode: the sentence, the meaning and the words read
