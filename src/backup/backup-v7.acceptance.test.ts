@@ -96,7 +96,7 @@ describe('backup version 7 (plan step 1)', () => {
   // plan.md Shapes "`Outcome` gains `'known'`" (now `alreadyKnown`); Step 1 "`known: Rating.Easy`
   // in `RATINGS` (here, so the fixture's `known` parses in this commit)"; Facts "a new key is
   // accepted everywhere outcomes are checked … used in `day.answered` … and log entries"
-  it('accepts known in a log entry and in a day’s answered', () => {
+  it('accepts alreadyKnown in a log entry and in a day’s answered', () => {
     const logged = file(7, (backup) => {
       backup.reviewLog[0].outcome = 'alreadyKnown';
     });
@@ -109,7 +109,7 @@ describe('backup version 7 (plan step 1)', () => {
 
   // plan.md Facts "`OUTCOMES`/`isOutcome` are read from `RATINGS` … including `format.ts`
   // `OUTCOME_LIST`": the refusal names every outcome, known with the five before it
-  it('lists known among the outcomes when an outcome is refused', () => {
+  it('lists alreadyKnown among the outcomes when an outcome is refused', () => {
     const logged = message(
       file(7, (backup) => {
         backup.reviewLog[0].outcome = 'meh';

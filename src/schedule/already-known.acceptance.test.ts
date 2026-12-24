@@ -22,9 +22,9 @@ const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 11, 24, 3);
 const TODAY = localDayKey(NOW);
 
-describe('known grades Easy (plan step 2)', () => {
+describe('alreadyKnown grades Easy (plan step 2)', () => {
   // design "next in ~8 days"; plan.md Step 2 "next due 8 days on"
-  it('a new card answered known is due 8 days later', () => {
+  it('a new card answered alreadyKnown is due 8 days later', () => {
     const next = nextSchedule(undefined, 'alreadyKnown', NOW);
     expect(next.due - NOW).toBe(8 * DAY);
     expect(next.lastReview).toBe(NOW);
@@ -64,7 +64,7 @@ describe('known grades Easy (plan step 2)', () => {
   });
 });
 
-describe('recordAnswer saves a known answer a backup keeps (plan step 2)', () => {
+describe('recordAnswer saves an alreadyKnown answer a backup keeps (plan step 2)', () => {
   const NEW_WORD: StoredCard = {
     ...{ key: 'front:привет', front: 'привет', back: 'hello', tags: [] },
     ...{ archived: false, createdAt: NOW - 10 * DAY },
