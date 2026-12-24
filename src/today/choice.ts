@@ -2,7 +2,7 @@ import { isReverseKey } from '../cards/reverse';
 import { deckKey, deckOf } from '../decks/deck';
 import type { Outcome } from '../schedule/scheduler';
 import type { StoredCard } from '../storage/db';
-import { answerParts } from './typing';
+import { answerParts, normaliseTyped } from './typing';
 
 /** Options in a multiple-choice question: the right back and three from other cards. */
 export const CHOICE_COUNT = 4;
@@ -72,8 +72,10 @@ function rightFronts(card: StoredCard, fronts: FrontGroups): string[] {
 export function optionPool(card: StoredCard, pool: string[], fronts: FrontGroups): string[] {
   if (!isReverseKey(card.key)) return pool;
   const right = rightFronts(card, fronts);
-  // Compared answer by answer, as checkTyped reads them: "perro / chucho" holds "perro".
-  const answers = (group: string[]) => group.flatMap(answerParts).map(sameKey);
+  // Compared answer by answer, as checkTyped compares them with accents free: "perro / chucho"
+  // holds "perro", "el perro" is "(el) perro". So no wrong option would be right typed.
+  const answers = (group: string[]) =>
+    group.flatMap(answerParts).map((a) => normaliseTyped(a, false).replace(/ /g, ''));
   const rightAnswers = new Set(answers(right));
   const others = new Map<string, string>();
   for (const group of Object.values(fronts)) {

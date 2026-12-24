@@ -123,6 +123,20 @@ describe('optionPool', () => {
     ]);
   });
 
+  it.each([
+    ['(el) perro', 'el perro'],
+    ['¿qué?', 'qué'],
+    ['x-ray', 'x ray'],
+    ['qué', 'que'],
+  ])('never offers "%s"\'s near twin "%s", right when typed, as a wrong option', (mine, twin) => {
+    const fronts = frontGroups([
+      word(mine, 'dog', 'A'),
+      word(twin, 'dog', 'B'),
+      word('gato', 'cat', 'A'),
+    ]);
+    expect(optionPool(reverse(word(mine, 'dog', 'A')), [], fronts)).toEqual([mine, 'gato']);
+  });
+
   it("never offers another deck's group sharing a right answer", () => {
     const fronts = frontGroups([
       word('perro', 'dog', 'A'),
