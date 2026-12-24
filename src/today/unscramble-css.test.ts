@@ -21,11 +21,12 @@ describe('unscramble layout (plan step 3)', () => {
     expect(valuesOf(exact, ['height', 'min-height'])).toContain('44px');
   });
 
-  it('wraps tiles in the tray, and keeps each word together', () => {
+  // Review round 1: a word is its own flex item, so it moves to the next line whole; nowrap inside
+  // it made a word of 6+ slots overflow the card at 320 pt, so it wraps inside only when wider.
+  it('wraps tiles in the tray, and keeps each word one flex item that fits the row', () => {
     expect(valuesOf((s) => s === '.unscramble__tray', ['flex-wrap'])).toContain('wrap');
-    expect(valuesOf((s) => s === '.unscramble__word', ['white-space', 'flex-wrap'])).toContain(
-      'nowrap',
-    );
+    expect(valuesOf((s) => s === '.unscramble__slots', ['flex-wrap'])).toContain('wrap');
+    expect(valuesOf((s) => s === '.unscramble__word', ['max-width'])).toContain('100%');
   });
 
   it('hides a placed tray tile but keeps its space', () => {

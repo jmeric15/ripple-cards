@@ -94,6 +94,9 @@ export function UnscrambleView(props: UnscrambleViewProps) {
                 key={tile}
                 type="button"
                 class="unscramble__tile"
+                // The round moves focus to the first tile left after each tap (or to Check), since
+                // a tile placed is disabled and would drop VoiceOver's focus.
+                data-focus={used ? undefined : 'tile'}
                 aria-label={`Letter ${letter}`}
                 aria-hidden={used || undefined}
                 disabled={used}

@@ -58,6 +58,15 @@ describe('tiles and slots (plan step 2; Gate 0 Q3)', () => {
     expect(classes(labelled(view({ placed: [at('d')] }).els, 'Remove d')!)).toContain('motion-pop');
   });
 
+  // Review round 1: the round focuses [data-focus="tile"] after a tap; only tiles left carry it.
+  it('marks only the tiles left as focus targets', () => {
+    const { els } = view({ placed: [at('d')] });
+    const targets = named(els, 'unscramble__tile').filter(
+      (el) => el.props['data-focus'] === 'tile',
+    );
+    expect(targets.map((el) => text(el.props.children)).sort()).toEqual(['g', 'o']);
+  });
+
   it('hides a placed tray tile from VoiceOver and taps, keeping its place', () => {
     const { els } = view({ placed: [at('d')] });
     const tile = named(els, 'unscramble__tile').find((el) => text(el.props.children) === 'd')!;

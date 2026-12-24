@@ -681,7 +681,8 @@ textarea.field-input {
   color: var(--color-danger);
 }
 
-/* Unscramble: slots grouped by word (a row wraps only between words), then the tray of tiles.
+/* Unscramble: slots grouped by word, then the tray of tiles. A word moves to the next line whole
+   when it doesn't fit; only a word wider than the card wraps inside itself (6+ slots at 320 pt).
    A placed tile leaves its space in the tray, so nothing jumps. */
 .unscramble__slots {
   display: flex;
@@ -692,7 +693,8 @@ textarea.field-input {
 
 .unscramble__word {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: var(--space-1);
   align-items: center;
 }

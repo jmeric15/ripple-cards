@@ -19,8 +19,8 @@ export interface Puzzle {
 
 const isTile = (grapheme: string) => /^[\p{L}\p{N}]/u.test(grapheme);
 
-/** The first answer's characters, NFC: letters and digits are tiles, the rest is placed for you. */
-const answerOf = (back: string) => graphemes(firstAnswer(back).normalize('NFC'));
+/** The first answer's characters (firstAnswer is NFC): letters and digits are tiles, the rest is placed for you. */
+const answerOf = (back: string) => graphemes(firstAnswer(back));
 
 /**
  * The puzzle for `back`: its first answer's slots, and its letters shuffled by `seed`, so the same
