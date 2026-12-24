@@ -16,6 +16,8 @@ export interface StoredCard {
   example?: string;
   notes?: string;
   tags: string[];
+  /** The card's deck, normalised; absent for the default deck. Read through deckOf. */
+  deck?: string;
   id?: string;
   archived: boolean;
   /** Epoch milliseconds. */
