@@ -1,3 +1,4 @@
+import type { SaveResult } from '../backup/shareFile';
 import { deckOf, isPausedDeck, type PauseAction } from '../decks/deck';
 import { addDays, localDayKey, localKeyStart, nextLocalMidnight } from '../schedule/day';
 import { buildDailyQueue } from '../schedule/queue';
@@ -86,7 +87,24 @@ export interface ListView {
     lastPause?: PauseAction;
     /** The deck whose Rename button takes focus, after a Save or Cancel. */
     focusDeck?: string;
+    /** The last deck shared as a CSV, for the status line. */
+    shared?: SharedDeck;
   };
+}
+
+export interface SharedDeck {
+  deck: string;
+  how: 'shared' | 'downloaded';
+}
+
+/**
+ * The Decks screen once sharing `deck` answers: a save shows on the status line in place of the
+ * last rename; a closed share sheet or an error clears it. Focus stays where it was.
+ */
+export function deckShared(current: ListView, deck: string, outcome: SaveResult): ListView {
+  if (!current.decks) return current;
+  const shared = outcome.status === 'saved' ? { deck, how: outcome.how } : undefined;
+  return { decks: { ...current.decks, shared, renamed: undefined } };
 }
 
 // Escaped by hand: the value sits in a quoted attribute, and tests run without CSS.escape.
