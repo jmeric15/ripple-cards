@@ -1,4 +1,4 @@
-import { DECK_RULE, deckKey, normaliseDeckName } from '../decks/deck';
+import { DECK_RULE, deckKey, isListedDeck, normaliseDeckName } from '../decks/deck';
 import { describeError } from '../import/importActions';
 import { readSettings, saveSettings } from '../settings/settings';
 import {
@@ -69,19 +69,23 @@ export async function renameDeckAction(
   try {
     const result = await renameDeck(await getDb(), from, to);
     if (result.status !== 'renamed') return { ok: false, message: result.message };
-    keepPause(from, to);
+    keepDeckLists(from, to);
     return { ok: true, cards: result.cards };
   } catch (error) {
     return { ok: false, message: describeError('rename the deck', error) };
   }
 }
 
-/** A paused deck stays paused under its new name. */
-function keepPause(from: string, to: string): void {
+/** A renamed deck keeps its pause and its back-to-front cards under its new name. */
+function keepDeckLists(from: string, to: string): void {
   const settings = readSettings();
-  if (!settings.pausedDecks.some((name) => deckKey(name) === deckKey(from))) return;
-  const pausedDecks = settings.pausedDecks.map((name) =>
-    deckKey(name) === deckKey(from) ? normaliseDeckName(to) : name,
-  );
-  saveSettings({ ...settings, pausedDecks });
+  const { pausedDecks, reverseDecks } = settings;
+  if (!isListedDeck(pausedDecks, from) && !isListedDeck(reverseDecks, from)) return;
+  const renamed = (list: string[]) =>
+    list.map((name) => (deckKey(name) === deckKey(from) ? normaliseDeckName(to) : name));
+  saveSettings({
+    ...settings,
+    pausedDecks: renamed(pausedDecks),
+    reverseDecks: renamed(reverseDecks),
+  });
 }

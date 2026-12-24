@@ -10,6 +10,7 @@ const DEFAULTS = {
   autoAdvance: true,
   welcomed: false,
   pausedDecks: [], // M10 8.2b-1
+  reverseDecks: [], // M11 9.1a
 }; // plan.md:22, 24
 const fakeStore = (raw?: string) => {
   const map = new Map<string, string>(raw === undefined ? [] : [[KEY, raw]]);
@@ -49,6 +50,7 @@ describe('settings', () => {
       autoAdvance: true,
       welcomed: false,
       pausedDecks: [], // M10 8.2b-1
+      reverseDecks: [], // M11 9.1a
     });
   });
 
@@ -62,6 +64,7 @@ describe('settings', () => {
       autoAdvance: true,
       welcomed: false,
       pausedDecks: [], // M10 8.2b-1
+      reverseDecks: [], // M11 9.1a
     };
     saveSettings(settings, store);
     expect(readSettings(store)).toEqual(settings);

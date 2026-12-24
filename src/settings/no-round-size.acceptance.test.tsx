@@ -25,6 +25,7 @@ const KEPT = {
   autoAdvance: true,
   welcomed: false,
   pausedDecks: [], // M10 8.2b-1
+  reverseDecks: [], // M11 9.1a
 }; // 6.9 added autoAdvance
 
 describe('Settings without roundSize (plan step 2)', () => {
@@ -34,6 +35,7 @@ describe('Settings without roundSize (plan step 2)', () => {
       'autoAdvance',
       'newPerDay',
       'pausedDecks', // M10 8.2b-1
+      'reverseDecks', // M11 9.1a
       'sound',
       'welcomed',
     ]);

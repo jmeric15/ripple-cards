@@ -313,6 +313,7 @@ describe('Settings.autoAdvance (plan Design, r1 C3)', () => {
       ...{ newPerDay: 3, accentsMustMatch: true, sound: true, welcomed: true },
       autoAdvance: true,
       pausedDecks: [], // M10 8.2b-1
+      reverseDecks: [], // M11 9.1a
     });
   });
 
