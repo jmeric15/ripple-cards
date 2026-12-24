@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { plural } from '../import/ImportScreen';
+import { DeckChips, deckShown } from '../decks/DeckChips';
 import { Icon } from '../design/Icon';
 import { StatTile } from '../design/StatTile';
 import { nextLocalMidnight } from '../schedule/day';
@@ -26,6 +27,10 @@ interface StatsViewProps {
   now: number;
   onBack: () => void;
   onRetry: () => void;
+  /** The deck the Cards row and Words learnt show; undefined = All (see deckShown). */
+  chosenDeck?: string;
+  /** The deck picker: the deck's name, or undefined for All. */
+  onChooseDeck?: (deck: string | undefined) => void;
 }
 
 /** The Stats screen for a given state; `StatsScreen` loads it. */
@@ -41,7 +46,8 @@ export function StatsView(props: StatsViewProps) {
   );
 }
 
-function StatsContent({ state, cards, streak, now, onBack, onRetry }: StatsViewProps) {
+function StatsContent(props: StatsViewProps) {
+  const { state, cards, streak, now, onBack, onRetry, onChooseDeck = () => {} } = props;
   const back = (
     <button type="button" class="btn btn--ghost btn--block" onClick={onBack}>
       <Icon name="arrow-left" />
@@ -73,7 +79,10 @@ function StatsContent({ state, cards, streak, now, onBack, onRetry }: StatsViewP
       </>
     );
   }
-  const states = cardStates(cards);
+  // The picker filters by each card's deck now, so a moved word counts in its new deck all along.
+  const { decks, chosen, shown } = deckShown(cards, props.chosenDeck);
+  const ofDeck = (title: string) => (chosen === undefined ? title : `${title} · ${chosen}`);
+  const states = cardStates(shown);
   return (
     <>
       {/* Streak and accuracy lead: the two figures a glance is for. */}
@@ -83,15 +92,24 @@ function StatsContent({ state, cards, streak, now, onBack, onRetry }: StatsViewP
           <AccuracyTile {...accuracy(state.days, state.todayKey)} />
         </ul>
       </section>
+      {decks.length > 1 && (
+        <section class="card stats-card">
+          <h3>Deck</h3>
+          <DeckChips decks={decks} chosen={chosen} onChoose={onChooseDeck} />
+        </section>
+      )}
       <section class="card stats-card">
-        <h3>Cards</h3>
+        <h3>{ofDeck('Cards')}</h3>
         <ul class="stat-tiles">
           <StatTile label="New" value={String(states.new)} />
           <StatTile label="Learning" value={String(states.learning)} />
           <StatTile label="Mature" value={String(states.learnt)} note={`${MATURE_DAYS}+ days`} />
         </ul>
       </section>
-      <WordsLearnt points={learntByDay(state.log, cards, state.todayKey)} />
+      <WordsLearnt
+        title={ofDeck('Words learnt')}
+        points={learntByDay(state.log, shown, state.todayKey)}
+      />
       <section class="card stats-card">
         <h3>{`Next ${FORECAST_DAYS} days`}</h3>
         <Forecast counts={forecast(cards, now)} now={now} />
@@ -123,7 +141,8 @@ function learntChange(change: number): string {
 }
 
 /** Words learnt at the end of each day, oldest on the left; flat with a note until one is. */
-function WordsLearnt({ points }: { points: ReturnType<typeof learntByDay> }) {
+function WordsLearnt(props: { title: string; points: ReturnType<typeof learntByDay> }) {
+  const { title, points } = props;
   const counts = points.map((point) => point.learnt);
   const [first, last, max] = [counts[0], counts[counts.length - 1], Math.max(...counts)];
   const label = `Words learnt over the last ${LEARNT_SPAN}: ${max === 0 ? 'none yet' : `from ${first} to ${last}`}`;
@@ -133,7 +152,7 @@ function WordsLearnt({ points }: { points: ReturnType<typeof learntByDay> }) {
       : learntChange(last - first);
   return (
     <section class="card stats-card">
-      <h3>Words learnt</h3>
+      <h3>{title}</h3>
       {/* An image of the counts: the label reads them, so VoiceOver skips 31 bars. */}
       <div class="learnt-chart" role="img" aria-label={label} style={{ '--points': LEARNT_POINTS }}>
         {points.map((point) => (
@@ -211,6 +230,7 @@ function Heatmap({ cells }: { cells: HeatCell[] }) {
 /** The Stats screen wired to the database; `cards` and `streak` come from Today's state. */
 export function StatsScreen(props: { cards: StoredCard[]; streak: number; onBack: () => void }) {
   const [state, setState] = useState<StatsState>();
+  const [chosenDeck, setChosenDeck] = useState<string>();
   const [attempt, setAttempt] = useState(0);
   const [now] = useState(Date.now);
   useEffect(() => {
@@ -227,6 +247,8 @@ export function StatsScreen(props: { cards: StoredCard[]; streak: number; onBack
       {...props}
       state={state}
       now={now}
+      chosenDeck={chosenDeck}
+      onChooseDeck={setChosenDeck}
       onRetry={() => {
         setState(undefined);
         setAttempt((n) => n + 1);
