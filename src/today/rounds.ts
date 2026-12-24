@@ -305,7 +305,7 @@ function roundOf(
   day: DayRecord,
   cards: StoredCard[],
   fronts: FrontGroups,
-  reviews: Partial<Record<ReviewGame, string[]>>,
+  reviews: Record<ReviewGame, string[]>,
   fresh: string[],
 ): TodayRound {
   const choice = gameFor(backPool(cards));
@@ -313,9 +313,9 @@ function roundOf(
   // A Recognise review not drawn to swipe is asked as Pick the word, which playedGame turns into
   // choice when it can't.
   const asked = (game: ReviewGame): Game => (game === 'choice' ? 'pick' : game);
-  const swiping = swipeKeys(day.day, liveCards(reviews.choice ?? [], cards), cards);
+  const swiping = swipeKeys(day.day, liveCards(reviews.choice, cards), cards);
   const reviewed = liveCards(
-    REVIEW_STAGES.flatMap((game) => reviews[game] ?? []),
+    REVIEW_STAGES.flatMap((game) => reviews[game]),
     cards,
   );
   // Once per review: every stage filters them all, and suitsPickWord may scan the deck.
