@@ -18,6 +18,7 @@ import {
   LEARNT_POINTS,
   learntByDay,
 } from './stats';
+import { SlippingWords } from './SlippingWords';
 import { loadStats, type StatsState } from './statsActions';
 
 interface StatsViewProps {
@@ -27,6 +28,8 @@ interface StatsViewProps {
   streak: number;
   /** The decks asked back to front too: their reverse reviews are forecast with the words. */
   reverseDecks?: string[];
+  /** The paused decks: their words stay out of Words that keep slipping, as out of Practise. */
+  paused?: string[];
   now: number;
   onBack: () => void;
   onRetry: () => void;
@@ -113,6 +116,11 @@ function StatsContent(props: StatsViewProps) {
       <WordsLearnt
         title={ofDeck('Words learnt')}
         points={learntByDay(state.log, shown, state.todayKey)}
+      />
+      <SlippingWords
+        title={ofDeck('Words that keep slipping')}
+        cards={shown}
+        paused={props.paused ?? []}
       />
       <section class="card stats-card">
         <h3>{`Next ${FORECAST_DAYS} days`}</h3>
@@ -236,6 +244,7 @@ export function StatsScreen(props: {
   cards: StoredCard[];
   streak: number;
   reverseDecks: string[];
+  paused: string[];
   onBack: () => void;
 }) {
   const [state, setState] = useState<StatsState>();
