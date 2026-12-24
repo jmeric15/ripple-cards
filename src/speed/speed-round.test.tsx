@@ -1,0 +1,164 @@
+import type { ComponentChildren } from 'preact';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { appAudio, playCue } from '../sound/sound';
+import type { StoredCard } from '../storage/db';
+import { buttons, byClass, elements, text } from '../today/testVnodes';
+import { SPEED_MS } from './speed';
+import { SpeedRound, type SpeedRoundProps } from './SpeedRound';
+
+// M12 10.1a, plan step 2 and v2 C3/C4: True/False on "word means meaning"; the injected clock
+// decides time up and the 300 ms lock; each answer's result is read with the next card; saves
+// nothing (SpeedRound imports nothing from storage but its card type).
+const hooks = vi.hoisted(() => ({ slots: [] as { v: unknown }[], i: 0, owned: false }));
+vi.mock('preact/hooks', async (importOriginal) => {
+  const real = await importOriginal<typeof import('preact/hooks')>();
+  const slot = <T,>(make: () => T): { v: T } => {
+    if (!hooks.owned) return { v: make() };
+    const i = hooks.i++;
+    if (!hooks.slots[i]) hooks.slots[i] = { v: make() };
+    return hooks.slots[i] as { v: T };
+  };
+  return {
+    ...real,
+    useState: (init: unknown) => {
+      const s = slot(() => (typeof init === 'function' ? (init as () => unknown)() : init));
+      const set = (next: unknown) => {
+        s.v = typeof next === 'function' ? (next as (v: unknown) => unknown)(s.v) : next;
+      };
+      return [s.v, set];
+    },
+    useRef: (init: unknown) => slot(() => ({ current: init })).v,
+    useEffect: () => {},
+  };
+});
+vi.mock('../sound/sound', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../sound/sound')>()),
+  ...{ playCue: vi.fn(), appAudio: vi.fn(() => ({})) },
+}));
+vi.mock('../design/focus', () => ({ useFocusOnChange: vi.fn() }));
+
+const word = (key: string, back: string): StoredCard => ({
+  ...{ key, front: key, back, tags: [], archived: false, createdAt: 1, best: 2 },
+});
+const WORDS = [
+  word('perro', 'dog'),
+  word('gato', 'cat'),
+  word('casa', 'house'),
+  word('sol', 'sun'),
+];
+let clock = 0;
+// random(): word index 0 then a true card, alternating: perro means dog, then gato means cat …
+const mount = (extra: Partial<SpeedRoundProps> = {}) => {
+  let r = 0;
+  const props: SpeedRoundProps = {
+    ...{ words: WORDS, now: () => clock, sound: true, onExit: vi.fn() },
+    random: () => [0, 0.1][r++ % 2],
+    ...extra,
+  };
+  hooks.slots = [];
+  const render = () => {
+    hooks.i = 0;
+    hooks.owned = true;
+    try {
+      return (SpeedRound as unknown as (p: SpeedRoundProps) => ComponentChildren)(props);
+    } finally {
+      hooks.owned = false;
+    }
+  };
+  return { props, render };
+};
+const press = (root: ComponentChildren, name: string) => {
+  const button = buttons(root).find((b) => text(b).trim() === name);
+  expect(button, name).toBeDefined();
+  (button!.props.onClick as () => void)();
+};
+const cardText = (root: ComponentChildren) =>
+  text(byClass(root, 'speed__card')[0]).replace(/\s+/g, ' ').trim();
+const statuses = (root: ComponentChildren) =>
+  elements(root)
+    .filter((el) => el.props.role === 'status')
+    .map((el) => text(el).replace(/\s+/g, ' ').trim());
+
+beforeEach(() => {
+  clock = 1_000;
+  vi.mocked(playCue).mockClear();
+});
+
+describe('SpeedRound', () => {
+  it('asks whether the word means the meaning, with the seconds left', () => {
+    const { render } = mount();
+    const root = render();
+    expect(cardText(root)).toBe('perro means dog');
+    expect(text(byClass(root, 'speed__time')[0])).toBe('60 seconds left');
+    expect(buttons(root).map((b) => text(b).trim())).toEqual(['Stop', 'True', 'False']);
+  });
+
+  it('scores an answer, sounds it, and reads the result with the next card', () => {
+    const { render } = mount();
+    press(render(), 'True');
+    const root = render();
+    expect(vi.mocked(playCue).mock.calls).toEqual([
+      ['right', vi.mocked(appAudio).mock.results[0].value],
+    ]);
+    expect(cardText(root)).toBe('gato means cat');
+    expect(statuses(root)).toContain('✓ Right. gato means cat?');
+    clock += 400;
+    press(root, 'True');
+    expect(statuses(render())).toContain('✓ Right. perro means dog?');
+  });
+
+  it('a wrong answer is read as wrong, and silent with Sound off', () => {
+    const { render } = mount({ sound: false });
+    press(render(), 'False');
+    expect(statuses(render())).toContain('✗ Wrong. gato means cat?');
+    expect(playCue).not.toHaveBeenCalled();
+  });
+
+  it('ignores a second tap within 300 ms, so a double tap counts once', () => {
+    const { render } = mount();
+    press(render(), 'True');
+    clock += 299;
+    press(render(), 'True');
+    expect(cardText(render())).toBe('gato means cat');
+    clock += 1;
+    press(render(), 'False');
+    expect(cardText(render())).toBe('perro means dog');
+  });
+
+  it('at 60 seconds ignores answers and shows the score, even before the countdown redraws', () => {
+    const { render } = mount();
+    press(render(), 'True'); // right
+    clock += 500;
+    press(render(), 'False'); // wrong: gato means cat is true
+    const before = render();
+    clock = 1_000 + SPEED_MS; // time up, no redraw yet
+    press(before, 'True');
+    const root = render();
+    expect(byClass(root, 'speed__card')).toHaveLength(0);
+    expect(text(byClass(root, 'speed__over')[0])).toContain('1 right of 2');
+    expect(statuses(root)).toContain("Time's up");
+    expect(buttons(root).map((b) => text(b).trim())).toEqual(['Stop', 'Play again', 'Back']);
+  });
+
+  it('tells the time at 30 and 10 seconds', () => {
+    const { render } = mount();
+    expect(statuses(render())[0]).toBe('');
+    clock += 30_000;
+    expect(statuses(render())[0]).toBe('30 seconds left');
+    clock += 20_000;
+    expect(statuses(render())[0]).toBe('10 seconds left');
+  });
+
+  it('Play again starts a fresh minute; Back and Stop leave', () => {
+    const { props, render } = mount();
+    render(); // the round starts at its first render
+    clock += SPEED_MS;
+    press(render(), 'Play again');
+    const root = render();
+    expect(text(byClass(root, 'speed__time')[0])).toBe('60 seconds left');
+    press(root, 'Stop');
+    clock += SPEED_MS;
+    press(render(), 'Back');
+    expect(props.onExit).toHaveBeenCalledTimes(2);
+  });
+});

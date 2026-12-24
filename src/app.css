@@ -2115,3 +2115,58 @@ textarea.field-input {
   font-size: var(--text-sm);
   font-weight: 700;
 }
+
+/* Speed round (M12 10.1a): the seconds left beside the title; the card's statement wraps at
+   320 pt; a result marked by symbol and word, never colour alone. */
+.speed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 100%;
+}
+
+.speed__title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.speed__time {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed__means {
+  display: block;
+  font-size: var(--text-lg);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.speed__word,
+.speed__meaning {
+  overflow-wrap: anywhere;
+}
+
+.speed__result {
+  min-height: 1.5em;
+  margin: 0;
+  font-weight: 700;
+}
+
+.speed__result--right {
+  color: var(--color-success);
+}
+
+.speed__result--wrong {
+  color: var(--color-danger);
+}
+
+.speed__over {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-align: center;
+}
