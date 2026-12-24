@@ -15,19 +15,27 @@ const TODAY = localDayKey(NOW);
 const YESTERDAY = addDays(TODAY, -1);
 const LISTED = ['Spanish'];
 const NEW_PER_DAY = 10;
-const schedule = (due: number, stability: number): Schedule => ({
-  ...{ due, stability, lastReview: due - 2 * DAY, difficulty: 5, reps: 3, lapses: 0 },
+// A card's level, so its game, follows its gap: 4 days plays unscramble, 30 is learnt (typing).
+const schedule = (due: number, gapDays: number): Schedule => ({
+  ...{
+    due,
+    stability: gapDays,
+    lastReview: due - gapDays * DAY,
+    difficulty: 5,
+    reps: 3,
+    lapses: 0,
+  },
 });
 const word = (id: string, extra: Partial<StoredCard> = {}): StoredCard => ({
   ...{ key: `id:${id}`, id, front: `w${id}`, back: `b${id}`, tags: [], deck: 'Spanish' },
   ...{ archived: false, createdAt: Number(id) },
   ...extra,
 });
-// Met long ago, not due; its reverse due now at a level-1 gap.
+// Learnt, not due; its reverse due now after a 4-day gap.
 const REV_DUE = word('1', {
   schedule: schedule(NOW + 30 * DAY, 30),
-  best: 3,
-  reverse: { schedule: schedule(NOW - DAY / 2, 1), best: 1 },
+  best: 5,
+  reverse: { schedule: schedule(NOW - DAY / 2, 4), best: 3 },
 });
 // Met, its reverse never answered: a new reverse card.
 const REV_NEW = word('2', { schedule: schedule(NOW + 30 * DAY, 30), best: 3 });
@@ -60,8 +68,8 @@ describe('loadToday with back-to-front decks', () => {
     const { day, reverseDecks } = await ready(LISTED);
     expect(reverseDecks).toEqual(LISTED);
     expect(day?.reviews).toEqual(['rev:id:1']);
-    // Level 1 plays choice; the word itself, at level 3, would play another game.
-    expect(day?.games).toEqual({ 'rev:id:1': 'choice' });
+    // Its own 4-day gap plays unscramble; the word itself, learnt, would play typing.
+    expect(day?.games).toEqual({ 'rev:id:1': 'unscramble' });
     expect(day?.newCards).toEqual(['id:3', 'rev:id:2']);
   });
 
@@ -83,6 +91,27 @@ describe('loadToday with back-to-front decks', () => {
     await seed([met, FRESH], [yesterday, today]);
     expect((await ready([])).streak).toBe(1);
     expect((await ready(LISTED)).streak).toBe(0);
+  });
+});
+
+describe('idle days before today with back-to-front decks', () => {
+  // The last record two days ago; yesterday only the reverse of a learnt word was due.
+  const before: DayRecord = { day: addDays(TODAY, -2), reviews: [], newCards: [], answered: {} };
+  const dueYesterday = word('5', {
+    schedule: schedule(NOW + 30 * DAY, 30),
+    reverse: { schedule: schedule(NOW - DAY, 4) },
+  });
+  const days = async (reverseDecks: string[]) =>
+    (await ready(reverseDecks)).days?.map((d) => d.day);
+
+  it('back-fill a day with only a reverse review due as idle when its deck is not listed', async () => {
+    await seed([dueYesterday], [before]);
+    expect(await days([])).toEqual([before.day, YESTERDAY, TODAY]);
+  });
+
+  it('leave that day missed when its deck is listed: the reverse review was the day’s work', async () => {
+    await seed([dueYesterday], [before]);
+    expect(await days(LISTED)).toEqual([before.day, TODAY]);
   });
 });
 
@@ -110,13 +139,16 @@ describe('pauseChanged with back-to-front decks', () => {
     const day: DayRecord = { day: TODAY, reviews: [], newCards: [], answered: {}, games: {} };
     await seed([french], [day]);
     const result = await pauseChanged(NOW, ['French'], [], NEW_PER_DAY, ['French']);
-    expect(result).toMatchObject({ ok: true, day: { reviews: ['rev:id:1'] } });
+    expect(result).toMatchObject({
+      ok: true,
+      day: { reviews: ['rev:id:1'], games: { 'rev:id:1': 'unscramble' } },
+    });
   });
 
   it('pausing a deck adds nothing, though every reverse card is built afresh', async () => {
     const day: DayRecord = {
       ...{ day: TODAY, reviews: ['rev:id:1'], newCards: [], answered: {} },
-      games: { 'rev:id:1': 'choice' },
+      games: { 'rev:id:1': 'unscramble' },
     };
     await seed([REV_DUE, FRESH, { ...FRESH, key: 'id:4', id: '4', deck: 'French' }], [day]);
     expect(await pauseChanged(NOW, [], ['French'], NEW_PER_DAY, LISTED)).toEqual({ ok: true, day });

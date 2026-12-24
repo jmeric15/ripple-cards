@@ -78,6 +78,7 @@ export function studyCardOf(
   reverseDecks: string[],
 ): StoredCard | undefined {
   if (!base || !isReverseKey(key)) return base;
+  // withReverses lists the cards first, then the reverses it offers: [1] is base's, if offered.
   return withReverses([base], reverseDecks)[1];
 }
 
