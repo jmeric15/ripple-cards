@@ -138,6 +138,12 @@ mode (Settings → Display & Brightness).
       it fits at 320 pt and large text; VoiceOver reads it after the level counts.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
       VoiceOver reads its title, the line and "Learn N new words".
+- [ ] Milestone 12: on a finished day with known words, **Speed round** in Keep going opens 60
+      seconds of True/False at 320 pt in light and dark; a long meaning wraps; the seconds count
+      down; a fast double tap counts once; at 0 the score shows with Play again and Back, and
+      Back leaves without the Day complete confetti. With VoiceOver: each answer reads the result
+      and the next card, the time is read at 30 s, 10 s and the end, and focus lands on the score.
+      Switch apps for a minute mid-round: back, the round has ended. Sound off: silent.
 - [ ] With reviewed words, the card also shows an outlined **Practise N weak words** under Learn
       (or on its own once no new word is left), in light and dark.
 

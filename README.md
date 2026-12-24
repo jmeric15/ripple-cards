@@ -257,6 +257,17 @@ or answer, so the streak, Stats and the counts stay as they were, and Round done
 answers rather than cards. The card hides only once there's no new word left and no word has been
 reviewed yet.
 
+Once you know at least 4 words (words you've answered right at least once) with 2 meanings or
+more between them, the card also offers **Speed round: true or false, 60 seconds**: a word and a
+meaning, "perro means dog", and you tap **True** or **False**, as many as you can in a minute.
+A false meaning is another word's, from the same deck where possible, and never one that is also
+right (a shared meaning, or another word with the same spelling). The seconds left show beside
+the title; VoiceOver hears each result with the next card, and the time with thirty and with ten
+seconds left, and at the end; a double tap counts once. At the end it shows "18 right of 22", with **Play again**
+and **Back**. The minute is the game, so it doesn't pause: back from another app after it, the
+round has ended. Like Practise, nothing is saved, and words in paused decks stay out; sounds
+follow the Sound setting.
+
 Pip, Ripple's brain mascot (drawn for Ripple), also reacts to each multiple-choice or typed answer: a proud nod when
 it's right, and an encouraging tilt and wave when it's wrong. With Reduce Motion on it keeps the
 pose without moving.
