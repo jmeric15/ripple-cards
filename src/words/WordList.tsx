@@ -278,6 +278,7 @@ export function WordListScreen({
       ) : editing ? (
         <CardFormScreen
           card={editing}
+          decks={deckNames(cards)}
           onSaved={(card, from) => {
             setCards((current) => withSaved(current, card, from));
             if (from) {

@@ -88,13 +88,14 @@ export async function moveIntoDeck(read: ReadCardFile, deck: string, now: number
 export const pasteCards = (
   text: string,
   now: number,
+  deck: string,
   persistenceAsked: boolean,
   storage: StorageManager | undefined = globalThis.navigator?.storage,
 ) =>
   withPersistence(
     async () => {
       const { cards, skipped, duplicates } = parsePaste(text);
-      const summary = cards.length > 0 ? await addCards(await getDb(), cards, now) : null;
+      const summary = cards.length > 0 ? await addCards(await getDb(), cards, now, deck) : null;
       return { summary, skipped, duplicates, fallback: false };
     },
     'paste',

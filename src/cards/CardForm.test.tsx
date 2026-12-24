@@ -34,7 +34,7 @@ describe('CardFormView while saving', () => {
   it('points every field at the error while there is one', () => {
     const page = view(false, 'Type its meaning.');
     const fields = page.match(/<(input|textarea)\b[^>]*>/g) ?? [];
-    expect(fields).toHaveLength(4);
+    expect(fields).toHaveLength(5); // Word, Meaning, Example, Notes and (M10 8.5) Deck
     for (const field of fields) expect(field).toContain('aria-describedby="card-form-error"');
     expect(page).toContain('id="card-form-error"');
     expect(view(false)).not.toContain('aria-describedby');

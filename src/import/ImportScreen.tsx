@@ -5,8 +5,8 @@ import type { Persistence } from '../storage/cards';
 import { isInstalledApp } from '../pwa/isInstalledApp';
 import { FilePicker } from '../design/FilePicker';
 import { StatTile } from '../design/StatTile';
-import { DECK_RULE, deckKey, isDeckName } from '../decks/deck';
-import { DeckChip } from '../decks/DeckChips';
+import { DEFAULT_DECK, deckKey, isDeckName } from '../decks/deck';
+import { DeckField } from '../decks/DeckChips';
 import {
   addStarterDeck,
   archiveMissing,
@@ -31,11 +31,16 @@ interface ImportViewProps {
   archivedCount?: number;
   persistence?: Persistence;
   onPick: (file: File) => void;
-  onPaste: (text: string) => void;
+  /** Add cards: the pasted text and the deck the paste's Deck field names. */
+  onPaste: (text: string, deck: string) => void;
   onAddDeck: (deck: StarterDeck) => void;
   /** The paste card's text; ImportScreen keeps it so this view stays a plain function. */
   pasteText?: string;
   onPasteInput?: (text: string) => void;
+  /** The paste's Deck field as typed (default My words), and the decks there are. */
+  pasteDeck?: string;
+  onPasteDeck?: (deck: string) => void;
+  decks?: string[];
   onArchive: () => void;
   onRetry: () => void;
   onDone: () => void;
@@ -118,37 +123,12 @@ function DeckStep(props: ImportViewProps & { read: ReadCardFile }) {
     <section class="card import-card" aria-labelledby="deck-step-title">
       <h3 id="deck-step-title">Add to a deck</h3>
       <p class="muted">{`${read.fileName} · ${plural(read.cards.length, 'word')}`}</p>
-      <label class="deck-field">
-        Deck
-        <input
-          type="text"
-          value={deck}
-          disabled={busy}
-          aria-invalid={!valid}
-          onInput={(event) => onDeckInput?.(event.currentTarget.value)}
-        />
-      </label>
-      {!valid && (
-        <p class="inline-alert" role="alert">
-          {DECK_RULE}
-        </p>
-      )}
-      {read.decks.length > 0 && (
-        <>
-          <p class="muted">Your decks</p>
-          <div class="deck-choices">
-            {read.decks.map((name) => (
-              <DeckChip
-                key={name}
-                label={name}
-                pressed={deckKey(name) === deckKey(deck)}
-                disabled={busy}
-                onClick={() => onDeckInput?.(name)}
-              />
-            ))}
-          </div>
-        </>
-      )}
+      <DeckField
+        value={deck}
+        decks={read.decks}
+        busy={busy}
+        onInput={(name) => onDeckInput?.(name)}
+      />
       <button
         type="button"
         class="btn btn--block"
@@ -167,7 +147,9 @@ function DeckStep(props: ImportViewProps & { read: ReadCardFile }) {
 const PASTE_EXAMPLE = 'perro – dog\ngato – cat';
 
 /** Pasted text, one card per line: the way in for someone with no card file. */
-function PasteCard({ busy, onPaste, pasteText: text = '', onPasteInput }: ImportViewProps) {
+function PasteCard(props: ImportViewProps) {
+  const { busy, onPaste, pasteText: text = '', onPasteInput, decks = [] } = props;
+  const { pasteDeck: deck = DEFAULT_DECK, onPasteDeck = () => {} } = props;
   return (
     <section class="card import-card" aria-labelledby="paste-title">
       <h3 id="paste-title">Paste a list</h3>
@@ -183,11 +165,12 @@ function PasteCard({ busy, onPaste, pasteText: text = '', onPasteInput }: Import
         />
       </label>
       <p class="muted">Put a dash, =, : or a tab between the word and its meaning.</p>
+      <DeckField value={deck} decks={decks} busy={busy} onInput={onPasteDeck} />
       <button
         type="button"
         class="btn btn--block"
-        disabled={busy || text.trim() === ''}
-        onClick={() => onPaste(text)}
+        disabled={busy || text.trim() === '' || !isDeckName(deck)}
+        onClick={() => onPaste(text, deck)}
       >
         {busy ? 'Adding…' : 'Add cards'}
       </button>
@@ -330,12 +313,13 @@ function ReportList({ title, children }: { title: string; children: string[] }) 
 }
 
 /** The import screen, wired to the database. */
-export function ImportScreen({ onDone }: { onDone: () => void }) {
+export function ImportScreen({ decks, onDone }: { decks: string[]; onDone: () => void }) {
   const [state, setState] = useState<ImportState>({ status: 'idle' });
   const [busy, setBusy] = useState(false);
   const [archivedCount, setArchivedCount] = useState<number>();
   const [persistence, setPersistence] = useState<Persistence>();
   const [pasteText, setPasteText] = useState('');
+  const [pasteDeck, setPasteDeck] = useState(DEFAULT_DECK);
   const [deckName, setDeckName] = useState<string>();
   const [movedCount, setMovedCount] = useState<number>();
 
@@ -391,10 +375,13 @@ export function ImportScreen({ onDone }: { onDone: () => void }) {
       onCancel={() => setState({ status: 'idle' })}
       movedCount={movedCount}
       onMove={() => void move()}
-      onPaste={(text) => void run((asked) => pasteCards(text, Date.now(), asked))}
+      onPaste={(text, deck) => void run((asked) => pasteCards(text, Date.now(), deck, asked))}
       onAddDeck={(deck) => void run((asked) => addStarterDeck(deck, Date.now(), asked))}
       pasteText={pasteText}
       onPasteInput={setPasteText}
+      pasteDeck={pasteDeck}
+      onPasteDeck={setPasteDeck}
+      decks={decks}
       onArchive={() => void archive()}
       onRetry={() => setState({ status: 'idle' })}
       onDone={onDone}

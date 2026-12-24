@@ -9,6 +9,7 @@ import { addCards, importCards } from '../storage/cards';
 import { getDb } from '../storage/connection';
 import { getAllCards } from '../storage/db';
 import { pasteCards } from './importActions';
+import { DEFAULT_DECK } from '../decks/deck';
 
 // Acceptance, plan step 4 (plan.md:56-63, 107-110). request.md:194-195 "Paste a list … A paste
 // adds cards and never offers to archive the rest"; request.md:198-199 "Editing a card never cuts
@@ -83,6 +84,7 @@ describe('pasteCards', () => {
     const { state } = await pasteCards(
       'perro – dog\ngato — cat',
       NOW,
+      DEFAULT_DECK,
       true,
       fakeStorage(true).storage,
     );
@@ -94,7 +96,13 @@ describe('pasteCards', () => {
 
   // plan.md:59, 105 nothing usable → summary null, skipped rows still listed
   it('returns a null summary and the skipped rows for a paste with no cards', async () => {
-    const { state } = await pasteCards('perro\ngato', NOW, true, fakeStorage(true).storage);
+    const { state } = await pasteCards(
+      'perro\ngato',
+      NOW,
+      DEFAULT_DECK,
+      true,
+      fakeStorage(true).storage,
+    );
     expect(state).toMatchObject({
       status: 'done',
       result: { summary: null, skipped: [{ line: 1, reason: 'no separator' }, { line: 2 }] },
@@ -109,7 +117,7 @@ describe('pasteCards', () => {
     ['no cards', 'perro', false, true, undefined, false],
   ])('persistence: %s', async (_, text, askedBefore, grant, expected, asks) => {
     const fake = fakeStorage(grant);
-    const { persistence } = await pasteCards(text, NOW, askedBefore, fake.storage);
+    const { persistence } = await pasteCards(text, NOW, DEFAULT_DECK, askedBefore, fake.storage);
     expect(persistence).toBe(expected);
     expect(fake.asked() > 0).toBe(asks);
   });
@@ -119,7 +127,13 @@ describe('pasteCards', () => {
     vi.spyOn(indexedDB, 'open').mockImplementation(() => {
       throw new Error('open failed');
     });
-    const { state } = await pasteCards('perro – dog', NOW, true, fakeStorage(true).storage);
+    const { state } = await pasteCards(
+      'perro – dog',
+      NOW,
+      DEFAULT_DECK,
+      true,
+      fakeStorage(true).storage,
+    );
     expect(state).toEqual({
       status: 'error',
       message: expect.stringMatching(/^Couldn't add the cards: /),

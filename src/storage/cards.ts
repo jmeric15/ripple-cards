@@ -1,7 +1,14 @@
 import type { ParsedCard } from '../cards/parseCards';
 import { commitWrites, writeTransaction, type RippleDb, type StoredCard } from './db';
 import { cardKey, newAppId } from '../cards/cardKey';
-import { renamedDeck, renameRefusal } from '../decks/deck';
+import {
+  DEFAULT_DECK,
+  deckSpelling,
+  isDeckName,
+  renamedDeck,
+  renameRefusal,
+  storedDeck,
+} from '../decks/deck';
 import {
   frontKey,
   mergeAdd,
@@ -32,8 +39,8 @@ export const importCards = (
  * Adds pasted rows (see `mergeAdd`): new words become cards made in the app, and nothing is
  * re-keyed or reported missing. All or nothing, in one transaction, as `importCards`.
  */
-export const addCards = (db: RippleDb, parsed: ParsedCard[], now: number) =>
-  writePlan(db, (existing) => mergeAdd(existing, parsed, now));
+export const addCards = (db: RippleDb, parsed: ParsedCard[], now: number, deck = DEFAULT_DECK) =>
+  writePlan(db, (existing) => mergeAdd(existing, parsed, now, newAppId, deck));
 
 /** Adds a starter deck into `deck` (see `mergeDeck`): cards already there only gain its tag. */
 export const addDeckCards = (db: RippleDb, parsed: ParsedCard[], now: number, deck: string) =>
@@ -68,6 +75,8 @@ export interface CardFields {
   back: string;
   example?: string;
   notes?: string;
+  /** The deck to keep the word in (moving it, keyed as before); left out, it stays where it is. */
+  deck?: string;
 }
 
 export type SaveResult =
@@ -77,13 +86,16 @@ export type SaveResult =
   /** The edited card isn't stored any more (e.g. re-keyed or restored away in another tab). */
   | { status: 'missing' }
   /** Another card, active or archived, already has this front. */
-  | { status: 'duplicate'; card: StoredCard };
+  | { status: 'duplicate'; card: StoredCard }
+  /** `deck` isn't a deck name (see isDeckName). */
+  | { status: 'bad-deck' };
 
 /**
  * Adds a card (no `key`) or edits the card with `key`, all or nothing, refusing what the form must
  * show. An edit keeps the card's key, tags, progress and archived state, except that a card with no
  * id whose front changes gets an app id: its key moves, once, with its day records and review log,
- * so the edit never cuts it off from its history. Throws only if the database fails.
+ * so the edit never cuts it off from its history. A new deck name makes the deck; a deck change
+ * never moves the key. Throws only if the database fails.
  */
 export async function saveCard(
   db: RippleDb,
@@ -96,6 +108,7 @@ export async function saveCard(
   const back = fields.back.trim();
   if (!front) return { status: 'empty', field: 'front' };
   if (!back) return { status: 'empty', field: 'back' };
+  if (fields.deck !== undefined && !isDeckName(fields.deck)) return { status: 'bad-deck' };
 
   const tx = writeTransaction(db, ['cards', 'days', 'reviewLog']);
   const store = tx.objectStore('cards');
@@ -119,6 +132,8 @@ export async function saveCard(
     back,
     example: optional(fields.example, stored?.example),
     notes: optional(fields.notes, stored?.notes),
+    // An existing deck's spelling wins, so "spanish" files the word under Spanish.
+    deck: fields.deck === undefined ? stored?.deck : storedDeck(deckSpelling(cards, fields.deck)),
     id,
   });
   const from = stored && stored.key !== card.key ? stored.key : undefined;

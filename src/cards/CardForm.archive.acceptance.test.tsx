@@ -49,7 +49,7 @@ describe('Archive word in the card form (plan step 4)', () => {
     ['adding a word', undefined, false],
   ])('CardFormScreen %s: Archive word shown is %s', (_, card, shown) => {
     const html = renderToString(
-      <CardFormScreen card={card} onSaved={noop} onCancel={noop} onArchive={noop} />,
+      <CardFormScreen card={card} decks={[]} onSaved={noop} onCancel={noop} onArchive={noop} />,
     );
     expect(strip(html).includes('Archive word')).toBe(shown);
   });

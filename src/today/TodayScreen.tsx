@@ -1251,6 +1251,8 @@ export function TodayScreen() {
     }
   }, [celebrate]);
 
+  // For the Deck fields (Add, Edit word in a round, Paste): the last loaded day's decks.
+  const decks = onScreen?.status === 'ready' ? deckNames(onScreen.cards) : [];
   let screen;
   if (running) {
     const settings = readSettings();
@@ -1264,6 +1266,7 @@ export function TodayScreen() {
         steps={state?.status === 'ready' ? stepsOf(state.cards) : undefined}
         onExit={exitRound}
         onEdited={editedInRound}
+        decks={decks}
         accentsMustMatch={settings.accentsMustMatch}
         sound={settings.sound}
         autoAdvance={settings.autoAdvance}
@@ -1280,6 +1283,7 @@ export function TodayScreen() {
         practice
         onExit={exitRound}
         onEdited={editedInRound}
+        decks={decks}
         accentsMustMatch={settings.accentsMustMatch}
         sound={settings.sound}
         autoAdvance={settings.autoAdvance}
@@ -1297,9 +1301,9 @@ export function TodayScreen() {
       />
     );
   } else if (shown.name === 'add') {
-    screen = <CardFormScreen onSaved={backToToday} onCancel={backToToday} />;
+    screen = <CardFormScreen decks={decks} onSaved={backToToday} onCancel={backToToday} />;
   } else if (shown.name === 'import') {
-    screen = <ImportScreen onDone={backToToday} />;
+    screen = <ImportScreen decks={decks} onDone={backToToday} />;
   } else if (shown.name === 'settings') {
     screen = <SettingsScreen onBack={backToToday} />;
   } else if (shown.name === 'backup') {
