@@ -36,8 +36,11 @@ const milestone13 = pickItems.join(' ');
 describe('Journey (plan.md step 2)', () => {
   // plan step 2 "Journey level 2 "Multiple choice or Pick the word""; design "2 Recognise |
   // Multiple choice; Pick the word that fits …"
-  it('Recognise reads "Gap under 3 days · Multiple choice or Pick the word"', () => {
-    expect(noteAfter('Gap under 3 days')).toBe('Multiple choice or Pick the word');
+  // M13 13.7c-2: Swipe true or false joins Recognise.
+  it('Recognise reads "Gap under 3 days · Multiple choice, Pick the word or Swipe true or false"', () => {
+    expect(noteAfter('Gap under 3 days')).toBe(
+      'Multiple choice, Pick the word or Swipe true or false',
+    );
   });
 });
 
