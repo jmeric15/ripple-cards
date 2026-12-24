@@ -277,12 +277,17 @@ time. A line with tabs, copied from a spreadsheet, is front, back and notes; a f
 that names its columns (`Word⇥Meaning`, `Front⇥Back⇥Example`) is a header, and the lines under it
 follow its order. A paste only adds: a pasted front that's already on the phone (archived or not)
 updates that card's back (and its example or notes, if the line has them) and brings it back, and
-nothing is offered for archiving. Pasted cards get
+nothing is offered for archiving. Its **Deck** field (My words to start, with your decks as buttons)
+names the deck new words go into; a new name makes a new deck, and a pasted word already on the
+phone stays in its own deck. Pasted cards get
 an id of their own (`app-…`), so a later file import never offers to archive them, and a file row
 with the same front updates them without cutting them off from their history.
 
-**Add a word** (Add on Today) opens a form with Word, Meaning, Example and Notes; Word and
-Meaning are needed. A word that's already on the phone is refused with its name, and an archived
+**Add a word** (Add on Today) opens a form with Word, Meaning, Example, Notes and Deck; Word and
+Meaning are needed. Deck starts at My words (when editing, the word's deck), with your decks as
+buttons under it; typing a new name makes a new deck. Changing it moves the word, keeping its
+progress and history. If that deck is paused, the form says so: its words wait until it's switched
+back on. A word that's already on the phone is refused with its name, and an archived
 one says to bring it back from the Word list. A word added once today's queue exists
 joins from tomorrow; on a Today with no queue yet, it joins straight away.
 

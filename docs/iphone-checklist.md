@@ -394,6 +394,12 @@ mode (Settings → Display & Brightness).
       "Share Spanish as CSV, button"; the status line says "Shared Spanish."
 - [ ] Milestone 10: importing that saved CSV suggests the same deck and says every word is already
       there (nothing added or offered for archiving).
+- [ ] Milestone 10: Edit word (Word list) shows Deck with the word's deck and your decks as
+      buttons at 320 pt; tapping another deck and Save moves it (Decks counts change, its level
+      stays); typing a new name makes a new deck.
+- [ ] Milestone 10: with Spanish paused, choosing Spanish on the card form shows "This deck is
+      paused…"; a word added there doesn't show on Today until Spanish is switched back on.
+- [ ] Milestone 10: Paste a list into a new deck name: the words show under that deck on Decks.
 - [ ] Milestone 10: after picking a file, the **Add to a deck** step fits at 320 pt: the Deck field,
       the **Your decks** buttons (wrapping), Import and Cancel, in light and dark mode.
 - [ ] Milestone 10: with VoiceOver, the deck step reads the file and word count, "Deck, text
