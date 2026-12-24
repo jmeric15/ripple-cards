@@ -94,7 +94,7 @@ Import cards and Settings, and the short last row is centred.
 The checklist is a learning path: the game depends on how well each card is known. Today's cards
 are shared over up to three mixed rounds of about 10 cards or more (under 20 cards make one round,
 30 or more make three), started in any order. Inside a round each game is a stage: multiple
-choice, then unscramble, then typing with a hint, then typing, then new words, and a card such as
+choice, then unscramble, then typing with a hint, then Fill the gap, then typing, then new words, and a card such as
 **Next: Unscramble**, **Next: Typing** or **Next: New words** marks each change. New words go to the last
 rounds in groups of at least 4, enough for a matching board, so on a day of 30 cards 10 new words
 make 5 + 5 in the last two rounds; the reviews then even out the rounds' sizes.
@@ -108,7 +108,8 @@ says how it's going:
 - **Review, multiple choice**: cards whose last gap was under 3 days (Recognise).
 - **Review, unscramble**: cards whose gap has grown to 3 days or more (Build). An answer that makes
   no puzzle (over 20 letters, or one letter repeated) plays multiple choice instead.
-- **Review, typing with a hint**: cards whose gap has grown to 7 days or more (Recall).
+- **Review, typing with a hint**: cards whose gap has grown to 7 days or more (Recall). A card whose
+  example holds its word plays Fill the gap instead.
 - **Review, typing**: learnt cards, whose gap has grown to 21 days or more (Master, the "Mature"
   count in Stats).
 - **New words, matching pairs**: cards seen for the first time. The round first shows each word
@@ -177,6 +178,11 @@ the next stop past it). Back returns to Today.
   a wider gap between words; for a back with alternatives, its first one; an answer with no letters
   gets no hint and counts as plain typing). VoiceOver reads it as "5 letters, starts with p". A right answer counts as known but
   hard, as does one slip; I was right works as in Typing.
+- **Fill the gap** (Recall words whose example holds the word): the example with the word blanked
+  wherever it appears exactly as written as a whole word ("Un _____ ve otro _____."), the meaning
+  under it, and a box for the word. VoiceOver reads the blank as "blank". It is checked against the
+  word as Typing checks the meaning (slips, accents setting), and a right answer counts as known but
+  hard, as with a hint. An example edited so it no longer holds the word plays typing with a hint.
 - **Unscramble** (Build words): tap the answer's letter tiles into its slots, in order; tap a placed
   tile to send it back. Spaces and punctuation are placed for you, and an answer with alternatives
   unscrambles its first one. **Check** appears once every slot is filled, and there is one check: a
