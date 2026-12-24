@@ -165,7 +165,7 @@ const REVIEW_STAGES = ['choice', 'unscramble', 'hint', 'typing'] as const satisf
  * Recognise review plays multiple choice or Pick the word; a Build review Spell the word or (no
  * puzzle) multiple choice; a Recall review Sentence builder, Fill the gap or the hint game
  * (Sentence builder first, as the easiest). Pick the word takes stored `choice` because roundOf
- * asks it as `pick` (`asked`): edit both. The other stages are reached by playedGame's fallbacks.
+ * asks it as `pick` (`asked`): edit both.
  */
 const PLAYED_STAGES: [Game, ReviewGame[]][] = [
   ['choice', ['choice', 'unscramble']],
