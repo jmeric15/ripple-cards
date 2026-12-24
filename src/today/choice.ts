@@ -33,8 +33,8 @@ const groupOf = (word: Pick<StoredCard, 'back' | 'deck'>) =>
   `${deckKey(deckOf(word))}\n${sameKey(word.back)}`;
 // checkTyped splits "/" into alternatives, so any front of the group is a right typed answer.
 const joined = (fronts: string[]) => fronts.join(' / ');
-const withFront = (fronts: string[] = [], front: string) =>
-  fronts.some((f) => sameKey(f) === sameKey(front)) ? fronts : [...fronts, front];
+const withFront = (fronts: string[] | undefined, front: string) =>
+  fronts?.some((f) => sameKey(f) === sameKey(front)) ? fronts : [...(fronts ?? []), front];
 
 /**
  * The active words' FrontGroups: a reverse card's right answers are its word's front and every
@@ -55,21 +55,29 @@ export function frontGroups(cards: StoredCard[]): FrontGroups {
  * its group, joined (so any is right, typed or picked); a forward card is itself. Hints and puzzles
  * read the card itself, so they stay its own word's.
  */
-export function askedCard(card: StoredCard, fronts: FrontGroups): StoredCard {
-  if (!isReverseKey(card.key)) return card;
+export const askedCard = (card: StoredCard, fronts: FrontGroups): StoredCard =>
+  isReverseKey(card.key) ? { ...card, back: joined(rightFronts(card, fronts)) } : card;
+
+/** A reverse card's right answers: its own word's front first, then its group's synonyms. */
+function rightFronts(card: StoredCard, fronts: FrontGroups): string[] {
   const group = fronts[groupOf({ back: card.front, deck: card.deck })] ?? [];
-  const synonyms = group.filter((front) => sameKey(front) !== sameKey(card.back));
-  return { ...card, back: joined([card.back, ...synonyms]) };
+  return [card.back, ...group.filter((f) => sameKey(f) !== sameKey(card.back))];
 }
 
 /**
- * The options `card`'s question draws from: the backs, or for a reverse card the front groups,
- * distinct (a word in two decks would give the same option twice).
+ * The options `card`'s question draws from: the backs; or for a reverse card its right answers,
+ * then every other group (distinct) holding none of them, so a right answer is never a wrong option.
  */
 export function optionPool(card: StoredCard, pool: string[], fronts: FrontGroups): string[] {
   if (!isReverseKey(card.key)) return pool;
-  const options = new Map(Object.values(fronts).map((group) => [sameKey(joined(group)), group]));
-  return [...options.values()].map(joined);
+  const right = rightFronts(card, fronts);
+  const isRight = (front: string) => right.some((r) => sameKey(r) === sameKey(front));
+  const others = new Map(
+    Object.values(fronts)
+      .filter((group) => !group.some(isRight))
+      .map((group) => [sameKey(joined(group)), joined(group)]),
+  );
+  return [joined(right), ...others.values()];
 }
 
 /**

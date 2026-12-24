@@ -92,7 +92,10 @@ export function storedForm(base: StoredCard, updated: StoredCard): StoredCard {
   return isReverseKey(updated.key) ? foldReverse(base, updated) : updated;
 }
 
-/** The word a day card asks about: itself, or a reverse card turned back (for Edit word's form). */
+/**
+ * The word a day card asks about, for Edit word's form only (its fields, deck and key): itself, or a
+ * reverse card turned back. A reverse card's schedule and best stay its own, so don't read them here.
+ */
 export const wordOf = (card: StoredCard): StoredCard =>
   isReverseKey(card.key)
     ? { ...card, key: baseKeyOf(card.key), front: card.back, back: card.front }

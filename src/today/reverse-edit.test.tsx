@@ -61,7 +61,10 @@ const DAY: DayRecord = {
 };
 const ok = { ok: true, day: DAY } as const;
 
-const mount = (live: StoredCard[], extra: { intro?: boolean; onEdited?: () => void } = {}) => {
+const mount = (
+  live: StoredCard[],
+  extra: { intro?: boolean; onEdited?: () => void; fronts?: FrontGroups } = {},
+) => {
   const props = { live, game: 'typing' as const, day: DAY, pool: ['dog'], fronts: FRONTS };
   const all = { ...props, ...extra, onExit: () => {} };
   hooks.slots = [];
@@ -150,6 +153,30 @@ describe('a reverse card in a round', () => {
     expect(saved()).toEqual([
       ['rev:id:1', 'right'],
       ['rev:id:1', 'right'],
+    ]);
+  });
+
+  it("takes an edited word's old front out of its synonyms for the rest of the round", async () => {
+    const typo = { ...WORD, key: 'id:a', id: 'a', front: 'chucho' };
+    const can = { ...WORD, key: 'id:c', id: 'c', front: 'can' };
+    const reverseOf = (w: StoredCard) => ({
+      ...w,
+      key: `rev:${w.key}`,
+      front: w.back,
+      back: w.front,
+    });
+    const fronts = { 'my words\ndog': ['chucho', 'can'] };
+    const render = mount([reverseOf(typo), reverseOf(can)], { fronts });
+    await type(render, 'chucho');
+    button(render, 'Edit word')!.props.onClick?.();
+    await form(render)!.props.onSaved({ ...typo, key: 'id:a2', front: 'perro' }, 'id:a');
+    await flush();
+    await type(render, 'chucho'); // the old front, no longer a word of the deck
+    button(render, 'Next')!.props.onClick?.();
+    await flush();
+    expect(saved()).toEqual([
+      ['rev:id:a2', 'right'],
+      ['rev:id:c', 'wrong'],
     ]);
   });
 

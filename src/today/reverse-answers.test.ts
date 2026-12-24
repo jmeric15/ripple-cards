@@ -86,6 +86,39 @@ describe("a reverse card's question", () => {
 });
 
 describe('optionPool', () => {
+  const DECK = [...WORDS, word('mesa', 'table')];
+  it.each(['perro', 'can'])(
+    'never offers a synonym of the reverse card for "%s" as a wrong option',
+    (front) => {
+      const fronts = frontGroups(DECK);
+      const rev = reverse(word(front, 'dog'));
+      for (const seed of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) {
+        const question = questionFor(
+          askedCard(rev, fronts),
+          optionPool(rev, [], fronts),
+          seed,
+          false,
+        );
+        if (question.kind !== 'choice') throw new Error('expected choice');
+        const wrong = question.options.filter((_, i) => i !== question.answer);
+        expect(wrong.join(' / ')).not.toMatch(/perro|can/);
+      }
+    },
+  );
+
+  it("never offers another deck's group sharing a right answer", () => {
+    const fronts = frontGroups([
+      word('perro', 'dog', 'A'),
+      word('perro', 'dog', 'B'),
+      word('can', 'dog', 'B'),
+      word('gato', 'cat', 'B'),
+    ]);
+    expect(optionPool(reverse(word('can', 'dog', 'B')), [], fronts)).toEqual([
+      'can / perro',
+      'gato',
+    ]);
+  });
+
   it('offers a word kept in two decks once', () => {
     const twice = frontGroups([PERRO, word('perro', 'dog', 'B'), word('gato', 'cat')]);
     expect(optionPool(reverse(PERRO), [], twice)).toEqual(['perro', 'gato']);
