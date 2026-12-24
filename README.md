@@ -324,6 +324,15 @@ words it has (archived words not counted). **Rename** changes a deck's name for 
 archived ones too. A name another deck already has is refused ("A deck called Spanish already
 exists"); changing only the case or spacing of a name is allowed.
 
+**Pause** on a deck keeps its words out of your days until you switch it back: they don't come
+up as reviews or new words, and today's job leaves them out at once. **Study only this deck**
+pauses every other deck, and **Study all decks** brings them all back. Pausing never costs your
+streak: a day whose open words are done counts, and a day with every deck paused counts too.
+Switching a deck back on adds its words due today to today (its overdue ones within the day's
+catch-up), and its new words up to New cards per day. Today shows "2 decks paused" (or "All
+your decks are paused"), which opens Decks; the Word list says "Paused" for those words.
+Paused decks are this phone's choice, like Settings: a restore keeps them as they are.
+
 **Starter decks** (on an empty Today, and on Import, each an outlined button): Spanish basics,
 French basics and World capitals, 40 cards each, shipped in the app so they work offline. One tap on an empty Today adds a
 deck and shows its first round. Its new words go into their own deck, named after it. A word you
