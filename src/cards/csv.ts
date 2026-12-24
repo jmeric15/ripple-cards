@@ -1,7 +1,9 @@
 // A tolerant RFC 4180 reader that remembers the line each row starts on, so the import summary can
 // point at bad rows. Written here rather than using papaparse, whose API doesn't give row lines.
 
-type CsvRecord = { line: number; cells: string[] } | { line: number; unclosedQuote: true };
+/** `firstQuoted`: the first cell was written in quotes, so a `#` there is text, not a comment. */
+type Cells = { cells: string[]; firstQuoted: boolean };
+type CsvRecord = ({ line: number } & Cells) | { line: number; unclosedQuote: true };
 
 const QUOTE = '"';
 
@@ -24,14 +26,14 @@ export function readRecords(text: string, delimiter: string): CsvRecord[] {
       records.push({ line: startLine + 1, unclosedQuote: true });
       i = startLine + 1 < lineStarts.length ? lineStarts[startLine + 1] : text.length;
     } else {
-      records.push({ line: startLine + 1, cells: row.cells });
+      records.push({ line: startLine + 1, cells: row.cells, firstQuoted: row.firstQuoted });
       i = row.end;
     }
   }
   return records;
 }
 
-type Row = { unclosedQuote: true } | { unclosedQuote: false; cells: string[]; end: number };
+type Row = { unclosedQuote: true } | ({ unclosedQuote: false; end: number } & Cells);
 
 function readRow(text: string, start: number, delimiter: string): Row {
   const cells: string[] = [];
@@ -52,7 +54,9 @@ function readRow(text: string, start: number, delimiter: string): Row {
     }
     while (i < text.length && text[i] !== delimiter && text[i] !== '\n') cell += text[i++];
     cells.push(cell);
-    if (text[i] !== delimiter) return { unclosedQuote: false, cells, end: i + 1 };
+    if (text[i] !== delimiter) {
+      return { unclosedQuote: false, cells, firstQuoted: text[start] === QUOTE, end: i + 1 };
+    }
     i++;
   }
 }
@@ -73,8 +77,9 @@ const SNIFF_ROWS = 10;
 /** The one comment rule for every format: text starting with `#`. */
 export const isComment = (text: string) => text.trimStart().startsWith('#');
 
-export const isIgnored = (cells: string[]) =>
-  cells.every((cell) => cell.trim() === '') || isComment(cells[0]);
+/** A blank row, or one whose first cell is an unquoted comment. */
+export const isIgnored = ({ cells, firstQuoted }: Cells) =>
+  cells.every((cell) => cell.trim() === '') || (!firstQuoted && isComment(cells[0]));
 
 /**
  * How well a delimiter splits the first rows: the number of rows that have the most common cell
@@ -83,7 +88,7 @@ export const isIgnored = (cells: string[]) =>
  */
 function delimiterScore(text: string, delimiter: string): { score: number; rows: number } {
   const sample = readRecords(text, delimiter)
-    .flatMap((record) => ('cells' in record && !isIgnored(record.cells) ? [record.cells] : []))
+    .flatMap((record) => ('cells' in record && !isIgnored(record) ? [record.cells] : []))
     .slice(0, SNIFF_ROWS);
   const counts = new Map<number, number>();
   for (const { length } of sample)

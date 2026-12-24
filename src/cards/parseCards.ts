@@ -141,7 +141,7 @@ function tableRows(
       skipped.push({ line: record.line, reason: 'unclosed quote' });
       continue;
     }
-    if (isIgnored(record.cells)) continue;
+    if (isIgnored(record)) continue;
     if (!columns) {
       const chosen = anki
         ? { columns: anki.columns, isHeader: false }
