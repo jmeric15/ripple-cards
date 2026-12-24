@@ -155,11 +155,17 @@ it.each(['aa', '🐶'])('plays a front that makes no puzzle (%j) as multiple cho
   expect(all.some((el) => classes(el).includes('unscramble'))).toBe(false);
 });
 
+// M13 13.5: the step records the dealt puzzle's tile count ("dog": 3), which focus compares with;
+// that Round counts the dealt puzzle is in tile-focus.acceptance.test.tsx.
 describe('roundFocus while building (plan step 3 "Focus")', () => {
   const dog: StoredCard = { ...CARDS[0], key: 'dog', front: 'dog' }; // M13 13.4: the front is dealt
   const session = { pending: [{ card: dog, reask: false, game: 'unscramble' }], missed: 0 };
   const focus = (built: object) =>
-    roundFocus(session as Session, { revealed: false, built } as Step, undefined);
+    roundFocus(
+      session as Session,
+      { revealed: false, built: { tileCount: 3, ...built } } as Step,
+      undefined,
+    );
 
   it('targets the tiles left while building, moving on each tap', () => {
     const [one, two] = [focus({ placed: [0] }), focus({ placed: [0, 1] })];

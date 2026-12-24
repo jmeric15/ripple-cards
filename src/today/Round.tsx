@@ -118,8 +118,8 @@ export interface Step {
   /** A wrong pick's option, for the answer log. */
   picked?: WrongPick;
   typed?: TypedAnswer;
-  /** An unscramble's tiles placed (indices, in slot order) and, once checked, its result. */
-  built?: { placed: number[]; result?: 'right' | 'wrong' };
+  /** A tile puzzle's tiles placed (indices, in slot order), how many it deals, and once checked, its result. */
+  built?: { placed: number[]; tileCount: number; result?: 'right' | 'wrong' };
   /** When a flip card was turned over, so a grade can wait for the turn to end. */
   revealedAt?: number;
   /**
@@ -234,10 +234,7 @@ export function roundFocus(
   }
   // A tile placed or sent back is disabled or gone, which drops VoiceOver's focus: move it on.
   if (step.built) {
-    // Only a Build question builds, so its game is unscramble or Sentence builder.
-    const { card, game } = session.pending[0];
-    const tiles = puzzleOf(card, playedGame(game ?? 'unscramble', card), '').letters;
-    const full = step.built.placed.length === tiles.length;
+    const full = step.built.placed.length === step.built.tileCount;
     const selector = target(full ? 'check' : 'tile');
     return { key: `${key}|built${step.built.placed.length}`, selector };
   }
@@ -338,9 +335,9 @@ interface RoundViewProps {
   /** A choice picked, whether it's the answer and its text (only the view knows the question). */
   onPick: (index: number, right: boolean, text: string) => void;
   onSubmit: (text: string) => void;
-  /** Unscramble: a tile placed, a filled slot sent back, and Check on the question's puzzle. */
+  /** A tile puzzle: a tile placed, a filled slot sent back, and Check, each on the question's puzzle. */
   build?: {
-    onPlace: (tile: number) => void;
+    onPlace: (tile: number, puzzle: Puzzle) => void;
     onRemove: (slot: number) => void;
     onCheck: (puzzle: Puzzle) => void;
   };
@@ -687,7 +684,7 @@ export function RoundView({
             puzzle={question.puzzle}
             placed={step.built?.placed ?? []}
             result={step.built?.result}
-            onPlace={build.onPlace}
+            onPlace={(tile) => build.onPlace(tile, question.puzzle)}
             onRemove={build.onRemove}
             onCheck={() => build.onCheck(question.puzzle)}
             levelUp={levelUp}
@@ -1044,13 +1041,14 @@ export function Round(
         setStep(next);
       }}
       build={{
-        onPlace: (tile) => {
+        onPlace: (tile, puzzle) => {
           if (step.built?.result || undoOnce.busy()) return;
-          setStep({ ...step, built: { placed: placeTile(step.built?.placed ?? [], tile) } });
+          const placed = placeTile(step.built?.placed ?? [], tile);
+          setStep({ ...step, built: { placed, tileCount: puzzle.letters.length } });
         },
         onRemove: (slot) => {
           if (!step.built || step.built.result || undoOnce.busy()) return;
-          setStep({ ...step, built: { placed: removeAt(step.built.placed, slot) } });
+          setStep({ ...step, built: { ...step.built, placed: removeAt(step.built.placed, slot) } });
         },
         onCheck: (puzzle) => {
           if (!step.built || step.built.result || undoOnce.busy()) return; // one check
