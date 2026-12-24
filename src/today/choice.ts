@@ -155,22 +155,35 @@ function dealOptions(right: string, others: string[], seed: string, reask: boole
   return { options, answer: options.indexOf(right) };
 }
 
+/** How a word looks at a glance: how many words, a capital first letter, any punctuation. */
+const shapeOf = (word: string) => {
+  const text = word.normalize('NFC').trim();
+  return `${text.split(/\s+/u).length}|${/^\p{Lu}/u.test(text)}|${/\p{P}/u.test(text)}`;
+};
+
 /**
  * Pick the word's wrong options for `card`: the other words (fronts) of its deck that couldn't be
- * right (no meaning and no answer shared with it), each one answer as its blanked word is, so none
- * gives itself away by its shape; distinct by answer, first seen kept. Seed-free, like optionPool.
+ * right (no meaning and no answer shared with it) and can't be ruled out at sight (one answer and
+ * shaped as its word, and not already in its example); distinct by answer, first seen kept.
+ * Seed-free, like optionPool.
  */
 export function pickWordPool(card: StoredCard, fronts: FrontGroups): string[] {
   const deck = `${deckKey(deckOf(card))}\n`;
   const meanings = new Set(answerKeys(card.back));
   const taken = new Set(answerKeys(card.front));
+  const shape = shapeOf(card.front);
+  const passes = (word: string) =>
+    isSingleAnswer(word) &&
+    shapeOf(word) === shape &&
+    !gapOf({ front: word, example: card.example });
   const pool: string[] = [];
   for (const [group, words] of Object.entries(fronts)) {
     const meaning = group.slice(deck.length);
     if (!group.startsWith(deck) || answerKeys(meaning).some((a) => meanings.has(a))) continue;
     for (const word of words) {
       const keys = answerKeys(word);
-      if (!isSingleAnswer(word) || keys.some((k) => taken.has(k))) continue;
+      // Punctuation alone has no answer to tell it apart, from the word or from another option.
+      if (keys.length === 0 || keys.some((k) => taken.has(k)) || !passes(word)) continue;
       keys.forEach((k) => taken.add(k));
       pool.push(word);
     }

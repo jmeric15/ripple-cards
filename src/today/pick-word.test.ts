@@ -59,6 +59,34 @@ describe('pickWordPool: the wrong options', () => {
     expect(poolOf(PERRO, [...SPANISH, word(shaped, 'other')])).not.toContain(shaped);
   });
 
+  // 13.6a review: an option shaped unlike the blanked word, or already in the sentence, is ruled out
+  // without knowing the language.
+  it.each([
+    ['a phrase', '¿Cómo estás?'],
+    ['two words', 'la casa'],
+    ['sentence punctuation', '¡Hola!'],
+    ['a capital, when the word has none', 'Madrid'],
+    ['punctuation alone', '…'],
+  ])('leaves out a word shaped unlike it: %s', (_, shaped) => {
+    expect(poolOf(PERRO, [...SPANISH, word(shaped, `meaning of ${shaped}`)])).not.toContain(shaped);
+  });
+
+  it('keeps words shaped as a capitalised word, for a capitalised word', () => {
+    const hola = word('Hola', 'hello', 'Spanish', 'Hola, ¿qué tal?');
+    expect(poolOf(hola, [hola, ...SPANISH, word('Adiós', 'goodbye')])).toEqual(['Adiós']);
+  });
+
+  it('leaves out a word already in the sentence', () => {
+    const perro = word('perro', 'dog', 'Spanish', 'El gato y el perro juegan.');
+    expect(poolOf(perro, [perro, ...SPANISH.slice(1)]).sort()).toEqual(['casa', 'mesa']);
+  });
+
+  it('never offers two options of punctuation alone, even for a word with punctuation', () => {
+    const que = word('¿qué?', 'what', 'Spanish', 'Dijo ¿qué? y se fue.');
+    const dots = [word('…', 'and so on'), word('…', 'ellipsis')];
+    expect(poolOf(que, [que, ...dots, word('¿dónde?', 'where')])).toEqual(['¿dónde?']);
+  });
+
   it('offers a word once, however many meanings or spellings it has', () => {
     const cards = [...SPANISH, word('banco', 'bank'), word('banco', 'bench'), word('bancó', 'pew')];
     expect(poolOf(PERRO, cards).filter((w) => w.startsWith('banc'))).toEqual(['banco']);
