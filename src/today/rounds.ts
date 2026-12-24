@@ -164,7 +164,8 @@ const REVIEW_STAGES = ['choice', 'unscramble', 'hint', 'typing'] as const satisf
  * The stages a round plays, in order, each with the stored games whose cards may play it: a
  * Recognise review plays multiple choice or Pick the word; a Build review Spell the word or (no
  * puzzle) multiple choice; a Recall review Sentence builder,
- * Fill the gap or the hint game (Sentence builder first, as the easiest).
+ * Fill the gap or the hint game (Sentence builder first, as the easiest). A stage that takes a
+ * stored game not its own is also how roundOf asks it (`asked`: choice → pick), so edit both.
  */
 const PLAYED_STAGES: [Game, ReviewGame[]][] = [
   ['choice', ['choice', 'unscramble']],
@@ -279,8 +280,15 @@ function roundOf(
   const live = new Map(cards.map((card) => [card.key, card]));
   // A Recognise review is asked as Pick the word, which playedGame turns into choice when it can't.
   const asked = (game: ReviewGame): Game => (game === 'choice' ? 'pick' : game);
-  const played = (key: string) =>
-    playedGame(asked(storedGame(games, key)), live.get(key), day.day, fronts);
+  // Once per review: a stored game feeds more than one stage, and suitsPickWord may scan the deck.
+  const played = new Map<string, Game>(
+    Object.values(reviews)
+      .flatMap((keys) => keys ?? [])
+      .map((key) => [
+        key,
+        playedGame(asked(storedGame(games, key)), live.get(key), day.day, fronts),
+      ]),
+  );
   const newWords = liveCards(fresh, cards);
   return liveRound(day, [
     ...PLAYED_STAGES.map(([stage, from]) => ({
@@ -288,7 +296,7 @@ function roundOf(
       cards: liveCards(
         from.flatMap((game) => reviews[game] ?? []),
         cards,
-      ).filter((card) => played(card.key) === stage),
+      ).filter((card) => played.get(card.key) === stage),
     })),
     { game: newWordsGame(choice, newWords.length), cards: newWords, intro: true },
   ]);
