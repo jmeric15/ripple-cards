@@ -158,8 +158,9 @@ describe('a swipe stage in Round', () => {
     for (let n = 0; n < 4; n += 1) {
       const { shown, tree } = await say(render, true);
       asked.push(`${shown.key} ${shown.truth}`);
-      if (n < 3) expect(status(tree)).toBe(`Right — ${shown.front} means meaning ${shown.key}`);
-      // Saved once a word's second statement is answered, never at its first.
+      const said = shown.truth ? 'means' : "doesn't mean";
+      if (n < 3) expect(status(tree)).toBe(`Right — ${shown.front} ${said} ${shown.meaning}`);
+      // Saved once a word's second statement is answered, never at its first; the last goes to Round done.
       const twice = asked.map((a) => a.split(' ')[0]).filter((k, i, all) => all.indexOf(k) !== i);
       expect(saves().map(([key]) => key)).toEqual(twice);
     }
@@ -205,15 +206,23 @@ describe('a swipe stage in Round', () => {
     const after = await tap(render, 'Next');
     expect(statement(after)).toBeDefined();
     expect(button(after, 'True')).toBeDefined();
+    expect(status(after)).toBe(''); // emptied, so the same miss again would be read out
   });
 
   it('asks a missed word once more after the first pass, saving nothing more', async () => {
     const render = mount(TWO);
+    const stageKey = () => byClass(render(), 'round-stage')[0].key;
+    const keys = [stageKey()];
     const { shown: missed } = await say(render, false);
     await tap(render, 'Next');
     wait();
     const asked: string[] = [];
-    while (!done(render())) asked.push((await say(render, true)).shown.key);
+    while (!done(render())) {
+      keys.push(stageKey());
+      asked.push((await say(render, true)).shown.key);
+    }
+    // The miss moves the session's head mid-stage, yet the stage, and its status line, stay mounted.
+    expect(new Set(keys).size).toBe(1);
     // The other word's pair (or what is left of it), then the missed word's pair again, at the end.
     expect(asked.slice(-2)).toEqual([missed.key, missed.key]);
     const missedSaves = saves().filter(([key]) => key === missed.key);
@@ -227,7 +236,6 @@ describe('a swipe stage in Round', () => {
     expect(done(tree)).toBe(false);
     await tap(render, 'Next');
     wait();
-    // The re-ask: both statements again, then Round done and its tone.
     await say(render, true);
     vi.mocked(playCue).mockClear();
     const { tree: last } = await say(render, false); // missed again: a re-ask, saved never
@@ -235,6 +243,8 @@ describe('a swipe stage in Round', () => {
     expect(vi.mocked(playCue).mock.calls.map(([cue]) => cue)).toEqual(['wrong']);
     const end = await tap(render, 'Next');
     expect(done(end)).toBe(true);
+    await tap(render, 'Back to today'); // a double tap on Next: Round done's Back waits it out
+    expect(onExit).not.toHaveBeenCalled();
     expect(vi.mocked(playCue).mock.calls.map(([cue]) => cue)).toEqual(['wrong', 'done']);
     expect(saves().map(([key, outcome]) => [key, outcome])).toEqual([['k0', 'wrong']]);
   });
@@ -311,8 +321,13 @@ describe('a swipe stage between other stages', () => {
     expect(text(render())).toContain('Next: Swipe true or false');
     await tap(render, 'Start');
     wait();
-    while (statement(render())) await say(render, true);
-    expect(text(render())).toContain('Next: Typing');
+    for (let shown = statement(render()); shown; shown = statement(render())) {
+      await tap(render, shown.truth ? 'True' : 'False'); // the last without waiting after it
+      if (statement(render())) wait();
+    }
+    // A double tap on the last statement lands on Start: Typing's Next card waits it out.
+    expect(text(await tap(render, 'Start'))).toContain('Next: Typing');
+    wait();
     await tap(render, 'Start');
     typeIn(render, K3.back);
     await tap(render, 'Next');
@@ -383,26 +398,6 @@ describe('a swipe stage between other stages', () => {
     const after = focus();
     expect(after[1]).toBe('[data-focus="question"]');
     expect(new Set([start[0], second[0], after[0]]).size).toBe(3);
-  });
-
-  it('keeps the stage in place throughout, so its status line is there as each result fills in', async () => {
-    const render = mount(TWO);
-    const stageKey = () => byClass(render(), 'round-stage')[0].key;
-    const keys = [stageKey()];
-    // The head word missed, so the head moves to another word (or its re-ask) mid-stage.
-    while (statement(render())!.key !== 'k0') {
-      await say(render, true);
-      keys.push(stageKey());
-    }
-    await say(render, false);
-    keys.push(stageKey());
-    await tap(render, 'Next');
-    wait();
-    while (statement(render())) {
-      keys.push(stageKey());
-      await say(render, true);
-    }
-    expect(new Set(keys).size).toBe(1);
   });
 
   it('Edit word on the reverse card re-keys its word in the swipe stage', async () => {

@@ -475,9 +475,9 @@ export function roundsComplete(day: DayRecord, cards: StoredCard[]): boolean {
 export const openCards = (state: Extract<TodayState, { status: 'ready' }>): StoredCard[] =>
   openCardsOf(state.cards, state.paused ?? [], state.reverseDecks ?? []);
 
-/** The open day's words, forward and not archived: where a swipe stage's false meanings come from. */
-export const openWords = (state: Extract<TodayState, { status: 'ready' }>): StoredCard[] =>
-  openCards(state).filter((card) => !card.archived && !isReverseKey(card.key));
+/** The open cards' words, forward and not archived: where a swipe stage's false meanings come from. */
+const openWords = (open: StoredCard[]): StoredCard[] =>
+  open.filter((card) => !card.archived && !isReverseKey(card.key));
 
 /**
  * A round's answer options from the stored words: both directions' (Round's pool and fronts), and
@@ -486,7 +486,7 @@ export const openWords = (state: Extract<TodayState, { status: 'ready' }>): Stor
 const poolsOf = (state: Extract<TodayState, { status: 'ready' }>) => ({
   pool: backPool(state.cards),
   fronts: frontGroups(state.cards),
-  words: openWords(state),
+  words: openWords(openCards(state)),
 });
 
 /**

@@ -82,6 +82,11 @@ describe('extraRoundAt', () => {
   const record = day([['k2', 'k3'], ['k4']]);
   const cards = deck(5);
 
+  it('passes the round its open words, no archived one (M13 13.7c-1)', () => {
+    const open = [...cards.slice(0, 4), { ...cards[4], archived: true }];
+    expect(extraRoundAt(ready(record, open), 0)?.words).toEqual(cards.slice(0, 4));
+  });
+
   it('gives the extra round at an index with its day and the deck pool', () => {
     const found = extraRoundAt(ready(record, cards), 1);
     expect(found && { ...found, round: found.round.cards.map((c) => c.key) }).toEqual({

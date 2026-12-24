@@ -286,16 +286,21 @@ describe('withEditedSwipe', () => {
   const edited = { ...A, key: 'a2', front: 'a fixed' };
   it('asks the edited word under its new key, in both lists, its false meanings kept', () => {
     const before = run([ask(A, true, 'b meaning'), ask(B, false)], [ask(A, false, 'b meaning')]);
-    const after = withEditedSwipe(before, 'a', edited);
+    const after = withEditedSwipe(before, 'a', edited, WORDS);
     expect(after.firstPass).toEqual([ask(edited, true, 'b meaning'), ask(B, false)]);
     expect(after.reasks).toEqual([ask(edited, false, 'b meaning')]);
-    expect(after.asked).toBe(before.asked);
   });
 
   it('turns true a false meaning the new back now shares an answer with', () => {
     const widened = { ...A, back: 'a meaning; b meaning' };
-    const after = withEditedSwipe(run([ask(A, false, 'b meaning')]), 'a', widened);
+    const after = withEditedSwipe(run([ask(A, false, 'b meaning')]), 'a', widened, WORDS);
     expect(after.firstPass).toEqual([ask(widened, true, 'a meaning; b meaning')]);
     expect(meaningOf(after.firstPass[0])).toBe('a meaning; b meaning');
+  });
+
+  it('turns true a false meaning that is a same-front word’s, once the front is fixed to it', () => {
+    const fixed = { ...A, front: 'b' }; // B's front: "b meaning" is now a right meaning
+    const after = withEditedSwipe(run([ask(A, false, 'b meaning')]), 'a', fixed, WORDS);
+    expect(after.firstPass).toEqual([ask(fixed, true, 'a meaning')]);
   });
 });

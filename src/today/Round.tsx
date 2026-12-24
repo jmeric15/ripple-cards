@@ -202,9 +202,8 @@ const target = (name: string) => `[data-focus="${name}"]`;
 /**
  * What's on stage: the Next card before a stage (`nextStage`, its index), the new word being
  * introduced, else the head question (a re-ask is its own), the matching board in play or the swipe
- * stage in play (`swipeStage`, its index). A pair matched mid-board keeps the key, and a swipe stage
- * keeps one throughout, so its status line stays put while each card slides in on its own key.
- * Undefined once the round is done.
+ * stage (`swipeStage`, its index). A mid-board match keeps the key; a swipe stage keeps one, so its
+ * status line stays put as each card slides in on its own. Undefined once the round is done.
  */
 export function questionKey(
   session: Session,
@@ -823,18 +822,16 @@ function RoundHead({
   );
 }
 
-/** A missed swipe waiting for Next: the statement, its result, the state it was answered in, whether
- * its save went through, and when it was given (a retried save keeps that time, as Next does). */
+/** A missed swipe waiting for Next, which applies it: its result, whether it saved, and when it was
+ * given (a retry keeps that time). */
 interface HeldSwipe {
-  question: SwipeQuestion;
   result: SwipeResult;
-  before: SwipeState;
   saved: boolean;
   at: number;
 }
 
-/** A swipe stage in play: its run, when its statement or held miss appeared (a tap waits out
- * ENTER_MS, so a double tap can't answer the next one unread), the last answer and a held miss. */
+/** A swipe stage in play: its run, when its statement or held miss appeared (taps wait ENTER_MS),
+ * the last answer and a held miss. */
 interface Swiping {
   run: SwipeRun;
   shownAt: number;
@@ -934,7 +931,7 @@ export function Round(
         }
       : undefined,
   );
-  // Seeded once, so the swipe stage's deal and its re-asks' order are the same all day.
+  // Seeded once a visit: the swipe stage's deal and its re-asks' order hold until the round is left.
   const [swipeRandom] = useState(() => seededRandom(`${day.day}|swipe`));
   // Dealt once from every pending swipe item, a resumed day's kept re-asks too; never re-dealt.
   const [swiping, setSwiping] = useState<Swiping | undefined>(() => {
@@ -1052,15 +1049,21 @@ export function Round(
       ),
     [day.day, sound],
   );
-  // A swipe answer's save, counted as tapOnce counts one: whether it went through (nothing to save
-  // goes through).
+  // A swipe's save, counted as tapOnce counts one: whether it went through (nothing to save does).
   const saveSwipe = async (current: Session, { answer }: SwipeResult, at: number) => {
     if (!answer) return true;
-    const { key, outcome, picked } = answer;
-    const submitted = await submitAnswer(current, outcome, day.day, at, save, key, picked);
+    const submitted = await submitAnswer(
+      current,
+      answer.outcome,
+      day.day,
+      at,
+      save,
+      answer.key,
+      answer.picked,
+    );
     setError(submitted.error);
     setRises((prev) => addRise(prev, submitted.rise));
-    if (submitted.recorded) setOutcomes((prev) => [...prev, outcome]);
+    if (submitted.recorded) setOutcomes((prev) => [...prev, answer.outcome]);
     return !submitted.error;
   };
   // A swipe: saved at once; a right one moves on, a miss waits for Next, saved or not.
@@ -1078,8 +1081,7 @@ export function Round(
         const saved = await saveSwipe(state.session, result, at);
         const last = { question, right: result.right };
         if (!result.right) {
-          const held = { question, result, before: state, saved, at };
-          setSwiping({ run: state.run, shownAt: Date.now(), last, held });
+          setSwiping({ run: state.run, shownAt: Date.now(), last, held: { result, saved, at } });
           return;
         }
         // A right answer that didn't save stays, with the error, to be given again.
@@ -1091,17 +1093,17 @@ export function Round(
       }),
     [day.day, sound],
   );
-  // Next on a held miss: its save retried if it failed (the panel stays until it goes through), then
-  // applied, so even the stage's last answer waits here, not on Round done.
+  // Next on a held miss: a failed save retried, then applied, so even the last miss waits here.
   const heldNext = useMemo(
     () =>
-      oneAtATime(async (miss: HeldSwipe, last?: SwipeAnswered) => {
+      oneAtATime(async (state: SwipeState, miss: HeldSwipe) => {
         if (undoOnce.busy()) return;
-        if (!miss.saved && !(await saveSwipe(miss.before.session, miss.result, miss.at))) return;
-        const next = applySwipeResult(miss.before, miss.result, true);
+        if (!miss.saved && !(await saveSwipe(state.session, miss.result, miss.at))) return;
+        const next = applySwipeResult(state, miss.result, true);
         if (next.session.pending.length === 0) play('done');
-        moveOn(miss.before.session, next.session);
-        setSwiping({ run: next.run, shownAt: Date.now(), last });
+        moveOn(state.session, next.session);
+        // The status line empties, so a re-ask missed the same way is read out again.
+        setSwiping({ run: next.run, shownAt: Date.now() });
       }),
     [day.day, sound],
   );
@@ -1122,7 +1124,7 @@ export function Round(
     if (swiping && !held && swipeReady()) void swipeOnce({ session, run: swiping.run }, said);
   });
   // A word the run doesn't hold (never expected) plays as the head's own question, so it can't stick.
-  const swipeQuestion = held?.question ?? (swiping && currentSwipe(swiping.run));
+  const swipeQuestion = swiping && currentSwipe(swiping.run); // while held, the one missed
   const swipeStage =
     inSwipe && swiping && swipeQuestion
       ? {
@@ -1131,7 +1133,7 @@ export function Round(
           last: swiping.last,
           held: held !== undefined,
           onNext: () => {
-            if (held && swipeReady()) void heldNext(held, swiping.last);
+            if (held && swipeReady()) void heldNext({ session, run: swiping.run }, held);
           },
         }
       : undefined;
@@ -1262,7 +1264,9 @@ export function Round(
         // A held miss has saved: its word is asked again, as once Next applies it.
         onExit(
           pendingReasks(
-            held?.saved ? applySwipeResult(held.before, held.result, true).session : session,
+            swiping && held?.saved
+              ? applySwipeResult({ session, run: swiping.run }, held.result, true).session
+              : session,
           ),
         )
       }
@@ -1319,7 +1323,8 @@ export function Round(
     setPool((backs) => editedPool(backs, before.back, word.back));
     setFronts((groups) => editedFronts(groups, before, word));
     setSwiping(
-      (current) => current && { ...current, run: withEditedSwipe(current.run, key, word) },
+      (current) =>
+        current && { ...current, run: withEditedSwipe(current.run, key, word, props.words ?? []) },
     );
     if (key !== word.key) props.onEdited?.(key, word.key);
     setSession(next); // first, so even a dropped answer leaves the session on the new key

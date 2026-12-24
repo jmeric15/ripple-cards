@@ -8,9 +8,15 @@ export interface SwipeAnswered {
   right: boolean;
 }
 
-/** An answer's result in words, with the word's real meaning: "Not quite — собака means dog". */
-export const swipeStatus = ({ question, right }: SwipeAnswered): string =>
-  `${right ? 'Right' : 'Not quite'} — ${question.card.front} means ${question.card.back}`;
+/** An answer's result: what was right about the statement, or after a miss the word's meaning. Twins,
+ * the only statements asked back to back, differ in truth, so VoiceOver never hears one line twice. */
+export function swipeStatus({ question, right }: SwipeAnswered): string {
+  const { front, back } = question.card;
+  if (!right) return `Not quite — ${front} means ${back}`;
+  return question.truth
+    ? `Right — ${front} means ${back}`
+    : `Right — ${front} doesn't mean ${question.wrong}`;
+}
 
 /** "собака means cat": the statement a swipe question asks about. */
 function Statement({ question }: { question: SwipeQuestion }) {
