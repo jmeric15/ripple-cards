@@ -616,9 +616,9 @@ export function RoundView({
       ? `${dayKey}|${head.card.key}|${head.game}`
       : `${dayKey}|${head.card.key}`;
     // Before the flip check: a deck under 4 backs may still have the words Pick the word needs.
-    const pick =
+    const pickWord =
       game === 'pick' && pickWordFor(head.card, pickWordPool(head.card, fronts), seed, head.reask);
-    if (pick) return { kind: 'choice', ...pick } as const;
+    if (pickWord) return { kind: 'choice', ...pickWord } as const;
     // Choice or flip by the words' backs, for both directions, as the round's game was picked.
     if (gameFor(pool) === 'flip') return { kind: 'flip' } as const;
     return questionFor(asked, optionPool(head.card, pool, fronts), seed, head.reask);

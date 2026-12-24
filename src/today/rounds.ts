@@ -254,26 +254,29 @@ export function todayRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
     const smallest = rounds.reduce((min, r) => (size(r) < size(min) ? r : min));
     smallest.reviews[stored(key)].push(key);
   }
+  // Built once for every round: Today stages on each render, and a big deck makes it costly.
+  const fronts = frontGroups(cards);
   return rounds
-    .map((r) => roundOf(day, cards, r.reviews, r.fresh))
+    .map((r) => roundOf(day, cards, fronts, r.reviews, r.fresh))
     .filter((round) => round.cards.length > 0);
 }
 
 /**
- * One round over `reviews` (keys by stored game) and `fresh` new words: each review in the stage of
+ * One round over `reviews` (keys by stored game) and `fresh` new words, with `fronts` the deck's
+ * words (frontGroups of `cards`): each review in the stage of
  * the game it plays now (PLAYED_STAGES order), then the new words, introduced first. The one rule
  * for a round's stages, today's and the 5-minute one alike.
  */
 function roundOf(
   day: DayRecord,
   cards: StoredCard[],
+  fronts: FrontGroups,
   reviews: Partial<Record<ReviewGame, string[]>>,
   fresh: string[],
 ): TodayRound {
   const choice = gameFor(backPool(cards));
   const games = dayGames(day);
   const live = new Map(cards.map((card) => [card.key, card]));
-  const fronts = frontGroups(cards);
   const played = (key: string) =>
     playedGame(storedGame(games, key), live.get(key), day.day, fronts);
   const newWords = liveCards(fresh, cards);
@@ -337,6 +340,7 @@ export function quickRound(day: DayRecord, cards: StoredCard[], keys: string[]):
   return roundOf(
     day,
     cards,
+    frontGroups(cards),
     reviews,
     day.newCards.filter((key) => picked.has(key)),
   );

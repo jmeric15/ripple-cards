@@ -22,19 +22,19 @@ const SOBAKA = word('собака', 'dog', 'Моя собака большая.'
 const DECK = [SOBAKA, word('кот', 'cat'), word('дом', 'house'), word('книга', 'book')];
 const FRONTS = frontGroups(DECK);
 
-describe('playedGame for a Pick the word stage', () => {
+describe('playedGame and Pick the word', () => {
   it.each([
-    ['a suiting forward word', 'pick', SOBAKA, FRONTS, 'pick'],
+    ['a suiting forward word', 'pick', 'pick', SOBAKA, FRONTS],
     [
       'a word whose deck has too few words',
+      'choice',
       'pick',
       SOBAKA,
       frontGroups(DECK.slice(0, 3)),
-      'choice',
     ],
-    ['a back-to-front card', 'pick', reverseOf(SOBAKA), FRONTS, 'choice'],
-    ['a Multiple choice stage, even for a suiting word', 'choice', SOBAKA, FRONTS, 'choice'],
-  ] as const)('%s plays %s', (_, game, card, fronts, played) => {
+    ['a back-to-front card', 'choice', 'pick', reverseOf(SOBAKA), FRONTS],
+    ['a suiting word', 'choice', 'choice', SOBAKA, FRONTS],
+  ] as const)('%s plays %s in a %s stage', (_, played, game, card, fronts) => {
     expect(playedGame(game, card, DAY_KEY, fronts)).toBe(played);
   });
 });
