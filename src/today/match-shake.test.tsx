@@ -98,7 +98,15 @@ describe('RoundView passes the missed tiles to the board (plan.md:33, 55-56)', (
     ...{ session, dayKey: '2026-03-10', pool: ['back-a', 'back-b'], game: 'matching', total: 5 },
     started: { at: 0, cards: 0 },
     ...{ step: { revealed: false }, onReveal: () => {}, onPick: () => {} },
-    ...{ onSubmit: () => {}, onAnswer: () => {}, onGrade: () => {}, onExit: () => {} },
+    ...{
+      onSubmit: () => {},
+      onPlace: () => {},
+      onRemove: () => {},
+      onCheck: () => {},
+      onAnswer: () => {},
+      onGrade: () => {},
+      onExit: () => {},
+    },
     matching: {
       ...{ step, cards: 'abcde'.split('').map(rcard), onTap: () => {}, onNext() {} },
       nextLabel: 'Next board',

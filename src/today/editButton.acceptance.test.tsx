@@ -120,7 +120,16 @@ describe('RoundView onEdit gets the outcome Next would record (plan step 2)', ()
     ...{ session: SESSION, dayKey: DAY_KEY, pool: POOL, game: 'choice', total: 1 },
     started: { at: 0, cards: 0 },
     ...{ step: { revealed: false }, onReveal: () => {}, onPick: () => {} },
-    ...{ onSubmit: () => {}, onAnswer: () => {}, onGrade: () => {}, onExit: () => {}, ...o },
+    ...{
+      onSubmit: () => {},
+      onPlace: () => {},
+      onRemove: () => {},
+      onCheck: () => {},
+      onAnswer: () => {},
+      onGrade: () => {},
+      onExit: () => {},
+      ...o,
+    },
   });
   // Where the right option sits (input set-up, not the expected value).
   const rightIndex = () => {

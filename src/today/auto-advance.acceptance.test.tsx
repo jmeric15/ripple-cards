@@ -228,7 +228,16 @@ describe('RoundView passes onHold to the answer panel (plan r1 B1)', () => {
     ...{ session: SESSION, dayKey: DAY_KEY, pool: POOL, game: 'choice', total: 1 },
     started: { at: 0, cards: 0 },
     ...{ step: { revealed: false }, onReveal: () => {}, onPick: () => {} },
-    ...{ onSubmit: () => {}, onAnswer: () => {}, onGrade: () => {}, onExit: () => {}, ...o },
+    ...{
+      onSubmit: () => {},
+      onPlace: () => {},
+      onRemove: () => {},
+      onCheck: () => {},
+      onAnswer: () => {},
+      onGrade: () => {},
+      onExit: () => {},
+      ...o,
+    },
   });
   const rightIndex = () => {
     const q = questionFor(CARD, POOL, `${DAY_KEY}|${CARD.key}`, false);

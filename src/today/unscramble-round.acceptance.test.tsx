@@ -1,0 +1,161 @@
+import type { ComponentChildren } from 'preact';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { DayRecord, StoredCard } from '../storage/db';
+import { Round, roundFocus, type Step } from './Round';
+import type { Session, Stage } from './session';
+import { buttons, classes, elements, text } from './testVnodes';
+import { recordAnswer } from './todayActions';
+
+// Acceptance, plan step 3 (Round plays unscramble) and step 2's Next card line. request.md Gate 0
+// Q3 "Tap tiles into the slots … Check appears once every slot is filled, and you get one check.
+// Right counts as known but hard. Wrong counts as a miss: the answer is shown and the word is
+// asked again at the end"; roadmap M9 "unscramble … count[s] as known but hard (`recognised`…)".
+// Plan step 3: right → `recognised`, wrong → `wrong`; focus to [data-focus="tile"] while building,
+// [data-focus="check"] when full, Next after the check. Harness: hint-round.acceptance.test.tsx.
+const hooks = vi.hoisted(() => ({ slots: [] as { v: unknown }[], i: 0, owned: false }));
+vi.mock('preact/hooks', async (importOriginal) => {
+  const real = await importOriginal<typeof import('preact/hooks')>();
+  const slot = <T,>(make: () => T): { v: T } => {
+    if (!hooks.owned) return { v: make() };
+    const i = hooks.i++;
+    if (!hooks.slots[i]) hooks.slots[i] = { v: make() };
+    return hooks.slots[i] as { v: T };
+  };
+  return {
+    ...real,
+    useState: (init: unknown) => {
+      const s = slot(() => (typeof init === 'function' ? (init as () => unknown)() : init));
+      const set = (next: unknown) => {
+        s.v = typeof next === 'function' ? (next as (v: unknown) => unknown)(s.v) : next;
+      };
+      return [s.v, set];
+    },
+    useMemo: (fn: () => unknown) => slot(fn).v,
+    useRef: (init: unknown) => slot(() => ({ current: init })).v,
+    useEffect: () => {},
+    useLayoutEffect: () => {},
+  };
+});
+vi.mock('./todayActions', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./todayActions')>();
+  return { ...real, recordAnswer: vi.fn(async () => ({ ok: true })) };
+});
+vi.mock('../sound/sound', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../sound/sound')>();
+  return { ...real, playCue: vi.fn(), appAudio: vi.fn(() => ({})) };
+});
+vi.mock('../design/focus', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../design/focus')>();
+  return { ...real, useFocusOnChange: vi.fn() };
+});
+
+const BACKS = ['perro', 'gatos', 'casa', 'mesa', 'libro'];
+const CARDS: StoredCard[] = BACKS.map((back, i) => ({
+  ...{ key: `k${i}`, front: `word k${i}`, back },
+  ...{ tags: [], archived: false, createdAt: 1 },
+}));
+const mount = (games: { stages: Stage[] } | { live: StoredCard[]; game: string }) => {
+  const day: DayRecord = { day: '2026-12-24', reviews: ['k0', 'k1'], newCards: [], answered: {} };
+  const props = { ...games, day, pool: BACKS, onExit: () => {} };
+  hooks.slots = [];
+  return () => {
+    hooks.i = 0;
+    hooks.owned = true;
+    try {
+      return (Round as unknown as (p: typeof props) => ComponentChildren)(props);
+    } finally {
+      hooks.owned = false;
+    }
+  };
+};
+type Render = ReturnType<typeof mount>;
+const unscramble = () => mount({ live: CARDS.slice(0, 2), game: 'unscramble' });
+const button = (tree: ComponentChildren, label: string) =>
+  buttons(tree).find((b) => text(b.props.children).trim() === label);
+const tap = async (render: Render, label: string) => {
+  button(render(), label)!.props.onClick?.();
+  for (let i = 0; i < 10; i += 1) await Promise.resolve();
+  return render();
+};
+/** Taps a tray tile for each letter of `word`, in order (a placed tile is disabled). */
+const build = (render: Render, word: string) => {
+  for (const letter of word) {
+    const tile = elements(render()).find(
+      (el) => el.props['aria-label'] === `Letter ${letter}` && !el.props.disabled,
+    );
+    expect(tile, `a tile for ${letter}`).toBeDefined();
+    (tile!.props.onClick as () => void)();
+  }
+  return render();
+};
+const saved = () => vi.mocked(recordAnswer).mock.calls.map((c) => [c[1], c[2]]);
+
+beforeEach(() => vi.mocked(recordAnswer).mockClear());
+
+describe('playing unscramble in a round (plan step 3; Gate 0 Q3)', () => {
+  it('shows Check only once every slot is filled', () => {
+    const render = unscramble();
+    expect(button(build(render, 'perr'), 'Check')).toBeUndefined();
+    expect(button(build(render, 'o'), 'Check')).toBeDefined();
+  });
+
+  it('a right build, Check, then Next saves recognised (known but hard)', async () => {
+    const render = unscramble();
+    build(render, 'perro');
+    expect(text(await tap(render, 'Check'))).toContain('Correct!');
+    await tap(render, 'Next');
+    expect(saved()).toEqual([['k0', 'recognised']]);
+  });
+
+  it('a wrong build saves wrong, shows the answer, and asks again at the end', async () => {
+    const render = unscramble();
+    build(render, 'oprer');
+    expect(text(await tap(render, 'Check'))).toContain('Not quite — the answer is perro');
+    await tap(render, 'Next');
+    build(render, 'gatos');
+    await tap(render, 'Check');
+    const again = elements(await tap(render, 'Next'));
+    expect(saved()).toEqual([
+      ['k0', 'wrong'],
+      ['k1', 'recognised'],
+    ]);
+    const front = again.find((el) => el.props['data-focus'] === 'question')!;
+    expect(text(front.props.children)).toBe('word k0');
+    expect(again.some((el) => el.props['aria-label'] === 'Letter p')).toBe(true);
+  });
+});
+
+// plan step 2: NextStageCard "Next: Unscramble" and STAGE_LINES "Tap the letters into order."
+it('the Next card before an unscramble stage names it and says what it asks', async () => {
+  const render = mount({
+    stages: [
+      { game: 'choice', cards: [CARDS[0]], intro: false },
+      { game: 'unscramble', cards: [CARDS[1]], intro: false } as unknown as Stage,
+    ],
+  });
+  button(
+    elements(render()).find((el) => classes(el).includes('choice')),
+    'perro',
+  )!.props.onClick?.();
+  const card = elements(await tap(render, 'Next')).find((el) => classes(el).includes('stage-card'));
+  expect(text(card)).toContain('Next: Unscramble');
+  expect(text(card)).toContain('Tap the letters into order.');
+});
+
+describe('roundFocus while building (plan step 3 "Focus")', () => {
+  const dog: StoredCard = { ...CARDS[0], key: 'dog', back: 'dog' };
+  const session = { pending: [{ card: dog, reask: false, game: 'unscramble' }], missed: 0 };
+  const focus = (built: object) =>
+    roundFocus(session as Session, { revealed: false, built } as Step, undefined);
+
+  it('targets the tiles left while building, moving on each tap', () => {
+    const [one, two] = [focus({ placed: [0] }), focus({ placed: [0, 1] })];
+    expect([one.selector, two.selector]).toEqual(['[data-focus="tile"]', '[data-focus="tile"]']);
+    expect(one.key).not.toBe(two.key);
+  });
+
+  it('targets Check when every slot is filled, then Next after the check', () => {
+    expect(focus({ placed: [0, 1, 2] }).selector).toBe('[data-focus="check"]');
+    expect(focus({ placed: [0, 1, 2], result: 'wrong' }).selector).toBe('[data-focus="next"]');
+  });
+});

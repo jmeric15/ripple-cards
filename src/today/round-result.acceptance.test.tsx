@@ -70,7 +70,17 @@ describe('the heading: "ROUND N DONE" (request.md:137)', () => {
     const view = {
       ...{ session: { pending: [], missed: 0 }, dayKey: '2026-03-10', pool: [], game: 'choice' },
       ...{ total: 2, started: { at: NOW, cards: 2 }, step: { revealed: false }, title: 'Round 3' },
-      ...{ onReveal() {}, onPick() {}, onSubmit() {}, onAnswer() {}, onGrade() {}, onExit() {} },
+      ...{
+        onReveal() {},
+        onPick() {},
+        onSubmit() {},
+        onPlace() {},
+        onRemove() {},
+        onCheck() {},
+        onAnswer() {},
+        onGrade() {},
+        onExit() {},
+      },
     };
     const page = renderToString(<RoundView {...(view as Parameters<typeof RoundView>[0])} />);
     expect(heading(page)).toMatch(/^round 3 done$/i);
