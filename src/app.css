@@ -681,6 +681,73 @@ textarea.field-input {
   color: var(--color-danger);
 }
 
+/* Unscramble: slots grouped by word, then the tray of tiles. A word moves to the next line whole
+   when it doesn't fit; only a word wider than the card wraps inside itself (6+ slots at 320 pt).
+   A placed tile leaves its space in the tray, so nothing jumps. */
+.unscramble__slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0;
+}
+
+.unscramble__word {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.unscramble__slot,
+.unscramble__tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0; /* stays a 44 pt target: a long word wraps rather than squeezing */
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.unscramble__slot--filled {
+  border-color: var(--color-game-unscramble);
+}
+
+.unscramble__slots--right .unscramble__slot {
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.unscramble__slots--wrong .unscramble__slot {
+  border-color: var(--color-danger);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.unscramble__fixed {
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.unscramble__tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.unscramble__tile[aria-hidden='true'] {
+  visibility: hidden;
+}
+
 /* Typing with a hint: "t _   g _   o _ _". pre-wrap keeps the wider gap between words, and a
    line breaks only there. */
 .type-hint {
