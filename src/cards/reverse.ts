@@ -1,7 +1,7 @@
 // Back-to-front cards: a word's reverse direction (its back asked, its front answered). Never a
 // stored card: it is derived from the forward card, whose `reverse` field keeps its progress, so
 // an edit, archive, deck move or re-key of the word carries both directions at once.
-import { deckOf, isListedDeck } from '../decks/deck';
+import { deckOf, isListedDeck, studiable } from '../decks/deck';
 import type { StoredCard } from '../storage/db';
 import { withoutUndefined } from '../storage/merge';
 
@@ -58,4 +58,35 @@ export function withReverses(cards: StoredCard[], reverseDecks: string[]): Store
     .filter((card) => card.schedule && isListedDeck(reverseDecks, deckOf(card)))
     .map(reverseOf);
   return [...cards, ...reverses];
+}
+
+/** The open day's cards: those of unpaused decks, with their reverses (withReverses). */
+export const openCardsOf = (
+  cards: StoredCard[],
+  paused: string[],
+  reverseDecks: string[],
+): StoredCard[] => withReverses(studiable(cards, paused), reverseDecks);
+
+/**
+ * The card a day key studies, from the stored card under baseKeyOf(key): that card itself for a
+ * forward key; for a reverse key its reverseOf while withReverses would offer it (met, in a listed
+ * deck), else undefined, as for a card no longer stored.
+ */
+export function studyCardOf(
+  base: StoredCard | undefined,
+  key: string,
+  reverseDecks: string[],
+): StoredCard | undefined {
+  if (!base || !isReverseKey(key)) return base;
+  return withReverses([base], reverseDecks)[1];
+}
+
+/**
+ * The record to store for the stored card `base` after its day card `updated` (an answer or an
+ * undo): `updated` itself for a forward card, `base` with its reverse progress (foldReverse) for a
+ * reverse one. Throws if `base` is a reverse card: one is never stored.
+ */
+export function storedForm(base: StoredCard, updated: StoredCard): StoredCard {
+  if (isReverseKey(base.key)) throw new Error(`reverse card "${base.key}" can't be stored`);
+  return isReverseKey(updated.key) ? foldReverse(base, updated) : updated;
 }
