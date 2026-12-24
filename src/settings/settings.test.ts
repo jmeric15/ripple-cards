@@ -9,6 +9,7 @@ const DEFAULTS = {
   sound: false,
   autoAdvance: true,
   welcomed: false,
+  pausedDecks: [], // M10 8.2b-1
 }; // plan.md:22, 24
 const fakeStore = (raw?: string) => {
   const map = new Map<string, string>(raw === undefined ? [] : [[KEY, raw]]);
@@ -47,6 +48,7 @@ describe('settings', () => {
       sound: false,
       autoAdvance: true,
       welcomed: false,
+      pausedDecks: [], // M10 8.2b-1
     });
   });
 
@@ -59,6 +61,7 @@ describe('settings', () => {
       sound: false,
       autoAdvance: true,
       welcomed: false,
+      pausedDecks: [], // M10 8.2b-1
     };
     saveSettings(settings, store);
     expect(readSettings(store)).toEqual(settings);

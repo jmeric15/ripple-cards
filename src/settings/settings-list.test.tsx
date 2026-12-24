@@ -22,7 +22,14 @@ const attr = (el: { props: unknown }, name: string) => (el.props as Record<strin
 const render = (newPerDay = 10, accentsMustMatch = false) => {
   const [onChange, onBack] = [vi.fn(), vi.fn()];
   const tree = SettingsView({
-    settings: { newPerDay, accentsMustMatch, sound: false, autoAdvance: true, welcomed: false },
+    settings: {
+      newPerDay,
+      accentsMustMatch,
+      sound: false,
+      autoAdvance: true,
+      welcomed: false,
+      pausedDecks: [],
+    },
     onChange,
     onBack,
   });
@@ -85,10 +92,29 @@ describe('Settings as a grouped list', () => {
           sound: false,
           autoAdvance: true,
           welcomed: false,
+          pausedDecks: [], // M10 8.2b-1
         },
       ],
-      [{ newPerDay: 9, accentsMustMatch: false, sound: false, autoAdvance: true, welcomed: false }],
-      [{ newPerDay: 10, accentsMustMatch: true, sound: false, autoAdvance: true, welcomed: false }],
+      [
+        {
+          newPerDay: 9,
+          accentsMustMatch: false,
+          sound: false,
+          autoAdvance: true,
+          welcomed: false,
+          pausedDecks: [],
+        },
+      ],
+      [
+        {
+          newPerDay: 10,
+          accentsMustMatch: true,
+          sound: false,
+          autoAdvance: true,
+          welcomed: false,
+          pausedDecks: [],
+        },
+      ],
     ]);
     const back = buttons(tree).find((b) => text(b).trim() === 'Back')!;
     expect(classes(back)).toEqual(expect.arrayContaining(['btn', 'btn--ghost', 'btn--block']));
@@ -112,6 +138,7 @@ describe('screen titles', () => {
               sound: false,
               autoAdvance: true,
               welcomed: false,
+              pausedDecks: [], // M10 8.2b-1
             },
             onChange: () => {},
             onBack: () => {},
