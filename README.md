@@ -244,8 +244,8 @@ any other, so it adds to the days ahead. A day with nothing due has no checklist
 offers no Keep going.
 
 The same card offers **Practise N weak words** once you've reviewed some words: up to 10 of the
-words you find hardest, least stable first (ties: the most missed), words from today
-included. Each is asked as multiple choice, then a **Next: Typing** card marks the change and
+words you find hardest: the words that keep slipping first (see Stats), then the least stable
+(ties: the most missed), words from today included. Each is asked as multiple choice, then a **Next: Typing** card marks the change and
 each is typed. A miss is asked once more, in the same way, at the end of its pass: a
 multiple-choice miss comes back before the typed pass. Nothing is saved: no schedule, log entry
 or answer, so the streak, Stats and the counts stay as they were, and Round done counts
@@ -269,6 +269,12 @@ phone clock that went back. With two or more decks, a **Deck** picker above the 
 time Stats opens) narrows the card counts and Words learnt to one deck. Both go by each word's deck now, so a
 word moved into a deck counts there on every day of the chart; the streak, accuracy, forecast and
 heatmap always cover every deck.
+
+**Words that keep slipping** (on Stats, after Words learnt) lists the words you've missed twice
+or more since their first answer and haven't learnt since (a gap of 21 days or more takes a word
+off), most slips first, with each word's meaning and "3 slips". It shows 10, then "and N more".
+They're the words **Practise N weak words** starts with, so like Practise it leaves out paused
+decks' words (it says so when those are all there is), and it follows the Deck picker.
 
 **Import cards** (from Today) reads a .csv, .tsv or .txt file, then shows how many cards it added,
 updated and left unchanged. Cards on this phone that aren't in the file are folded behind

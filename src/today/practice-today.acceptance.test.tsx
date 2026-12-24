@@ -166,7 +166,8 @@ afterEach(() => {
 
 describe('weakCards (plan step 2, D1)', () => {
   // D1 "lowest stability first ('least-stable'), ties most lapses first ('most-missed'), then key"
-  it('orders by stability ascending, then lapses descending, then key', () => {
+  // M12 10.4: slipping words (2+ lapses, not learnt) lead; the rest keep D1's order.
+  it('orders slipping words first, then by stability ascending, lapses descending, key', () => {
     const cards = [
       scheduled('a', 3, 0),
       scheduled('d', 1, 0),
@@ -174,8 +175,9 @@ describe('weakCards (plan step 2, D1)', () => {
       scheduled('b', 1, 0),
       scheduled('e', 0.5, 0),
       scheduled('f', 1, 4),
+      scheduled('g', 1, 1), // one lapse, not slipping: before b and d on the lapses tie
     ];
-    expect(keysOf(weakCards(cards, 12))).toEqual(['e', 'f', 'b', 'd', 'c', 'a']);
+    expect(keysOf(weakCards(cards, 12))).toEqual(['f', 'c', 'e', 'g', 'b', 'd', 'a']);
   });
 
   // D1 "active cards with a schedule (answered at least once)"
