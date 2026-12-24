@@ -105,6 +105,21 @@ describe('the swipe order', () => {
     expect(firstIsTrue / 1000).toBeCloseTo(0.5, 1);
   });
 
+  it("shuffles the second questions' word order on its own (1,000 seeded 3-word deals)", () => {
+    let asItems = 0;
+    let asFirsts = 0;
+    for (let seed = 0; seed < 1000; seed++) {
+      const random = seededRandom(`seconds-${seed}`);
+      const dealt = keys(startSwipes(startSession([A, B, C], {}).pending, WORDS, random).firstPass);
+      const [firsts, seconds] = [dealt.slice(0, 5), dealt.slice(6)];
+      if (seconds === 'a b c') asItems++;
+      if (seconds === firsts) asFirsts++;
+    }
+    // Each of the 6 orders about equally often, with no tie to the item order or the first half's.
+    expect(asItems / 1000).toBeCloseTo(1 / 6, 1);
+    expect(asFirsts / 1000).toBeCloseTo(1 / 6, 1);
+  });
+
   it("closes the gap a dropped twin leaves: a b c a' c' b', a missed → b c b' c'", () => {
     const dealt = [ask(A, false), ask(B, true), ask(C, true), ask(A, true), ask(C, false)];
     const { run: after } = answerSwipe(run([...dealt, ask(B, false)]), true, KEEP);
