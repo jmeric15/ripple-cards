@@ -114,9 +114,9 @@ export function renamedDeck(cards: StoredCard[], from: string, to: string): Stor
     });
 }
 
-/** Whether deck `name` is among the `paused` deck names (by deckKey). */
-export const isPausedDeck = (paused: string[], name: string): boolean =>
-  paused.some((p) => deckKey(p) === deckKey(name));
+/** Whether deck `name` is in a list of deck names, such as the paused decks (by deckKey). */
+export const isListedDeck = (list: string[], name: string): boolean =>
+  list.some((listed) => deckKey(listed) === deckKey(name));
 
 /** A change to the paused decks, from the Decks screen. */
 export type PauseAction =
@@ -127,7 +127,7 @@ export type PauseAction =
  * dropped and a later deck with that name isn't born paused.
  */
 export function pausedAfter(paused: string[], decks: string[], action: PauseAction): string[] {
-  const isPaused = (name: string) => isPausedDeck(paused, name);
+  const isPaused = (name: string) => isListedDeck(paused, name);
   if (action.kind === 'all') return [];
   const target = deckKey(action.deck);
   if (action.kind === 'only') return decks.filter((name) => deckKey(name) !== target);

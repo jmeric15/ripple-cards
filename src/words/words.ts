@@ -1,5 +1,5 @@
 import type { SaveResult } from '../backup/shareFile';
-import { deckOf, isPausedDeck, type PauseAction } from '../decks/deck';
+import { deckOf, isListedDeck, type PauseAction } from '../decks/deck';
 import { addDays, localDayKey, localKeyStart, nextLocalMidnight } from '../schedule/day';
 import { buildDailyQueue } from '../schedule/queue';
 import { dayKeys, type DayRecord, type StoredCard } from '../storage/db';
@@ -42,7 +42,7 @@ export function nextReview(
   now: number,
   paused: string[] = [],
 ): string {
-  if (isPausedDeck(paused, deckOf(card))) return 'Paused';
+  if (isListedDeck(paused, deckOf(card))) return 'Paused';
   if (dayKeys(day).includes(card.key) && !(card.key in day.answered)) return 'Today';
   if (!card.schedule) return 'New';
   if (card.schedule.due < localKeyStart(day.day)) return 'Catching up';

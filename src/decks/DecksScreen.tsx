@@ -1,4 +1,4 @@
-import { DECK_RULE, deckNames, inDeck, isDeckName, isPausedDeck, type PauseAction } from './deck';
+import { DECK_RULE, deckNames, inDeck, isDeckName, isListedDeck, type PauseAction } from './deck';
 import { Icon } from '../design/Icon';
 import { Switch } from '../design/Switch';
 import { plural } from '../import/ImportScreen';
@@ -50,7 +50,7 @@ function pauseLine(action: PauseAction, isPaused: (deck: string) => boolean): st
 export function DecksView(props: DecksViewProps) {
   const { cards, editing, renamed, shared, onRename, onBack, lastPause, error } = props;
   const decks = deckNames(cards);
-  const isPaused = (deck: string) => isPausedDeck(props.paused, deck);
+  const isPaused = (deck: string) => isListedDeck(props.paused, deck);
   // The newest action speaks: a share or rename clears the other, and both outrank the last pause.
   let status = lastPause && pauseLine(lastPause, isPaused);
   if (renamed) status = `Renamed ${renamed.from} to ${renamed.to}.`;

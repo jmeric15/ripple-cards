@@ -7,7 +7,7 @@ import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { TopBar } from '../design/TopBar';
 import { CardFormScreen } from '../cards/CardForm';
-import { deckNames, isPausedDeck, studiable } from '../decks/deck';
+import { deckNames, isListedDeck, studiable } from '../decks/deck';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
 import { JourneyScreen } from '../progress/JourneyScreen';
@@ -806,7 +806,7 @@ function KeepGoing(props: {
 /** "2 decks paused", a link to the Decks screen; nothing while no deck with words is paused. */
 function PausedLine(props: { cards: StoredCard[]; paused?: string[]; onDecks: () => void }) {
   const decks = deckNames(props.cards);
-  const count = decks.filter((deck) => isPausedDeck(props.paused ?? [], deck)).length;
+  const count = decks.filter((deck) => isListedDeck(props.paused ?? [], deck)).length;
   if (count === 0) return null;
   const line =
     count === decks.length
