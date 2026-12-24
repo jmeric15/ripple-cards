@@ -168,18 +168,21 @@ export function WordListScreen({
   now,
   onBack,
   onEdited,
+  startOnDecks = false,
 }: {
   cards: StoredCard[];
   day: DayRecord | undefined;
   now: number;
   onBack: () => void;
   onEdited: (from: string, to: string) => void;
+  /** Open on the Decks screen (from Today's paused-decks line); Back then shows the list. */
+  startOnDecks?: boolean;
 }) {
   const [cards, setCards] = useState(loaded);
   // Moved with an edit that re-keys a word, as storage moves it, so its next review stays right.
   const [day, setDay] = useState(loadedDay);
   const [query, setQuery] = useState('');
-  const [view, setView] = useState<ListView>({});
+  const [view, setView] = useState<ListView>(startOnDecks ? { decks: { draft: '' } } : {});
   const [error, setError] = useState<string>();
   const [paused, setPaused] = useState(() => readSettings().pausedDecks);
   const root = useRef<HTMLDivElement>(null);
