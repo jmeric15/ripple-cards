@@ -35,7 +35,8 @@ export interface DayRecord {
   /** Each review's game, fixed with the queue so an answer can't move a card's round. Absent on a
    * record built before milestone 9: read the games through dayGames. */
   games?: Record<string, ReviewGame>;
-  /** Before milestone 9: the reviews that play typing. Never written now; dayGames reads it. */
+  /** On a day built before milestone 9: the reviews that play typing. New days carry `games`;
+   * an older record keeps this list (re-keying still moves it) and dayGames reads it. */
   typing?: string[];
   /** Card key → the first outcome that day; later answers don't change it. */
   answered: Record<string, Outcome>;

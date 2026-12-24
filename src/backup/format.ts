@@ -8,7 +8,8 @@ import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
 // that readers of every older one still accept (src/backup/fixtures/v1-backup.json pins v1).
 // v2 (milestone 3): answers may be 'recognised', and log entries may carry `due`.
 // v3 (milestone 6): cards may carry `best` (1–5), and days `stepsAtStart`.
-// v4 (milestone 9): days may carry `games` (card key → a review game); `typing` is no longer written.
+// v4 (milestone 9): days may carry `games` (card key → a review game). A day built before
+// milestone 9 keeps its `typing` list, so a v4 file may hold either.
 export const BACKUP_FORMAT = 'ripple-backup';
 export const BACKUP_VERSION = 4;
 
