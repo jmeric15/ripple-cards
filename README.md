@@ -52,7 +52,7 @@ Shared components live in `src/design`. UI icons are copied from Phosphor (MIT l
 **First run**: the first time Ripple opens with no words, it asks for a daily goal, **New cards per
 day** (the same setting as Settings, 0–50, default 10). Under it a forecast line, worked out by
 the scheduler for someone who gets about 9 in 10 right, says roughly how many reviews a day that
-goal leads to after a month and after three months (15 a day: about 75, then about 145); it's a
+goal leads to after a month and after three months (15 a day: about 70, then about 115); it's a
 rough guide. Three short screens follow, about rounds, stages and "done for today", the first two with
 **Skip**; **Pick your words** ends on the empty Today, with the starter decks, Paste a list, Add a
 word, Restore a backup and Import cards. It's shown only once, finished or skipped.
@@ -182,25 +182,26 @@ the next stop past it). Back returns to Today.
 - **Typing with a hint** (Recall words): as Typing, with a hint line under the word showing the
   first letter of each word and a dash for every other letter (`p _ _ _ _`, `t _   g _   o _ _`, with
   a wider gap between words; for a back with alternatives, its first one; an answer with no letters
-  gets no hint and counts as plain typing). VoiceOver reads it as "5 letters, starts with p". A right answer counts as known but
-  hard, as does one slip; I was right works as in Typing.
+  gets no hint and counts as plain typing). VoiceOver reads it as "5 letters, starts with p". A right answer counts as known
+  (the hint gives the shape, not the word), one slip as known but hard; I was right works as in
+  Typing.
 - **Fill the gap** (Recall words whose example holds the word): the example with the word blanked
   wherever it appears exactly as written as a whole word ("Un _____ ve otro _____."), the meaning
   under it, and a box for the word. VoiceOver reads the blank as "blank". It is checked against the
-  word as Typing checks the meaning (slips, accents setting), and a right answer counts as known but
-  hard, as with a hint. An example edited so it no longer holds the word plays typing with a hint.
+  word as Typing checks the meaning (slips, accents setting): a right answer counts as known and one
+  slip as known but hard, as with a hint. An example edited so it no longer holds the word plays typing with a hint.
 - **Unscramble** (Build words): tap the answer's letter tiles into its slots, in order; tap a placed
   tile to send it back. Spaces and punctuation are placed for you, and an answer with alternatives
   unscrambles its first one. **Check** appears once every slot is filled, and there is one check: a
-  right answer counts as known but hard, and a wrong one as "didn't know", showing the answer.
+  right answer counts as known (putting every letter in order is recalling it), and a wrong one as
+  "didn't know", showing the answer.
 - **Sentence builder** (Build words whose example has 2–12 words): the word and its meaning, then
   the example's words as tiles to tap into order, as Unscramble does with letters. Spaces and
   punctuation are placed for you, so a capital first word and the closing stop are clues, by design;
   a repeated word may go in either of its places. Words joined by an apostrophe or hyphen ("l'eau",
   "x-ray") are one tile, and a long word wraps inside its tile. In a script written without spaces
   (Chinese, Japanese, Thai) each run between punctuation reads as one word, so most such examples
-  keep Unscramble. Graded as Unscramble: a right answer counts as known but hard; a miss shows the
-  example. VoiceOver reads tiles as "Word perro".
+  keep Unscramble. Graded as Unscramble: a right answer counts as known; a miss shows the example. VoiceOver reads tiles as "Word perro".
 - **Matching pairs**: tap a word, then its match, on boards of 4–5 pairs (topped up with cards
   already done, which don't count). A card's first try counts and is saved at once: a match as
   known but hard, as for multiple choice; a missed card comes back at the end as a flip card, where "Knew it" counts as known. The last card on a board that still counts could be found
