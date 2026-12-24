@@ -56,8 +56,8 @@ async function writePlan(
     ...plan.put.map((card) => () => store.put(card)),
     ...history,
   ]);
-  const { put: _put, rekeyed: _rekeyed, ...summary } = plan;
-  return summary;
+  const { added, updated, unchanged, missing, inOtherDecks } = plan;
+  return withoutUndefined({ added, updated, unchanged, missing, inOtherDecks });
 }
 
 /** What the card form sends. An example or notes left out keeps the stored one; a blank one is
