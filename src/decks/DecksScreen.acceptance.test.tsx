@@ -21,6 +21,7 @@ const CARDS = [
 const noop = () => {};
 const props = (over: Partial<Props> = {}): Props => ({
   ...{ cards: CARDS, draft: '', onRename: noop, onDraft: noop, onSave: noop, onCancel: noop },
+  ...{ reverse: [], newPerDay: 10, onReverse: noop }, // + M11 9.1e
   ...{ onBack: noop, paused: [], onPause: noop, onOnly: noop, onAll: noop }, // + M10 8.2b-2
   onShare: noop, // + M10 8.4
   ...over,

@@ -5,9 +5,9 @@ import { SettingsScreen } from '../settings/SettingsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { buttons } from '../today/testVnodes';
 import { nextReview } from '../words/words';
-import { pausedAfter } from './deck';
+import { deckListAfter } from './deck';
 
-// Acceptance, plan step 1 (engine/pure). plan.md Decisions: "pure pausedAfter(paused, decks,
+// Acceptance, plan step 1 (engine/pure). plan.md Decisions: "pure deckListAfter(paused, decks,
 // action) in deck.ts — toggle(deck) / only(deck) / all — returns the new list keeping only names of
 // decks that exist"; "a word in a paused deck shows 'Paused' in place of its next review";
 // "SettingsScreen's change merges over a fresh readSettings()". The action's shape and nextReview's
@@ -24,10 +24,10 @@ vi.mock('preact/hooks', async (importOriginal) => ({
 const DECKS = ['My words', 'French', 'Spanish'];
 const sorted = (names: string[]) => [...names].sort();
 
-describe('pausedAfter (plan step 1)', () => {
+describe('deckListAfter (plan step 1)', () => {
   it('toggle pauses an open deck and unpauses a paused one', () => {
-    expect(pausedAfter([], DECKS, { kind: 'toggle', deck: 'Spanish' })).toEqual(['Spanish']);
-    const out = pausedAfter(['French', 'Spanish'], DECKS, { kind: 'toggle', deck: 'Spanish' });
+    expect(deckListAfter([], DECKS, { kind: 'toggle', deck: 'Spanish' })).toEqual(['Spanish']);
+    const out = deckListAfter(['French', 'Spanish'], DECKS, { kind: 'toggle', deck: 'Spanish' });
     expect(out).toEqual(['French']);
   });
 
@@ -38,7 +38,7 @@ describe('pausedAfter (plan step 1)', () => {
     ['only', { kind: 'only', deck: 'French' } as const, ['My words', 'Spanish']],
     ['all', { kind: 'all' } as const, []],
   ])('%s keeps only decks that exist', (_, action, expected) => {
-    expect(sorted(pausedAfter(['Latin', 'Old'], DECKS, action))).toEqual(expected);
+    expect(sorted(deckListAfter(['Latin', 'Old'], DECKS, action))).toEqual(expected);
   });
 });
 

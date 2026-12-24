@@ -1108,7 +1108,8 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   if (mode.screen === 'add') return { name: 'add' } as const;
   if (mode.screen === 'settings') return { name: 'settings' } as const;
   if (mode.screen === 'stats' && state?.status === 'ready') {
-    return { name: 'stats', cards: state.cards, streak: state.streak } as const;
+    const { cards, streak, reverseDecks = [] } = state;
+    return { name: 'stats', cards, streak, reverseDecks } as const;
   }
   if (mode.screen === 'backup' && state?.status === 'ready') return { name: 'backup' } as const;
   if (mode.screen === 'journey' && state?.status === 'ready') {
@@ -1340,6 +1341,7 @@ export function TodayScreen() {
       <StatsScreen
         cards={shown.cards}
         streak={shown.streak}
+        reverseDecks={shown.reverseDecks}
         onBack={() => setMode({ screen: 'today' })}
       />
     );

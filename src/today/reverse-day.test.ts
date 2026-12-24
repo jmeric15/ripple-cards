@@ -4,6 +4,7 @@ import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addDays, localDayKey } from '../schedule/day';
 import type { Schedule } from '../schedule/scheduler';
+import { DEFAULT_SETTINGS, readSettings, saveSettings } from '../settings/settings';
 import { getDb } from '../storage/connection';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { addExtraRound, addNewToday, loadToday, pauseChanged } from './todayActions';
@@ -71,6 +72,18 @@ describe('loadToday with back-to-front decks', () => {
     // Its own 4-day gap plays unscramble; the word itself, learnt, would play typing.
     expect(day?.games).toEqual({ 'rev:id:1': 'unscramble' });
     expect(day?.newCards).toEqual(['id:3', 'rev:id:2']);
+  });
+
+  it("reads the decks switched on from Settings when Today loads (9.1e's switch)", async () => {
+    const map = new Map([['ripple.settings', JSON.stringify({ ...DEFAULT_SETTINGS })]]);
+    const getItem = (key: string) => map.get(key) ?? null;
+    vi.stubGlobal('localStorage', { getItem, setItem: (k: string, v: string) => map.set(k, v) });
+    saveSettings({ ...readSettings(), newPerDay: NEW_PER_DAY, reverseDecks: LISTED });
+    await seed([REV_DUE, REV_NEW, FRESH]);
+    const state = await loadToday(NOW);
+    if (state.status !== 'ready') throw new Error(state.message);
+    expect(state.day?.reviews).toEqual(['rev:id:1']);
+    expect(state.day?.newCards).toEqual(['id:3', 'rev:id:2']);
   });
 
   it('with no deck listed queues only words', async () => {

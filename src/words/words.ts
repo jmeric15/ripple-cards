@@ -85,6 +85,8 @@ export interface ListView {
     renamed?: { from: string; to: string };
     /** The last pause change, for the status line. */
     lastPause?: PauseAction;
+    /** The deck whose Back to front switch changed last, for the status line. */
+    lastReverse?: string;
     /** The deck whose Rename button takes focus, after a Save or Cancel. */
     focusDeck?: string;
     /** The last deck shared as a CSV, for the status line. */
@@ -130,10 +132,11 @@ export function listFocus({ editing, focusWord, toast, decks, fromDecks }: ListV
 
 /**
  * On the Decks screen: the name field while renaming, then that deck's Rename button; after a
- * pause change, the control pressed, or the heading once Study all decks has gone; after a share,
+ * pause or Back to front change, the control pressed, or the heading once Study all decks has gone; after a share,
  * its button.
  */
-function decksFocus({ editing, focusDeck, lastPause, shareFrom }: NonNullable<ListView['decks']>) {
+function decksFocus(decks: NonNullable<ListView['decks']>) {
+  const { editing, focusDeck, lastPause, lastReverse, shareFrom } = decks;
   if (editing) return { key: `rename|${editing}`, selector: '.deck-rename input' };
   if (shareFrom) {
     const selector = `[data-focus="share"][data-deck=${quoted(shareFrom)}]`;
@@ -142,6 +145,10 @@ function decksFocus({ editing, focusDeck, lastPause, shareFrom }: NonNullable<Li
   if (focusDeck) {
     const selector = `[data-focus="rename"][data-deck=${quoted(focusDeck)}]`;
     return { key: `deck|${focusDeck}`, selector };
+  }
+  if (lastReverse) {
+    const selector = `[data-focus="reverse"][data-deck=${quoted(lastReverse)}]`;
+    return { key: `reverse|${lastReverse}`, selector };
   }
   if (lastPause?.kind === 'all') return { key: 'all-decks', selector: '[data-focus="screen"]' };
   if (lastPause) {
@@ -153,6 +160,19 @@ function decksFocus({ editing, focusDeck, lastPause, shareFrom }: NonNullable<Li
 }
 
 type RenameOutcome = { refusal: string } | { from: string; to: string };
+
+/**
+ * The Decks screen after a Pause or Back to front change: that change alone is the status line's
+ * news (it clears the other's, a rename's and a share's) and its control keeps focus.
+ */
+export function switchedDeck(
+  current: ListView,
+  change: { lastPause: PauseAction } | { lastReverse: string },
+): ListView {
+  if (!current.decks) return current;
+  const { editing, draft, refusal } = current.decks; // a rename being typed stays open
+  return { decks: { editing, draft, refusal, ...change } };
+}
 
 /**
  * The view once a rename of `from` answers. Only while that rename is still open, so a second tap
