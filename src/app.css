@@ -2202,7 +2202,12 @@ textarea.field-input {
   }
 }
 
-/* The Speed round's time bar: Round's bar, running down linearly between the 250 ms redraws. */
+/* The Speed round's time bar: Round's bar, running down linearly between the 250 ms redraws. In
+   the round's column, not a header row, so it keeps its height instead of Round's flex: 1. */
+.speed > .round-progress {
+  flex: none;
+}
+
 .round-progress__fill--speed {
   background: var(--color-progress);
   transition: transform 250ms linear;

@@ -37,13 +37,11 @@ interface Play {
   last?: { right: boolean };
 }
 
-/** A finger on the card: which pointer, where it started, how far it has moved, on which card. */
+/** A finger on the card: which pointer, where it started, how far it has moved. answer() ends it. */
 interface Drag {
   pointerId: number;
   startX: number;
   dx: number;
-  /** The answered count when it started: a drag never carries over to the next card. */
-  answered: number;
 }
 
 type PointerLike = { pointerId: number; clientX: number };
@@ -99,24 +97,23 @@ export function SpeedRound(props: SpeedRoundProps) {
     setPlay({ ...play, card, score, lastTapAt: at, last: { right } });
   };
   const { card, score, last } = play;
-  // Only the finger that started on this card, while it's still showing, moves or answers it.
-  const live = drag && !over && drag.answered === score.answered ? drag : undefined;
-  const mine = (e: PointerLike) => live !== undefined && e.pointerId === live.pointerId;
+  // Only the finger that started the drag moves or answers it; every answer ends the drag.
+  const mine = (e: PointerLike) => drag !== undefined && e.pointerId === drag.pointerId;
   const release = (e: PointerLike) => {
     if (drag?.pointerId === e.pointerId) setDrag(undefined);
   };
   const swipe = {
     onPointerDown: (e: PointerEvent) => {
-      if (live) return;
+      if (drag) return;
       (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
-      setDrag({ pointerId: e.pointerId, startX: e.clientX, dx: 0, answered: score.answered });
+      setDrag({ pointerId: e.pointerId, startX: e.clientX, dx: 0 });
     },
     onPointerMove: (e: PointerEvent) => {
-      if (mine(e)) setDrag({ ...live!, dx: e.clientX - live!.startX });
+      if (mine(e)) setDrag({ ...drag!, dx: e.clientX - drag!.startX });
     },
     onPointerUp: (e: PointerEvent) => {
-      if (!mine(e)) return release(e);
-      const said = swipeSaid(e.clientX - live!.startX);
+      if (!mine(e)) return;
+      const said = swipeSaid(e.clientX - drag!.startX);
       setDrag(undefined);
       if (said !== undefined) answer(said);
     },
@@ -184,11 +181,11 @@ export function SpeedRound(props: SpeedRoundProps) {
             {last && (last.right ? '✓ Right.' : '✗ Wrong.')}
             {last && <span class="visually-hidden">{` ${card.front} means ${card.meaning}?`}</span>}
           </p>
-          {/* Keyed per answer, so each card slides in; only the card, so focus stays on a button. */}
+          {/* Keyed per answer, so each card slides in; only the card, so a pressed button keeps focus. */}
           <div
             key={score.answered}
-            class={`card stage-card speed__card question-enter${live ? ' speed__card--dragging' : ''}`}
-            style={{ '--drag': String(live?.dx ?? 0) }}
+            class={`card stage-card speed__card question-enter${drag ? ' speed__card--dragging' : ''}`}
+            style={{ '--drag': String(drag?.dx ?? 0) }}
             {...swipe}
           >
             <h3 class="stage-card__title" data-focus="speed-card" tabIndex={-1}>

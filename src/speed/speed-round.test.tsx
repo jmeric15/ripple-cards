@@ -266,6 +266,13 @@ describe('SpeedRound', () => {
       expect(text(byClass(render(), 'speed__over')[0])).toContain('2 right of 2');
     });
 
+    it('each answer brings a new card element, so it slides in afresh', () => {
+      const { render } = mount();
+      const first = cardOf(render()).key;
+      press(render(), 'True');
+      expect(cardOf(render()).key).not.toBe(first);
+    });
+
     it('under Reduce Motion the card still follows the finger, without tilt or spring', async () => {
       const { readFileSync } = (await import('node:fs' as string)) as {
         readFileSync: (path: URL, encoding: 'utf8') => string;
@@ -282,6 +289,8 @@ describe('SpeedRound', () => {
         /\.speed__card \{\s*transform: translateX\(calc\(var\(--drag, 0\) \* 1px\)\);/,
       );
       expect(reduced).not.toContain('rotate');
+      // In the round's column the bar keeps its 12 px height (Round's head row gives it flex: 1).
+      expect(css).toMatch(/\.speed > \.round-progress \{\s*flex: none;/);
     });
   });
 });
