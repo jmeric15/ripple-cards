@@ -277,8 +277,10 @@ function roundOf(
   const choice = gameFor(backPool(cards));
   const games = dayGames(day);
   const live = new Map(cards.map((card) => [card.key, card]));
+  // A Recognise review is asked as Pick the word, which playedGame turns into choice when it can't.
+  const asked = (game: ReviewGame): Game => (game === 'choice' ? 'pick' : game);
   const played = (key: string) =>
-    playedGame(storedGame(games, key), live.get(key), day.day, fronts);
+    playedGame(asked(storedGame(games, key)), live.get(key), day.day, fronts);
   const newWords = liveCards(fresh, cards);
   return liveRound(day, [
     ...PLAYED_STAGES.map(([stage, from]) => ({
