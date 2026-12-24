@@ -1,7 +1,7 @@
 import { useRef, useState } from 'preact/hooks';
 import { archiveWord, renameDeckAction } from '../cards/cardActions';
 import { CardFormScreen } from '../cards/CardForm';
-import { deckOf } from '../decks/deck';
+import { deckOf, normaliseDeckName } from '../decks/deck';
 import { DecksView } from '../decks/DecksScreen';
 import { useFocusOnChange } from '../design/focus';
 import { Icon } from '../design/Icon';
@@ -34,7 +34,7 @@ interface WordListViewProps {
   onUndo: () => void;
   onUnarchive: (key: string) => void;
   onBack: () => void;
-  onDecks?: () => void;
+  onDecks: () => void;
 }
 
 /** The Word list for a given search and toast; `WordListScreen` holds the state. */
@@ -59,7 +59,12 @@ export function WordListView(props: WordListViewProps) {
           onInput={(event) => onQuery((event.currentTarget as HTMLInputElement).value)}
         />
       </label>
-      <button type="button" class="btn btn--secondary btn--block" onClick={props.onDecks}>
+      <button
+        type="button"
+        class="btn btn--secondary btn--block"
+        data-focus="decks"
+        onClick={props.onDecks}
+      >
         Decks
       </button>
       {/* Always rendered, so iOS announces it when it fills; in flow, clear of the update bar. */}
@@ -192,14 +197,17 @@ export function WordListScreen({
     if (!decks?.editing) return;
     const from = decks.editing;
     const result = await renameDeckAction(from, decks.draft);
+    // Only while this rename is still open: a second tap on Save mustn't undo the first's result.
+    const still = (update: ListView) =>
+      setView((current) => (current.decks?.editing === from ? update : current));
     if (!result.ok) {
-      setView({ decks: { ...decks, refusal: result.message } });
+      still({ decks: { ...decks, refusal: result.message } });
       return;
     }
     const renamed = new Map(result.cards.map((card) => [card.key, card]));
     setCards((current) => current.map((card) => renamed.get(card.key) ?? card));
-    const to = result.cards[0] ? deckOf(result.cards[0]) : decks.draft;
-    setView({ decks: { draft: '', renamed: { from, to } } });
+    const to = result.cards[0] ? deckOf(result.cards[0]) : normaliseDeckName(decks.draft);
+    still({ decks: { draft: '', renamed: { from, to }, focusDeck: to } });
   };
   const editing = view.editing && cards.find((card) => card.key === view.editing);
   return (
@@ -211,8 +219,8 @@ export function WordListScreen({
           onRename={(deck) => setView({ decks: { editing: deck, draft: deck } })}
           onDraft={(draft) => setView({ decks: { ...decks, draft, refusal: undefined } })}
           onSave={() => void saveRename()}
-          onCancel={() => setView({ decks: { draft: '' } })}
-          onBack={() => setView({})}
+          onCancel={() => setView({ decks: { draft: '', focusDeck: decks.editing } })}
+          onBack={() => setView({ fromDecks: true })}
         />
       ) : editing ? (
         <CardFormScreen

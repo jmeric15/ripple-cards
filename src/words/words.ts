@@ -67,12 +67,16 @@ export interface ListView {
   editing?: string;
   focusWord?: string;
   toast?: { kind: 'archived' | 'restored'; key: string };
+  /** Back from the Decks screen: focus returns to the Decks button. */
+  fromDecks?: true;
   /** The Decks screen, open over the list: the rename being typed, the last rename. */
   decks?: {
     editing?: string;
     draft: string;
     refusal?: string;
     renamed?: { from: string; to: string };
+    /** The deck whose Rename button takes focus, after a Save or Cancel. */
+    focusDeck?: string;
   };
 }
 
@@ -81,11 +85,12 @@ const quoted = (value: string) => `"${value.replace(/["\\]/g, '\\$&')}"`;
 const rowSelector = (key: string) => `[data-focus="word"][data-key=${quoted(key)}]`;
 
 /** Where focus goes on the Word list, and the key that moves it there when it changes. */
-export function listFocus({ editing, focusWord, toast, decks }: ListView): {
+export function listFocus({ editing, focusWord, toast, decks, fromDecks }: ListView): {
   key: string;
   selector: string;
 } {
   if (decks) return decksFocus(decks);
+  if (fromDecks) return { key: 'from-decks', selector: '[data-focus="decks"]' };
   if (editing) return { key: `edit|${editing}`, selector: '[data-focus="screen"]' };
   if (toast?.kind === 'archived')
     return { key: `undo|${toast.key}`, selector: '[data-focus="undo"]' };
@@ -93,12 +98,12 @@ export function listFocus({ editing, focusWord, toast, decks }: ListView): {
   return { key: 'list', selector: '[data-focus="screen"]' };
 }
 
-/** On the Decks screen: the name field while renaming, then the renamed deck's Rename button. */
-function decksFocus({ editing, renamed }: NonNullable<ListView['decks']>) {
+/** On the Decks screen: the name field while renaming, then that deck's Rename button. */
+function decksFocus({ editing, focusDeck }: NonNullable<ListView['decks']>) {
   if (editing) return { key: `rename|${editing}`, selector: '.deck-rename input' };
-  if (renamed) {
-    const selector = `[data-focus="rename"][data-deck=${quoted(renamed.to)}]`;
-    return { key: `renamed|${renamed.to}`, selector };
+  if (focusDeck) {
+    const selector = `[data-focus="rename"][data-deck=${quoted(focusDeck)}]`;
+    return { key: `deck|${focusDeck}`, selector };
   }
   return { key: 'decks', selector: '[data-focus="screen"]' };
 }

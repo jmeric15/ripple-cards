@@ -1766,7 +1766,7 @@ textarea.field-input {
   font-weight: 400;
 }
 
-/* The Word list: each word a full-width row to tap, its next review on the right. */
+/* The Decks screen: each deck a card with its count and Rename; the rename form wraps below. */
 .deck-rows {
   display: flex;
   flex-direction: column;
@@ -1800,6 +1800,7 @@ textarea.field-input {
   width: 100%;
 }
 
+/* The Word list: each word a full-width row to tap, its next review on the right. */
 .word-rows {
   display: flex;
   flex-direction: column;

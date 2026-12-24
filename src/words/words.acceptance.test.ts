@@ -196,6 +196,24 @@ describe('listFocus (plan step 2)', () => {
     );
   });
 
+  // M10 8.2a review: focus on the Decks screen, and back from it.
+  it.each([
+    ['opening Decks: the heading', { decks: { draft: '' } }, HEADING],
+    [
+      'renaming: the name field',
+      { decks: { editing: 'Spanish', draft: 'x' } },
+      '.deck-rename input',
+    ],
+    [
+      "after Save or Cancel: that deck's Rename button, quoted",
+      { decks: { draft: '', focusDeck: 'Say "hi"' } },
+      '[data-focus="rename"][data-deck="Say \\"hi\\""]',
+    ],
+    ['back from Decks: the Decks button', { fromDecks: true }, '[data-focus="decks"]'],
+  ] as const)('Decks: %s', (_, view, selector) => {
+    expect(listFocus(view).selector).toBe(selector);
+  });
+
   // Focus moves only when the key changes (focusDue), so each move needs a new key.
   it.each([
     ['saving or cancelling the form', { editing: K }, { focusWord: K }],
