@@ -163,8 +163,9 @@ const REVIEW_STAGES = ['choice', 'unscramble', 'hint', 'typing'] as const satisf
 /**
  * The stages a round plays, in order, each with the stored games whose cards may play it: a
  * Recognise review plays multiple choice or Pick the word; a Build review Spell the word or (no
- * puzzle) multiple choice; a Recall review Sentence builder,
- * Fill the gap or the hint game (Sentence builder first, as the easiest).
+ * puzzle) multiple choice; a Recall review Sentence builder, Fill the gap or the hint game
+ * (Sentence builder first, as the easiest). Pick the word takes stored `choice` because roundOf
+ * asks it as `pick` (`asked`): edit both.
  */
 const PLAYED_STAGES: [Game, ReviewGame[]][] = [
   ['choice', ['choice', 'unscramble']],
@@ -221,7 +222,7 @@ function recallGame(card: StoredCard, dayKey: string): Game {
  * more. New words go in blocks of at least MATCH_MIN (a matching board) to the last rounds, then
  * reviews, in stored stage order (multiple choice, unscramble, hint, typing), go one at a time to the round with the fewest cards so
  * far (ties: the earliest). Each round plays multiple choice (flip cards under 4 distinct backs),
- * unscramble, Sentence builder, hint, Fill the gap, typing, then its new words, introduced first. Cut from the stored queue, not the live
+ * Pick the word, unscramble, Sentence builder, hint, Fill the gap, typing, then its new words, introduced first. Cut from the stored queue, not the live
  * cards, so a round keeps its cards all day: a card archived since leaves only its own stage (a
  * re-keyed one keeps its place under its new key), and an empty round is dropped. Raising New cards per day changes the queue, so the rows
  * can regroup; answers and kept misses are by card, so nothing is lost.
@@ -277,8 +278,17 @@ function roundOf(
   const choice = gameFor(backPool(cards));
   const games = dayGames(day);
   const live = new Map(cards.map((card) => [card.key, card]));
-  const played = (key: string) =>
-    playedGame(storedGame(games, key), live.get(key), day.day, fronts);
+  // A Recognise review is asked as Pick the word, which playedGame turns into choice when it can't.
+  const asked = (game: ReviewGame): Game => (game === 'choice' ? 'pick' : game);
+  // Once per review: a stored game feeds more than one stage, and suitsPickWord may scan the deck.
+  const played = new Map<string, Game>(
+    Object.values(reviews)
+      .flatMap((keys) => keys ?? [])
+      .map((key) => [
+        key,
+        playedGame(asked(storedGame(games, key)), live.get(key), day.day, fronts),
+      ]),
+  );
   const newWords = liveCards(fresh, cards);
   return liveRound(day, [
     ...PLAYED_STAGES.map(([stage, from]) => ({
@@ -286,7 +296,7 @@ function roundOf(
       cards: liveCards(
         from.flatMap((game) => reviews[game] ?? []),
         cards,
-      ).filter((card) => played(card.key) === stage),
+      ).filter((card) => played.get(card.key) === stage),
     })),
     { game: newWordsGame(choice, newWords.length), cards: newWords, intro: true },
   ]);
