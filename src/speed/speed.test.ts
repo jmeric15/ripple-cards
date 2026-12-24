@@ -5,6 +5,7 @@ import {
   dealSpeed,
   speedAnswer,
   speedWords,
+  swipeSaid,
   timeLeft,
   timeNote,
   type SpeedCard,
@@ -132,6 +133,15 @@ describe('speedAnswer', () => {
       right: false,
       score: { right: 2, answered: 4 },
     });
+  });
+});
+
+describe('swipeSaid', () => {
+  it('says True from 80 px right, False from 80 px left, nothing less', () => {
+    expect([0, 79, -79, 80, -80, 200, -200].map(swipeSaid)).toEqual([
+      ...[undefined, undefined, undefined],
+      ...[true, false, true, false],
+    ]);
   });
 });
 

@@ -32,6 +32,16 @@ export const speedWords = (cards: StoredCard[]): StoredCard[] =>
     (card) => !card.archived && !isReverseKey(card.key) && bestLevel(card) >= KNOWN_LEVEL,
   );
 
+/** How far the card is dragged, either way, to answer. */
+export const SWIPE_PX = 80;
+
+/** A drag of `dx` px: right far enough says True, left False, less says nothing. */
+export function swipeSaid(dx: number): boolean | undefined {
+  if (dx >= SWIPE_PX) return true;
+  if (dx <= -SWIPE_PX) return false;
+  return undefined;
+}
+
 /** Seconds-left marks VoiceOver is told of. */
 const HALF_MINUTE_MS = 30_000;
 const LAST_SECONDS_MS = 10_000;
