@@ -1,12 +1,10 @@
 import { useState } from 'preact/hooks';
 import { shareFile } from '../backup/shareFile';
-import { studiable } from '../decks/deck';
 import { DECK_SHARE_WORDS, deckCsv } from '../decks/deckCsv';
-import { progressDecks } from '../decks/DeckChips';
 import { Icon } from '../design/Icon';
 import { plural } from '../import/ImportScreen';
 import type { StoredCard } from '../storage/db';
-import { backToFrontWords, outLine } from './moreWordsRules';
+import { backToFrontWords, openDecks, outLine } from './moreWordsRules';
 
 /**
  * What to ask an AI chat with a shared deck: asks for new rows with an empty id so the import adds
@@ -202,7 +200,7 @@ export function MoreWordsScreen(props: {
   const [aiOpen, setAiOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string>();
-  const decks = progressDecks(studiable(cards, paused));
+  const decks = openDecks(cards, paused);
   // Each tap starts afresh, so an old "Copied" or alert never stands beside a new result.
   const clear = () => {
     setCopied(false);

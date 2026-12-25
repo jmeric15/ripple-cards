@@ -8,7 +8,7 @@ import { ScreenTransition } from '../design/ScreenTransition';
 import { TopBar } from '../design/TopBar';
 import { CardFormScreen } from '../cards/CardForm';
 import { openCardsOf, reverseKey, withReverses } from '../cards/reverse';
-import { deckNames, isListedDeck, studiable } from '../decks/deck';
+import { deckNames, isListedDeck } from '../decks/deck';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
 import { JourneyScreen } from '../progress/JourneyScreen';
@@ -54,11 +54,11 @@ import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readGoal, readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
 import { levelCounts, wordsMastered, wordsMet } from '../stats/stats';
-import { DeckChips, deckShown, progressDecks } from '../decks/DeckChips';
+import { DeckChips, deckShown } from '../decks/DeckChips';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { MoreWordsScreen } from './MoreWords';
-import { newWordsOut, outLine } from './moreWordsRules';
+import { newWordsOut, openDecks, outLine } from './moreWordsRules';
 import { Round } from './Round';
 import { TestFirst } from './TestFirstScreen';
 import { readShown, testWords } from './testFirst';
@@ -505,9 +505,9 @@ function TodayBody(props: TodayBodyProps) {
   // The loaded day, as the pill's streak is: after midnight both wait for the reload.
   const freeze = streakFreeze(days, streakCards, day?.day ?? localDayKey(now));
   const rounds = day ? levelRounds(day, open, pace) : [];
-  const outNote = newWordsOut(day, open) && (
+  const outNote = newWordsOut(day, open, reverseDecks) && (
     <MoreWordsNote
-      line={outLine(progressDecks(studiable(cards, props.paused ?? [])))}
+      line={outLine(openDecks(cards, props.paused ?? []))}
       onMoreWords={props.onMoreWords}
     />
   );
