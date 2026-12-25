@@ -18,7 +18,7 @@ describe('README Back to front paragraph', () => {
     for (const words of [
       'about doubles',
       'only once every word not yet met (in all your open decks) has come up',
-      'at 0 new cards a day none join',
+      "inside the day's new words",
       'Keep going and extra new words stay with words',
       "first come in the next day's list",
       'switching can change the streak shown',

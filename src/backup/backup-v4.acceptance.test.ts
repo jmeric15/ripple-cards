@@ -116,7 +116,7 @@ describe('older backups still restore (plan step 5)', () => {
     const backup = v3Today();
     await restoreBackup(parsed(backup));
     const put = vi.spyOn(IDBObjectStore.prototype, 'put');
-    const state = await loadToday(NOW, 10);
+    const state = await loadToday(NOW, { minutes: 15 });
     if (state.status !== 'ready' || !state.day) throw new Error(JSON.stringify(state));
     expect(state.day).toEqual(backup.days[2]);
     expect(put.mock.contexts.filter((s) => (s as IDBObjectStore).name === 'days')).toHaveLength(0);

@@ -110,7 +110,7 @@ describe('addStarterDeck', () => {
 // are one round)
 it('gives an empty day its new cards in one round', async () => {
   await add();
-  const today = await loadToday(NOW, 10);
+  const today = await loadToday(NOW, { minutes: 15 });
   if (today.status !== 'ready' || !today.day) throw new Error(`no day: ${JSON.stringify(today)}`);
   expect(today.day.newCards).toHaveLength(10);
   expect(levelRounds(today.day, today.cards)).toHaveLength(1);

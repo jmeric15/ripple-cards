@@ -107,19 +107,19 @@ describe('a saved word and today', () => {
   it('joins today when today has no queue yet', async () => {
     const result = await saveWord({ front: 'perro', back: 'dog' }, NOW);
     if (!result.ok) throw new Error(result.message);
-    expect(ready(await loadToday(NOW, 10)).newCards).toEqual([result.card.key]);
+    expect(ready(await loadToday(NOW, { minutes: 15 })).newCards).toEqual([result.card.key]);
   });
 
   // plan.md:55 "A saved card waits for tomorrow's queue"; testing strategy "With today's queue
   // already built, it isn't in today's queue"
   it("waits for tomorrow once today's queue is built", async () => {
     await (await getDb()).put('cards', card('front:gato', 'gato'));
-    ready(await loadToday(NOW, 10));
+    ready(await loadToday(NOW, { minutes: 15 }));
     const result = await saveWord({ front: 'perro', back: 'dog' }, NOW + 1);
     if (!result.ok) throw new Error(result.message);
-    const today = ready(await loadToday(NOW + 2, 10));
+    const today = ready(await loadToday(NOW + 2, { minutes: 15 }));
     expect(today.newCards).toEqual(['front:gato']);
-    const tomorrow = ready(await loadToday(NOW + ONE_DAY, 10));
+    const tomorrow = ready(await loadToday(NOW + ONE_DAY, { minutes: 15 }));
     expect(tomorrow.day).toBe(localDayKey(NOW + ONE_DAY));
     expect(tomorrow.newCards).toContain(result.card.key);
   });

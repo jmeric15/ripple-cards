@@ -4,6 +4,7 @@ import { Stepper } from '../design/Stepper';
 import { Switch } from '../design/Switch';
 import { NEW_PER_DAY_MAX } from '../schedule/queue';
 import { appAudio, playCue } from '../sound/sound';
+import { goalFromNewPerDay } from '../schedule/goal';
 import { addNewToday } from '../today/todayActions';
 import { readSettings, saveSettings, type Settings } from './settings';
 
@@ -115,7 +116,7 @@ export function SettingsScreen({
     // A sample as Sounds turns on; playing inside the tap also lets iOS start audio for rounds.
     if (next.sound && !settings.sound) playCue('right', appAudio());
     if (next.newPerDay > settings.newPerDay) {
-      void addNew(next.newPerDay, Date.now()).then((result) =>
+      void addNew(goalFromNewPerDay(next.newPerDay), Date.now()).then((result) =>
         setAddError(result.ok ? undefined : result.message),
       );
     }

@@ -135,7 +135,7 @@ describe('stepsAtStart survives every day write (plan step 4)', () => {
   });
 
   it('addNewToday keeps stepsAtStart 7', async () => {
-    expect(await addNewToday(15, NOW)).toEqual({ ok: true });
+    expect(await addNewToday({ minutes: 20 }, NOW)).toEqual({ ok: true });
     expect(await today()).toMatchObject({ newCards: ['front:new2'], stepsAtStart: 7 });
   });
 

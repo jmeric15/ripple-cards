@@ -107,12 +107,12 @@ describe('saveCard edits that change the key', () => {
   it("keeps today's answer and the stats log with the edited card", async () => {
     const db = await getDb();
     await db.put('cards', card('front:x', 'x'));
-    ready(await loadToday(NOW, 10));
+    ready(await loadToday(NOW, { minutes: 15 }));
     expect(await recordAnswer(TODAY, 'front:x', 'right', NOW)).toMatchObject({ ok: true });
 
     await saveCard(db, { front: 'y', back: 'old back' }, NOW + 1, 'front:x', ids());
 
-    const { day, cards } = ready(await loadToday(NOW + 2, 10));
+    const { day, cards } = ready(await loadToday(NOW + 2, { minutes: 15 }));
     expect(day.answered).toEqual({ 'id:app-1': 'right' });
     expect(levelRounds(day, cards)).toMatchObject([{ done: 1, total: 1, complete: true }]);
     const stats = await loadStats(NOW + 2);
@@ -202,7 +202,7 @@ describe('saveCard adds', () => {
       card: added,
     });
     expect(await db.getAll('cards')).toEqual([added]);
-    expect(ready(await loadToday(NOW, 10)).day.newCards).toEqual(['id:app-1']);
+    expect(ready(await loadToday(NOW, { minutes: 15 })).day.newCards).toEqual(['id:app-1']);
   });
 });
 

@@ -1,9 +1,9 @@
 import { isReverseKey, openCardsOf } from '../cards/reverse';
 import { localKeyStart } from '../schedule/day';
 import { SECONDS } from '../schedule/pace';
-import { backlogged, byKey, heldBack, newInImportOrder } from '../schedule/queue';
+import { byKey, heldBack, newInImportOrder } from '../schedule/queue';
 import type { Outcome } from '../schedule/scheduler';
-import { dayGames, learntGap, LEVEL_NAMES, type ReviewGame } from '../schedule/stage';
+import { dayGames, learntGap, LEVEL_NAMES, storedGame, type ReviewGame } from '../schedule/stage';
 import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 import {
   backPool,
@@ -151,10 +151,6 @@ function swipeKeys(dayKey: string, recognise: StoredCard[], cards: StoredCard[])
   );
   return new Set(swipes.length >= SWIPE_MIN ? swipes.map((card) => card.key) : []);
 }
-
-/** A review's stored game; a day without one for it plays multiple choice. */
-const storedGame = (games: Record<string, ReviewGame>, key: string): ReviewGame =>
-  games[key] ?? 'choice';
 
 /** The stored games rounds deal reviews by, in order; 'choice' becomes flip cards for a small deck. */
 const REVIEW_STAGES = ['choice', 'unscramble', 'hint', 'typing'] as const satisfies ReviewGame[];
@@ -443,17 +439,16 @@ export function withKnownReplaced(day: DayRecord, key: string, cards: StoredCard
 }
 
 /**
- * Today after New cards per day is raised to `newPerDay`: the next new words in import order, up
- * to the cap counting Keep going's (less the places known words freed), join today's new words,
- * or come as one more extra round on a finished day, so the day stays ticked (a day with nothing
- * in its queue isn't finished: it takes them as its New words). Lowering, a backlogged day (by its
- * stored reviews, as when it was built), overdue cards still waiting or no word left returns `day`
- * itself.
+ * Today with its new-word cap raised to `cap` (a longer goal, or a reopened deck): the next new
+ * words in import order, up to the cap counting Keep going's (less the places known words freed),
+ * join today's new words, or come as one more extra round on a finished day, so the day stays
+ * ticked (a day with nothing in its queue isn't finished: it takes them as its New words). A lower
+ * cap, overdue cards still waiting or no word left returns `day` itself.
  */
-export function withNewCap(day: DayRecord, cards: StoredCard[], newPerDay: number): DayRecord {
+export function withNewCap(day: DayRecord, cards: StoredCard[], cap: number): DayRecord {
   const taken = newWordKeys(day).length - placesFreed(day);
-  if (newPerDay <= taken || backlogged(day.reviews.length, newPerDay)) return day;
-  const keys = nextExtraKeys(day, cards, newPerDay - taken);
+  if (cap <= taken) return day;
+  const keys = nextExtraKeys(day, cards, cap - taken);
   if (keys.length === 0) return day;
   // Today shows rows, and so extra rows, only when its queue has a live card.
   if (dayComplete(day, cards) && liveCards(queueKeys(day), cards).length > 0) {

@@ -37,6 +37,24 @@ const OPEN: DayRecord = {
 };
 // A finished day: every queue card answered and stored complete.
 const DONE: DayRecord = { ...OPEN, answered: right(['r', 'c', 'a']), complete: true };
+// 15.5a: the cap comes from a goal. One stored review (choice, 8 s) leaves room for 10 new words
+// under every goal, so a raise brings in every word left: b, d, e, f.
+const GOAL_15 = { minutes: 15 } as const;
+const GOAL_20 = { minutes: 20 } as const;
+const ALL_NEW = ['c', 'a', 'b', 'd', 'e', 'f'];
+// 100 one-day-interval reviews (multiple choice, 8 s each: 800 s): 5 new words fit 15 minutes,
+// 10 fit 20 (a batch is 5 × 20 s).
+const choiceReview = (i: number): StoredCard =>
+  card(`q${String(i).padStart(3, '0')}`, 1, {
+    schedule: {
+      ...{ due: NOW - 1000, lastReview: NOW - 1000 - 86_400_000 },
+      ...{ stability: 1, difficulty: 5, reps: 1, lapses: 0 },
+    },
+  });
+const HEAVY: StoredCard[] = [
+  ...Array.from({ length: 100 }, (_, i) => choiceReview(i)),
+  ...DECK.filter((c) => c.key !== 'r'),
+];
 
 describe('withNewCap (plan step 2, plan.md:6 Rule)', () => {
   // request.md:30 "adds the extra new words to today straight away"; plan.md:6 next new cards in
@@ -106,15 +124,15 @@ describe('withNewCap (plan step 2, plan.md:6 Rule)', () => {
     expect(withNewCap(open, DECK, 5).extraRounds).toEqual([['b'], ['d', 'e']]);
   });
 
-  // plan.md:6 throttled when backlogged(stored reviews, newPerDay): reviews > 10 × newPerDay.
-  // 21 reviews: a cap of 2 (limit 20) is throttled, a cap of 3 (limit 30) is not.
+  // 15.5a: no backlog throttle (once reviews > 10 × the cap); the goal's cap already counts them.
+  // 21 reviews: a cap of 2 now adds 2, a cap of 3 adds 3.
   const R = Array.from({ length: 21 }, (_, i) => `r${String(i).padStart(2, '0')}`);
   const heavyDeck = [...R.map(scheduled), ...DECK.filter((c) => !c.schedule)];
   const heavy: DayRecord = { day: TODAY, reviews: R, newCards: [], typing: [], answered: {} };
-  it('a throttled day (21 reviews, cap 2) gets no new words', () => {
-    expect(withNewCap(heavy, heavyDeck, 2)).toBe(heavy);
+  it('a day with 21 reviews at cap 2 gets 2 new words (no backlog rule)', () => {
+    expect(withNewCap(heavy, heavyDeck, 2).newCards).toEqual(['c', 'a']);
   });
-  it('the same day at cap 3 is no longer throttled and gets 3 new words', () => {
+  it('the same day at cap 3 gets 3 new words', () => {
     expect(withNewCap(heavy, heavyDeck, 3).newCards).toEqual(['c', 'a', 'b']);
   });
 });
@@ -159,12 +177,12 @@ describe('addNewToday (plan step 2), fake-indexeddb', () => {
   fresh();
 
   // request.md:30 a raise adds the extra new words to today straight away.
-  it('a raise from 2 to 4 stores the next 2 new words on today', async () => {
+  it('a raise to a goal with room stores the next new words on today', async () => {
     await seed(DECK, [OPEN]);
-    expect(await addNewToday(4, NOW)).toEqual({ ok: true });
+    expect(await addNewToday(GOAL_15, NOW)).toEqual({ ok: true });
     expect(await storedDays()).toEqual([
       {
-        ...{ day: TODAY, reviews: ['r'], newCards: ['c', 'a', 'b', 'd'], typing: [] },
+        ...{ day: TODAY, reviews: ['r'], newCards: ALL_NEW, typing: [] },
         answered: { r: 'right' },
       },
     ]);
@@ -173,41 +191,37 @@ describe('addNewToday (plan step 2), fake-indexeddb', () => {
   // plan.md step 2: a repeat of the same raise adds nothing more.
   it('is idempotent: the same raise twice stores the same record', async () => {
     await seed(DECK, [OPEN]);
-    await addNewToday(4, NOW);
-    expect(await addNewToday(4, NOW)).toEqual({ ok: true });
-    expect((await storedDays())[0].newCards).toEqual(['c', 'a', 'b', 'd']);
+    await addNewToday(GOAL_15, NOW);
+    expect(await addNewToday(GOAL_15, NOW)).toEqual({ ok: true });
+    expect((await storedDays())[0].newCards).toEqual(ALL_NEW);
   });
 
-  // request.md:30 "(lowering it never removes any)"
-  it('lowering to 1 leaves today as stored', async () => {
-    await seed(DECK, [OPEN]);
-    expect(await addNewToday(1, NOW)).toEqual({ ok: true });
-    expect(await storedDays()).toEqual([OPEN]);
+  // request.md:30 "(lowering it never removes any)": 75 stored choice reviews (600 s) fill a
+  // 10-minute goal, a cap of 0, below today's 2 new words.
+  it('a goal with less room than today has leaves today as stored', async () => {
+    const full: DayRecord = { ...OPEN, reviews: ['r', ...HEAVY.slice(0, 74).map((c) => c.key)] };
+    await seed(DECK, [full]);
+    expect(await addNewToday({ minutes: 10 }, NOW)).toEqual({ ok: true });
+    expect(await storedDays()).toEqual([full]);
   });
 
   // request.md:26 Day complete stays; plan.md:6 the words come as an extra round.
   it('a raise on a complete day stores an extra round and keeps the day complete', async () => {
     await seed(DECK, [DONE]);
-    expect(await addNewToday(3, NOW)).toEqual({ ok: true });
+    expect(await addNewToday(GOAL_15, NOW)).toEqual({ ok: true });
     const [day] = await storedDays();
-    expect([day.newCards, day.extraRounds, day.complete]).toEqual([['c', 'a'], [['b']], true]);
+    expect([day.newCards, day.extraRounds, day.complete]).toEqual([
+      ['c', 'a'],
+      [['b', 'd', 'e', 'f']],
+      true,
+    ]);
   });
 
   // plan.md:6 no record for today yet → nothing (the first load builds with the new cap).
   it('with no record for today, writes nothing', async () => {
     await seed(DECK);
-    expect(await addNewToday(4, NOW)).toEqual({ ok: true });
+    expect(await addNewToday(GOAL_15, NOW)).toEqual({ ok: true });
     expect(await storedDays()).toEqual([]);
-  });
-
-  // plan.md steps 1–2: assertNewPerDay's 0–50 whole-number check becomes ok:false naming the value.
-  it.each([51, -1, 2.5, Number.NaN])('refuses %s without writing', async (bad) => {
-    await seed(DECK, [OPEN]);
-    const result = await addNewToday(bad, NOW);
-    expect(result.ok).toBe(false);
-    expect(result.ok === false && result.message).toContain(String(bad));
-    expect(result.ok === false && result.message).toMatch(/^Couldn't add new words to today: /);
-    expect(await storedDays()).toEqual([OPEN]);
   });
 });
 
@@ -215,48 +229,56 @@ describe('end to end: loadToday, raise, loadToday (request.md:30)', () => {
   fresh();
 
   // request.md:30 "Today it waits until tomorrow" is the bug: today's load must see the words.
-  it('today built at cap 2, raised to 4, loads with 4 new words', async () => {
-    await seed(DECK);
-    expect(readyDay(await loadToday(NOW, 2)).newCards).toEqual(['c', 'a']);
-    expect(await addNewToday(4, NOW)).toEqual({ ok: true });
-    expect(readyDay(await loadToday(NOW, 4)).newCards).toEqual(['c', 'a', 'b', 'd']);
+  it('today built at 15 minutes (5 new words), raised to 20, loads with the 6th', async () => {
+    await seed(HEAVY);
+    expect(readyDay(await loadToday(NOW, GOAL_15)).newCards).toEqual(ALL_NEW.slice(0, 5));
+    expect(await addNewToday(GOAL_20, NOW)).toEqual({ ok: true });
+    expect(readyDay(await loadToday(NOW, GOAL_20)).newCards).toEqual(ALL_NEW);
   });
 
   // plan.md step 3: Settings fires addNew without waiting and Back goes straight to Today; the
   // load started after it must still see the new words.
   it('a load started right after an unawaited raise sees the new words', async () => {
-    await seed(DECK);
-    readyDay(await loadToday(NOW, 2));
-    const adding = addNewToday(4, NOW);
-    const loaded = loadToday(NOW, 4);
-    expect(readyDay(await loaded).newCards).toEqual(['c', 'a', 'b', 'd']);
+    await seed(HEAVY);
+    readyDay(await loadToday(NOW, GOAL_15));
+    const adding = addNewToday(GOAL_20, NOW);
+    const loaded = loadToday(NOW, GOAL_20);
+    expect(readyDay(await loaded).newCards).toEqual(ALL_NEW);
     expect(await adding).toEqual({ ok: true });
   });
 
   // request.md:26 Day complete and the streak keep working after a raise on a finished day.
-  it('a finished day raised from 2 to 3 loads still complete, with b in an extra round', async () => {
+  it('a finished day raised loads still complete, with the words left in an extra round', async () => {
     await seed(DECK, [DONE]);
-    expect(await addNewToday(3, NOW)).toEqual({ ok: true });
-    const state = await loadToday(NOW, 3);
+    expect(await addNewToday(GOAL_15, NOW)).toEqual({ ok: true });
+    const state = await loadToday(NOW, GOAL_15);
     const day = readyDay(state);
-    expect([day.complete, day.newCards, day.extraRounds]).toEqual([true, ['c', 'a'], [['b']]]);
+    expect([day.complete, day.newCards, day.extraRounds]).toEqual([
+      true,
+      ['c', 'a'],
+      [['b', 'd', 'e', 'f']],
+    ]);
     expect(state.status === 'ready' && state.streak).toBe(1);
   });
 
-  // Review fix (round 1): a day built with nothing to do (cap 0) is stored complete; a raise must
-  // give it rows Today shows, not an extra round hidden behind "Nothing due today".
-  it('an empty day raised from 0 to 2 loads with c and a as its new words, no longer ticked', async () => {
+  // Review fix (round 1): a day built with nothing to do (before 15.5a, at New cards per day 0) is
+  // stored complete; a raise must give it rows Today shows, not an extra round hidden behind
+  // "Nothing due today". 15.5a: no goal builds such a day, but one stored earlier still loads.
+  it('an empty stored day raised loads with its new words, no longer ticked', async () => {
     const newOnly = DECK.filter((c) => c.key !== 'r');
-    await seed(newOnly);
-    expect(readyDay(await loadToday(NOW, 0))).toMatchObject({ newCards: [], complete: true });
-    expect(await addNewToday(2, NOW)).toEqual({ ok: true });
-    const day = readyDay(await loadToday(NOW, 2));
-    expect([day.newCards, day.extraRounds, day.complete]).toEqual([
-      ['c', 'a'],
-      undefined,
-      undefined,
-    ]);
-    expect(levelRounds(day, newOnly).map((round) => round.cards.length)).toEqual([2]);
+    const empty: DayRecord = {
+      day: TODAY,
+      reviews: [],
+      newCards: [],
+      answered: {},
+      complete: true,
+    };
+    await seed(newOnly, [empty]);
+    expect(await addNewToday(GOAL_15, NOW)).toEqual({ ok: true });
+    const day = readyDay(await loadToday(NOW, GOAL_15));
+    expect([day.newCards, day.extraRounds, day.complete]).toEqual([ALL_NEW, undefined, undefined]);
+    const shown = levelRounds(day, newOnly).reduce((sum, round) => sum + round.cards.length, 0);
+    expect(shown).toBe(6);
   });
 
   // Review fix (round 2): a day the user finished keeps its tick when a raise gives it rows
@@ -266,14 +288,10 @@ describe('end to end: loadToday, raise, loadToday (request.md:30)', () => {
       ['r', 'c', 'a'].includes(c.key) ? { ...c, archived: true } : c,
     );
     await seed(archived, [DONE]);
-    expect(await addNewToday(3, NOW)).toEqual({ ok: true });
-    const state = await loadToday(NOW, 3);
+    expect(await addNewToday(GOAL_15, NOW)).toEqual({ ok: true });
+    const state = await loadToday(NOW, GOAL_15);
     const day = readyDay(state);
-    expect([day.newCards, day.extraRounds, day.complete]).toEqual([
-      ['c', 'a', 'b'],
-      undefined,
-      true,
-    ]);
+    expect([day.newCards, day.extraRounds, day.complete]).toEqual([ALL_NEW, undefined, true]);
     expect(state.status === 'ready' && state.streak).toBe(1);
   });
 });

@@ -47,7 +47,8 @@ import {
 } from '../progress/history';
 import { stepsToday } from '../progress/journey';
 import { StatTile } from '../design/StatTile';
-import { CATCH_UP_PER_DAY, NEW_PER_DAY_DEFAULT, tomorrowCount } from '../schedule/queue';
+import { goalFromNewPerDay, tomorrowCount } from '../schedule/goal';
+import { CATCH_UP_PER_DAY, NEW_PER_DAY_DEFAULT } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
@@ -563,7 +564,7 @@ function TodayBody(props: TodayBodyProps) {
       <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
       {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} run={run} />}
       {day && <ThisWeek days={days} todayKey={day.day} />}
-      {complete && <Tomorrow count={tomorrowCount(open, now, newPerDay)} />}
+      {complete && <Tomorrow count={tomorrowCount(open, now, goalFromNewPerDay(newPerDay))} />}
     </>
   );
 }

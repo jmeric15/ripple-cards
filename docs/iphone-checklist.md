@@ -265,7 +265,8 @@ mode (Settings → Display & Brightness).
 - [ ] The keyboard in its box: no capitals at the start, no autocorrect or suggestions, and a Done
       key that checks the answer.
 - [ ] A meaning typed right says "Correct!" with the level chip (Meet → Recall); Next asks the next
-      word. Each word typed right first try (not a slip) brings in a new word, asked after the rest.
+      word. Each word typed right first try (not a slip) brings in a new word, asked after the rest
+      (up to 10 a day, while new words are left).
 - [ ] A slip says "Almost"; a miss shows the meaning and offers **I was right**, which says "Marked
       right"; Show me moves straight on. Then the round shows only the words not known.
 - [ ] Reload (or close and reopen the app) mid-test: words already shown or answered aren't asked
@@ -592,12 +593,16 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] VoiceOver reads "New cards per day, group" with its hint, "Decrease, button" and "Increase,
       button", and announces the new value after a tap. At 0 and 50 the end button reads dimmed and
       keeps focus.
-- [ ] Milestone 4: raising New cards per day (say 10 → 12) and going Back shows 2 more new words
-      on Today at once; the rows may regroup, and nothing answered is lost. Lowering it
-      keeps today's words. On a day with nothing due (say New cards per day was 0), raising it
-      shows a New words row instead of "Nothing due today".
-- [ ] Milestone 4: on a finished day, raising New cards per day adds a **More new words** row;
-      "Day complete!" stays and the streak doesn't change.
+- [ ] Milestone 15: raising New cards per day from 10 to 11 (the 15-min goal to the 20-min one)
+      and going Back adds new words on Today at once when today's reviews leave room in 20 minutes
+      and fewer than 10 new words joined; the rows may regroup, and nothing answered is lost.
+      Raising 5 → 6 (still the 15-min goal) changes nothing unless words were imported since the day
+      began. Lowering keeps today's words.
+- [ ] Milestone 15: on a finished day, raising New cards per day from 4 to 5 (10-min goal to
+      15-min) adds a **More new words** row when the longer goal leaves room; "Day complete!" stays
+      and the streak doesn't change.
+- [ ] Milestone 15: with New cards per day at 0, the next day's queue has new words (up to 10), and
+      Day complete's Tomorrow line counts them.
 - [ ] Milestone 4: Settings shows three rows (New cards per day, Accents must match, Sounds);
       Cards per round is gone. If you'd set it to something other than 8, Today's rows regroup
       once at 8 and nothing answered is lost.

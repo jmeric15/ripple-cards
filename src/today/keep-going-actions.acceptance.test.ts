@@ -159,17 +159,21 @@ describe('the day after Keep going (request.md:7, 33–34; D10, C5)', () => {
     expect([day.complete, day.extraRounds, streak]).toEqual([true, [['n1', 'n2']], 2]);
   });
 
-  // An answered extra word comes back as a review; an unanswered one is new, within the cap (1).
+  // An answered extra word comes back as a review; an unanswered one is new, within the cap. 15.5a:
+  // a light day's goal leaves room for 10, so q and r1–r9 fill day one's places and the next day's
+  // 10 are r1–r9 (still unanswered) and n2; n3 waits.
   it("next day's queue reviews an answered extra word and takes an unanswered one as new", async () => {
-    await seed([card('q'), card('n1', 2), card('n2', 2), card('n3', 2)]);
-    expect(readyDay(await loadToday(NOW, 1)).day.newCards).toEqual(['q']);
+    const nine = Array.from({ length: 9 }, (_, i) => card(`r${i + 1}`));
+    await seed([card('q'), ...nine, card('n1', 2), card('n2', 2), card('n3', 2)]);
+    const firstDay = readyDay(await loadToday(NOW, { minutes: 15 })).day.newCards;
+    expect(firstDay).toEqual(['q', ...nine.map((c) => c.key)]);
     await recordAnswer(TODAY, 'q', 'right', NOW);
     const added = await addExtraRound(TODAY, NOW);
     expect(added.ok && added.day.extraRounds).toEqual([['n1', 'n2', 'n3']]);
     await recordAnswer(TODAY, 'n1', 'wrong', NOW);
-    const { day } = readyDay(await loadToday(NEXT_DAY, 1));
+    const { day } = readyDay(await loadToday(NEXT_DAY, { minutes: 15 }));
     expect(day.reviews).toContain('n1');
-    expect(day.newCards).toEqual(['n2']);
+    expect(day.newCards).toEqual([...nine.map((c) => c.key), 'n2']);
   });
 });
 

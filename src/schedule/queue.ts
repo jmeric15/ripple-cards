@@ -5,8 +5,6 @@ import { reviewGames, type ReviewGame } from './stage';
 
 export const NEW_PER_DAY_DEFAULT = 10;
 export const NEW_PER_DAY_MAX = 50;
-// Project plan: no new cards on a day when due reviews exceed this many times the cap.
-const BACKLOG_FACTOR = 10;
 /** After time away, at most this many overdue cards (due before the day's start) join a day. */
 export const CATCH_UP_PER_DAY = 50;
 
@@ -34,10 +32,6 @@ export const newInImportOrder = (cards: StoredCard[]): StoredCard[] =>
         byKey(a, b),
     );
 
-/** Whether `reviews` due reviews are too many for new cards today (the project plan's backlog). */
-export const backlogged = (reviews: number, newPerDay: number) =>
-  reviews > BACKLOG_FACTOR * newPerDay;
-
 /** Throws a RangeError unless `newPerDay` is a whole number from 0 to NEW_PER_DAY_MAX. */
 export function assertNewPerDay(newPerDay: number): void {
   if (!Number.isInteger(newPerDay) || newPerDay < 0 || newPerDay > NEW_PER_DAY_MAX) {
@@ -59,8 +53,8 @@ export const heldBack = (cards: StoredCard[], dayStart: number, taken: Set<strin
 
 /**
  * Today's cards: due reviews first (every card due today, and at most CATCH_UP_PER_DAY overdue
- * ones, most overdue first), then up to `newPerDay` new cards, or none while overdue cards wait or
- * the review backlog is high. Throws a RangeError if `now` isn't a finite time or `newPerDay` isn't a whole
+ * ones, most overdue first), then up to `newPerDay` new cards, or none while overdue cards wait
+ * (the daily goal's cap comes from queueFor in goal.ts). Throws a RangeError if `now` isn't a finite time or `newPerDay` isn't a whole
  * number from 0 to NEW_PER_DAY_MAX.
  */
 export function buildDailyQueue(cards: StoredCard[], now: number, newPerDay: number): DailyQueue {
@@ -76,23 +70,11 @@ export function buildDailyQueue(cards: StoredCard[], now: number, newPerDay: num
   // Sorted by due, so the overdue cards come first: drop those past the day's share.
   const reviews = due.filter((_, i) => i < CATCH_UP_PER_DAY || i >= overdue);
   const catchingUp = overdue > CATCH_UP_PER_DAY;
-  const newCards =
-    catchingUp || backlogged(reviews.length, newPerDay)
-      ? []
-      : newInImportOrder(active).slice(0, newPerDay);
+  const newCards = catchingUp ? [] : newInImportOrder(active).slice(0, newPerDay);
   const reviewKeys = reviews.map((card) => card.key);
   return {
     reviews: reviewKeys,
     newCards: newCards.map((card) => card.key),
     games: reviewGames(reviewKeys, cards),
   };
-}
-
-/**
- * How many cards tomorrow's queue would hold as the cards stand now: its reviews (overdue ones
- * included) plus its new cards. Throws the same RangeErrors as buildDailyQueue.
- */
-export function tomorrowCount(cards: StoredCard[], now: number, newPerDay: number): number {
-  const queue = buildDailyQueue(cards, nextLocalMidnight(now), newPerDay);
-  return queue.reviews.length + queue.newCards.length;
 }

@@ -419,18 +419,27 @@ describe('freed places and New cards per day (plan Step 2, withNewCap)', () => {
     ]);
   });
 
-  // The same through storage: built at cap 10 (dom…zub), 2 known bring syn, chas; Settings raised
-  // to 12 (addNewToday) then adds lug, pol.
-  it('addNewToday from 10 to 12 after 2 known words stores 14 new words', async () => {
-    await seed(CARDS);
-    const loaded = await loadToday(NOW, 10);
-    expect(loaded.status === 'ready' && loaded.day?.newCards).toEqual(ORDER.slice(0, 10));
+  // The same through storage, 15.5a: the cap comes from the goal. 98 more reviews (one-day
+  // intervals, multiple choice, 8 s) plus r come to about 800 s: room for 5 new words at 15 minutes,
+  // 10 at 20. Built at 15 (dom…god); 2 known bring den, sok; raised to 20 (addNewToday), the 5
+  // places taken leave room for 5 more: nos, rot, zub, syn, chas.
+  it('addNewToday from 15 to 20 minutes after 2 known words stores 12 new words', async () => {
+    const extra = Array.from({ length: 98 }, (_, i) =>
+      word(`q${String(i).padStart(3, '0')}`, OLD - 1, {
+        schedule: {
+          ...{ due: DUE_TODAY, lastReview: DUE_TODAY - 86_400_000 },
+          ...{ stability: 1, difficulty: 5, reps: 1, lapses: 0 },
+        },
+      }),
+    );
+    await seed([...CARDS, ...extra]);
+    const loaded = await loadToday(NOW, { minutes: 15 });
+    expect(loaded.status === 'ready' && loaded.day?.newCards).toEqual(ORDER.slice(0, 5));
     saved(await know('dom'));
     saved(await know('kot'));
-    expect(await addNewToday(12, NOW)).toEqual({ ok: true });
+    expect(await addNewToday({ minutes: 20 }, NOW)).toEqual({ ok: true });
     expect((await storedDay())?.newCards).toEqual([
       ...['dom', 'kot', 'les', 'mir', 'god', 'den', 'sok', 'nos', 'rot', 'zub', 'syn', 'chas'],
-      ...['lug', 'pol'],
     ]);
   });
 
@@ -440,21 +449,20 @@ describe('freed places and New cards per day (plan Step 2, withNewCap)', () => {
     answered: { r: 'right', ...known(ORDER.slice(0, 15)) },
   });
 
-  it('after 15 known words, addNewToday from 10 to 11 adds exactly 1 word', async () => {
+  // 15.5a: a goal's cap is at most 10, and the 5 known words past the 10th keep their places, so
+  // the day is full: a 20-minute goal adds none (were all 15 freed, 5 more would come).
+  it('after 15 known words, a raise to 20 minutes adds no word', async () => {
     await seed(CARDS, [FIFTEEN_KNOWN]);
-    expect(await addNewToday(11, NOW)).toEqual({ ok: true });
-    expect((await storedDay())?.newCards).toEqual([
-      ...['dom', 'kot', 'les', 'mir', 'god', 'den', 'sok', 'nos', 'rot', 'zub'],
-      ...['syn', 'chas', 'lug', 'pol', 'bok', 'vek', 'gol', 'sad', 'mel', 'pir', 'tok'],
-    ]);
+    expect(await addNewToday({ minutes: 20 }, NOW)).toEqual({ ok: true });
+    expect((await storedDay())?.newCards).toEqual(ORDER.slice(0, 20));
   });
 
   // D3 as above: unpausing a deck (pauseChanged, plan Goal 3) adds no word for the 5 known words
   // past the 10th. Guard: passes at base (there every word takes a place).
-  it('after 15 known words, unpausing a deck at cap 10 adds no word', async () => {
+  it('after 15 known words, unpausing a deck under a 15-minute goal adds no word', async () => {
     const french = ['chat', 'pain'].map((key, i) => word(key, OLD + 100 + i, { deck: FR }));
     await seed([...CARDS, ...french], [FIFTEEN_KNOWN]);
-    const result = await pauseChanged(NOW, [FR], [], 10);
+    const result = await pauseChanged(NOW, [FR], [], { minutes: 15 });
     expect(result.ok && result.day?.newCards).toEqual(ORDER.slice(0, 20));
     expect((await storedDay())?.newCards).toEqual(ORDER.slice(0, 20));
   });
@@ -462,7 +470,7 @@ describe('freed places and New cards per day (plan Step 2, withNewCap)', () => {
   // plan Goal 2 "A freed place with no word left to fill it stays empty", and Goal 3: it doesn't
   // count against New cards per day, so unpausing a deck (pauseChanged) fills it. Spanish's 6
   // words are today's (French paused); 2 known free 2 places no word can fill (6 words, 4 places);
-  // unpausing French at cap 10 then adds 6 French words in import order.
+  // unpausing French under a 15-minute goal (cap 10) then adds 6 French words in import order.
   it('places freed with no word left stay empty, and unpausing a deck fills them', async () => {
     const spanish = ['dom', 'kot', 'les', 'mir', 'god', 'den'].map((key, i) =>
       word(key, OLD + i, { deck: SP }),
@@ -471,12 +479,12 @@ describe('freed places and New cards per day (plan Step 2, withNewCap)', () => {
       word(key, OLD + 100 + i, { deck: FR }),
     );
     await seed([...spanish, ...french]);
-    const loaded = await loadToday(NOW, 10, [FR]);
+    const loaded = await loadToday(NOW, { minutes: 15 }, [FR]);
     expect(loaded.status === 'ready' && loaded.day?.newCards).toEqual(ORDER.slice(0, 6));
     saved(await know('dom', [FR]));
     const day = saved(await know('kot', [FR]));
     expect(day.newCards).toEqual(['dom', 'kot', 'les', 'mir', 'god', 'den']);
-    const result = await pauseChanged(NOW, [FR], [], 10);
+    const result = await pauseChanged(NOW, [FR], [], { minutes: 15 });
     const want = [
       ...['dom', 'kot', 'les', 'mir', 'god', 'den'],
       ...['chat', 'chien', 'pain', 'vin', 'lait', 'sel'],
