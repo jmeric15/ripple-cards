@@ -22,25 +22,24 @@ const fills = (selector: string) =>
     .map(([, v]) => v);
 const last = (selector: string, property: string) => values(rules, selector, property).at(-1);
 
+// M14 14.4b: the band (and its date line) went; the Today line holds "Today" and the streak pill.
 describe('the plain header (plan step 2)', () => {
-  // request.md:125 "no coloured band": the band sets no fill, or a transparent one.
-  it('the band has no background fill', () => {
-    for (const fill of fills('.today-band')) expect(fill).toMatch(/^(none|transparent)$/);
+  // request.md:125 "no coloured band": the Today line sets no fill, or a transparent one.
+  it('the Today line has no background fill', () => {
+    for (const fill of fills('.today-job')) expect(fill).toMatch(/^(none|transparent)$/);
   });
 
-  // request.md:125 "'Today' heading ... in ink".
-  it('the band text is ink', () => {
-    expect(last('.today-band', 'color')).toBe(INK);
+  // Plan round 1 P1-9 "today-layout keeps the band stretch pin".
+  it('the Today line stretches across the page', () => {
+    expect(values(rules, '.today-job', 'align-self')).toContain('stretch');
   });
 
-  // request.md:125 "date line muted".
-  it('the date is muted', () => {
-    expect(last('.today-band__date', 'color')).toBe('var(--color-text-muted)');
-  });
-
-  // Plan round 1 P1-9 "today-layout keeps the band stretch pin". Guard: passes before the change.
-  it('the band still stretches across the page', () => {
-    expect(values(rules, '.today-band', 'align-self')).toContain('stretch');
+  // request.md:125 "'Today' heading ... in ink": nothing on its way sets another colour (14.4b
+  // review F6; the band's own ink test went with it).
+  it('the large "Today" stays ink', () => {
+    for (const selector of ['.today-job', '.today-job__head', '.today-job__title']) {
+      for (const colour of values(rules, selector, 'color')) expect(colour).toBe(INK);
+    }
   });
 });
 
@@ -59,9 +58,9 @@ describe('the streak pill (plan step 2, P1-6)', () => {
     expect(colour).toContain('var(--color-divider)');
   });
 
-  // request.md:125 pill text in ink: its own colour, or inherited from the band.
+  // request.md:125 pill text in ink.
   it('reads in ink', () => {
-    expect(last('.today-streak', 'color') ?? last('.today-band', 'color')).toBe(INK);
+    expect(last('.today-streak', 'color')).toBe(INK);
   });
 
   // request.md:78 AA in both themes: ink on the card colour. Guard: passes before the change.

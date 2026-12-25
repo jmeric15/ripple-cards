@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { stepsToday } from '../progress/journey';
-import { todayDate } from '../schedule/day';
 import type { Level } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { minutesLeft, type TodayRound } from './rounds';
 
-// Acceptance, plan.md Step 1 "Pure pieces" (minutesLeft, todayDate, stepsToday) as changed by plan
-// review r1 R1-5 (todayDate pure) and R1-7 (minutesLeft cases); heroRound's cases are nowRound's in
-// no-start-button.acceptance (M14 14.3b-2). request.md:68-69 "estimate + '+14 steps today'";
-// request.md:79 date "Tuesday 22 December".
+// Acceptance, plan.md Step 1 "Pure pieces" (minutesLeft, stepsToday) as changed by plan review r1
+// R1-7 (minutesLeft cases); heroRound's cases are nowRound's in no-start-button.acceptance (M14
+// 14.3b-2); todayDate went with the band (M14 14.4b). request.md:68-69 "estimate + '+14 steps
+// today'".
 
 /** A round of the day with only the fields these pieces read; no cards needed. */
 const round = (done: number, total: number, estimate = 0): TodayRound => ({
@@ -40,17 +39,6 @@ describe('minutesLeft: whole minutes, rounded up, of the open rounds (plan R1-7)
 
   it('no rounds → 0', () => {
     expect(minutesLeft([])).toBe(0);
-  });
-});
-
-describe('todayDate (plan R1-5)', () => {
-  it('22 Dec 2026 → "Tuesday 22 December"', () => {
-    expect(todayDate(new Date(2026, 11, 22, 12).getTime())).toBe('Tuesday 22 December');
-  });
-
-  // Local calendar day: one minute after local midnight is still the 1st.
-  it('just after local midnight reads the new day', () => {
-    expect(todayDate(new Date(2027, 0, 1, 0, 1).getTime())).toBe('Friday 1 January');
   });
 });
 

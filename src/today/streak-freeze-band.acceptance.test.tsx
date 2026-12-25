@@ -6,7 +6,8 @@ import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
 // Acceptance, plan Step 2 (shown on Today). request.md:83 "One miss in any 7 days is forgiven and
-// adds 0"; the band line's class and texts are the plan's (Step 2): `today-band__forgiven`,
+// adds 0"; the line's class and texts are the plan's (Step 2): `today-band__forgiven` (M14 14.4b:
+// `today-job__forgiven`, on the Today line's streak row once the band went),
 // "1 missed day forgiven" / "2 missed days forgiven", and while pending "Finish today and
 // yesterday's miss is forgiven"; shown only when the streak shows. Today is 2026-03-10 (local).
 const T = '2026-03-10';
@@ -31,9 +32,9 @@ const render = (past: DayRecord[], streak: number) => {
   };
   return renderToString(<TodayView {...props(state)} />);
 };
-const forgivenLines = (markup: string) => elements(markup, 'today-band__forgiven');
+const forgivenLines = (markup: string) => elements(markup, 'today-job__forgiven');
 
-describe('the forgiven line in the band (plan Step 2)', () => {
+describe('the forgiven line on the Today line (plan Step 2; M14 14.4b)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 2, 10, 12));
@@ -41,15 +42,13 @@ describe('the forgiven line in the band (plan Step 2)', () => {
   afterEach(() => vi.useRealTimers());
 
   // 03-07 missed and forgiven: 05, 06, 08, 09 → streak 4
-  it('says "1 missed day forgiven" in the band, under its top row', () => {
+  it('says "1 missed day forgiven" on the streak row, after the pill', () => {
     const markup = render(doneDays(5, 6, 8, 9), 4);
     const lines = forgivenLines(markup);
     expect(lines.map(shown)).toEqual(['1 missed day forgiven']);
-    const band = elements(markup, 'today-band')[0];
-    expect(band).toContain(lines[0]);
-    expect(band.indexOf(lines[0])).toBeGreaterThan(
-      band.indexOf(elements(band, 'today-band__top')[0]),
-    );
+    const row = elements(markup, 'today-job__streak')[0];
+    expect(row).toContain(lines[0]);
+    expect(row.indexOf(lines[0])).toBeGreaterThan(row.indexOf('today-streak'));
   });
 
   // 03-01 and 03-08 missed, 7 days apart: both forgiven; 9 complete days since 02-27

@@ -35,9 +35,10 @@ describe('README (plan step 4, P1-3)', () => {
 });
 
 describe('checklist (plan step 4, P1-2, P1-7/8)', () => {
-  // request.md:125 "no coloured band"; request.md:123 the light grey page.
-  it("has an item for Today's band, plain on the light grey page, in light and dark", () => {
-    expect(someItem(/band/, /grey/i, /page/i, /light and dark/)).toBe(true);
+  // request.md:125 "no coloured band"; request.md:123 the light grey page. M14 14.4b: the band went;
+  // the Today line sits plain on the page instead.
+  it('has an item for the Today line, plain on the light grey page, in light and dark', () => {
+    expect(someItem(/Today line/, /grey/i, /page/i, /light and dark/)).toBe(true);
   });
 
   // P1-7 "light-mode status-bar strip vs the grey page".

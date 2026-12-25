@@ -65,17 +65,16 @@ until tomorrow, so a finished checklist stays finished; the one exception is a f
 an empty app, which gets today's new cards.
 
 Today has no app bar, so its content starts at the top of the screen; the other screens keep the
-"Ripple" bar, which slides in and out with them. Today opens with its band, plain on the page: the date, "Today" and
-the streak. The date line also counts the days since the first stored day record (the first day Today
-was opened with cards, or the earliest day a restored backup holds), that day being day 1: "Wednesday 23 December · day 82". On Day complete a card in the band says **Day complete!** and confetti bursts from it.
-Under the band, **Words mastered** shows how many of your words (every deck; archived ones left out)
+"Ripple" bar, which slides in and out with them. Today opens with **Words mastered**, which shows how many of your words (every deck; archived ones left out)
 are at Master, "412 of 590 words", over a gold bar, and, once the review log is read just after Today
 shows, "+21 this week": the words that reached Master since Monday and are still there, the same
 number Stats' Your week calls learnt (none shown when it's 0). Then the **Today** line, "36 cards left
-· 13 min" ("30 cards done" on Day complete; VoiceOver reads it as "Today's job"), sits over the card
-of the rounds' rows (below). Under the rows, three
-shortcuts open Words (the Word list), Add (a word) and Stats; on a day with nothing due they sit
-higher, under Words mastered (and Since you started, once a word has been met). Once a right answer starts a run, the card says **Best run so far: N** under the rows:
+· 13 min" ("30 cards done" on Day complete; VoiceOver reads it as "Today's job"), with the streak
+(below) on a row of its own under it, sits over the card of the rounds' rows (below). On Day complete
+a card under the Today line says **Day complete!** and confetti bursts from it. Under the rows, three
+shortcuts open Words (the Word list), Add (a word) and Stats. On a day with nothing due the Today line
+holds just "Today" and the streak, over a card where a sleepy Pip says **Nothing due today**, and the
+shortcuts sit under it (and under Since you started, once a word has been met). Once a right answer starts a run, the card says **Best run so far: N** under the rows:
 the longest run of right first answers today, in the order given. Lower down, once a word has been
 met, **Since you started** (a teal card, dated from the first
 day record: "SINCE YOU STARTED · 13 DEC") shows the words met in large type, three tiles (right
@@ -241,11 +240,11 @@ more at the end of its round, without changing its schedule. A round whose cards
 drops off the list. Left open, the app moves to the new day at midnight, or when
 it comes back to the foreground.
 
-A streak pill in the band counts the days in a row with the checklist finished. Today
+A streak pill on the Today line counts the days in a row with the checklist finished. Today
 counts once it's finished. A day you didn't open counts only if nothing was due or new that day,
 each day on its own: after three days away with one word falling due on the third, the first two
 count and the third is missed. One missed day in any 7 doesn't break the streak: it's forgiven and
-adds nothing, and a line under the streak says so ("1 missed day forgiven", or "Finish today and
+adds nothing, and a line beside the streak says so ("1 missed day forgiven", or "Finish today and
 yesterday's miss is forgiven" while that still depends on today). Two missed days in a row end it.
 
 Every round ends with its result (the round summary): "RECOGNISE DONE" (a round of the day's name;

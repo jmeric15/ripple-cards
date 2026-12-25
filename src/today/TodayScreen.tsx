@@ -29,11 +29,10 @@ import {
   reminderSnoozed,
   type Milestone,
 } from '../backup/backupPrompt';
-import { localDayKey, nextLocalMidnight, todayDate } from '../schedule/day';
+import { localDayKey, nextLocalMidnight } from '../schedule/day';
 import { trackWeekMastered } from '../stats/statsActions';
 import {
   bestStreak,
-  dayNumber,
   answeredCount,
   bestRun,
   GROWTH_VIEWBOX,
@@ -390,7 +389,7 @@ interface TodayBodyProps {
   reverseDecks: string[] | undefined;
   active: number;
   streak: number;
-  /** Every day record up to today, oldest first: "day N" and Since you started. */
+  /** Every day record up to today, oldest first: the streak, Since you started and This week. */
   days: DayRecord[];
   newPerDay: number;
   celebrate: boolean;
@@ -418,7 +417,6 @@ function TodayBody(props: TodayBodyProps) {
   const reverseDecks = props.reverseDecks ?? [];
   const open = openCardsOf(cards, props.paused ?? [], reverseDecks);
   const streakCards = withReverses(cards, reverseDecks);
-  const start = startDay(days);
   const { onStartExtra, onLearnMore, onPractise, onImport, learnError } = props;
   const shortcuts = (page: boolean) => (
     <Shortcuts
@@ -461,7 +459,8 @@ function TodayBody(props: TodayBodyProps) {
   if (rounds.length === 0) {
     return (
       <>
-        <Band now={now} streak={streak} freeze={freeze} start={start}>
+        <WordsMastered cards={cards} week={props.weekMastered} />
+        <TodaySection streak={streak} freeze={freeze}>
           <div class="today-hero">
             <Pip pose="sleepy" size={96} />
             <div class="today-hero__text">
@@ -469,8 +468,7 @@ function TodayBody(props: TodayBodyProps) {
               <p class="muted">{nothingDueNote(open, newPerDay, now)}</p>
             </div>
           </div>
-        </Band>
-        <WordsMastered cards={cards} week={props.weekMastered} />
+        </TodaySection>
         <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
         <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
         {shortcuts(true)}
@@ -495,7 +493,17 @@ function TodayBody(props: TodayBodyProps) {
   const run = day ? bestRun(Object.values(day.answered)) : 0;
   return (
     <>
-      <Band now={now} streak={streak} freeze={freeze} start={start} ticks={complete && celebrate}>
+      <WordsMastered cards={cards} week={props.weekMastered} />
+      <TodaySection
+        streak={streak}
+        freeze={freeze}
+        ticks={complete && celebrate}
+        count={
+          done < total
+            ? `${plural(total - done, 'card')} left · ${minutes} min`
+            : `${plural(total, 'card')} done`
+        }
+      >
         {complete && (
           <div class="today-hero">
             {/* Behind the text, so the pieces fly out from the middle of the card. */}
@@ -510,21 +518,6 @@ function TodayBody(props: TodayBodyProps) {
             </div>
           </div>
         )}
-      </Band>
-      <WordsMastered cards={cards} week={props.weekMastered} />
-      {/* The Today line over the card of rows; VoiceOver hears the screen's one Today heading (the h1). */}
-      <section class="today-job" aria-labelledby="today-job-title">
-        <div class="today-job__head">
-          <h2 id="today-job-title" class="today-job__title">
-            <span aria-hidden="true">Today</span>
-            <span class="visually-hidden">Today's job</span>
-          </h2>
-          <span class="today-job__count">
-            {done < total
-              ? `${plural(total - done, 'card')} left · ${minutes} min`
-              : `${plural(total, 'card')} done`}
-          </span>
-        </div>
         <div class="card today-job__card">
           {catchUp > 0 && (
             <CatchUp today={day ? liveCards(day.reviews, open).length : 0} left={catchUp} />
@@ -553,7 +546,7 @@ function TodayBody(props: TodayBodyProps) {
           {run > 0 && <p class="today-job__run">{`Best run so far: ${run}`}</p>}
           {shortcuts(false)}
         </div>
-      </section>
+      </TodaySection>
       <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
       {(more.length > 0 || weak > 0 || (complete && catchUp > 0 && keepGoingOpen(day, open))) && (
         <KeepGoing
@@ -864,9 +857,8 @@ function CatchUp({ today, left }: { today: number; left: number }) {
   return <p class="today-job__catch-up">{`Catching up: ${today} today, the rest over ${over}`}</p>;
 }
 
-/** The streak line; nothing before the first complete day. `ticks`: the number pops in. */
+/** The streak pill. `ticks`: the number pops in. */
 function Streak({ days, ticks = false }: { days: number; ticks?: boolean }) {
-  if (days === 0) return null;
   return (
     <p class="today-streak">
       <span aria-hidden="true">🔥</span>{' '}
@@ -880,7 +872,7 @@ function Forgiven({ forgiven, pending }: StreakFreeze) {
   const line = pending
     ? "Finish today and yesterday's miss is forgiven"
     : forgiven > 0 && `${forgiven} missed ${forgiven === 1 ? 'day' : 'days'} forgiven`;
-  return line ? <p class="today-band__forgiven">{line}</p> : null;
+  return line ? <p class="today-job__forgiven">{line}</p> : null;
 }
 
 /** The shortcut buttons, each an icon in its colour (`--{css}` modifier) over its label. */
@@ -1023,34 +1015,36 @@ function GrowthLine({ weeks, start }: { weeks: number[]; start: string }) {
   );
 }
 
-/** Today's band: the date (and "day N"), "Today" and the streak, over any card it holds. */
-function Band(props: {
-  now: number;
+/**
+ * Today's section: the Today line, as the mock-up's (a large "Today", which VoiceOver hears as the
+ * heading "Today's job" so the hidden h1 stays the screen's one Today heading, with the day's
+ * count); then, from the first complete day, the streak pill and why a missed day didn't break it,
+ * on a row of their own so the pill keeps one place; then the cards it holds.
+ */
+function TodaySection(props: {
   streak: number;
-  /** The streak's forgiven misses, for the line under it (streakFreeze). */
   freeze: StreakFreeze;
-  start?: string;
+  count?: string;
   ticks?: boolean;
-  children?: ComponentChildren;
+  children: ComponentChildren;
 }) {
   return (
-    <div class="today-band">
-      <div class="today-band__top">
-        <div>
-          <p class="today-band__date">
-            {todayDate(props.now) +
-              (props.start ? ` · day ${dayNumber(props.start, localDayKey(props.now))}` : '')}
-          </p>
-          {/* The hidden h1 above is the heading VoiceOver lands on. */}
-          <p class="today-band__title" aria-hidden="true">
-            Today
-          </p>
-        </div>
-        <Streak days={props.streak} ticks={props.ticks} />
+    <section class="today-job" aria-labelledby="today-job-title">
+      <div class="today-job__head">
+        <h2 id="today-job-title" class="today-job__title">
+          <span aria-hidden="true">Today</span>
+          <span class="visually-hidden">Today's job</span>
+        </h2>
+        {props.count && <span class="today-job__count">{props.count}</span>}
       </div>
-      {props.streak > 0 && <Forgiven {...props.freeze} />}
+      {props.streak > 0 && (
+        <div class="today-job__streak">
+          <Streak days={props.streak} ticks={props.ticks} />
+          <Forgiven {...props.freeze} />
+        </div>
+      )}
       {props.children}
-    </div>
+    </section>
   );
 }
 
@@ -1443,7 +1437,7 @@ export function TodayScreen() {
     const now = Date.now();
     // Read on every render, so coming back from a saved backup clears the reminder and the prompt.
     const lastBackupAt = readLastBackupAt();
-    // The loaded day, as the pill and band use: after midnight it waits for the reload.
+    // The loaded day, as the streak pill uses: after midnight it waits for the reload.
     const shownDay = ready?.day?.day ?? localDayKey(now);
     const prompt = ready ? backupPrompt({ ...ready, lastBackupAt, now }) : [];
     const dismissPrompt = (snooze: boolean) => {

@@ -52,12 +52,12 @@ describe('TodayView streak line', () => {
 
   // 6.6a: the streak is a pill in Today's band, above the day's card (was "under the ring").
   // M7 T1.5b-1: the day's count moved from the band's card to the Today's job card after it.
-  it("puts the streak pill in the band, before Today's job", () => {
+  // M14 14.4b: the band went; the pill sits on the Today line's streak row, before the rows.
+  it('puts the streak pill on the Today line, under its head and before the rows', () => {
     const page = html(ready(['a', 'b'], day(['a', 'b'], ['a']), 3));
-    const band = page.indexOf('class="today-band"');
-    expect(band).toBeGreaterThan(-1);
-    expect(page.indexOf('today-streak')).toBeGreaterThan(band);
-    expect(page.indexOf('today-streak')).toBeLessThan(page.indexOf('class="today-job"'));
+    expect(page).not.toContain('today-band');
+    expect(page.indexOf('today-streak')).toBeGreaterThan(page.indexOf('today-job__head'));
+    expect(page.indexOf('today-streak')).toBeLessThan(page.indexOf('today-job__card'));
   });
 
   // plan.md:84 "0 shows nothing"

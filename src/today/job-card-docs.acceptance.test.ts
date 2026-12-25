@@ -26,13 +26,18 @@ describe('README Today section (plan Step 4)', () => {
     expect(todayStart).toBeGreaterThan(-1);
   });
 
+  // M14 14.4b: the band went; the Today line holds "Today", the count and the streak (and
+  // 14.4a-2 review cr1-2: these find the Today line's own words, not VoiceOver's "Today's job").
   it.each([
-    ['the band holds the date, "Today" and the streak', /band[^.]*date[^.]*Today[^.]*streak/],
-    ['a "Today\'s job" card', JOB],
+    [
+      'the Today line holds the count and the streak',
+      /\*\*Today\*\* line[^.]*cards left[^.]*streak/,
+    ],
+    ['VoiceOver reads the Today line as "Today\'s job"', JOB],
     // M14 14.3b-2: the Start button went; the shortcuts follow the rows
     [
-      'the job card holds the rows, then the shortcuts',
-      /Today['’]s job[\s\S]*\brows\b[\s\S]*shortcuts/,
+      'the Today line sits over the rows, then the shortcuts',
+      /\*\*Today\*\* line[\s\S]*\brows\b[\s\S]*shortcuts/,
     ],
     ['rows show a name and its games', /\bRound \d\b[^.]*games|games[^.]*\bRound\b/i],
   ])('one paragraph says %s', (_, re) => {

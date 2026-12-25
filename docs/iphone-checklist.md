@@ -20,8 +20,8 @@ mode (Settings → Display & Brightness).
       Your cards come back.
 - [ ] Opening the app shows a teal launch screen with the brain, then Today with no "Ripple" bar
       and no bar flashing up first, in light and dark mode.
-- [ ] Milestone 7: Today's band starts just under the status bar and isn't cramped by the notch or
-      Dynamic Island.
+- [ ] Milestone 7: Today's first card (Words mastered, Milestone 14) starts just under the status bar
+      and isn't cramped by the notch or Dynamic Island.
 - [ ] Launching in airplane mode shows the same launch screen, then Today.
 - [ ] Returning to Today never shows "Loading" text; the counts change to their new
       values in place.
@@ -37,14 +37,19 @@ mode (Settings → Display & Brightness).
 
 ## Today
 
-- [ ] Today looks right in light and dark: the band, the streak, and the Today card with its
+- [ ] Today looks right in light and dark: the Today line, the streak, and the Today card with its
       round rows, their colours and their games in words ("Choice · Pick the word · Swipe"); the
-      card is as wide as the band.
+      card is as wide as Words mastered.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
-- [ ] Today's band (date, "Today", the streak pill on the card colour) sits plain on the light grey
-      page, with no fill, in light and dark; on a day still open it holds only those, and on Day
-      complete its white card says so (milestone 7).
-- [ ] Milestone 14: Words mastered sits first under the band, in light and dark: "WORDS MASTERED"
+- [ ] Milestone 14: nothing sits above Words mastered (no date). The Today line ("Today", its count,
+      the streak pill on the card colour on a row under them) sits plain on the light grey page, with
+      no fill, in light and dark; on Day complete a white card under it says so.
+- [ ] Milestone 14: the streak pill keeps one place, on its own row under "Today" and the count, at
+      320, 390 and 430 pt, open or done, with "1 missed day forgiven" beside it (or under it at 320
+      pt); on a nothing-due day the Today line holds "Today" and the pill over the Nothing due card.
+- [ ] Milestone 14: on Day complete the card's ledge clears the rows card below it, in light and
+      dark.
+- [ ] Milestone 14: Words mastered sits first on Today, in light and dark: "WORDS MASTERED"
       with "+N this week" in gold on the right a moment after Today shows (none when 0, and the same
       number as Stats' Your week "learnt"), "N of M words" with N large, and a gold bar filled N/M that
       is easy to see on its track; VoiceOver reads the heading, "+N this week", then "N of M words"
@@ -69,9 +74,6 @@ mode (Settings → Display & Brightness).
       record line reads clearly with the trophy, and on a nothing-due day neither card shows.
 - [ ] Two full weeks after the first day record, the growth line appears beside the count and
       VoiceOver reads it as "Words met by week since …".
-- [ ] The band's date line ends "· day N", N counting from the first stored day record (that day is
-      day 1; days before the update that added day records aren't counted, so N may be lower than
-      the days you've really used Ripple), and goes up by one the next day.
 - [ ] Milestone 7, light mode: the status-bar area at the top matches the grey page (no white strip
       above it), in the installed app.
 - [ ] Milestone 7: the Day complete card's ledge and the confetti look right on the grey page, in
@@ -83,8 +85,8 @@ mode (Settings → Display & Brightness).
       once the day is done), then the card of rows and the shortcuts: no big Start button.
 - [ ] The coral ring and "Start ›" are on New words on a fresh day with new words, "Continue ›" on
       Recognise part-way through it (Milestone 14); on Day complete the confetti bursts from the
-      middle of the band's card without being cut off at its edge.
-- [ ] On a 320pt-wide phone (an SE, or Display Zoom) the band and the Today card read well at
+      middle of the Day complete card without being cut off at its edge.
+- [ ] On a 320pt-wide phone (an SE, or Display Zoom) the Today line and the Today card read well at
       default and large text, and nothing runs off either card.
 - [ ] Milestone 7: at large Dynamic Type the Today line wraps (the count under "Today"), the
       rows grow, and nothing truncates.
@@ -120,9 +122,10 @@ mode (Settings → Display & Brightness).
       the gap and Sentence builder teal, Typing gold, Matching grey; each is easy to see on its track.
       Your words' Meet tile and a Meet word's chip take Meet's own grey, the white count clear.
 - [ ] On a 320pt-wide phone and at large text, each row's words wrap and its circle stays in place.
-- [ ] VoiceOver reads "Today's job", then the day's count, "16 cards left · 3 min", once, and reads
-      neither visible "Today" (the band's, nor the Today line's, Milestone 14) as a heading; touching
-      the large "Today" says nothing confusing.
+- [ ] VoiceOver reads "Today's job", then the day's count, "16 cards left · 3 min", once; the large
+      "Today" is heard only as the heading "Today's job", never as a second "Today" heading, and
+      touching it says nothing confusing. With a streak it then reads "6-day streak" (not "fire")
+      and the forgiven line, then the rows.
 - [ ] Milestone 14: a row per level with cards today, in order **New words**, **Recognise**, **Sort**,
       **Build**, **Recall**, **Master**, each circle in its colour with 1, 2, ⇄, 3, 4, 5 (Master's dark,
       the rest white), "14 · 3 min" and its games (New words shows its game), in light and dark.
@@ -280,7 +283,7 @@ mode (Settings → Display & Brightness).
       Round done with the new counts.
 - [ ] Milestone 8: finish today's checklist, then don't open the app for three days with a word
       falling due on the third (best on a fresh run). On the fourth day the streak still counts the
-      two days before the word fell due, under it "Finish today and yesterday's miss is forgiven";
+      two days before the word fell due, beside it "Finish today and yesterday's miss is forgiven";
       after finishing, it reads "1 missed day forgiven" (fits at 320 pt, light and dark). Missing
       two days in a row ends the streak.
 - [ ] Milestone 8: with more than 50 overdue words (e.g. a restored old backup, or weeks away), the

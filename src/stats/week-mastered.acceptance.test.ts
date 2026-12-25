@@ -73,7 +73,7 @@ describe('trackWeekMastered (plan Step 1, Decisions 2-3)', () => {
   });
 
   // Decision 3 (`todayKey`, from Today's loaded day): the week is that day's, so after midnight on
-  // Sunday the count waits for Today's reload, as the band does. From Monday 16 March, b is old.
+  // Sunday the count waits for Today's reload, as the streak pill does. From Monday 16 March, b is old.
   it("the week is the todayKey passed (Today's day), not the load's", async () => {
     const onRead = vi.fn();
     trackWeekMastered(CARDS, TODAY, onRead, async () => ready(LOG, '2026-03-16'));

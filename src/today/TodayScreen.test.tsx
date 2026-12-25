@@ -126,6 +126,10 @@ describe('TodayView', () => {
     // now shows "Start ›", its count for VoiceOver only).
     expect(page).toContain('>2 cards left');
     expect(page).toMatch(/class="visually-hidden">2<span class="visually-hidden"> cards</);
+    // 14.4a-2 review cr1-1: "2 cards left" reads the same either way; a finished day tells them
+    // apart (counting the archived card would read "3 cards done").
+    const finished = html(ready('a! b c', day('a b c', { a: 'right', b: 'right', c: 'right' })));
+    expect(finished).toContain('>2 cards done');
   });
 
   // plan Step 2: the one "Import cards" button in every ready state, calling onImport

@@ -10,10 +10,6 @@ export const answeredCount = (day: DayRecord) => Object.keys(day.answered).lengt
 /** The day this phone started: the earliest day record's key (`days` sorted by key), if any. */
 export const startDay = (days: DayRecord[]): string | undefined => days[0]?.day;
 
-/** Today's place since the start, counting the start day as day 1. */
-export const dayNumber = (start: string, todayKey: string): number =>
-  daysBetween(start, todayKey) + 1;
-
 /** A day key as words, en-GB ("13 Dec"), read from the key's own date so no time zone shifts it. */
 export const keyDate = (key: string, options: Intl.DateTimeFormatOptions): string =>
   new Date(`${key}T00:00:00Z`).toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' });

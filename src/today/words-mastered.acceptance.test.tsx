@@ -201,13 +201,14 @@ describe('the Words mastered card (plan Step 1, Decisions 1, 4, 5)', () => {
 
 describe('where the card shows (plan Step 1, Decisions 1, 7)', () => {
   // Decision 1 "Shown in the job-card branch and the nothing-due branch"
-  it('a nothing-due day: the card shows, after the band; the shortcuts follow it directly', () => {
+  // M14 14.4b: first on Today (the band went); the Today line, then the shortcuts, follow it.
+  it('a nothing-due day: the card shows first; the Today line follows it directly', () => {
     const markup = html(dayOver(deck(3), []), { weekMastered: 2 });
     expect(shown(markup)).toContain('Nothing due today'); // guard: the nothing-due branch
     expect(countLine(markup)).toBe('0 of 3 words');
-    expect(at(markup, 'mastered')).toBeGreaterThan(at(markup, 'today-band'));
+    expect(markup).not.toContain('today-band');
     const after = markup.slice(markup.indexOf(card(markup)) + card(markup).length);
-    expect(after).toMatch(/^<nav\b[^>]*class="[^"]*\btoday-shortcuts--page\b/);
+    expect(after).toMatch(/^<section\b[^>]*class="[^"]*\btoday-job\b/);
   });
 
   // Decision 1 "never when every card is archived or there are none". Guards: pass at base too.
@@ -248,7 +249,7 @@ const FULL_DAY: Ready = {
 };
 const withDay = (day: Partial<DayRecord>): Ready => ({ ...FULL_DAY, day: { ...COMPLETE, ...day } });
 const JOB_ORDER = [
-  ...['today-band', 'today-job', 'today-paused', 'keep-going'],
+  ...['mastered', 'today-job', 'today-paused', 'keep-going'],
   ...['since', 'today-so-far', 'week', 'today-tomorrow'],
 ];
 
@@ -258,10 +259,10 @@ describe('the order on Today (plan Step 1, Decision 7)', () => {
     for (const cls of JOB_ORDER) expect(elements(markup, cls), `.${cls}`).not.toEqual([]);
   });
 
-  it('a complete day: band, Words mastered, Today, paused line, Keep going, Since you started, …', () => {
+  // M14 14.4b: the band went; Words mastered leads.
+  it('a complete day: Words mastered, Today, paused line, Keep going, Since you started, …', () => {
     const markup = html(FULL_DAY);
-    const order = ['today-band', 'mastered', ...JOB_ORDER.slice(1)];
-    const places = order.map((cls) => at(markup, cls));
+    const places = JOB_ORDER.map((cls) => at(markup, cls));
     expect(places).toEqual([...places].sort((a, b) => a - b));
   });
 
@@ -273,11 +274,11 @@ describe('the order on Today (plan Step 1, Decision 7)', () => {
     expect(at(markup, 'since')).toBeGreaterThan(at(markup, 'today-job'));
   });
 
-  // Decision 7, nothing-due branch: band, Words mastered, paused line, Since you started, shortcuts
-  it('a nothing-due day: band, Words mastered, paused line, Since you started, shortcuts', () => {
+  // Decision 7, nothing-due branch (M14 14.4b: no band; the Today line after Words mastered)
+  it('a nothing-due day: Words mastered, Today, paused line, Since you started, shortcuts', () => {
     const markup = html(withDay({ reviews: [], answered: {} }));
     expect(shown(markup)).toContain('Nothing due today'); // guard: the nothing-due branch
-    const order = ['today-band', 'mastered', 'today-paused', 'since', 'today-shortcuts'];
+    const order = ['mastered', 'today-job', 'today-paused', 'since', 'today-shortcuts'];
     const places = order.map((cls) => at(markup, cls));
     expect(places).toEqual([...places].sort((a, b) => a - b));
   });
@@ -285,7 +286,7 @@ describe('the order on Today (plan Step 1, Decision 7)', () => {
 
 // Decision 4 (tokens only): the kicker --text-sm 800 upper case 0.08em muted; "+N this week"
 // --text-sm 800 gold ink; the number --text-3xl 900 in --color-text; a 12 px --color-track track
-// (radius 999px) holding a --color-level-master fill whose width is calc(var(--mastered) * 100%);
+// (radius the pill token, 999px) holding a --color-level-master fill whose width is calc(var(--mastered) * 100%);
 // no motion. The design and mock-up: a gold bar.
 describe('the Words mastered card CSS (plan Step 1, Decision 4)', () => {
   const rules = parse(stylesheets());
@@ -320,7 +321,7 @@ describe('the Words mastered card CSS (plan Step 1, Decision 4)', () => {
   it('a 12px round --color-track track; a --color-level-master fill as wide as --mastered', () => {
     expect(fill(/var\(--color-track\)/)).toBe(true);
     expect(has('height', /^12px$/)).toBe(true);
-    expect(has('border-radius', /^999px$/)).toBe(true);
+    expect(has('border-radius', /^var\(--radius-pill\)$/)).toBe(true); // 14.4a-1 review b3: the token
     expect(fill(/var\(--color-level-master\)/)).toBe(true);
     expect(has('width', /^calc\(var\(--mastered\) \* 100%\)$/)).toBe(true);
   });
