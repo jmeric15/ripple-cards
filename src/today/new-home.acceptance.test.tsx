@@ -103,16 +103,16 @@ describe('the band (plan Decisions "Band", R1-5)', () => {
   });
 });
 
-// M7 T1.5b-1: the count is on the Today's job card's head.
+// M7 T1.5b-1: the count is on the Today's job card's head. M14 14.4a: the Today line's cards left.
 describe('the day\'s count (plan Decisions "Ring card", R1-10; M7 T1.5a-1, T1.5b-1)', () => {
-  it('"14 of 30" is seen once, as the job card\'s count', () => {
+  it('"16 cards left" is seen once, as the job card\'s count', () => {
     const page = html(MID);
-    expect(count(shown(page), '14 of 30')).toBe(1);
-    expect(shown(one(page, 'today-job__count'))).toMatch(/^14 of 30 cards\b/);
+    expect(count(shown(page), '16 cards left')).toBe(1);
+    expect(shown(one(page, 'today-job__count'))).toMatch(/^16 cards left\b/);
   });
 
-  it('reads "14 of 30 cards · about 3 min left" (16 reviews × 8 s = 128 s)', () => {
-    expect(shown(one(html(MID), 'today-job__count'))).toBe('14 of 30 cards · about 3 min left');
+  it('reads "16 cards left · 3 min" (16 reviews × 8 s = 128 s)', () => {
+    expect(shown(one(html(MID), 'today-job__count'))).toBe('16 cards left · 3 min');
   });
 });
 

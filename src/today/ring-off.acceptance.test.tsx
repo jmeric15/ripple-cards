@@ -65,22 +65,23 @@ describe('no ring, glow or steps line on Today (plan Step 2)', () => {
 // count is no longer aria-hidden (the ring that named it is gone)'. plan.md:48: "on an open
 // day today-hero__count isn't aria-hidden and 'N of M' appears once".
 // M7 T1.5b-1: the count moved to the Today's job card's head as "5 of 20 cards · about N min left".
+// M14 14.4a: the Today line's "15 cards left · N min".
 describe('open day: the count is the progress (plan Step 2)', () => {
-  it('today-job__count shows "5 of 20 cards" and is not hidden from VoiceOver', () => {
+  it('today-job__count shows "15 cards left" and is not hidden from VoiceOver', () => {
     const counter = one(html(OPEN), 'today-job__count');
-    expect(shown(counter)).toMatch(/^5 of 20 cards\b/);
+    expect(shown(counter)).toMatch(/^15 cards left\b/);
     expect(counter).not.toMatch(/^<[^>]*aria-hidden="true"/);
   });
 
-  it('"5 of 20" appears once, as text, and in no aria-label', () => {
+  it('"15 cards left" appears once, as text, and in no aria-label', () => {
     const page = html(OPEN);
-    expect(count(shown(page), '5 of 20')).toBe(1);
-    expect(page).not.toMatch(/aria-label="5 of 20"/);
+    expect(count(shown(page), '15 cards left')).toBe(1);
+    expect(page).not.toMatch(/aria-label="15 cards left"/);
   });
 
   // M14 14.3b-2: the Start button went (no-start-button.acceptance).
   it('keeps the time left', () => {
-    expect(shown(one(html(OPEN), 'today-job__count'))).toMatch(/about \d+ min left$/);
+    expect(shown(one(html(OPEN), 'today-job__count'))).toMatch(/ · \d+ min$/);
   });
 });
 

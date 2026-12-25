@@ -512,41 +512,47 @@ function TodayBody(props: TodayBodyProps) {
         )}
       </Band>
       <WordsMastered cards={cards} week={props.weekMastered} />
-      <section class="card today-job" aria-labelledby="today-job-title">
+      {/* The Today line over the card of rows; VoiceOver hears the screen's one Today heading (the h1). */}
+      <section class="today-job" aria-labelledby="today-job-title">
         <div class="today-job__head">
           <h2 id="today-job-title" class="today-job__title">
-            Today's job
+            <span aria-hidden="true">Today</span>
+            <span class="visually-hidden">Today's job</span>
           </h2>
           <span class="today-job__count">
-            {`${done} of ${total} cards` + (minutes > 0 ? ` · about ${minutes} min left` : '')}
+            {done < total
+              ? `${plural(total - done, 'card')} left · ${minutes} min`
+              : `${plural(total, 'card')} done`}
           </span>
         </div>
-        {catchUp > 0 && (
-          <CatchUp today={day ? liveCards(day.reviews, open).length : 0} left={catchUp} />
-        )}
-        {/* Keyed by index: names repeat. */}
-        <ul class="round-list">
-          {rounds.map((round, index) =>
-            roundRow({
-              key: `round-${index}`,
-              round,
-              row: todayRow(round),
-              onStart: () => onStart(index),
-              now: index === nowAt,
-            }),
+        <div class="card today-job__card">
+          {catchUp > 0 && (
+            <CatchUp today={day ? liveCards(day.reviews, open).length : 0} left={catchUp} />
           )}
-          {extras.map((round, index) =>
-            roundRow({
-              key: `extra-${index}`,
-              round,
-              row: extraRow(round),
-              onStart: () => onStartExtra(index),
-              now: nowAt === undefined && index === extraNowAt,
-            }),
-          )}
-        </ul>
-        {run > 0 && <p class="today-job__run">{`Best run so far: ${run}`}</p>}
-        {shortcuts(false)}
+          {/* Keyed by index: names repeat. */}
+          <ul class="round-list">
+            {rounds.map((round, index) =>
+              roundRow({
+                key: `round-${index}`,
+                round,
+                row: todayRow(round),
+                onStart: () => onStart(index),
+                now: index === nowAt,
+              }),
+            )}
+            {extras.map((round, index) =>
+              roundRow({
+                key: `extra-${index}`,
+                round,
+                row: extraRow(round),
+                onStart: () => onStartExtra(index),
+                now: nowAt === undefined && index === extraNowAt,
+              }),
+            )}
+          </ul>
+          {run > 0 && <p class="today-job__run">{`Best run so far: ${run}`}</p>}
+          {shortcuts(false)}
+        </div>
       </section>
       <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
       {(more.length > 0 || weak > 0 || (complete && catchUp > 0 && keepGoingOpen(day, open))) && (

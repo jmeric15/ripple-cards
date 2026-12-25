@@ -121,10 +121,10 @@ describe('TodayView', () => {
   // review finding 4: a card answered and archived since leaves the day's total and its done count
   it('leaves an archived answered card out of the count', () => {
     const page = html(ready('a! b c', day('a b c', { a: 'right' })));
-    // M7 T1.5b-1: the count reads "0 of 2 cards" on the job card; "2 cards" is the row's status
+    // M14 14.4a: the count reads "2 cards left" on the Today line; "2 cards" is the row's status
     // (M14 14.3a-3: "2 · 1 min", the word " cards" for VoiceOver only; M14 14.3b-3: the round to do
     // now shows "Start ›", its count for VoiceOver only).
-    expect(page).toContain('>0 of 2 cards');
+    expect(page).toContain('>2 cards left');
     expect(page).toMatch(/class="visually-hidden">2<span class="visually-hidden"> cards</);
   });
 

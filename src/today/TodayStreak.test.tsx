@@ -57,7 +57,7 @@ describe('TodayView streak line', () => {
     const band = page.indexOf('class="today-band"');
     expect(band).toBeGreaterThan(-1);
     expect(page.indexOf('today-streak')).toBeGreaterThan(band);
-    expect(page.indexOf('today-streak')).toBeLessThan(page.indexOf('class="card today-job"'));
+    expect(page.indexOf('today-streak')).toBeLessThan(page.indexOf('class="today-job"'));
   });
 
   // plan.md:84 "0 shows nothing"
