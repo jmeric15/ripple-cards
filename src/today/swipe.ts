@@ -1,5 +1,6 @@
 import { isReverseKey } from '../cards/reverse';
 import { deckKey, deckOf } from '../decks/deck';
+import { stuckFirst } from '../schedule/stage';
 import type { StoredCard } from '../storage/db';
 import { answerKeys, choiceOutcome, sameKey, shuffle } from './choice';
 import { answer, type RunnerAnswer, type Session } from './session';
@@ -91,10 +92,14 @@ function unrepeated(questions: SwipeQuestion[], after?: string): SwipeQuestion[]
   return order;
 }
 
-/** Each pair's first question in a random word order, then each second in another, so twins sit apart. */
+/**
+ * Each pair's first question in a random word order, then each second in another, so twins sit
+ * apart; within each, stuck words first. The draws are as they were before stuck words led.
+ */
 function spread(pairs: SwipeQuestion[][], random: () => number): SwipeQuestion[] {
-  const firsts = shuffle(pairs, random).map(([first]) => first);
-  const seconds = shuffle(pairs, random).map(([, second]) => second);
+  const deal = () => stuckFirst(shuffle(pairs, random), ([first]) => first.card);
+  const firsts = deal().map(([first]) => first);
+  const seconds = deal().map(([, second]) => second);
   return unrepeated([...firsts, ...seconds]);
 }
 

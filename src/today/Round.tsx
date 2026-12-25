@@ -8,7 +8,7 @@ import { LevelChip } from '../progress/LevelChip';
 import { stepCount, stopAt, stopReached, type Stop } from '../progress/journey';
 import type { Outcome } from '../schedule/scheduler';
 import { bestRun } from '../progress/history';
-import { levelRise, type LevelRise } from '../schedule/stage';
+import { levelRise, STUCK_LAPSES, type LevelRise } from '../schedule/stage';
 import { DEFAULT_SETTINGS } from '../settings/settings';
 import { appAudio, playCue, type Cue } from '../sound/sound';
 import type { DayRecord, StoredCard, WrongPick } from '../storage/db';
@@ -288,19 +288,16 @@ export function withPick(
   return { ...step, pick: { index, right }, answeredAt: now, ...(picked && { picked }) };
 }
 
-/** A word missed this many times (its schedule's lapses) gets a nudge to rewrite it. */
-export const LEECH_LAPSES = 6;
-
 /**
  * What Next records for the head's answered question, the level chip the panel shows with it,
- * and whether the miss shown brings the word to LEECH_LAPSES: RoundView draws them and Round times
- * the move on from them, so the two can't disagree.
+ * and, when the word is stuck counting the miss shown (STUCK_LAPSES), that miss's number:
+ * RoundView draws them and Round times the move on from them, so the two can't disagree.
  */
 export function shownAnswer(
   step: Step,
   head: Session['pending'][number],
   practice: boolean,
-): { answered?: Outcome; levelUp?: LevelRise; leech: boolean } {
+): { answered?: Outcome; levelUp?: LevelRise; stuckMiss?: number } {
   // A typed or built answer is its outcome: a right one recalls the word (Good), as a hint or the
   // letters don't give it away; a right pick only spots it (Hard).
   const answered =
@@ -310,15 +307,16 @@ export function shownAnswer(
     answered && step.answeredAt !== undefined && !practice && !head.reask
       ? levelRise(head.card, answered, step.answeredAt)
       : undefined;
-  // The miss shown is saved on Next, so it counts (practice saves nothing). A re-ask's card may or
-  // may not hold the round's earlier miss, and that miss already showed the nudge.
+  // The miss shown is saved on Next, so it counts (practice saves nothing, so there only a word
+  // already stuck shows it). A re-ask's card may or may not hold the round's earlier miss, and that
+  // miss already showed the note.
   const lapses = head.card.schedule?.lapses;
-  const leech =
+  const stuck =
     answered === 'wrong' &&
     !head.reask &&
     lapses !== undefined &&
-    lapses + (practice ? 0 : 1) >= LEECH_LAPSES;
-  return { answered, levelUp, leech };
+    lapses + (practice ? 0 : 1) >= STUCK_LAPSES;
+  return { answered, levelUp, stuckMiss: stuck ? lapses + 1 : undefined };
 }
 
 /** The step once `text` is typed for `answer` at `now`; only the first answer to a question counts. */
@@ -666,7 +664,7 @@ export function RoundView({
   const cardOf = (key: string) => matching?.cards.find((card) => card.key === key);
   const { pick, typed } = step;
   // What Next records for an answered typing or choice question; Edit word fixes that same outcome.
-  const { answered, levelUp, leech } = shownAnswer(step, head, practice);
+  const { answered, levelUp, stuckMiss } = shownAnswer(step, head, practice);
   const onAnswered = (then: (outcome: Outcome) => void) => () => answered && then(answered);
   return (
     <section class="round">
@@ -723,7 +721,7 @@ export function RoundView({
             typed={typed}
             onSubmit={onSubmit}
             levelUp={levelUp}
-            leech={leech}
+            stuckMiss={stuckMiss}
             onNext={onAnswered(onAnswer)}
             onEdit={onEdit && onAnswered(onEdit)}
             onHold={onHold}
@@ -741,7 +739,7 @@ export function RoundView({
             onRemove={build.onRemove}
             onCheck={() => build.onCheck(question.puzzle)}
             levelUp={levelUp}
-            leech={leech}
+            stuckMiss={stuckMiss}
             onNext={onAnswered(onAnswer)}
             onEdit={onEdit && onAnswered(onEdit)}
             onHold={onHold}
@@ -762,7 +760,7 @@ export function RoundView({
               })
             }
             levelUp={levelUp}
-            leech={leech}
+            stuckMiss={stuckMiss}
             onNext={onAnswered(onAnswer)}
             onEdit={onEdit && onAnswered(onEdit)}
             onHold={onHold}

@@ -852,10 +852,32 @@ textarea.field-input {
   margin: 0;
 }
 
-/* A word missed again and again: the hint to rewrite it, just above Edit word. */
-.answer-panel__leech {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
+/* A stuck word's miss (STUCK_LAPSES): the note, in a card bordered coral as the mock-up. */
+.answer-panel__stuck {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.answer-panel__stuck-title {
+  font-weight: 700;
+}
+
+/* Fix this word beside Next: side by side where both fit (375 pt and wider), stacked at 320 pt and
+   with large text. The basis holds "Fix this word" at the button's size with the slimmer padding. */
+.answer-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.answer-panel__actions > .btn {
+  flex: 1 1 9rem;
+  padding-inline: var(--space-2);
 }
 
 /* Every game's card takes the stage's full width. */

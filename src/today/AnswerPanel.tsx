@@ -8,8 +8,13 @@ const ICONS = { right: 'check-circle', wrong: 'x-circle' } as const;
 // Pip's reaction to each tone: a proud nod, or an encouraging tilt.
 const POSES = { right: 'proud', wrong: 'encouraging' } as const;
 const PIP_SIZE = 64;
-// No count, so it stays true however many times the word has been missed.
-const LEECH_NUDGE = 'You keep missing this word. A rewrite or a hint often helps.';
+const SUFFIXES = ['th', 'st', 'nd', 'rd'];
+
+/** `n` as an English ordinal, "4th", "11th", "21st": -th for 11–13 of each hundred. */
+function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  return `${n}${teen ? 'th' : (SUFFIXES[n % 10] ?? 'th')}`;
+}
 
 /** How an answer went: its tone, and the result in words, e.g. "Not quite — the answer is cat". */
 export interface AnswerResult {
@@ -21,12 +26,12 @@ interface AnswerPanelProps {
   /** None yet means the question is still open. */
   result?: AnswerResult;
   onNext: () => void;
-  /** Opens the card form for this card; given, an Edit word button sits under Next. */
+  /** Opens the card form for this card; given, an Edit word button sits under Next (on a stuck miss, Fix this word beside it). */
   onEdit?: () => void;
   /** The word's best level before and after this answer, when the answer raises it. */
   levelUp?: LevelRise;
-  /** A word missed again and again: with Edit word, a line suggests rewriting it. */
-  leech?: boolean;
+  /** A miss on a stuck word, counting this miss: its number. With onEdit, a note and Fix this word show. */
+  stuckMiss?: number;
   /** Called on a tap or key press on a shown result: it stops the pause before moving on. */
   onHold?: () => void;
   /** What else to show with the result: the example, notes, what was typed. */
@@ -70,7 +75,7 @@ export function scheduleAdvance(delay: number, fire: () => void): () => void {
 export function AnswerPanel({
   result,
   levelUp,
-  leech = false,
+  stuckMiss,
   onNext,
   onEdit,
   onHold,
@@ -79,6 +84,21 @@ export function AnswerPanel({
   const tone = result?.tone;
   // Only a shown result can be held: a tap before answering mustn't stop the next pause.
   const hold = result && onHold ? () => onHold() : undefined;
+  const stuck = onEdit !== undefined && stuckMiss !== undefined;
+  const next = (
+    <button
+      type="button"
+      class="btn btn--block"
+      data-focus="next"
+      // Focus lands here, so the level-up or the stuck note is read with the result.
+      aria-describedby={['answer-status', levelUp && 'answer-level', stuck && 'answer-stuck']
+        .filter(Boolean)
+        .join(' ')}
+      onClick={onNext}
+    >
+      Next
+    </button>
+  );
   return (
     // The shared enter animation, so Reduce Motion turns it off too.
     <div
@@ -106,21 +126,30 @@ export function AnswerPanel({
         <div class="answer-panel__body">
           {levelUp && <LevelUp {...levelUp} />}
           {children}
-          <button
-            type="button"
-            class="btn btn--block"
-            data-focus="next"
-            // Focus lands here, so the level-up is read with the result.
-            aria-describedby={levelUp ? 'answer-status answer-level' : 'answer-status'}
-            onClick={onNext}
-          >
-            Next
-          </button>
-          {onEdit && leech && <p class="answer-panel__leech">{LEECH_NUDGE}</p>}
-          {onEdit && (
-            <button type="button" class="btn btn--ghost btn--block" onClick={onEdit}>
-              Edit word
-            </button>
+          {stuck ? (
+            <>
+              <div id="answer-stuck" class="answer-panel__stuck">
+                <p class="answer-panel__stuck-title">
+                  {`This is your ${ordinal(stuckMiss)} miss of this word`}
+                </p>
+                <p class="muted">An example, a hint or a note often makes it stick.</p>
+              </div>
+              <div class="answer-panel__actions">
+                <button type="button" class="btn btn--ghost btn--block" onClick={onEdit}>
+                  Fix this word
+                </button>
+                {next}
+              </div>
+            </>
+          ) : (
+            <>
+              {next}
+              {onEdit && (
+                <button type="button" class="btn btn--ghost btn--block" onClick={onEdit}>
+                  Edit word
+                </button>
+              )}
+            </>
           )}
         </div>
       )}
