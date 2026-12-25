@@ -88,6 +88,7 @@ main {
 .settings,
 .card-form,
 .word-list,
+.more-words,
 .welcome {
   display: flex;
   flex-direction: column;
@@ -96,15 +97,16 @@ main {
   margin: var(--space-5) 0;
 }
 
-/* Settings, Backup, Import, Stats and Journey are lists and cards across the screen, not a centred
-   column. */
+/* Settings, Backup, Import, Stats, Journey and Add words are lists and cards across the screen, not
+   a centred column. */
 .stats,
 .journey,
 .import,
 .backup,
 .settings,
 .card-form,
-.word-list {
+.word-list,
+.more-words {
   align-items: stretch;
   text-align: left;
 }
@@ -1245,6 +1247,88 @@ textarea.field-input {
   .round-progress__fill {
     transition: none;
   }
+}
+
+/* Add words: its ways to add words as rows of one card, each a name over a muted line. */
+/* A deck name can be one long word (russian_core_vocabulary): it breaks rather than spills. */
+.more-words p,
+.more-words .btn {
+  overflow-wrap: anywhere;
+}
+
+.more-words p {
+  margin: 0;
+}
+
+.more-words__ways {
+  display: flex;
+  flex-direction: column;
+  padding-block: 0;
+}
+
+.more-words__way {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-divider);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.more-words__way:last-of-type {
+  border-bottom: 0;
+}
+
+.more-words__way-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.more-words__way-name {
+  font-weight: 700;
+}
+
+.more-words__way-line,
+.more-words__chevron {
+  color: var(--color-text-muted);
+}
+
+.more-words__way-line {
+  font-size: var(--text-sm);
+}
+
+.more-words__chevron {
+  font-size: var(--text-xl);
+}
+
+/* Add with AI's steps, under its row: list items (so their numbers draw) spaced by margins. */
+.more-words__steps {
+  margin: 0;
+  padding: var(--space-3) 0 var(--space-4) var(--space-5);
+}
+
+.more-words__steps li + li {
+  margin-top: var(--space-4);
+}
+
+.more-words__steps li > * + * {
+  margin-top: var(--space-2);
+}
+
+/* The request stays selectable, for when Copy can't work. */
+.more-words__request {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-track);
+  user-select: text;
 }
 
 /* Keep going, under a finished day's rows: a title, a note and its tiles. */
