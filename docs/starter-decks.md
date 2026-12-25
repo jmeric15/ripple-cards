@@ -79,7 +79,8 @@ deck the next 50 words on the list that you don't have yet.
   The exception is говорить "speak" and сказать "say", kept as their plain meanings differ.
 - **Meanings:** one plain dictionary meaning each, with the starter decks' answer convention.
   Where two words share a plain meaning, the back says the difference in plain words: вы is
-  "you formal", сейчас is "right now". есть is "there is", its most common use.
+  "you formal", сейчас is "right now", надо is "have to" and должен "must". есть is "there is",
+  its most common use.
 - **No stress marks.** A stressed front wouldn't fit a plain example sentence, so it would lose Fill
   the gap and Pick the word, and with **Accents must match** on a typed word without the mark
   would count as a typo. The cost: with no audio, the list gives no stress. Add it to a word in
@@ -87,7 +88,10 @@ deck the next 50 words on the list that you don't have yet.
 - **Words you have:** a word counts as yours when any card, in any deck and archived ones too, has
   the same front as typing compares words: case, spacing, punctuation and stress marks don't
   matter, and ё reads as е. So your own "все" also stands for the list's "всё". A front written as
-  alternatives counts for each: "делать / сделать" or "делать (impf)" stands for делать.
+  alternatives counts for each: "делать / сделать" or "делать (impf)" stands for делать. A comma
+  between short words splits them too, so a phrase card "Да, конечно" stands for да and конечно.
+  A bracketed note is left out the same way, so your "есть (eat)" also stands for the list's есть
+  "there is".
 
 `src/decks/commonWords.acceptance.test.ts` checks the list: 250 rows; unique fronts (as compared
 above) and unique backs; fronts only in Russian letters, spaces and hyphens; backs in English, with
