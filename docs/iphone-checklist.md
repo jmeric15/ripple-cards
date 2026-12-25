@@ -332,10 +332,12 @@ mode (Settings → Display & Brightness).
       day takes 50 of them plus today's; the Today card reads "Catching up: N today, the rest over the
       next D days" (fits at 320 pt, light and dark); no new words, and Keep going says they wait.
       The word list shows the rest as "Catching up". The next day takes the next 50.
-- [ ] Milestone 16: a word's 4th miss (after its first answer) shows "This is your 4th miss of this
-      word" in a coral-bordered card, with Fix this word and Next side by side from 375 pt, and Fix
-      this word over Next at 320 pt. On a typed miss at 320 pt the status, I was right, the note and
-      both buttons fit without crowding, in light and dark. Fix this word opens the word's form.
+- [ ] Milestone 16: in multiple choice, a typed answer or Spell the word (not Swipe true or false,
+      Matching or flip cards), a word's 4th miss (after its first answer) shows "This is your 4th
+      miss of this word" in a coral-bordered card, with Fix this word and Next side by side from
+      375 pt, and Fix this word over Next at 320 pt. On a typed miss at 320 pt (Practise is the
+      quickest way to one for a stuck word) the status, I was right, the note and both buttons fit
+      without crowding, in light and dark. Fix this word opens the word's form.
 - [ ] Milestone 16: with VoiceOver, after a stuck word's miss focus lands on Next, which reads the
       result and then the note.
 - [ ] Milestone 16: the day after a word's 4th miss, that stuck word comes first in its stage of the

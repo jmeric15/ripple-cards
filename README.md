@@ -392,13 +392,15 @@ the next card follows; Cancel goes back to the answer panel. If you missed the w
 later as you edited it. Editing a word keeps its history. A word from a file whose front you change
 gets an id of its own, so re-importing the old file brings the old front back as a new card.
 
-A word missed 4 or more times after its first answer is stuck. Its 4th miss, and every miss after,
-shows a note above the buttons, "This is your 4th miss of this word" (that miss's number) over "An
-example, a hint or a note often makes it stick.", with **Fix this word** beside Next in place of Edit
-word: it opens the same form. A word asked again at the end of the round doesn't show it. The note
-shows wherever Edit word does, so not in Swipe true or false, Matching or flip cards. Stuck words
-come first in their stage of each level round, and the rest follow, both in today's order; Swipe
-true or false deals them first too. A word that's slipping (2 misses, in Stats and Practise) is a separate list.
+A word missed 4 or more times after its first answer is stuck (each direction of a back-to-front
+word counts its own misses). Its 4th miss, and every miss after, shows a note above the buttons,
+"This is your 4th miss of this word" (that miss's number) over "An example, a hint or a note often
+makes it stick.", with **Fix this word** beside Next in place of Edit word: it opens the same form.
+A word asked again after a miss doesn't show it, and Practise, which saves nothing, shows it only
+for a word already stuck. The note shows wherever Edit word does, so not in Swipe true or false,
+Matching or flip cards. Stuck words come first in their stage of each level round, and the rest
+follow, both in today's order; Swipe true or false deals them first too. Words that keep slipping
+(Stats, Practise) still start at 2 misses, so a stuck word is among them too.
 
 **Undo** sits at the end of a round's header, beside the progress bar, once an answer in the round
 has been saved. It takes back the last answer: the card's next review date and level go back to what
