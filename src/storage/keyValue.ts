@@ -1,5 +1,4 @@
-// Small facts about this phone (settings, the last backup, today's shown words) kept in
-// localStorage, outside IndexedDB and the backup file.
+// Small facts about this phone kept in localStorage, outside IndexedDB and the backup file.
 
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -19,6 +18,6 @@ export function writeKey(key: string, value: string, store?: KeyValueStore): voi
   try {
     (store ?? localStorage).setItem(key, value);
   } catch {
-    // Refused: each caller's fact is one that may harmlessly come back.
+    // Refused: what a lost write costs is each caller's to say.
   }
 }

@@ -70,12 +70,6 @@ export function goalFromNewPerDay(newPerDay: number): Goal {
   return newPerDay <= DEFAULT_GOAL_UP_TO ? DEFAULT_GOAL : { minutes: 20 };
 }
 
-/** An old New cards per day that gives `goal` (10 → 4, 15 → 10, 20 → 11): goalFromNewPerDay undone. */
-export function newPerDayFor(goal: Goal): number {
-  if (goal.minutes === 10) return SHORT_GOAL_UP_TO;
-  return goal.minutes === 15 ? DEFAULT_GOAL_UP_TO : DEFAULT_GOAL_UP_TO + 1;
-}
-
 /**
  * A review's seconds by its stored game. A hint review counts as the slowest Recall game (Recall
  * plays Fill the gap or Sentence builder when they fit), so the goal never runs below the rows.

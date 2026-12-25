@@ -1,6 +1,6 @@
 import { readKey, writeKey, type KeyValueStore } from '../storage/keyValue';
 import { deckKey, isDeckName, normaliseDeckName } from '../decks/deck';
-import { DEFAULT_GOAL, goalFromNewPerDay, isGoal, newPerDayFor, type Goal } from '../schedule/goal';
+import { DEFAULT_GOAL, goalFromNewPerDay, isGoal, type Goal } from '../schedule/goal';
 import { NEW_PER_DAY_MAX } from '../schedule/queue';
 
 /** This phone's preferences. Kept out of the backup file: a restore keeps the phone's own. */
@@ -95,15 +95,10 @@ export function readSettings(store?: KeyValueStore): Settings {
 export const readGoal = (store?: KeyValueStore): Goal => readSettings(store).dailyGoal;
 
 /**
- * Stores `settings`, with an old New cards per day that gives the same goal: the stored one if it
- * does, else the goal's own (newPerDayFor). An older build reads only that count, so going back to it
- * keeps the goal (kept until M15 ends). A storage that refuses (quota, private mode) is ignored.
+ * Stores `settings` alone, so an old New cards per day count goes with the first save (readSettings
+ * reads it only while no goal is stored). A storage that refuses (quota, private mode) is ignored.
  */
 export function saveSettings(settings: Settings, store?: KeyValueStore): void {
-  const kept = storedFields(store)?.newPerDay;
-  const sameGoal =
-    isNewPerDay(kept) && goalFromNewPerDay(kept).minutes === settings.dailyGoal.minutes;
-  const newPerDay = sameGoal ? kept : newPerDayFor(settings.dailyGoal);
   // If storage refuses, the choice is lost once Settings closes: the rest of the app reads storage.
-  writeKey(KEY, JSON.stringify({ ...settings, newPerDay }), store);
+  writeKey(KEY, JSON.stringify(settings), store);
 }

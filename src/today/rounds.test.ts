@@ -13,7 +13,7 @@ import { liveCards } from './session';
 // Sources: plan.md Step 1 (liveCards and roundAt; M14 14.3a-2: Today's rounds are by level, tested
 // in level-rounds.acceptance).
 // 15.8 (feat/own-pace plan v2): every goalCap and newWordsWhy call passes NO_PACE, as `pace` is now
-// required (Step 2; pass-only, marked per case). (The two goalWords cases of Step 6 land with 15.8b.)
+// required (Step 2; pass-only, marked per case), and branch 1 gains the two goalWords cases of Step 6.
 // Notation: 'a b' = cards a, b in order; 'x!' = archived.
 const words = (list: string) => list.split(' ').filter(Boolean);
 // M13 13.7c-2: every back holds the meaning "shared", so no word has a false meaning (no Swipe)
@@ -272,6 +272,33 @@ describe('newWordsWhy (15.7 plan v2 Step 1)', () => {
       const answered = { n0: 'alreadyKnown' as const };
       const day = reviewDay(EDGE, { newCards: nKeys(6), answered });
       expect(newWordsWhy(day, cardsOf(day, 9), STANDARD, NO_PACE)).toBe('fits');
+    });
+
+    // 15.8 new (feat/own-pace plan v2 Step 6, plan.md:103-105, the 15.7 r2 F1 fold-in): "goalWords =
+    // live keys of day.newCards less the known words among them (capped at KNOWN_REPLACED_MAX) (r1
+    // F6), with two rounds.test cases". 15.7 handoff: "archived or paused day words keep counting
+    // after a lowered goal and a true 'Fits your N-min goal' stays hidden". Worked by hand: 90
+    // choice reviews are 720 s; 15 min leaves 180 s, room for 5.
+    const archive = (cards: StoredCard[], gone: string[]) =>
+      cards.map((card) => (gone.includes(card.key) ? { ...card, archived: true } : card));
+
+    // n0–n9 taken on a 20-min day; n5–n9 archived since; the goal lowered to 15: n0–n4, 5 live
+    // words, fit the room for 5. (Counting the stored 10 hides the reason.)
+    it("n5–n9 archived after a goal lowered from 20 to 15 minutes: the 5 live words fit → 'fits'", () => {
+      const day = reviewDay({ choice: 90 }, { newCards: nKeys(10) });
+      const cards = archive(cardsOf(day, 10), nKeys(5, 5));
+      expect(newWordsWhy(day, cards, STANDARD, NO_PACE)).toBe('fits');
+    });
+
+    // n0 knew it already (n10 took its place), then n0 and n6–n9 were archived: n1–n5 and n10, 6
+    // live words, over room for 5. n0 isn't live, so it frees no place among them (r1 F6: subtract
+    // only the known words among the live keys). (Subtracting it would make 5: 'fits'.) Before
+    // this part it gives undefined too (11 stored less 1 known = 10).
+    it('n0 known and archived with n6–n9, n10 its replacement: 6 live words over room for 5 → undefined', () => {
+      const answered = { n0: 'alreadyKnown' as const };
+      const day = reviewDay({ choice: 90 }, { newCards: nKeys(11), answered });
+      const cards = archive(cardsOf(day, 11), ['n0', ...nKeys(4, 6)]);
+      expect(newWordsWhy(day, cards, STANDARD, NO_PACE)).toBeUndefined();
     });
   });
 

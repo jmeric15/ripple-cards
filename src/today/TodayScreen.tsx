@@ -464,7 +464,7 @@ function TodayBody(props: TodayBodyProps) {
   const now = Date.now();
   // The loaded day, as the pill's streak is: after midnight both wait for the reload.
   const freeze = streakFreeze(days, streakCards, day?.day ?? localDayKey(now));
-  const rounds = day ? levelRounds(day, open) : [];
+  const rounds = day ? levelRounds(day, open, pace) : [];
   if (rounds.length === 0) {
     return (
       <>

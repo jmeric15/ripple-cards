@@ -141,6 +141,13 @@ mode (Settings → Display & Brightness).
       a visible grey ring and grey "1", a grey name, not tappable.
 - [ ] Milestone 15: with VoiceOver, the inactive row reads as one phrase, "No new words today —
       Reviews fill your 15-min goal", and isn't a button.
+- [ ] Milestone 15: on a fresh install (or with fewer than 21 answers at a level in the last 14
+      days), the rows' minutes are the guesses as before: 10 Recognise cards read "10 · 2 min".
+- [ ] Milestone 15: answer 25 or more Recognise cards in one sitting with no pause over a minute.
+      The day after, the Recognise row's minutes change from the guess (8 s a card) unless your
+      answers took about 8 s each; the Today line still adds up the rows.
+- [ ] Milestone 15: back from a round, Today responds at once, with no wait before its rows show
+      (Ripple reads the last 14 days of answers as Today opens).
 - [ ] Milestone 14: a longer daily goal, archiving, pausing a deck or Back to front can regroup
       the rows between rounds (or reopen a finished one); nothing answered is lost.
 - [ ] Milestone 14: Sort (the Recognise words that swipe) is its own row only when Recognise has over

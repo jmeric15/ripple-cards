@@ -16,7 +16,14 @@ import { SettingsScreen } from './SettingsScreen';
 // today's words). Every + is now a longer goal, so after a failed add, − then + retries". Goals and
 // the old count's goal: plan gate answer 3 (request.md:49-51) "0–4 → 10 min, 5–10 → 15 min, 11+ →
 // 20 min", kept on upgrade (15.5b plan.md:14-16). The hint's words are plan.md:75-76 (request.md is
-// silent on them). The stored JSON's newPerDay follows 15.5b Step 1's save rule (plan.md:30-33).
+// silent on them). The stored JSON's newPerDay followed 15.5b Step 1's save rule (plan.md:30-33).
+//
+// 15.8 (feat/own-pace plan v2 Step 5): this file is new-per-day-today.acceptance.test.tsx renamed
+// (plan.md:92-93, the 15.5b-2 F3 fold-in: `git mv` to daily-goal-today.acceptance.test.tsx), and
+// "saveSettings writes the settings only: no newPerDay (it goes from storage on the next save)"
+// (plan.md:83; milestone plan :151 "The old `newPerDay` key is dropped here"), so the two saves at
+// the end store no count. The old count is still read when it is alone (plan.md:84-86), so the
+// upgrade cases are unchanged.
 //
 // No DOM: SettingsScreen is called as a function under a stand-in for preact/hooks that keeps its
 // state and runs its effects between renders (as in keep-going-today.acceptance.test.tsx).
@@ -290,11 +297,12 @@ describe('Daily goal in Settings: upgrade, ends, retry and the saved old count (
     expect(alerts(render({ onBack: () => {}, addNew }))).toEqual([]);
   });
 
-  // Acceptance, 15.5b plan Step 3: one Settings-screen save carries the old count (15.5b plan.md
-  // :30-33, :45-46 "one Settings-screen save in new-per-day-today stands for the rest"): an old 7 is
-  // the 15-minute goal (request.md:49-51), so + to 20 minutes stores 11, the 20-minute goal's count
-  // (plan.md:24 "20 → 11")
-  it('+ from an old count of 7 stores dailyGoal 20 minutes with the count 11', () => {
+  // Acceptance, 15.5b plan Step 3: one Settings-screen save (15.5b plan.md:45-46 "one
+  // Settings-screen save in new-per-day-today stands for the rest"): an old 7 is the 15-minute goal
+  // (request.md:49-51), so + gives 20 minutes.
+  // 15.8 changed (plan v2 Step 5, plan.md:83): the save stores dailyGoal 20 minutes and no count
+  // (was: with the count 11, the 20-minute goal's, for an older build).
+  it('+ from an old count of 7 stores dailyGoal 20 minutes and no count', () => {
     startWith({ ...REST, newPerDay: 7 });
     tap(
       render({ onBack: () => {}, addNew: vi.fn<AddNew>(async () => ({ ok: true })) }),
@@ -305,14 +313,14 @@ describe('Daily goal in Settings: upgrade, ends, retry and the saved old count (
       pausedDecks: [],
       reverseDecks: [],
       dailyGoal: { minutes: 20 },
-      newPerDay: 11,
     });
   });
 
-  // Acceptance, 15.5b plan Step 3: a save that keeps the goal keeps the old count (plan.md:31-32
-  // "the stored count … when it is valid and gives the same goal"; plan.md:42-43 "a stored 7 is kept
-  // at 15 min"), here turning on Accents must match
-  it('turning on Accents must match over an old count of 7 stores 15 minutes and keeps 7', () => {
+  // Acceptance, 15.5b plan Step 3: a save that keeps the goal, here turning on Accents must match
+  // over an old 7 (the 15-minute goal, request.md:49-51).
+  // 15.8 changed (plan v2 Step 5, plan.md:83-86 "it goes from storage on the next save … the next
+  // save writes dailyGoal"): it stores dailyGoal 15 minutes and drops the 7 (was: kept the 7).
+  it('turning on Accents must match over an old count of 7 stores dailyGoal 15 minutes and drops the 7', () => {
     startWith({ ...REST, newPerDay: 7 });
     const accents = buttons(render({ onBack: () => {}, addNew: vi.fn() })).find(
       (b) => (b.props as Record<string, unknown>)['aria-labelledby'] === 'accents-label',
@@ -324,7 +332,6 @@ describe('Daily goal in Settings: upgrade, ends, retry and the saved old count (
       pausedDecks: [],
       reverseDecks: [],
       dailyGoal: { minutes: 15 },
-      newPerDay: 7,
     });
   });
 });

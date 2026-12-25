@@ -121,15 +121,21 @@ const secondsFor = (stage: Stage): number => {
   return isTileGame(game) || isTypedGame(game) ? SECONDS[game] : SECONDS.review;
 };
 
-/** A round of these stages over live cards, empty stages dropped, with its progress and estimate. */
-function liveRound(day: DayRecord, lists: Stage[]): TodayRound {
+/**
+ * A round of these stages over live cards, empty stages dropped, with its progress and estimate:
+ * each unanswered review at the user's `pace` for its stored game when measured, else its stage's
+ * seconds; a new word always at its stage's.
+ */
+function liveRound(day: DayRecord, lists: Stage[], pace: OwnPace = {}): TodayRound {
   const stages = lists.filter((stage) => stage.cards.length > 0);
   const live = stages.flatMap((stage) => stage.cards);
-  const estimate = stages.reduce(
-    (sum, stage) =>
-      sum + secondsFor(stage) * stage.cards.filter((card) => !(card.key in day.answered)).length,
-    0,
-  );
+  const games = dayGames(day);
+  const seconds = (stage: Stage, key: string) =>
+    (stage.intro ? undefined : pace[storedGame(games, key)]) ?? secondsFor(stage);
+  const estimate = stages
+    .flatMap((stage) => stage.cards.map((card) => ({ stage, key: card.key })))
+    .filter(({ key }) => !(key in day.answered))
+    .reduce((sum, { stage, key }) => sum + seconds(stage, key), 0);
   return { stages, cards: live, ...todayProgress(day, live), estimate };
 }
 
@@ -310,8 +316,9 @@ function mergeSmall(groups: LevelGroup[]): LevelGroup[] {
  * (mergeSmall); New words never does. Both directions take part: a back-to-front Recognise card
  * never swipes, so it stays out of Sort. Rounds are sized from live cards, so an archive, a pause,
  * a re-key or an edit can regroup them between rounds; answers are by card, so nothing is lost.
+ * Estimates time reviews at the user's `pace` (liveRound).
  */
-export function levelRounds(day: DayRecord, cards: StoredCard[]): LevelRound[] {
+export function levelRounds(day: DayRecord, cards: StoredCard[], pace: OwnPace = {}): LevelRound[] {
   const games = dayGames(day);
   const choice = gameFor(backPool(cards));
   const fronts = frontGroups(cards);
@@ -355,7 +362,7 @@ export function levelRounds(day: DayRecord, cards: StoredCard[]): LevelRound[] {
     fresh,
     ...mergeSmall(groups).map((group) => ({
       level: group.level,
-      ...liveRound(day, reviewStages(group.cards, played, choice)),
+      ...liveRound(day, reviewStages(group.cards, played, choice), pace),
     })),
   ].filter((round) => round.cards.length > 0);
 }
@@ -429,7 +436,7 @@ export function newWordsWhy(
 ): NewWordsWhy | undefined {
   if (day.newCards.length > 0) {
     const cap = goalCap(day, goal, pace);
-    return cap > 0 && goalWords(day) <= cap ? 'fits' : undefined;
+    return cap > 0 && goalWords(day, cards) <= cap ? 'fits' : undefined;
   }
   const keepGoing = (day.extraRounds ?? []).some((keys) => liveCards(keys, cards).length > 0);
   if (keepGoing || waitingNew(day, cards).length === 0) return undefined;
@@ -460,9 +467,14 @@ const knownCount = (day: DayRecord, keys = newWordKeys(day)): number =>
 export const placesFreed = (day: DayRecord): number =>
   Math.min(knownCount(day), KNOWN_REPLACED_MAX);
 
-/** Today's own new words its goal took: its list less the places its known words freed. */
-const goalWords = (day: DayRecord): number =>
-  day.newCards.length - Math.min(knownCount(day, day.newCards), KNOWN_REPLACED_MAX);
+/**
+ * Today's own new words its goal took: its live words (archived and paused ones are gone) less the
+ * places the known words among them freed.
+ */
+const goalWords = (day: DayRecord, cards: StoredCard[]): number => {
+  const live = liveCards(day.newCards, cards).map((card) => card.key);
+  return live.length - Math.min(knownCount(day, live), KNOWN_REPLACED_MAX);
+};
 
 /**
  * Test it first: `day`, which holds the answer to `key`, after a known new word frees its place.
@@ -569,7 +581,7 @@ export type RunningRound = { day: DayRecord; round: TodayRound; title?: string }
  */
 export function roundAt(state: TodayState | undefined, index: number): RunningRound | undefined {
   if (state?.status !== 'ready' || !state.day) return undefined;
-  const round = levelRounds(state.day, openCards(state))[index];
+  const round = levelRounds(state.day, openCards(state), state.pace)[index];
   return round && { day: state.day, round, title: ROUND_NAMES[round.level], ...poolsOf(state) };
 }
 
