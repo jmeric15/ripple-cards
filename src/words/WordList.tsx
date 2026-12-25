@@ -274,7 +274,6 @@ export function WordListScreen({
           }}
           paused={paused}
           reverse={reverse}
-          newPerDay={readSettings().newPerDay}
           onReverse={changeReverse}
           error={decksError}
           onPause={(deck) => void changePause({ kind: 'toggle', deck })}

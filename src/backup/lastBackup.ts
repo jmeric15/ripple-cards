@@ -1,33 +1,12 @@
 import { DAY_MS, daysBetween, localDayKey } from '../schedule/day';
 import type { StoredCard } from '../storage/db';
+import { readKey, writeKey, type KeyValueStore } from '../storage/keyValue';
 
 /** Days without a backup before Today reminds you to save one. */
 export const BACKUP_REMINDER_DAYS = 14;
 // When this phone last saved a backup. A fact about the phone, not the data, so it lives outside
 // IndexedDB and outside the backup file; iOS clears it together with the app's other storage.
 const KEY = 'ripple.lastBackupAt';
-
-export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
-
-// `localStorage` is resolved inside each `try`: merely reading it throws when site data is blocked.
-
-/** A phone fact's stored text: null when unset, undefined when storage can't be read. */
-export function readKey(key: string, store?: KeyValueStore): string | null | undefined {
-  try {
-    return (store ?? localStorage).getItem(key);
-  } catch {
-    return undefined; // storage can throw in private mode
-  }
-}
-
-/** Stores a phone fact; a storage that refuses (quota, private mode) is ignored. */
-export function writeKey(key: string, value: string, store?: KeyValueStore): void {
-  try {
-    (store ?? localStorage).setItem(key, value);
-  } catch {
-    // Refused: each caller's fact is one that may harmlessly come back.
-  }
-}
 
 /** Epoch ms of the last saved backup, or undefined if none (or the value can't be read). */
 export function readLastBackupAt(store?: KeyValueStore): number | undefined {

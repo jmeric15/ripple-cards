@@ -1,5 +1,6 @@
 import { describeError } from '../import/importActions';
-import { recordBackup, type KeyValueStore } from './lastBackup';
+import type { KeyValueStore } from '../storage/keyValue';
+import { recordBackup } from './lastBackup';
 import { shareFile, type SaveResult, type ShareDeps } from './shareFile';
 
 export type { SaveResult } from './shareFile';

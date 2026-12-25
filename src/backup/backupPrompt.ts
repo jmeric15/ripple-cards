@@ -1,7 +1,7 @@
 import { DAY_MS } from '../schedule/day';
 import type { StoredCard } from '../storage/db';
 import { wordsMet } from '../stats/stats';
-import { readKey as read, writeKey as write, type KeyValueStore } from './lastBackup';
+import { readKey as read, writeKey as write, type KeyValueStore } from '../storage/keyValue';
 
 /** Words met, and days of streak, at which Today asks once for a backup. */
 export const MILESTONE_WORDS = 50;

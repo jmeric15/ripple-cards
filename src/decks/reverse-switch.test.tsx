@@ -52,7 +52,7 @@ const noop = () => {};
 const props = (over: Partial<Props> = {}): Props => ({
   ...{ cards: CARDS, draft: '', onRename: noop, onDraft: noop, onSave: noop, onCancel: noop },
   ...{ onBack: noop, paused: [], onPause: noop, onOnly: noop, onAll: noop, onShare: noop },
-  ...{ reverse: [], newPerDay: 10, onReverse: noop, ...over },
+  ...{ reverse: [], onReverse: noop, ...over },
 });
 const label = (el: ElementNode) => el.props['aria-label'];
 const press = (el: ElementNode | undefined) => (el?.props.onClick as (() => void) | undefined)?.();
@@ -84,16 +84,6 @@ describe('the Back to front switch on the Decks screen', () => {
     expect(switchOf(els, 'French')?.props['aria-describedby']).toBeUndefined();
     const count = els.find((el) => text(el).trim() === '1 word · Back to front');
     expect(count).toBeDefined();
-  });
-
-  it('at New cards per day 0 says no new back-to-front cards join', () => {
-    const els = elements(DecksView(props({ reverse: ['French'], newPerDay: 0 })));
-    const note = els.find((el) => el.props.class === 'deck-row__note muted');
-    expect(text(note).trim()).toBe('New cards per day is 0, so no new back-to-front cards join.');
-    const on = elements(
-      DecksView(props({ reverse: ['French'], newPerDay: 0, lastReverse: 'French' })),
-    );
-    expect(status(on)).toBe('Back to front on for French.'); // no promise of more reviews at 0
   });
 
   it('reports a tap, and the status line says the cost when switched on', () => {

@@ -1,5 +1,5 @@
 import { isReverseKey } from '../cards/reverse';
-import { readKey, writeKey, type KeyValueStore } from '../backup/lastBackup';
+import { readKey, writeKey, type KeyValueStore } from '../storage/keyValue';
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import type { TodayRound } from './rounds';

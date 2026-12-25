@@ -1,11 +1,12 @@
 import type { Cue } from '../sound/sound';
 import { backSide } from '../cards/reverse';
+import { NEW_WORDS_BATCH } from '../schedule/goal';
 import type { CardSide, StoredCard } from '../storage/db';
 import { sameKey, seededRandom, shuffle } from './choice';
 import { answer, pendingReasks, type RunnerAnswer, type Session } from './session';
 
 /** The most pairs on one board; the project plan asks for 4–5. */
-export const BOARD_MAX = 5;
+export const BOARD_MAX = NEW_WORDS_BATCH;
 /** The fewest pairs on a board, and so the fewest cards a matching round needs. */
 export const MATCH_MIN = 4;
 
