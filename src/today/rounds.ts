@@ -421,9 +421,12 @@ export const KNOWN_REPLACED_MAX = 10;
 /** Whether an answer frees its new word's place: "knew it already", from Test it first. */
 export const freesPlace = (outcome: Outcome | undefined): boolean => outcome === 'alreadyKnown';
 
-// Forward words only, as withKnownReplaced: a new reverse card skips Test it first (D3).
+// A forward word answered "knew it already": a new reverse card skips Test it first (D3).
+const isKnownWord = (day: DayRecord, key: string): boolean =>
+  !isReverseKey(key) && freesPlace(day.answered[key]);
+
 const knownCount = (day: DayRecord): number =>
-  newWordKeys(day).filter((key) => !isReverseKey(key) && freesPlace(day.answered[key])).length;
+  newWordKeys(day).filter((key) => isKnownWord(day, key)).length;
 
 /** The places known words freed today: one each for the day's first KNOWN_REPLACED_MAX. */
 export const placesFreed = (day: DayRecord): number =>
@@ -438,7 +441,7 @@ export const placesFreed = (day: DayRecord): number =>
 export function withKnownReplaced(day: DayRecord, key: string, cards: StoredCard[]): DayRecord {
   const inNewCards = day.newCards.includes(key);
   const round = (day.extraRounds ?? []).findIndex((keys) => keys.includes(key));
-  const frees = freesPlace(day.answered[key]) && !isReverseKey(key) && (inNewCards || round >= 0);
+  const frees = isKnownWord(day, key) && (inNewCards || round >= 0);
   if (!frees || knownCount(day) > KNOWN_REPLACED_MAX) return day;
   const [next] = nextExtraKeys(day, cards, 1);
   if (next === undefined) return day;
