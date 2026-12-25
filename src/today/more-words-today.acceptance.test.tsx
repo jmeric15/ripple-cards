@@ -304,7 +304,7 @@ const saysOut = (today: ComponentChildren) => flat(text(today)).includes('no new
 
 // 16.8: a word or two waiting beyond today now shows the running-low notice, so "not out" here means
 // no "no new words left" line rather than no notice at all.
-describe('not out: no notice while a new card waits beyond today (plan v3 N4 "not out")', () => {
+describe('not out: no out notice while a new card waits beyond today (plan v3 N4 "not out")', () => {
   // plan.md:180-181 (v3 N4) "a new forward word waits; a new reverse card waits (Back to front on,
   // word met, reverse unseen)"; :45-47 "a deck with Back to front on and unmet reverses isn't out".
   // Each differs from an "out" case above by one thing: лес outside today's lists (not in its new
@@ -327,7 +327,7 @@ describe('not out: no notice while a new card waits beyond today (plan v3 N4 "no
   // plan.md:181 (v3 N4) "words imported after the day was built (they wait beyond today's lists)";
   // README Today: "Cards imported later that day wait until tomorrow". лес arrives (as from another
   // tab) after Today showed the notice; the reload keeps the day's lists and drops the notice.
-  it('drops the notice once words imported after the day was built wait for tomorrow', async () => {
+  it('drops the out notice once words imported after the day was built wait for tomorrow', async () => {
     await seed([R, A, B], dayOf());
     const before = await openToday();
     expect(saysOut(before), 'the notice before the import').toBe(true);

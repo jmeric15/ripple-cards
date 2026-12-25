@@ -1489,9 +1489,9 @@ export function TodayScreen() {
   useEffect(() => {
     if (mode.screen !== 'today' && shown.name === 'today') setMode({ screen: 'today' });
   }, [mode, shown.name]);
-  // Only on the checklist: a round in progress keeps the day it started with.
+  // Only on the checklist and Add words (which writes cards): a round keeps the day it started with.
   useEffect(
-    () => (shown.name === 'today' ? trackToday(setState) : undefined),
+    () => (shown.name === 'today' || shown.name === 'moreWords' ? trackToday(setState) : undefined),
     [shown.name, attempt],
   );
   // After Today shows: the log for "+N this week", re-read on each reload; the last number stays meanwhile.
@@ -1706,6 +1706,8 @@ export function TodayScreen() {
         reverseDecks={shown.reverseDecks}
         line={shown.line}
         onBack={() => setMode({ screen: 'today' })}
+        onDone={backToToday}
+        onAdded={() => setAttempt((n) => n + 1)}
         onDecks={() => setMode({ screen: 'words', decks: true })}
         onImport={() => setMode({ screen: 'import' })}
       />

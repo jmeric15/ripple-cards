@@ -15,7 +15,7 @@ describe('nextCommonWords: a front written as alternatives', () => {
     expect(left(front)).toEqual([]);
   });
 
-  it('a phrase holding the word is not the word', () => {
+  it('a phrase with no separator does not hold its words', () => {
     expect(left('делать дело')).toEqual(['делать']);
   });
 });

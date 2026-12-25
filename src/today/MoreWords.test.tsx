@@ -5,10 +5,13 @@ import { MoreWordsScreen, MoreWordsView } from './MoreWords';
 import { buttons, elements, text } from './testVnodes';
 
 // MoreWordsScreen keeps its state in useState: a stand-in holds it in slots between renders, with
-// each render reading them back in call order (no DOM in these tests).
+// each render reading them back in call order (no DOM in these tests). Its focus ref and effect
+// (16.9b: focus to the title after an add) have nothing to do here.
 const hooks = vi.hoisted(() => ({ slots: [] as unknown[], i: 0 }));
+vi.mock('../design/focus', () => ({ useFocusOnChange: () => {} }));
 vi.mock('preact/hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('preact/hooks')>()),
+  useRef: (current: unknown) => ({ current }),
   useState: (init: unknown) => {
     const i = hooks.i++;
     if (!(i in hooks.slots)) hooks.slots[i] = init;

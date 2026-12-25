@@ -82,11 +82,11 @@ describe('README: the Add words paragraph (plan v1 Step 4, v2 F10, v3 N1-N2)', (
     expect(inOneSentence(...patterns)).toBe(true);
   });
 
-  // plan.md:34 "The mock-up's first row, Next 50 common words, is 16.9's (not shown here)"; :83
-  // "Next 50 common words comes later is NOT said".
-  it('describes the screen without mentioning Next 50 common words anywhere', () => {
+  // plan.md:34 "The mock-up's first row, Next 50 common words, is 16.9's (not shown here)": 16.9b
+  // shipped it, so the paragraph now names it (common-words-docs.acceptance checks how).
+  it('describes the screen, naming Next 50 common words now 16.9b has shipped it', () => {
     expect(addWords).not.toBe('');
-    expect(README).not.toMatch(/Next 50 common words/i);
+    expect(addWords).toMatch(/Next 50 common words/);
   });
 });
 

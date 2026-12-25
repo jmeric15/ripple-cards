@@ -15,7 +15,7 @@ const CYRILLIC = /\p{Script=Cyrillic}/u;
  * stress marks ignored, ё read as е. So a user's "еще" or "соба́ка" stops the list adding a second one.
  */
 export function nextCommonWords(cards: StoredCard[]): (readonly [front: string, back: string])[] {
-  // Each alternative of a front too: "делать / сделать" or "есть (eat)" holds делать, есть.
+  // Each alternative of a front too: "делать / сделать" or "делать (impf)" holds делать.
   const had = new Set(
     cards.flatMap((card) => answerParts(card.front).map((part) => normaliseTyped(part))),
   );
@@ -43,7 +43,7 @@ export function commonWordsDeck(cards: StoredCard[], paused: string[]): string |
 
 // Written for Ripple in December 2026, in approximate order of use (docs/starter-decks.md): not
 // computed from a corpus or copied from a published list. Dictionary forms, no stress marks; one
-// plain English meaning each, every one different, with no comma, slash, brackets, article or "to".
+// plain English meaning each, every one different, with no comma, slash, brackets, article or leading "to".
 export const COMMON_RUSSIAN: readonly (readonly [front: string, back: string])[] = [
   ['и', 'and'],
   ['в', 'in'],
@@ -74,9 +74,12 @@ export const COMMON_RUSSIAN: readonly (readonly [front: string, back: string])[]
   ['человек', 'person'],
   ['такой', 'such'],
   ['его', 'his'],
+  ['её', 'her'],
+  ['их', 'their'],
   ['только', 'only'],
   ['один', 'one'],
   ['этот', 'this'],
+  ['тот', 'that'],
   ['говорить', 'speak'],
   ['да', 'yes'],
   ['знать', 'know'],
@@ -88,6 +91,7 @@ export const COMMON_RUSSIAN: readonly (readonly [front: string, back: string])[]
   ['уже', 'already'],
   ['хотеть', 'want'],
   ['если', 'if'],
+  ['чтобы', 'so that'],
   ['когда', 'when'],
   ['или', 'or'],
   ['но', 'but'],
@@ -104,6 +108,7 @@ export const COMMON_RUSSIAN: readonly (readonly [front: string, back: string])[]
   ['теперь', 'now'],
   ['новый', 'new'],
   ['сам', 'self'],
+  ['себя', 'oneself'],
   ['наш', 'our'],
   ['где', 'where'],
   ['самый', 'most'],
@@ -124,7 +129,7 @@ export const COMMON_RUSSIAN: readonly (readonly [front: string, back: string])[]
   ['потом', 'later'],
   ['работа', 'job'],
   ['сейчас', 'right now'],
-  ['надо', 'must'],
+  ['надо', 'have to'],
   ['спросить', 'ask'],
   ['вопрос', 'question'],
   ['голова', 'head'],
@@ -160,19 +165,14 @@ export const COMMON_RUSSIAN: readonly (readonly [front: string, back: string])[]
   ['никогда', 'never'],
   ['час', 'hour'],
   ['три', 'three'],
-  ['тот', 'that'],
-  ['должен', 'should'],
-  ['себя', 'oneself'],
+  ['должен', 'must'],
   ['дело', 'matter'],
   ['люди', 'people'],
   ['много', 'many'],
   ['хорошо', 'well'],
   ['тоже', 'also'],
-  ['чтобы', 'so that'],
   ['потому что', 'because'],
   ['без', 'without'],
-  ['её', 'her'],
-  ['их', 'their'],
   ['какой', 'what kind'],
   ['сколько', 'how many'],
   ['четыре', 'four'],

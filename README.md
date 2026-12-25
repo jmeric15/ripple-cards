@@ -343,12 +343,16 @@ card waits, or while a word not yet met will bring one. Three days before they r
 new cards still to come would last 3 days or fewer at your goal's typical day: about 4, 6 or 9 new
 words for a 10, 15 or 20-minute goal), the note says "Spanish basics runs out of new words in 2
 days." instead, with the deck in bold. The New words row then says "8 left in Spanish basics" in
-place of why its words fit; while overdue cards wait for a catch-up share there's no such warning.
-**Add words** says which decks are out and
-offers four rows: Back to front opens Decks to ask your met words the other way round (shown while
-some open deck with met words has it off), Import or paste a list and Starter decks open Import,
-and Add with AI shows its steps. New words still come 5 at a time, inside your daily goal, and
-adding nothing leaves days of just reviews: the streak still counts.
+place of its games or why its words fit; while overdue cards wait for a catch-up share there's no
+such warning. **Add words** repeats the note's line and offers its rows. **Next 50 common words**
+(tagged Best next step) adds the next 50 words you don't have yet from a list of 250 common Russian
+words built into the app, into your Russian deck: the open deck whose words are mostly Russian, the
+biggest if there are several (shown while such a deck has list words left). Its status then says
+how many were added, the row goes until the next visit, and Back reloads Today. Back to front opens
+Decks to ask your met words the other way round (shown while some open deck with met words has it
+off), Import or paste a list and Starter decks open Import, and Add with AI shows its steps. New
+words still come 5 at a time, inside your daily goal, and adding nothing leaves days of just
+reviews: the streak still counts.
 
 **Add with AI** opens three steps. **Copy the request** copies a request asking an AI chat for 50
 common words not in the file yet, each with one short example sentence that holds the word exactly
