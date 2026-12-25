@@ -48,10 +48,11 @@ describe('shortcuts row (plan.md Change 1)', () => {
     expect(calls).toEqual([0, 1, 2].map((i) => (i === index ? 1 : 0)));
   });
 
-  it("open day: last in the Today's job card, after Start", () => {
+  // M14 14.3b-2: the Start button went; the shortcuts follow the rows.
+  it("open day: last in the Today's job card, after the rows", () => {
     const card = elements(html(OPEN), 'today-job')[0];
-    expect(card.indexOf('today-start')).toBeGreaterThan(-1);
-    expect(card.indexOf('today-start')).toBeLessThan(card.indexOf(row(card)));
+    expect(card.indexOf('round-list')).toBeGreaterThan(-1);
+    expect(card.indexOf('round-list')).toBeLessThan(card.indexOf(row(card)));
     expect(lastIn(card)).toBe(true);
   });
 

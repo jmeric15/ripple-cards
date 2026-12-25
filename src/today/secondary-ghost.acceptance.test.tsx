@@ -83,7 +83,7 @@ describe('no Today state renders btn--secondary (plan step 3, P1-9)', () => {
     ['empty deck', EMPTY, 'Add some words to start'],
     ['every card archived', ready(deck(3, { archived: true })), 'All your cards are archived.'],
     ['nothing due', { ...ready(deck(3)), day: NOTHING_DUE_DAY }, 'Nothing due today'],
-    ['an open day', ready(deck(5)), 'today-start'],
+    ['an open day', ready(deck(5)), 'round-list'],
     ['a complete day with Keep going', COMPLETE_WITH_PRACTISE, 'Keep going'],
   ] as [string, TodayState, string][])('%s', (_, state, marker) => {
     const page = today(state);
