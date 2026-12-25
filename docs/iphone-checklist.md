@@ -141,11 +141,12 @@ mode (Settings → Display & Brightness).
       a visible grey ring and grey "1", a grey name, not tappable.
 - [ ] Milestone 15: with VoiceOver, the inactive row reads as one phrase, "No new words today —
       Reviews fill your 15-min goal", and isn't a button.
-- [ ] Milestone 15: on a fresh install (or with fewer than 21 answers at a level in the last 14
+- [ ] Milestone 15: on a fresh install (or with fewer than 20 answers at a level in the last 14
       days), the rows' minutes are the guesses as before: 10 Recognise cards read "10 · 2 min".
 - [ ] Milestone 15: answer 25 or more Recognise cards in one sitting with no pause over a minute.
-      The day after, the Recognise row's minutes change from the guess (8 s a card) unless your
-      answers took about 8 s each; the Today line still adds up the rows.
+      The day after, with 10 or more Recognise cards due, the Recognise row's minutes change from
+      the guess (8 s a card) to about the cards × your own time a card, unless your answers took
+      about 8 s each; the Today line still adds up the rows.
 - [ ] Milestone 15: back from a round, Today responds at once, with no wait before its rows show
       (Ripple reads the last 14 days of answers as Today opens).
 - [ ] Milestone 14: a longer daily goal, archiving, pausing a deck or Back to front can regroup
@@ -331,10 +332,14 @@ mode (Settings → Display & Brightness).
       day takes 50 of them plus today's; the Today card reads "Catching up: N today, the rest over the
       next D days" (fits at 320 pt, light and dark); no new words, and Keep going says they wait.
       The word list shows the rest as "Catching up". The next day takes the next 50.
-- [ ] Milestone 8: a word missed for the sixth time shows the nudge "You keep missing this word. A
-      rewrite or a hint often helps." just above the button that edits the word. On a typed miss at
-      320 pt the status, the nudge, I was right, Next and that button all fit without crowding, in
-      light and dark.
+- [ ] Milestone 16: a word's 4th miss (after its first answer) shows "This is your 4th miss of this
+      word" in a coral-bordered card, with Fix this word and Next side by side from 375 pt, and Fix
+      this word over Next at 320 pt. On a typed miss at 320 pt the status, I was right, the note and
+      both buttons fit without crowding, in light and dark. Fix this word opens the word's form.
+- [ ] Milestone 16: with VoiceOver, after a stuck word's miss focus lands on Next, which reads the
+      result and then the note.
+- [ ] Milestone 16: the day after a word's 4th miss, that stuck word comes first in its stage of the
+      level round.
 - [ ] Milestone 9: a Recall word (gap 7–20 days) whose example doesn't hold the word plays **Typing with a hint**: the hint line under
       the word reads "p _ _ _ _" for "perro", and a phrase keeps the wider gap between words. It fits
       on one line at 320 pt for a two-word answer and wraps cleanly for a longer one.
