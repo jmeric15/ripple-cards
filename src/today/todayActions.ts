@@ -95,7 +95,7 @@ const ticked = (day: DayRecord, open: StoredCard[]): DayRecord =>
 /** The log is stepped back this many entries at a time to find where a window of days starts. */
 const LOG_READ_STEP = 200;
 // An answer's `at` can fall before its day starts here when it was given in a time zone up to 26 h
-// behind (UTC-12 vs UTC+14), so the start is looked for this many days early; readers filter by day.
+// ahead (UTC+14 vs UTC-12), so the start is looked for this many days early; readers filter by day.
 const LOG_SLACK_DAYS = 2;
 
 /**

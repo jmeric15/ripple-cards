@@ -51,7 +51,7 @@ describe('readMixUps from storage', () => {
   });
 
   it("counts an answer timed before its day's start (answered in another time zone)", async () => {
-    // Saved to FIRST but timed 2 h before FIRST starts here, as from a phone 2 h behind; the
+    // Saved to FIRST but timed 2 h before FIRST starts here, as from a phone 2 h ahead; the
     // newest-first step of 200 lands on the second early entry, so a start found by `at` alone
     // would skip the first.
     const log = [

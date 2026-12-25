@@ -516,7 +516,35 @@ function TodayBody(props: TodayBodyProps) {
         .slice(0, AHEAD_SIZE)
         .map((card) => card.key)
     : [];
-  const aheadMinutes = going ? roundMinutes(aheadRound(day, open, ahead, pace)) : 0;
+  const offers = keepGoingOffers([
+    going &&
+      ahead.length > 0 && {
+        key: 'ahead',
+        icon: 'list-checks',
+        name: `Review ${plural(ahead.length, 'card')} ahead`,
+        what: "Tomorrow's cards now; tomorrow has fewer reviews",
+        minutes: roundMinutes(aheadRound(day, open, ahead, pace)),
+        onClick: () => onReviewAhead(ahead),
+      },
+    more.length > 0 && {
+      key: 'learn',
+      icon: 'plus',
+      name: `Learn ${plural(more.length, 'more word')}`,
+      what: 'Saved and scheduled like any new words',
+      // A new word's guess, as the New words rows (own pace never times intros; Test it first
+      // isn't counted).
+      minutes: estimateMinutes(more.length * SECONDS.new),
+      onClick: onLearnMore,
+    },
+    weak.length > 0 && {
+      key: 'practise',
+      icon: 'cards',
+      name: `Practise ${plural(weak.length, 'weak word')}`,
+      what: 'Your hardest words; nothing is saved',
+      minutes: estimateMinutes(practiceSeconds(weak, pace)),
+      onClick: onPractise,
+    },
+  ]);
   // The round to do now (its circle ringed coral); a Keep going one only once the day is done.
   const nowAt = nowRound(rounds);
   const extraNowAt = nowRound(extras);
@@ -585,25 +613,8 @@ function TodayBody(props: TodayBodyProps) {
         </div>
       </TodaySection>
       <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
-      {(ahead.length > 0 ||
-        more.length > 0 ||
-        weak.length > 0 ||
-        (complete && catchUp > 0 && keepGoingOpen(day, open))) && (
-        <KeepGoing
-          ahead={ahead.length}
-          aheadMinutes={aheadMinutes}
-          onReviewAhead={() => onReviewAhead(ahead)}
-          words={more.length}
-          weak={weak.length}
-          // A new word's guess, as the New words rows (own pace never times intros; Test it first
-          // isn't counted).
-          learnMinutes={estimateMinutes(more.length * SECONDS.new)}
-          practiseMinutes={estimateMinutes(practiceSeconds(weak, pace))}
-          catchingUp={catchUp > 0}
-          error={learnError}
-          onLearnMore={onLearnMore}
-          onPractise={onPractise}
-        />
+      {(offers.length > 0 || (complete && catchUp > 0 && keepGoingOpen(day, open))) && (
+        <KeepGoing offers={offers} catchingUp={catchUp > 0} error={learnError} />
       )}
       <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
       {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} run={run} />}
@@ -856,26 +867,27 @@ function roundRow(props: {
   );
 }
 
+/** One Keep going tile: its key stays with the offer, so a tile going never moves focus to another. */
+type KeepGoingOffer = Parameters<typeof KeepGoingTile>[0] & {
+  key: 'ahead' | 'learn' | 'practise' | 'mixUps';
+};
+
+/** The offers there are, in the design's order (each slot false when it has nothing to offer). */
+const keepGoingOffers = (slots: (KeepGoingOffer | false)[]): KeepGoingOffer[] =>
+  slots.filter((slot): slot is KeepGoingOffer => slot !== false);
+
 /**
  * After Day complete: a tile per offer, each with what it does and its minutes: tomorrow's cards
  * now (they count), new words beyond the daily cap (they count), and practice over the weakest
  * words (nothing saved). The day stays done.
  */
 function KeepGoing(props: {
-  ahead: number;
-  aheadMinutes: number;
-  onReviewAhead: () => void;
-  words: number;
-  weak: number;
-  learnMinutes: number;
-  practiseMinutes: number;
+  offers: KeepGoingOffer[];
   error: string | undefined;
-  onLearnMore: () => void;
-  onPractise: () => void;
   /** Overdue cards still wait for a catch-up share, so no new words are offered. */
   catchingUp: boolean;
 }) {
-  const { ahead, words, weak, error, catchingUp } = props;
+  const { offers, error, catchingUp } = props;
   return (
     <section class="card keep-going" aria-labelledby="keep-going-title">
       <h3 id="keep-going-title" class="keep-going__title">
@@ -889,33 +901,9 @@ function KeepGoing(props: {
           {error}
         </p>
       )}
-      {ahead > 0 && (
-        <KeepGoingTile
-          icon="list-checks"
-          name={`Review ${plural(ahead, 'card')} ahead`}
-          what="Tomorrow's cards now; tomorrow has fewer reviews"
-          minutes={props.aheadMinutes}
-          onClick={props.onReviewAhead}
-        />
-      )}
-      {words > 0 && (
-        <KeepGoingTile
-          icon="plus"
-          name={`Learn ${plural(words, 'more word')}`}
-          what="Saved and scheduled like any new words"
-          minutes={props.learnMinutes}
-          onClick={props.onLearnMore}
-        />
-      )}
-      {weak > 0 && (
-        <KeepGoingTile
-          icon="cards"
-          name={`Practise ${plural(weak, 'weak word')}`}
-          what="Your hardest words; nothing is saved"
-          minutes={props.practiseMinutes}
-          onClick={props.onPractise}
-        />
-      )}
+      {offers.map(({ key, ...tile }) => (
+        <KeepGoingTile key={key} {...tile} />
+      ))}
     </section>
   );
 }
