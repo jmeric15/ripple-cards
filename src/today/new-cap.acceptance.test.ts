@@ -4,7 +4,7 @@ import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDb } from '../storage/connection';
 import { openRippleDb, type DayRecord, type StoredCard } from '../storage/db';
-import { todayRounds, withNewCap } from './rounds';
+import { levelRounds, withNewCap } from './rounds';
 import { addNewToday, loadToday } from './todayActions';
 
 // Acceptance, plan.md step 2 (withNewCap, addNewToday) and plan.md:6 "## Rule".
@@ -256,7 +256,7 @@ describe('end to end: loadToday, raise, loadToday (request.md:30)', () => {
       undefined,
       undefined,
     ]);
-    expect(todayRounds(day, newOnly).map((round) => round.cards.length)).toEqual([2]);
+    expect(levelRounds(day, newOnly).map((round) => round.cards.length)).toEqual([2]);
   });
 
   // Review fix (round 2): a day the user finished keeps its tick when a raise gives it rows

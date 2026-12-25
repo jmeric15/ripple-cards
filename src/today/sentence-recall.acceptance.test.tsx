@@ -5,7 +5,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { frontGroups } from './choice';
 import { Round } from './Round';
 import * as rounds from './rounds';
-import { playedGame, todayRounds, type Game } from './rounds';
+import { playedGame, levelRounds, type Game } from './rounds';
 import type { Stage } from './session';
 import { buttons, classes, elements, text } from './testVnodes';
 import { recordAnswer } from './todayActions';
@@ -19,7 +19,7 @@ import { suitsSentence } from './unscramble';
 // and Sentence builder seeded when both fit; the hint only when neither does". Design table "4
 // Recall | Typing with a hint; Fill the gap; Sentence builder (moved here from Build; only examples
 // of 8 words or fewer) | Good". Harness copied from spell-word / sentence-round (Round under a
-// preact/hooks stand-in, recordAnswer the save seam) and sentence-stage (todayRounds).
+// preact/hooks stand-in, recordAnswer the save seam) and sentence-stage (levelRounds).
 const hooks = vi.hoisted(() => ({ slots: [] as { v: unknown }[], i: 0, owned: false }));
 vi.mock('preact/hooks', async (importOriginal) => {
   const real = await importOriginal<typeof import('preact/hooks')>();
@@ -83,9 +83,9 @@ const dueAs = (stored: string, cards: StoredCard[], day = TODAY) =>
     reviews: cards.map((card) => card.key),
     games: Object.fromEntries(cards.map((card) => [card.key, stored])),
   } as Partial<DayRecord>);
-/** The stage todayRounds puts `card` in. */
+/** The stage levelRounds puts `card` in. */
 const stageOf = (day: DayRecord, card: StoredCard, deck: StoredCard[]) =>
-  todayRounds(day, deck)
+  levelRounds(day, deck)
     .flatMap((round) => round.stages)
     .find((stage) => stage.cards.some((c) => c.key === card.key))?.game;
 
@@ -110,7 +110,7 @@ type Render = ReturnType<typeof mount>;
 /** Today's round over `cards` (each stored as `stored`), mounted. */
 const todayRound = (stored: string, cards: StoredCard[], day = TODAY) => {
   const record = dueAs(stored, cards, day);
-  const [round] = todayRounds(record, [...cards, ...OTHERS]);
+  const [round] = levelRounds(record, [...cards, ...OTHERS]);
   return mount({ stages: round.stages }, record);
 };
 const button = (tree: ComponentChildren, label: string) =>
@@ -255,7 +255,7 @@ describe('a card whose example suits both Recall games (plan step 2; mapping rul
 
   // mapping rule "seeded by day and card key (fixed all day), never by `reps` (an answer changes
   // it)"; plan step 2 "both → the same game all day for a card (stage and question agree)"; plan
-  // Assumptions "the stage a card is put in (todayRounds, `day.day`) and the question Round asks
+  // Assumptions "the stage a card is put in (levelRounds, `day.day`) and the question Round asks
   // (RoundView, `dayKey` …) use the same seed"
   it("Today's stage and Round's question agree, card by card and day by day", () => {
     const stages = pairs.map(([card, day]) => {
@@ -326,7 +326,7 @@ it('stages run choice, Spell the word, Sentence builder, hint, Fill the gap, typ
     card('t', 't', SENTENCE_ONLY), // Master keeps plain typing
   ];
   const games = { c: 'choice', p: 'unscramble', s: 'hint', h: 'hint', g: 'hint', t: 'typing' };
-  const [round] = todayRounds(
+  const [round] = levelRounds(
     dayOf({ reviews: deck.map((c) => c.key), games } as Partial<DayRecord>),
     deck,
   );

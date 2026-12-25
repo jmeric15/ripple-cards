@@ -7,7 +7,7 @@ import {
   GAME_SHORT_NAMES,
   STAGE_LINES,
   playedGame,
-  todayRounds,
+  levelRounds,
   type Game,
 } from './rounds';
 
@@ -74,7 +74,7 @@ describe('the sentence game (plan step 2)', () => {
     ];
     const games = { c: 'choice', p: 'unscramble', s: 'hint', x: 'unscramble' } as const;
     const all = { ...games, h: 'hint', g: 'hint', t: 'typing' } as const;
-    const [round] = todayRounds(day({ reviews: deck.map((c) => c.key), games: all }), deck);
+    const [round] = levelRounds(day({ reviews: deck.map((c) => c.key), games: all }), deck);
     expect(round.stages.map((s) => [s.game, s.cards.map((c) => c.key)])).toEqual([
       ['choice', ['c', 'x']],
       ['unscramble', ['p']],
@@ -87,7 +87,7 @@ describe('the sentence game (plan step 2)', () => {
 
   it('guesses 15 seconds a card', () => {
     const reviews = ['a', 'b'];
-    const [round] = todayRounds(
+    const [round] = levelRounds(
       day({ reviews, games: { a: 'hint', b: 'hint' } }), // M13 13.5: a Recall game
       reviews.map(sentence),
     );
@@ -103,11 +103,11 @@ describe('the sentence game (plan step 2)', () => {
       games: Object.fromEntries(keys.map((k) => [k, 'hint'])),
     });
     const sets = (deck: StoredCard[]) =>
-      todayRounds(stored, deck).map((r) => r.cards.map((c) => c.key).sort());
+      levelRounds(stored, deck).map((r) => r.cards.map((c) => c.key).sort());
     const plain = keys.map((k) => card(k));
     // Reviews are dealt to the rounds in turn, so pairs give each round both kinds.
     const mixed = keys.map((k, i) => (i % 4 < 2 ? sentence(k) : card(k)));
-    expect(todayRounds(stored, mixed)[0].stages.map((s) => s.game)).toEqual(['sentence', 'hint']);
+    expect(levelRounds(stored, mixed)[0].stages.map((s) => s.game)).toEqual(['sentence', 'hint']);
     expect(sets(mixed)).toEqual(sets(plain));
     const edited = plain.map((c) => (c.key === 'k1' ? { ...c, back: 'aa' } : c));
     expect(sets(edited)).toEqual(sets(plain));

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { decls, parse } from '../design/testReading';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { stylesheets } from './fixtures';
-import { GAME_NAMES, GAME_SHORT_NAMES, playedGame, todayRounds } from './rounds';
+import { GAME_NAMES, GAME_SHORT_NAMES, playedGame, levelRounds } from './rounds';
 
 // M13 13.5: playedGame takes the day (a Recall card's choice is seeded by day and card).
 // M13 13.6b: playedGame also takes the deck's words; `{}`: none, so no Pick the word.
@@ -40,7 +40,7 @@ describe('the gap game (plan step 2)', () => {
   it('is its own stage after hint, before typing', () => {
     const deck = [card('a'), fits('b'), card('c'), card('d')];
     const games = { a: 'typing', b: 'hint', c: 'choice', d: 'hint' } as const;
-    const [round] = todayRounds(day({ games }), deck);
+    const [round] = levelRounds(day({ games }), deck);
     expect(round.stages.map((s) => [s.game, s.cards.map((c) => c.key)])).toEqual([
       ['choice', ['c']],
       ['hint', ['d']],
@@ -51,7 +51,7 @@ describe('the gap game (plan step 2)', () => {
 
   it('guesses 15 seconds a card', () => {
     const reviews = ['a', 'b'];
-    const [round] = todayRounds(
+    const [round] = levelRounds(
       day({ reviews, games: { a: 'hint', b: 'hint' } }),
       reviews.map(fits),
     );
@@ -63,10 +63,10 @@ describe('the gap game (plan step 2)', () => {
     const keys = Array.from({ length: 20 }, (_, i) => `k${i}`);
     const stored = day({ reviews: keys, games: Object.fromEntries(keys.map((k) => [k, 'hint'])) });
     const sets = (deck: StoredCard[]) =>
-      todayRounds(stored, deck).map((r) => r.cards.map((c) => c.key).sort());
+      levelRounds(stored, deck).map((r) => r.cards.map((c) => c.key).sort());
     // Reviews are dealt to the rounds in turn, so each round gets fitting and other cards.
     const mixed = keys.map((k, i) => (i % 4 < 2 ? fits(k) : card(k)));
-    const rounds = todayRounds(stored, mixed);
+    const rounds = levelRounds(stored, mixed);
     expect(rounds[0].stages.map((s) => s.game)).toEqual(['hint', 'gap']);
     expect(sets(mixed)).toEqual(sets(keys.map((k) => card(k))));
   });

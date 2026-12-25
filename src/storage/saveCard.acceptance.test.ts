@@ -7,7 +7,7 @@ import fixture from '../backup/fixtures/v1-backup.json';
 import { parseBackup, type Backup } from '../backup/format';
 import { localDayKey } from '../schedule/day';
 import { loadStats } from '../stats/statsActions';
-import { todayRounds } from '../today/rounds';
+import { levelRounds } from '../today/rounds';
 import { loadToday, recordAnswer } from '../today/todayActions';
 import { saveCard } from './cards';
 import { getDb } from './connection';
@@ -114,7 +114,7 @@ describe('saveCard edits that change the key', () => {
 
     const { day, cards } = ready(await loadToday(NOW + 2, 10));
     expect(day.answered).toEqual({ 'id:app-1': 'right' });
-    expect(todayRounds(day, cards)).toMatchObject([{ done: 1, total: 1, complete: true }]);
+    expect(levelRounds(day, cards)).toMatchObject([{ done: 1, total: 1, complete: true }]);
     const stats = await loadStats(NOW + 2);
     if (stats.status !== 'ready') throw new Error(stats.message);
     expect(stats.log.map((e) => e.cardKey)).toEqual(['id:app-1']);

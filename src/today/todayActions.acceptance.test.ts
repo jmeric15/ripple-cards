@@ -4,7 +4,7 @@ import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDb } from '../storage/connection';
 import { openRippleDb, type DayRecord, type StoredCard } from '../storage/db';
-import { todayRounds } from './rounds';
+import { levelRounds } from './rounds';
 import { loadToday } from './todayActions';
 
 // Acceptance, plan.md Step 2 (freeze the game for the day). request.md:18 "typing as the gaps
@@ -109,7 +109,7 @@ describe('loadToday typing', () => {
     expect(day).toEqual(record);
     expect(dayPuts()).toBe(0);
     expect(await storedDays()).toEqual([record]);
-    const rounds = todayRounds(day, loaded);
+    const rounds = levelRounds(day, loaded);
     expect(rounds.map((r) => [r.stages[0].game, r.cards.map((c) => c.key)])).toEqual([
       ['choice', ['r1', 'r2', 'r3', 'r4']],
     ]);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { deck, keys } from './fixtures';
-import { extraRoundAt, keepGoingRounds, roundsComplete, todayRounds } from './rounds';
+import { extraRoundAt, keepGoingRounds, roundsComplete, levelRounds } from './rounds';
 import type { TodayState } from './todayActions';
 
 // Acceptance, plan.md step 2 (rounds) with D5 and C5. request.md:31–33 extra new words are
@@ -70,11 +70,11 @@ describe('keepGoingRounds', () => {
   });
 
   // D1 extra keys never join the queue: the day's rows and Day complete are unchanged.
-  it('leaves todayRounds and roundsComplete unchanged by an unfinished extra round', () => {
+  it('leaves levelRounds and roundsComplete unchanged by an unfinished extra round', () => {
     const cards = deck(6);
     const record = day([['k2', 'k3', 'k4', 'k5']]);
     expect(roundsComplete(record, cards)).toBe(true);
-    expect(todayRounds(record, cards)).toEqual(todayRounds(day(undefined), cards));
+    expect(levelRounds(record, cards)).toEqual(levelRounds(day(undefined), cards));
   });
 });
 

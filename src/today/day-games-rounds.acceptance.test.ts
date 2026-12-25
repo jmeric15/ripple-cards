@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { todayRounds } from './rounds';
+import { levelRounds } from './rounds';
 
-// Acceptance, plan step 3 (rounds.ts todayRounds reads only dayGames). Plan: "stages per review
+// Acceptance, plan step 3 (rounds.ts levelRounds reads only dayGames). Plan: "stages per review
 // game in ladder order — choice (flip under 4 backs, as now), unscramble, hint, typing — then new
 // words"; "In this PR a stored `hint` plays as typing and a stored `unscramble` as choice";
 // "a review with no entry plays choice"; "an empty list → all choice". Five distinct backs, so
@@ -21,7 +21,7 @@ const day = (fields: Partial<DayRecord>): DayRecord => ({
 });
 /** [key, game] for each card of today's one round, in play order. */
 const played = (d: DayRecord) => {
-  const rounds = todayRounds(d, DECK);
+  const rounds = levelRounds(d, DECK);
   expect(rounds).toHaveLength(1);
   return rounds[0].stages.flatMap((s) => s.cards.map((c) => [c.key, s.game]));
 };

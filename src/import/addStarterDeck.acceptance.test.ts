@@ -6,7 +6,7 @@ import { STARTER_DECKS } from '../decks/starterDecks';
 import { setArchived, importCards } from '../storage/cards';
 import { getDb } from '../storage/connection';
 import { getAllCards } from '../storage/db';
-import { todayRounds } from '../today/rounds';
+import { levelRounds } from '../today/rounds';
 import { loadToday } from '../today/todayActions';
 import { addStarterDeck } from './importActions';
 
@@ -113,5 +113,5 @@ it('gives an empty day its new cards in one round', async () => {
   const today = await loadToday(NOW, 10);
   if (today.status !== 'ready' || !today.day) throw new Error(`no day: ${JSON.stringify(today)}`);
   expect(today.day.newCards).toHaveLength(10);
-  expect(todayRounds(today.day, today.cards)).toHaveLength(1);
+  expect(levelRounds(today.day, today.cards)).toHaveLength(1);
 });
