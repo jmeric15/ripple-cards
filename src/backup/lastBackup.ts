@@ -9,24 +9,35 @@ const KEY = 'ripple.lastBackupAt';
 
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
 
-/** Epoch ms of the last saved backup, or undefined if none (or the value can't be read). */
 // `localStorage` is resolved inside each `try`: merely reading it throws when site data is blocked.
-export function readLastBackupAt(store?: KeyValueStore): number | undefined {
+
+/** A phone fact's stored text: null when unset, undefined when storage can't be read. */
+export function readKey(key: string, store?: KeyValueStore): string | null | undefined {
   try {
-    const at = Number((store ?? localStorage).getItem(KEY) ?? NaN);
-    return Number.isFinite(at) && at >= 0 ? at : undefined;
+    return (store ?? localStorage).getItem(key);
   } catch {
     return undefined; // storage can throw in private mode
   }
 }
 
-/** Records a saved backup at `at`; a storage that refuses (quota, private mode) is ignored. */
-export function recordBackup(at: number, store?: KeyValueStore): void {
+/** Stores a phone fact; a storage that refuses (quota, private mode) is ignored. */
+export function writeKey(key: string, value: string, store?: KeyValueStore): void {
   try {
-    (store ?? localStorage).setItem(KEY, String(at));
+    (store ?? localStorage).setItem(key, value);
   } catch {
-    // The backup itself was saved; only the reminder will come back early.
+    // Refused: each caller's fact is one that may harmlessly come back.
   }
+}
+
+/** Epoch ms of the last saved backup, or undefined if none (or the value can't be read). */
+export function readLastBackupAt(store?: KeyValueStore): number | undefined {
+  const at = Number(readKey(KEY, store) ?? NaN);
+  return Number.isFinite(at) && at >= 0 ? at : undefined;
+}
+
+/** Records a saved backup at `at`; refused, only the reminder comes back early. */
+export function recordBackup(at: number, store?: KeyValueStore): void {
+  writeKey(KEY, String(at), store);
 }
 
 /**
