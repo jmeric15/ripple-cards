@@ -187,4 +187,32 @@ describe('Today reads the goal from the saved New cards per day, by band (plan S
     loaded = COMPLETE;
     expect(tomorrow(renderToString(await settle()))).toEqual([`Tomorrow ${line}`]);
   });
+
+  // 15.7 plan v2 Step 4 fold-in (handoff-15.5b, 15.5b-2 Step 2): new here; tests merged code, so
+  // a regression test that passes on arrival.
+  // Acceptance, 15.5b plan Step 2: plan.md:61-63 "a stored dailyGoal drives … Today's Tomorrow count
+  // over the old key". Counts worked out at the top (100 / 105 / 110); each old count gives another
+  // (request.md:49-51: 0 → 10 min → 100 cards, 11 → 20 min → 110 cards).
+  it.each<[Goal['minutes'], number, string]>([
+    [20, 0, 'About 110 cards'],
+    [10, 11, 'About 100 cards'],
+    [15, 0, 'About 105 cards'],
+  ])(
+    'a stored %i-minute goal over an old count of %i: Tomorrow says "%s"',
+    async (minutes, newPerDay, line) => {
+      const raw = JSON.stringify({
+        dailyGoal: { minutes },
+        newPerDay,
+        accentsMustMatch: false,
+        sound: false,
+        welcomed: true,
+      });
+      vi.stubGlobal('localStorage', {
+        getItem: (key: string) => (key === 'ripple.settings' ? raw : null),
+        setItem: () => {},
+      });
+      loaded = COMPLETE;
+      expect(tomorrow(renderToString(await settle()))).toEqual([`Tomorrow ${line}`]);
+    },
+  );
 });

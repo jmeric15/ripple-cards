@@ -48,8 +48,9 @@ it.each([
   ['an unscheduled card', 'a', [NOTHING, JOIN]],
   // an archived new card waits for no day: the next review's date
   ['an archived unscheduled card', 'a! b@15', [NOTHING, 'Next review: Tuesday 15 Dec']],
-  // 15.5a: 101 multiple-choice reviews tomorrow (808 s) leave no room for new words in the default
-  // 15-minute goal (a batch of 5 takes 100 s), so the next review's date, not new cards
+  // 15.5a: 101 reviews tomorrow leave no room for new words in the default 15-minute goal (a batch of
+  // 5 takes 100 s): SCHEDULE's lastReview of 1 gives them a Master gap, so they're typing reviews
+  // (15 s each, 1,515 s). So the next review's date, not new cards
   [
     'reviews filling tomorrow',
     `a ${Array.from({ length: 101 }, (_, i) => `r${i}@14`).join(' ')}`,
