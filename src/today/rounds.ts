@@ -1,7 +1,7 @@
 import { isReverseKey, openCardsOf } from '../cards/reverse';
 import { localKeyStart } from '../schedule/day';
 import { newCapFor, type Goal } from '../schedule/goal';
-import { SECONDS } from '../schedule/pace';
+import { SECONDS, type OwnPace } from '../schedule/pace';
 import { byKey, heldBack, newInImportOrder } from '../schedule/queue';
 import type { Outcome } from '../schedule/scheduler';
 import { dayGames, learntGap, LEVEL_NAMES, storedGame, type ReviewGame } from '../schedule/stage';
@@ -404,9 +404,9 @@ export function waitingNew(day: DayRecord, cards: StoredCard[]): StoredCard[] {
   return newInImportOrder(cards).filter((card) => !taken.has(card.key));
 }
 
-/** The new words `goal` leaves room for after a stored day's reviews, timed by their games. */
-export const goalCap = (day: DayRecord, goal: Goal): number =>
-  newCapFor(day.reviews, dayGames(day), goal);
+/** The new words `goal` leaves room for after a stored day's reviews, timed by their games at `pace`. */
+export const goalCap = (day: DayRecord, goal: Goal, pace: OwnPace): number =>
+  newCapFor(day.reviews, dayGames(day), goal, pace);
 
 /** Why today has the new words it has: the New words row's reason (newWordsWhy). */
 export type NewWordsWhy = 'fits' | 'reviewsFill' | 'catchingUp';
@@ -425,15 +425,16 @@ export function newWordsWhy(
   day: DayRecord,
   cards: StoredCard[],
   goal: Goal,
+  pace: OwnPace,
 ): NewWordsWhy | undefined {
   if (day.newCards.length > 0) {
-    const cap = goalCap(day, goal);
+    const cap = goalCap(day, goal, pace);
     return cap > 0 && goalWords(day) <= cap ? 'fits' : undefined;
   }
   const keepGoing = (day.extraRounds ?? []).some((keys) => liveCards(keys, cards).length > 0);
   if (keepGoing || waitingNew(day, cards).length === 0) return undefined;
   if (catchUpLeft(day, cards) > 0) return 'catchingUp';
-  return goalCap(day, goal) === 0 ? 'reviewsFill' : undefined;
+  return goalCap(day, goal, pace) === 0 ? 'reviewsFill' : undefined;
 }
 
 /** Today's new words: its own and Keep going's, in that order. */

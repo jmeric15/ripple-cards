@@ -29,6 +29,8 @@ describe('tomorrowCount (Step 3)', () => {
   // long-gap ones, so each plays typing: 15 s. Light loads leave room for 10 new words at any goal.
   const GOAL_15 = { minutes: 15 } as const;
   const GOAL_10 = { minutes: 10 } as const;
+  // 15.8 pass-only (plan v2 Step 2, plan.md:45-48: `pace` is required on tomorrowCount): `{}`, the
+  // defaults
   it.each([
     ['no cards', [], GOAL_15, 0],
     // request.md:144 reviews of tomorrow's queue
@@ -51,7 +53,7 @@ describe('tomorrowCount (Step 3)', () => {
     // 40 × 15 = 600 s: the reviews fill a 10-minute goal, so no new words
     ['40 reviews and 3 new, a 10-minute goal', [...many(40, at(16, 9)), ...deck(3)], GOAL_10, 40],
   ] as const)('%s', (_, cards, goal, expected) => {
-    expect(tomorrowCount([...cards], NOW, goal)).toBe(expected);
+    expect(tomorrowCount([...cards], NOW, goal, {})).toBe(expected);
   });
 });
 

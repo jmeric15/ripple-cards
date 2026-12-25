@@ -48,6 +48,7 @@ import {
 import { stepsToday } from '../progress/journey';
 import { StatTile } from '../design/StatTile';
 import { DEFAULT_GOAL, queueFor, tomorrowCount, type Goal } from '../schedule/goal';
+import type { OwnPace } from '../schedule/pace';
 import { CATCH_UP_PER_DAY } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readGoal, readSettings, saveSettings } from '../settings/settings';
@@ -260,6 +261,7 @@ function ReadyDay(props: ReadyDayProps) {
           streak={state.streak}
           days={state.days ?? []}
           goal={goal}
+          pace={state.pace ?? {}}
           celebrate={props.celebrate === true}
           onStart={onStart}
           onStartExtra={onStartExtra}
@@ -397,6 +399,8 @@ interface TodayBodyProps {
   /** Every day record up to today, oldest first: the streak, Since you started and This week. */
   days: DayRecord[];
   goal: Goal;
+  /** The user's own pace for today: the goal's new words and Tomorrow read it. */
+  pace: OwnPace;
   celebrate: boolean;
   onStart: (index: number) => void;
   onStartExtra: (index: number) => void;
@@ -416,7 +420,7 @@ interface TodayBodyProps {
 
 // Checked in order, so the count only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
-  const { day, cards, active, streak, days, goal, celebrate, onStart } = props;
+  const { day, cards, active, streak, days, goal, pace, celebrate, onStart } = props;
   // The open day reads unpaused cards with their reverses; the streak every card with its reverses;
   // steps, words met and Your words the stored words.
   const reverseDecks = props.reverseDecks ?? [];
@@ -470,7 +474,7 @@ function TodayBody(props: TodayBodyProps) {
             <Pip pose="sleepy" size={96} />
             <div class="today-hero__text">
               <p class="today-hero__title">Nothing due today</p>
-              <p class="muted">{nothingDueNote(open, now, goal)}</p>
+              <p class="muted">{nothingDueNote(open, now, goal, pace)}</p>
             </div>
           </div>
         </TodaySection>
@@ -488,7 +492,7 @@ function TodayBody(props: TodayBodyProps) {
   // Offered once the day is done and no extra round is open; the same pick the button adds.
   const more = complete ? keepGoingPick(day, open, KEEP_GOING_SIZE) : [];
   const catchUp = day ? catchUpLeft(day, open) : 0;
-  const why = day ? newWordsWhy(day, open, goal) : undefined;
+  const why = day ? newWordsWhy(day, open, goal, pace) : undefined;
   const going = complete && keepGoingOpen(day, open);
   const weak = going ? weakCards(open, KEEP_GOING_SIZE).length : 0;
   // The round to do now (its circle ringed coral); a Keep going one only once the day is done.
@@ -572,7 +576,7 @@ function TodayBody(props: TodayBodyProps) {
       <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
       {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} run={run} />}
       {day && <ThisWeek days={days} todayKey={day.day} />}
-      {complete && <Tomorrow count={tomorrowCount(open, now, goal)} />}
+      {complete && <Tomorrow count={tomorrowCount(open, now, goal, pace)} />}
     </>
   );
 }
@@ -1085,15 +1089,15 @@ function TodaySection(props: {
 }
 
 /**
- * When cards come next on a day with none, from the open cards and the daily goal: new cards in
+ * When cards come next on a day with none, from the open cards and the daily goal at `pace`: new cards in
  * tomorrow's queue, the next review's date, or none open at all.
  */
-function nothingDueNote(cards: StoredCard[], now: number, goal: Goal): string {
+function nothingDueNote(cards: StoredCard[], now: number, goal: Goal, pace: OwnPace): string {
   const active = cards.filter((card) => !card.archived);
   // Cards there are, but none open: they're archived or in a paused deck.
   if (active.length === 0) return 'Nothing to study while your decks are paused.';
   // Tomorrow's reviews can fill the goal (or be a catch-up), leaving new cards waiting longer.
-  if (queueFor(active, nextLocalMidnight(now), goal).newCards.length > 0) {
+  if (queueFor(active, nextLocalMidnight(now), goal, pace).newCards.length > 0) {
     return "New cards join tomorrow's queue.";
   }
   const due = Math.min(...active.map((card) => card.schedule?.due ?? Infinity));

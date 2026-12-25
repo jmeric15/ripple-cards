@@ -9,8 +9,9 @@ import {
 } from '../cards/reverse';
 import { describeError } from '../import/importActions';
 import { studiable } from '../decks/deck';
-import { localDayKey, localDayStart } from '../schedule/day';
+import { addDays, localDayKey, localDayStart, localKeyStart } from '../schedule/day';
 import { queueFor, type Goal } from '../schedule/goal';
+import { ownPace, PACE_DAYS, type OwnPace } from '../schedule/pace';
 import { buildDailyQueue, CATCH_UP_PER_DAY } from '../schedule/queue';
 import {
   bestFrom,
@@ -54,6 +55,8 @@ export type TodayState =
       paused?: string[];
       /** The decks whose met words the day also asks back to front (openCards); absent = none. */
       reverseDecks?: string[];
+      /** The user's own pace for today (readOwnPace); absent in states built without it = guesses. */
+      pace?: OwnPace;
     }
   | { status: 'error'; message: string };
 
@@ -84,14 +87,45 @@ export type AnswerResult =
 const ticked = (day: DayRecord, open: StoredCard[]): DayRecord =>
   !day.complete && dayComplete(day, open) ? { ...day, complete: true } : day;
 
+/** The log is stepped back this many entries at a time to find where own pace's window starts. */
+const PACE_READ_STEP = 200;
+
+/**
+ * The user's own pace for `dayKey` (ownPace), in its own read-only transaction: the window's day
+ * records and the log from the window's start. Log keys follow answer time (one append per answer;
+ * a restore re-adds in file order), so a newest-first cursor stepping PACE_READ_STEP entries finds
+ * that start without reading the whole log, then one getAll reads from it. It steps by `at`, not
+ * `day`: an answer is saved to the day its round began, which can be before midnight. Throws
+ * IndexedDB's error.
+ */
+export async function readOwnPace(dayKey: string): Promise<OwnPace> {
+  const tx = (await getDb()).transaction(['days', 'reviewLog']);
+  // A failed read rejects the awaited request; the transaction's own rejection then has no reader.
+  tx.done.catch(() => undefined);
+  const first = addDays(dayKey, -PACE_DAYS);
+  const log = tx.objectStore('reviewLog');
+  const findStart = async () => {
+    let cursor = await log.openCursor(null, 'prev');
+    while (cursor && cursor.value.at >= localKeyStart(first))
+      cursor = await cursor.advance(PACE_READ_STEP);
+    return cursor?.primaryKey;
+  };
+  const [days, start] = await Promise.all([
+    tx.objectStore('days').getAll(IDBKeyRange.bound(first, addDays(dayKey, -1))),
+    findStart(),
+  ]);
+  const entries = await log.getAll(start === undefined ? undefined : IDBKeyRange.lowerBound(start));
+  return ownPace(entries, days, dayKey);
+}
+
 /**
  * Today's record, every stored card, every day record up to today and the streak. The first open of a day with an active card
  * stores its queue, and later imports don't change it; with none there's no record yet, so a first
  * import still gets today's new cards. A record from before stages gets its `games`, and one
  * from before journey steps its `stepsAtStart`.
  * Building the record also back-fills idle days since the last one, and a day seen complete is
- * stored as such. A new queue's new words fill what its reviews leave of `goal` (queueFor). A
- * raised goal reaches today through
+ * stored as such. A new queue's new words fill what its reviews leave of `goal` at the user's own
+ * pace (readOwnPace, returned as the state's `pace`). A raised goal reaches today through
  * addNewToday, never here, so an import later in the day doesn't change today's words. `paused` decks stay out of the open
  * day (its queue, idle gap days and tick); past days and the streak read every card. The words of
  * `reverseDecks` also come back to front, in the open day and the streak alike. Never throws:
@@ -104,10 +138,12 @@ export async function loadToday(
   reverseDecks = readSettings().reverseDecks,
 ): Promise<TodayState> {
   try {
+    const dayKey = localDayKey(now);
+    // Read before the write transaction opens: awaiting another transaction would let it commit.
+    const pace = await readOwnPace(dayKey);
     // One transaction, awaiting only IndexedDB, so two quick opens can't both build the queue.
     const tx = writeTransaction(await getDb(), ['cards', 'days']);
     const days = tx.objectStore('days');
-    const dayKey = localDayKey(now);
     const [cards, stored] = await Promise.all([tx.objectStore('cards').getAll(), days.get(dayKey)]);
     const writes: DayRecord[] = [];
     // The open day reads only unpaused decks; past days and the streak read every card.
@@ -116,7 +152,7 @@ export async function loadToday(
     // Any active card, paused or not: an all-paused day gets an empty, complete record.
     if (!stored && cards.some((card) => !card.archived)) {
       writes.push(...(await idleGapDays(days, dayKey, open)));
-      const queue = queueFor(open, now, goal);
+      const queue = queueFor(open, now, goal, pace);
       day = { day: dayKey, ...queue, answered: {}, stepsAtStart: stepsOf(cards) };
     }
     // Built before stages: frozen from today's schedules once (cards answered today may move row).
@@ -147,6 +183,7 @@ export async function loadToday(
       days: history,
       paused,
       reverseDecks,
+      pace,
     };
   } catch (error) {
     return { status: 'error', message: describeError("load today's cards", error) };
@@ -330,6 +367,7 @@ export async function addNewToday(
   reverseDecks = readSettings().reverseDecks,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   try {
+    const pace = await readOwnPace(localDayKey(now));
     const tx = writeTransaction(await getDb(), ['cards', 'days']);
     const days = tx.objectStore('days');
     const [day, cards] = await Promise.all([
@@ -337,7 +375,7 @@ export async function addNewToday(
       tx.objectStore('cards').getAll(),
     ]);
     const next =
-      day && withNewCap(day, openCardsOf(cards, paused, reverseDecks), goalCap(day, goal));
+      day && withNewCap(day, openCardsOf(cards, paused, reverseDecks), goalCap(day, goal, pace));
     await commitWrites(tx, next && next !== day ? [() => days.put(next)] : []);
     return { ok: true };
   } catch (error) {
@@ -362,13 +400,14 @@ export async function pauseChanged(
   reverseDecks = readSettings().reverseDecks,
 ): Promise<{ ok: true; day: DayRecord | undefined } | { ok: false; message: string }> {
   try {
+    const pace = await readOwnPace(localDayKey(now));
     const tx = writeTransaction(await getDb(), ['cards', 'days']);
     const days = tx.objectStore('days');
     const [day, cards] = await Promise.all([
       days.get(localDayKey(now)),
       tx.objectStore('cards').getAll(),
     ]);
-    const next = day && withPauseChange(day, cards, now, [before, after], goal, reverseDecks);
+    const next = day && withPauseChange(day, cards, now, [before, after], goal, pace, reverseDecks);
     await commitWrites(tx, next && next !== day ? [() => days.put(next)] : []);
     return { ok: true, day: next };
   } catch (error) {
@@ -383,6 +422,7 @@ function withPauseChange(
   now: number,
   [before, after]: [string[], string[]],
   goal: Goal,
+  pace: OwnPace,
   reverseDecks: string[],
 ): DayRecord {
   const open = openCardsOf(cards, after, reverseDecks);
@@ -400,7 +440,7 @@ function withPauseChange(
   const overdue = fresh.filter((key) => (dueAt.get(key) ?? 0) < dayStart).slice(0, room);
   const added = fresh.filter((key) => dueToday.includes(key) || overdue.includes(key));
   // New words only: withNewCap's own rules keep a tick the user earned.
-  if (added.length === 0) return ticked(withNewCap(day, open, goalCap(day, goal)), open);
+  if (added.length === 0) return ticked(withNewCap(day, open, goalCap(day, goal, pace)), open);
   const reviewed: DayRecord = {
     ...day,
     reviews: [...day.reviews, ...added],
@@ -408,5 +448,5 @@ function withPauseChange(
   };
   // New reviews reopen the day: without the tick, withNewCap puts new words in the day too.
   delete reviewed.complete;
-  return ticked(withNewCap(reviewed, open, goalCap(reviewed, goal)), open);
+  return ticked(withNewCap(reviewed, open, goalCap(reviewed, goal, pace)), open);
 }
