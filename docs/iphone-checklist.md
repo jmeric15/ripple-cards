@@ -114,9 +114,9 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 14: raising New cards per day, archiving, pausing a deck or Back to front can regroup
       the rows between rounds (or reopen a finished one); nothing answered is lost.
 - [ ] Milestone 14: Sort (the Recognise words that swipe) is its own row only when Recognise has over
-      15 cards; a level with under 4 reviews joins the review row before it (the first one joins the
-      next and takes its name). On the day the update arrives, a day already started regroups its
-      rows; nothing answered is lost.
+      15 cards; a level with under 4 reviews joins the review row before it, never Sort (the first one
+      joins the next and takes its name). On the day the update arrives, a day already started
+      regroups its rows; nothing answered is lost.
 - [ ] Stop a round part-way after missing a card: its row says "N of M left" and **Continue** (in
       light and dark); VoiceOver reads "Continue Recognise". Continue asks the cards left, then the
       missed one again, and Round done counts only the cards answered this time.
