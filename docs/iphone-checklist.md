@@ -265,7 +265,7 @@ mode (Settings → Display & Brightness).
 - [ ] The keyboard in its box: no capitals at the start, no autocorrect or suggestions, and a Done
       key that checks the answer.
 - [ ] A meaning typed right says "Correct!" with the level chip (Meet → Recall); Next asks the next
-      word, and when a known word frees a place a new word is asked after the rest.
+      word. Each word typed right first try (not a slip) brings in a new word, asked after the rest.
 - [ ] A slip says "Almost"; a miss shows the meaning and offers **I was right**, which says "Marked
       right"; Show me moves straight on. Then the round shows only the words not known.
 - [ ] Reload (or close and reopen the app) mid-test: words already shown or answered aren't asked

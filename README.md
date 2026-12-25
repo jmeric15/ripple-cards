@@ -121,16 +121,16 @@ says how it's going:
   same) Sentence builder; when both fit, one is picked for the day.
 - **Review, typing**: learnt cards, whose gap has grown to 21 days or more (Master, the "Mature"
   count in Stats).
-- **New words, matching pairs**: cards seen for the first time. **Test it first** comes before
-  the round: for each new word, type its meaning, or tap **Show me, it's new**. Typed right first
-  try, the word is saved as "knew it already" (next in about 8 days), and the next new word takes
-  its place and is asked too, for up to 10 known words a day. One slip (or a miss you re-mark with
-  **I was right**) counts as known. A miss, or Show me, saves nothing: the word is taught in the
-  round. A word whose meaning was shown isn't tested again that day, even after a reload, and
-  back-to-front cards skip the test. Stop leaves the test; what you answered is kept. The round
-  then shows each word left with its answer (and any example or notes); "Got it" moves to the
-  next, and the game starts after the last. The intro isn't scored. A round reopened after Stop
-  introduces only the words not yet answered.
+- **New words, matching pairs**: cards seen for the first time. **Test it first** comes before the
+  round: for each new word, type its meaning, or tap **Show me, it's new**. Typed right first try,
+  the word is saved as "knew it already" (next in about 8 days), and the next new word takes its
+  place and is asked after the rest, for up to 10 known words a day. One slip (or a miss you re-mark
+  with **I was right**) counts as known, saved as right; it doesn't free a place. A miss, or Show
+  me, saves nothing: the word is taught in the round. A word whose meaning was shown isn't tested
+  again that day, even after a reload, and back-to-front cards skip the test. Stop leaves the test;
+  what you answered is kept. The round then shows each word left with its answer (and any example or
+  notes); "Got it" moves to the next, and the game starts after the last. The intro isn't scored. A
+  round reopened after Stop introduces only the words not yet answered.
 
 Each card's game is fixed when the day's queue is built, so answering a card never moves it to
 another row that day. Between rounds the rows can regroup (an edit, raising New cards per day,

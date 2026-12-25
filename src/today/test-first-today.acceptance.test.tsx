@@ -8,6 +8,7 @@ import { markShown } from './testFirst';
 import { buttons, text, type ButtonNode } from './testVnodes';
 import { addExtraRound, undoAnswer, type TodayState } from './todayActions';
 import { screenFor, throughTest, TodayScreen, TodayView } from './TodayScreen';
+import { trackWeekMastered } from '../stats/statsActions';
 
 // Acceptance, 15.2 plan Step 3 "Today goes through the test". Sources:
 // - milestone plan (.git/ripple-m13-16-plan.md:121-127, 15.2): "Before a New words round (and a Keep
@@ -361,6 +362,27 @@ describe('leaving Test it first (plan Step 3)', () => {
     lastWord(allKnown);
     const back = await settle();
     expect([back.key, back.screen.props.celebrate]).toEqual(['today', false]);
+  });
+
+  // Added after code review round 1 (F1): Stop is Stop, as in a round, even when the word it left
+  // was the last to test (a miss keeps it as shown at Check, so none is left to test).
+  it('Stop on the last word, after a miss: back to Today, not the round', async () => {
+    await start(0);
+    ['k4', 'k5', 'k6', 'k7'].forEach((key) => markShown(DAY, key, store));
+    testScreen().onExit(false);
+    expect((await settle()).key).toBe('today');
+  });
+
+  // Added after code review round 1 (F5): each answer changes Today's state, but "+N this week"
+  // re-reads the log only for new cards or a new day, not for every answer.
+  it('answers in the test do not re-read the week log', async () => {
+    await start(0);
+    const reads = vi.mocked(trackWeekMastered).mock.calls.length;
+    testScreen().onDay({ ...OPEN_DAY, answered: known(['k4']) });
+    render();
+    testScreen().onDay({ ...OPEN_DAY, answered: known(['k4', 'k5']) });
+    render();
+    expect(trackWeekMastered).toHaveBeenCalledTimes(reads);
   });
 
   // :124-126 the Round's intro would show words the test hasn't reached without keeping them as

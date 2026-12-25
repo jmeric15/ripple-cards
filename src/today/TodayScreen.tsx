@@ -1164,13 +1164,6 @@ type RoundMode =
 const runningAt = (state: TodayState | undefined, mode: RoundMode) =>
   mode.screen === 'round' ? roundAt(state, mode.index) : extraRoundAt(state, mode.index);
 
-/** The words Test it first would ask before `mode`'s round; undefined when storage can't be read. */
-function wordsToTest(state: TodayState | undefined, mode: RoundMode) {
-  const running = runningAt(state, mode);
-  const shown = running && readShown(running.day.day);
-  return running && shown && testWords(running.round, running.day, shown);
-}
-
 /**
  * A round's start, through Test it first when the round has new words to ask. Storage that can't
  * be read opens the round as before: a reload couldn't tell which words were shown, and would test
@@ -1178,7 +1171,10 @@ function wordsToTest(state: TodayState | undefined, mode: RoundMode) {
  */
 export function throughTest(state: TodayState | undefined, mode: Mode): Mode {
   if (mode.screen !== 'round' && mode.screen !== 'extra') return mode;
-  return wordsToTest(state, mode)?.length ? { screen: 'test', then: mode } : mode;
+  const running = runningAt(state, mode);
+  const shown = running && readShown(running.day.day);
+  const toTest = running && shown ? testWords(running.round, running.day, shown) : [];
+  return toTest.length > 0 ? { screen: 'test', then: mode } : mode;
 }
 
 /**
@@ -1290,8 +1286,8 @@ export function TodayScreen() {
   const lastReady = useRef<ReadyToday | undefined>(undefined);
   if (state) lastReady.current = state.status === 'ready' ? state : undefined;
   const onScreen = state ?? lastReady.current;
-  // Test it first's last Next passes its saved day and leaves in one tap, before a render: its
-  // exit reads the day from here.
+  // The newest day Test it first saved, so its exit reads that day even when onExit comes before
+  // Today re-renders (the acceptance tests call onDay and onExit from one set of props).
   const latest = useRef(state);
   latest.current = state;
   const running = 'running' in shown ? shown.running : undefined;
@@ -1344,16 +1340,12 @@ export function TodayScreen() {
     latest.current = withDay(latest.current, day);
     setState(latest.current);
   };
-  // Stop with words still to ask goes back to Today (the round's intro would show words never
-  // kept as shown); else the round opens over the words left, or with none left, leaves as it would.
-  // A finished test is taken at its word: storage refusing writes never holds the shown words.
+  // Stop goes back to Today, as in a round. A finished test opens the round over the words left,
+  // without asking storage (which may refuse writes); with none left, it leaves as the round would.
   const leaveTest = (then: RoundMode, finished: boolean) => {
-    const now = latest.current;
-    if (!finished && wordsToTest(now, then)?.length) return backToToday();
-    const running = runningAt(now, then);
-    if (running?.round.cards.some((card) => !(card.key in running.day.answered))) {
-      return setMode(then);
-    }
+    if (!finished) return backToToday();
+    const running = runningAt(latest.current, then);
+    if (running && !running.round.complete) return setMode(then);
     leaveRound(then.screen);
   };
   // An error is about the tap that caused it: leaving Today (Stats, a round) drops it.
