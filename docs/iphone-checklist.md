@@ -204,6 +204,25 @@ mode (Settings → Display & Brightness).
       a word paired with more than 3 others shows its first 3 partners' meanings.
 - [ ] Milestone 16: finish Words you mix up: nothing is saved (the word list's schedules and
       Today's counts are as before), Round done counts answers and nothing celebrates.
+- [ ] Milestone 16: with every word met, the notice "You have no new words left." and its **Add
+      words** button sit after the rows (and after Nothing due today), and the Add words screen
+      fits with Add with AI open, at 320 and 390 pt, in light and dark; a one-word deck name of 40
+      characters wraps inside its Share button.
+- [ ] Milestone 16: VoiceOver reads the notice's line then its Add words button, each Add words row
+      as one phrase ("Back to front, Ask your 3 words the other way round: …"), and Add with AI as
+      collapsed, then expanded.
+- [ ] Milestone 16: in Add with AI, **Share … as CSV** opens the share sheet with the deck's CSV
+      file; closing the sheet shows nothing.
+- [ ] Milestone 16: in Add with AI, **Copy the request** says Copied, and pasting in Notes gives the
+      request word for word.
+- [ ] Milestone 16: on Add words, **Back to front** opens Decks; **Import or paste a list**,
+      **Starter decks** and Add with AI's **Import the file** open Import; Back returns to Today.
+- [ ] Milestone 16: after saving a backup, one real Add with AI round trip: share a deck to an AI
+      chat with the copied request, download the CSV it sends, then Import the file into the same
+      deck at Add to a deck. The import counts the new words, nothing is offered for archiving,
+      the old words keep their next reviews, and the new words' examples hold the word.
+- [ ] Milestone 16: Add with AI's paste route: lines like "кот – cat" pasted at Import or paste a
+      list, choosing the deck in its Deck field, join that deck as new words.
 
 ## Journey
 

@@ -335,6 +335,27 @@ meanings among your words the round plays Flip cards, as all multiple choice doe
 as in practice: Round done counts answers and nothing celebrates. A reload or a round's end reads
 the pairs again, so today's picks count on return.
 
+When the open decks have no new words left, Today says so in a note after its rows (or after
+Nothing due today), with an **Add words** button: "You have no new words left." for My words,
+"Spanish has no new words left." for one other deck, or "Your decks have no new words left.".
+Paused decks aren't counted, and a deck with Back to front on isn't out while a met word's
+back-to-front card waits. **Add words** says which decks are out and offers four rows: Back to
+front opens Decks to ask your met words the other way round (shown while some open deck with met
+words has it off), Import or paste a list and Starter decks open Import, and Add with AI shows its
+steps. New words still come 5 at a time, inside your daily goal, and adding nothing leaves
+days of just reviews: the streak still counts.
+
+**Add with AI** opens three steps. **Copy the request** copies a request asking an AI chat for 50
+common words not in the file yet, each with one short example sentence that holds the word exactly
+as written. A **Share … as CSV** button per open deck sends the chat that deck as a file. **Import
+the file** opens Import for the file the chat sends back. At Add to a deck, choose the deck you
+shared: the request asks the chat to keep the header row and every word's id, so the import
+updates your words by id, keeping their progress, and offers none for archiving. A word the chat repeats is added as a
+second card, so check the import's count. If the chat can't send a file, ask it for just the new
+words, one per line like "кот – cat", and paste them at Import or paste a list, choosing the deck.
+Added words join tomorrow's new words, or come today through Keep going's **Learn 5 more words**
+once a day with rounds is done (not on a day with nothing due).
+
 Pip, Ripple's brain mascot (drawn for Ripple), also reacts to each multiple-choice or typed answer: a proud nod when
 it's right, and an encouraging tilt and wave when it's wrong. With Reduce Motion on it keeps the
 pose without moving.
