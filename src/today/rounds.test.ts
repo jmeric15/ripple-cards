@@ -241,6 +241,23 @@ describe('newWordsWhy (15.7 plan v2 Step 1)', () => {
       const day = reviewDay(mix, { newCards: nKeys(5) });
       expect(newWordsWhy(day, cardsOf(day, 9), goal)).toBeUndefined();
     });
+
+    // Code review r1 F2: README "while the goal leaves room for them". A day built on 20 min over
+    // 90 choice reviews (720 s) took 10 words; lowered to 15 min, 720 + 200 = 920 s is past 900 s
+    // (room for 5), so the 10 don't fit.
+    it('10 words kept from a 20-min day, the goal lowered to 15 min (room for 5) → undefined', () => {
+      const day = reviewDay({ choice: 90 }, { newCards: nKeys(10) });
+      expect(newWordsWhy(day, cardsOf(day, 12), LONG)).toBe('fits');
+      expect(newWordsWhy(day, cardsOf(day, 12), STANDARD)).toBeUndefined();
+    });
+
+    // Code review r1 F2: a known word's replacement isn't one more word the goal took (800 s of
+    // reviews leave room for 5; n0 knew it already, n5 took its place).
+    it("'fits' when Test it first's replacement makes 6 words over room for 5", () => {
+      const answered = { n0: 'alreadyKnown' as const };
+      const day = reviewDay(EDGE, { newCards: nKeys(6), answered });
+      expect(newWordsWhy(day, cardsOf(day, 9), STANDARD)).toBe('fits');
+    });
   });
 
   // Branch 2: "the day has a Keep going round (day.extraRounds non-empty) → undefined (r1 F3:
@@ -249,6 +266,13 @@ describe('newWordsWhy (15.7 plan v2 Step 1)', () => {
     it('reviews filling the goal, words waiting, and a Keep going round → undefined', () => {
       const day = reviewDay(FULL, { extraRounds: [nKeys(5)] });
       expect(newWordsWhy(day, cardsOf(day, 9), STANDARD)).toBeUndefined();
+    });
+
+    // Code review r1 F3: a Keep going round whose words were all archived shows no row, so it
+    // doesn't hide the reason ("x" words aren't among the open cards).
+    it("a Keep going round with no live card left doesn't count → 'reviewsFill'", () => {
+      const day = reviewDay(FULL, { extraRounds: [['x0', 'x1', 'x2', 'x3', 'x4']] });
+      expect(newWordsWhy(day, cardsOf(day, 9), STANDARD)).toBe('reviewsFill');
     });
 
     // Plan order: branch 2 comes before branch 4.

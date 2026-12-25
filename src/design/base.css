@@ -127,7 +127,8 @@ h3 {
 .stepper__button:focus-visible,
 .switch:focus-visible,
 .round-row__button:focus-visible,
-/* The file picker is a label wrapping a hidden input, which takes the focus; so is a goal card. */
+/* The file picker is a label wrapping a hidden input, which takes the focus. A goal card is a label
+   wrapping its radio; app.css draws its ring inside the card. */
 .btn:has(:focus-visible),
 .welcome__goal:has(:focus-visible) {
   /* The text colour: 15:1 on the page; teal would be 3.7:1 on white. */

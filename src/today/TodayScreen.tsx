@@ -695,9 +695,10 @@ function roundLeft(round: TodayRound, fresh: ComponentChildren): ComponentChildr
 
 /**
  * A round of the day: its level ("Recognise"), its games, and "10 · 2 min" or "3 of 8 left · 1 min".
- * New words is named by its count ("5 new words"), and its `why`, when given, takes its games' place.
+ * New words is named by its count ("5 new words"), and its `reason`, when given, takes its games'
+ * place.
  */
-function todayRow(round: LevelRound, why?: string): RowLook {
+function todayRow(round: LevelRound, reason?: string): RowLook {
   const isNew = round.level === 'new';
   const name = isNew ? plural(round.total, 'new word') : ROUND_NAMES[round.level];
   // The eye reads "10 · 2 min"; VoiceOver, with the hidden word, "10 cards · 2 min".
@@ -711,7 +712,8 @@ function todayRow(round: LevelRound, why?: string): RowLook {
     name,
     level: round.level,
     mark: LEVEL_MARKS[round.level],
-    games: (isNew && why) || round.stages.map((stage) => GAME_SHORT_NAMES[stage.game]).join(' · '),
+    games:
+      (isNew && reason) || round.stages.map((stage) => GAME_SHORT_NAMES[stage.game]).join(' · '),
     left: (
       <>
         {roundLeft(round, cards)}
