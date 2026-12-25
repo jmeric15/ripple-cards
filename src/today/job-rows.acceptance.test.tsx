@@ -154,21 +154,28 @@ describe('rows: mark, text, status (plan Step 2)', () => {
     expect(seenStatus(row)).toBe(expected);
   });
 
-  it('three rounds: "6 of 8 right", "13 of 16 left", "8 cards"', () => {
+  // M14 14.3a-3: open rows add their minutes, rounded up (13 × 8 s = 104 s; 8 × 15 s = 120 s)
+  it('three rounds: "6 of 8 right", "13 of 16 left · 2 min", "8 · 2 min"', () => {
     expect(rowsOf(html(OPEN_THREE)).map(seenStatus)).toEqual([
       '6 of 8 right',
-      '13 of 16 left',
-      '8 cards',
+      '13 of 16 left · 2 min',
+      '8 · 2 min',
     ]);
   });
 
   it.each([
-    ['fresh round of 11', FRESH_11, '11 cards'],
-    ['5 of 8 answered', PART_8, '3 of 8 left'],
-    // M14 14.3a-2 (from mixed-rows): 20 typed reviews × 15 s = 300 s, a heavy round, shows its time
-    ['a heavy Master round', ready(deck(20), [], { typing: keys(20) }), '20 cards · about 5 min'],
+    // M14 14.3a-3: 11 × 8 s = 88 s → 2 min; 3 × 8 s → 1 min; 20 × 15 s = 300 s → 5 min
+    ['fresh round of 11', FRESH_11, '11 · 2 min'],
+    ['5 of 8 answered', PART_8, '3 of 8 left · 1 min'],
+    ['a Master round of 20', ready(deck(20), [], { typing: keys(20) }), '20 · 5 min'],
   ])('an open row, %s: what roundLeft gave', (_, state, expected) => {
     expect(seenStatus(rowsOf(html(state))[0])).toBe(expected);
+  });
+
+  // M14 14.3a-3: a wrapped status keeps "left ·" together and "2 min" together (Gate 1, Unsettled 2)
+  it('an open row joins its minutes with non-breaking spaces', () => {
+    const [status] = elements(rowsOf(html(FRESH_11))[0], 'round-row__status');
+    expect(status).toContain('\u00a0· 2\u00a0min');
   });
 
   it('a done Keep going row: "3 of 4 right" (recognised ×3, wrong ×1)', () => {
@@ -186,14 +193,14 @@ describe('VoiceOver reads each row as one phrase (plan Step 2)', () => {
   it('today rows: level, games then status, a done row says "done, 6 of 8 right"', () => {
     expect(rowsOf(html(OPEN_THREE)).map(voice)).toEqual([
       'New words — Matching, done, 6 of 8 right',
-      'Recognise — Choice · Swipe, 13 of 16 left',
-      'Master — Typing, 8 cards',
+      'Recognise — Choice · Swipe, 13 of 16 left · 2 min',
+      'Master — Typing, 8 cards · 2 min',
     ]);
   });
 
   // M13 13.7c-2: about half the Recognise words swipe (seeded), so the row names Swipe too.
-  it('a fresh single round: "Recognise — Choice · Swipe, 11 cards"', () => {
-    expect(voice(rowsOf(html(FRESH_11))[0])).toBe('Recognise — Choice · Swipe, 11 cards');
+  it('a fresh single round: "Recognise — Choice · Swipe, 11 cards · 2 min"', () => {
+    expect(voice(rowsOf(html(FRESH_11))[0])).toBe('Recognise — Choice · Swipe, 11 cards · 2 min');
   });
 
   it.each([

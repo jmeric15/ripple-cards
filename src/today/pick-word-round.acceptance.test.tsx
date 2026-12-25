@@ -404,9 +404,10 @@ describe('Today\'s round: the stage matches the question (plan.md step 1; plan "
 describe('names (plan.md step 1)', () => {
   // plan step 1 "names "Pick the word" / "Pick" / "Tap the word that fits each sentence.""; design
   // "Pick the word that fits"
-  it('Pick the word, short "Pick", and its line', () => {
+  // M14 14.3a-3 (Gate 1): the short name is "Pick the word" too
+  it('Pick the word, short "Pick the word", and its line', () => {
     expect([GAME_NAMES.pick, GAME_SHORT_NAMES.pick, STAGE_LINES.pick]).toEqual([
-      ...['Pick the word', 'Pick'],
+      ...['Pick the word', 'Pick the word'],
       'Tap the word that fits each sentence.',
     ]);
   });
@@ -424,13 +425,13 @@ describe('names (plan.md step 1)', () => {
 
   // plan step 1 names; README "Each row … its games in play order, in short words ("Choice ·
   // Typing · New")"
-  it('Today\'s rows list the games: "Choice" for New words, then "Choice · Pick · Swipe"', () => {
+  it('Today\'s rows list the games: "Choice", then "Choice · Pick the word · Swipe"', () => {
     const html = renderToString(<TodayView {...todayProps(stateOf(MIXED))} />);
     // M13 13.7c-2: собака and дом swipe on this day (see above). M14 14.3a-2: стол, the one new
     // word, is its own row, played as Multiple choice (under 4 words).
     expect(markupOf(html, 'round-row__meta').map(shownText)).toEqual([
       'Choice',
-      'Choice · Pick · Swipe',
+      'Choice · Pick the word · Swipe',
     ]);
   });
 });

@@ -76,10 +76,10 @@ import {
   type LevelRound,
   roundsComplete,
   KEEP_GOING_SIZE,
-  ESTIMATE_MIN_SECONDS,
   levelRounds,
   heroRound,
   minutesLeft,
+  roundMinutes,
   type Game,
   type TodayRound,
 } from './rounds';
@@ -662,30 +662,40 @@ interface RowLook {
   /** An extra round's game, which colours its node; none for a round of the day. */
   game?: Game;
   mark: ComponentChildren;
-  /** Its games' short names: "Choice · Pick · Swipe". */
+  /** Its games' short names: "Choice · Pick the word · Swipe". */
   games: string;
-  /** What's left while open ("11 cards", "3 of 8 left"); shown on the right. */
-  left: string;
+  /** What's left while open ("10 · 2 min", "3 of 8 left · 1 min"); shown on the right. */
+  left: ComponentChildren;
 }
 
 /** How much of an open round is left: `fresh` before it starts, then "N of M left". */
-function roundLeft(round: TodayRound, fresh: string): string {
+function roundLeft(round: TodayRound, fresh: ComponentChildren): ComponentChildren {
   const left = round.total - round.done;
   return round.done > 0 ? `${left} of ${round.total} left` : fresh;
 }
 
-/** A round of the day: its level ("Recognise"), its games, "14 cards" and a time on a heavy day. */
+/** A round of the day: its level ("Recognise"), its games, and "10 · 2 min" or "3 of 8 left · 1 min". */
 function todayRow(round: LevelRound, n: number): RowLook {
   const name = ROUND_NAMES[round.level];
-  const cards = `${round.total} ${round.total === 1 ? 'card' : 'cards'}`;
-  const heavy = round.estimate >= ESTIMATE_MIN_SECONDS;
-  const time = heavy ? ` · about ${Math.round(round.estimate / 60)} min` : '';
+  // The eye reads "10 · 2 min"; VoiceOver, with the hidden word, "10 cards · 2 min".
+  const cards = (
+    <>
+      {round.total}
+      <span class="visually-hidden">{round.total === 1 ? ' card' : ' cards'}</span>
+    </>
+  );
   return {
     name,
     which: name,
     mark: n,
     games: round.stages.map((stage) => GAME_SHORT_NAMES[stage.game]).join(' · '),
-    left: roundLeft(round, cards) + time,
+    left: (
+      <>
+        {roundLeft(round, cards)}
+        {/* Non-breaking, so a wrapped status never leaves "· 12 min" alone or "min" apart. */}
+        {`\u00a0· ${roundMinutes(round)}\u00a0min`}
+      </>
+    ),
   };
 }
 
@@ -736,8 +746,8 @@ function roundRow(props: {
           </span>
         </button>
       )}
-      {/* The hidden dash and comma keep "Recognise — Choice · Pick, 11 cards" one phrase
-          for VoiceOver. */}
+      {/* The hidden dash and comma keep "Recognise — Choice · Pick the word, 11 cards · 2 min"
+          one phrase for VoiceOver. */}
       <span class="round-row__text">
         <span class="round-row__name">{row.name}</span>
         <span class="visually-hidden"> — </span>

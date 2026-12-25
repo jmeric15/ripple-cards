@@ -21,7 +21,7 @@ describe('short names (Step 1)', () => {
     const expected = {
       // M13 13.4: unscramble is shown as Spell.
       ...{ choice: 'Choice', flip: 'Flip', unscramble: 'Spell', hint: 'Hint', gap: 'Gap' },
-      ...{ sentence: 'Sentence', pick: 'Pick' }, // M13 13.6b: Pick the word
+      ...{ sentence: 'Sentence', pick: 'Pick the word' }, // M13 13.6b; M14 14.3a-3: in full
       ...{ swipe: 'Swipe' }, // M13 13.7c-1: Swipe true or false
       ...{ typing: 'Typing', matching: 'Matching' },
     };

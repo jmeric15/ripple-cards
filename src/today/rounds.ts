@@ -21,7 +21,7 @@ import type { TodayState } from './todayActions';
 
 /** Words in a Keep going round: Learn new words, and Practise weak words. */
 export const KEEP_GOING_SIZE = 10;
-/** A cheap guess at a card's seconds, by stage: rows show it only from ESTIMATE_MIN_SECONDS. */
+/** A cheap guess at a card's seconds, by stage: rows show it in whole minutes, rounded up. */
 const SECONDS = {
   review: 8,
   unscramble: 12,
@@ -31,7 +31,6 @@ const SECONDS = {
   typing: 15,
   new: 20,
 } as const;
-export const ESTIMATE_MIN_SECONDS = 300;
 
 export type Game =
   | 'choice'
@@ -77,10 +76,10 @@ export const STAGE_LINES: Record<Game, string> = {
 /** The names of new words' stage and of Keep going's rows. */
 export const KIND_NAMES = { new: 'New words', extra: 'More new words' } as const;
 
-/** Each game's short name, as round rows list them: "Choice · Pick · Swipe". */
+/** Each game's short name, as round rows list them: "Choice · Pick the word · Swipe". */
 export const GAME_SHORT_NAMES: Record<Game, string> = {
   choice: 'Choice',
-  pick: 'Pick',
+  pick: 'Pick the word',
   swipe: 'Swipe',
   flip: 'Flip',
   unscramble: 'Spell',
@@ -577,6 +576,9 @@ export function heroRound(
   return open >= 0 ? { index: open, action: 'Start' } : undefined;
 }
 
-/** Whole minutes the day's unanswered cards might take, rounded up. */
+/** Whole minutes a round's unanswered cards might take, rounded up: its row's "2 min". */
+export const roundMinutes = (round: TodayRound): number => Math.ceil(round.estimate / 60);
+
+/** The day's minutes left: the sum of its rounds' (roundMinutes), so the count agrees with the rows. */
 export const minutesLeft = (rounds: TodayRound[]): number =>
-  Math.ceil(rounds.reduce((sum, round) => sum + round.estimate, 0) / 60);
+  rounds.reduce((sum, round) => sum + roundMinutes(round), 0);
