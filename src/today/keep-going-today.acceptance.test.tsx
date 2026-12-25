@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { celebrateHaptic } from '../design/haptics';
 import type { DayRecord } from '../storage/db';
 import type { Stage } from './session';
-import { deck, elements, keys, shown, stripHidden } from './fixtures';
+import { deck, elements, keys, shown, stripAriaHidden } from './fixtures';
 import { buttons, spoken, text, type ButtonNode } from './testVnodes';
 import { addExtraRound, type TodayState } from './todayActions';
 import { learnMoreMode, screenFor, TodayScreen, TodayView, withDay } from './TodayScreen';
@@ -156,7 +156,7 @@ describe('extra rows (D6)', () => {
     const markup = html(state);
     const [list] = elements(markup, 'round-list');
     // M14 14.3b-3: as VoiceOver reads it; the open extra is the round to do now, one button.
-    expect(shown(stripHidden(list))).toMatch(
+    expect(shown(stripAriaHidden(list))).toMatch(
       /Recognise — Choice , done, .*More new words — Matching , done, .*Start More new words — Choice , 2 left, up next$/,
     );
     expect(elements(markup, 'round-row__button')).toHaveLength(1);

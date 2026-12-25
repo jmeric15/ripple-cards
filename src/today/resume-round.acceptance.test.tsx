@@ -3,7 +3,7 @@ import { renderToString } from 'preact-render-to-string';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Schedule } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { deck, elements as markupOf, ready, shown, stripHidden } from './fixtures';
+import { deck, ready, rowLeads as rowButtons, shown, stripAriaHidden } from './fixtures';
 import { Round } from './Round';
 import * as sessionModule from './session';
 import { liveCards, type Session } from './session';
@@ -281,9 +281,7 @@ const props = (state: TodayState): Props => ({
 });
 const html = (state: TodayState) => renderToString(<TodayView {...props(state)} />);
 /** What VoiceOver reads. M14 14.3b-3: a row is one button, its spoken name led by "Start <name>". */
-const heard = (markup: string) => shown(stripHidden(markup));
-const rowButtons = (markup: string) =>
-  markupOf(markup, 'round-row__button').map((button) => heard(button).split(' — ')[0]);
+const heard = (markup: string) => shown(stripAriaHidden(markup));
 /** k0–k3 reviewed and done; k4, k5 new, in one Keep going round with `answered` of them done. */
 const withExtra = (answered: string[]): TodayState => {
   const base = ready(deck(6), ['k0', 'k1', 'k2', 'k3', ...answered]) as Ready;

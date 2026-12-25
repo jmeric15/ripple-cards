@@ -7,7 +7,7 @@ import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { deck, elements, keys, props, ready, shown, stylesheets } from './fixtures';
 // The hidden-text readers, apart so the line above fits.
-import { stripHidden, stripUnseen } from './fixtures';
+import { rowLeads, stripVisuallyHidden, voiced } from './fixtures';
 import { levelRounds } from './rounds';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
@@ -43,8 +43,7 @@ const decode = (s: string) =>
     .replace(/&#39;|&apos;|&#x27;/g, "'")
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"');
-/** shown() puts a space where each tag was; a space before a comma is that artefact, not speech. */
-const voice = (row: string) => decode(shown(stripHidden(row))).replace(/\s+,/g, ',');
+const voice = (row: string) => decode(voiced(row));
 const text = (markup: string) => decode(shown(markup));
 
 const rowsOf = (markup: string) => elements(markup, 'round-row').filter((r) => r.startsWith('<li'));
@@ -54,7 +53,8 @@ const statusOf = (row: string) => {
   return text(found[0]);
 };
 /** The status as seen: its visually-hidden words ("done, ", the now row's count) left out. */
-const seenStatus = (row: string) => text(stripUnseen(elements(row, 'round-row__status')[0] ?? ''));
+const seenStatus = (row: string) =>
+  text(stripVisuallyHidden(elements(row, 'round-row__status')[0] ?? ''));
 /** The status as VoiceOver reads it: its aria-hidden "Start ›" left out. */
 const heardStatus = (row: string) => voice(elements(row, 'round-row__status')[0] ?? '');
 // --- Fixtures -------------------------------------------------------------------------------
@@ -161,7 +161,7 @@ describe('rows: mark, text, status (plan Step 2)', () => {
 
   // M14 14.3a-3: a wrapped status keeps "left ·" together and "2 min" together (Gate 1, Unsettled 2)
   it('an open row joins its minutes with non-breaking spaces', () => {
-    const [status] = elements(rowsOf(html(FRESH_11))[0], 'round-row__status');
+    const [status] = elements(rowsOf(html(OPEN_THREE))[2], 'round-row__status');
     expect(status).toContain('\u00a0· 2\u00a0min');
   });
 
@@ -183,6 +183,22 @@ describe('rows: mark, text, status (plan Step 2)', () => {
 });
 
 describe('VoiceOver reads each row as one phrase (plan Step 2)', () => {
+  it('today rows: level, games then status, a done row says "done, 6 of 8 right"', () => {
+    expect(rowsOf(html(OPEN_THREE)).map(voice)).toEqual([
+      'New words — Matching, done, 6 of 8 right',
+      'Continue Recognise — Choice · Swipe, 13 of 16 left · 2 min, up next',
+      'Start Master — Typing, 8 cards · 2 min',
+    ]);
+    expect(html(OPEN_THREE)).not.toMatch(/<button\b[^>]*round-row__button[^>]*aria-label/);
+  });
+
+  // M13 13.7c-2: about half the Recognise words swipe (seeded), so the row names Swipe too.
+  it('a fresh single round: "Recognise — Choice · Swipe, 11 cards · 2 min"', () => {
+    expect(voice(rowsOf(html(FRESH_11))[0])).toBe(
+      'Start Recognise — Choice · Swipe, 11 cards · 2 min, up next',
+    );
+  });
+
   it.each([
     ['open', EXTRA_OPEN, 'Start More new words — Matching, 4 left, up next'],
     ['done', EXTRA_DONE, 'More new words — Matching, done, 3 of 4 right'],
@@ -204,8 +220,7 @@ describe('VoiceOver reads each row as one phrase (plan Step 2)', () => {
 
 // M14 14.3b-3: a row's button is named by its content; its lead is the action and the level.
 describe('row buttons lead with the action and the level (plan Step 2; M14 14.3a-2)', () => {
-  const labels = (markup: string) =>
-    elements(markup, 'round-row__button').map((button) => voice(button).split(' — ')[0]);
+  const labels = rowLeads;
 
   it('"Continue Recognise", "Start Master" (New words done: no button)', () => {
     expect(labels(html(OPEN_THREE))).toEqual(['Continue Recognise', 'Start Master']);
@@ -218,16 +233,6 @@ describe('row buttons lead with the action and the level (plan Step 2; M14 14.3a
 
   it('an open extra round: "Start More new words"', () => {
     expect(labels(html(EXTRA_OPEN))).toEqual(['Start More new words']);
-  });
-
-  // From round-nodes (M14 14.3a-2): with the day done, the open extra is the round to do now
-  // M14 14.3b-3: its circle is New words' (the game shows only as its icon).
-  it("a done day's open extra: its button is now, its circle New words'", () => {
-    const [row] = rowsOf(html(EXTRA_OPEN)).slice(-1);
-    expect(/<button\b[^>]*class="([^"]*)"/.exec(row)?.[1].split(' ')).toContain(
-      'round-row__button--now',
-    );
-    expect(elements(row, 'round-row__circle--new')).toHaveLength(1);
   });
 
   // M14 14.3b-2: one coral ring; an open round of the day wins over an open extra (round 0 here,

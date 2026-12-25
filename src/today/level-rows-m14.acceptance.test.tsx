@@ -5,7 +5,7 @@ import type { Outcome } from '../schedule/scheduler';
 import type { ReviewGame } from '../schedule/stage';
 import { deck, elements, keys, props, ready, shown, stylesheets } from './fixtures';
 // The hidden-text readers, apart so the line above fits.
-import { stripHidden, stripUnseen } from './fixtures';
+import { stripVisuallyHidden, voiced } from './fixtures';
 import { levelRounds } from './rounds';
 import { buttons } from './testVnodes';
 import type { TodayState } from './todayActions';
@@ -23,9 +23,7 @@ const one = (markup: string, cls: string) => elements(markup, cls)[0] ?? '';
 const classOf = (markup: string) => /^<\w+\b[^>]*\bclass="([^"]*)"/.exec(markup)?.[1];
 const ariaHidden = (markup: string) => /^<\w+\b[^>]*\baria-hidden="true"/.test(markup);
 
-/** What VoiceOver reads (aria-hidden cut); shown()'s space before a comma is a tag, not speech. */
-const spoken = (markup: string) => shown(stripHidden(markup)).replace(/\s+,/g, ',');
-const seen = (markup: string) => shown(stripUnseen(markup));
+const seen = (markup: string) => shown(stripVisuallyHidden(markup));
 
 const { outside, reduced } = splitReducedMotion(stylesheets());
 const css = (selector: string, property: string, sheet = outside) =>
@@ -53,19 +51,10 @@ const LEVELS = [
   ['recall', '4', 'recall'],
   ['master', '5', 'master'],
 ] as const;
-const all = (list: string[], o: Outcome) => Object.fromEntries(list.map((k) => [k, o]));
 const answering = (state: TodayState, answered: Record<string, Outcome>): Ready => {
   const { day } = state as Ready;
   return { ...(state as Ready), day: { ...day!, answered: { ...day!.answered, ...answered } } };
 };
-// New words 8 (done, 2 wrong), Recognise 16 (3 answered: now), Master 8 (job-rows' OPEN_THREE).
-const THREE = deck(32);
-const slice = (from: number) => THREE.slice(from, from + 8).map((c) => c.key);
-const threeFresh = ready(THREE, [], { typing: slice(16), newCards: slice(24) }) as Ready;
-const [r1, r2] = levelRounds(threeFresh.day!, THREE).map((r) => r.cards.map((c) => c.key));
-const OPEN_THREE = answering(threeFresh, {
-  ...{ ...all(r1, 'right'), ...all(r1.slice(0, 2), 'wrong'), ...all(r2.slice(0, 3), 'right') },
-});
 const FRESH_11 = ready(deck(11));
 const NINE_OF_11 = answering(ready(deck(11), keys(11)), { k0: 'wrong', k1: 'wrong' });
 // Keep going: the day's two words done, an open extra round of 4 new words (a matching board).
@@ -152,7 +141,7 @@ describe('the round to do now, done rounds and Keep going (plan step 1)', () => 
     ['part-done', 'Continue ›', ready(deck(8), keys(5))],
   ])('%s: "%s" in place of its count, hidden from VoiceOver', (_, cue, state) => {
     const status = one(one(rowsOf(state)[0], 'round-row__button--now'), 'round-row__status');
-    expect([seen(status), spoken(status).includes('›')]).toEqual([cue, false]);
+    expect([seen(status), voiced(status).includes('›')]).toEqual([cue, false]);
   });
 
   it('a done round is no button: a hidden ✓ circle--done and "9 of 11 right" status--done', () => {
@@ -178,26 +167,6 @@ describe('the round to do now, done rounds and Keep going (plan step 1)', () => 
     const levelRules = parse(outside).filter((r) => r.selectors.some((s) => /circle--/.test(s)));
     expect(levelRules.length).toBeGreaterThan(0);
     expect(levelRules.map((r) => r.body).join(';')).not.toMatch(/(^|[;\s])(box-shadow|border)/);
-  });
-});
-
-describe('VoiceOver reads each row as one phrase (plan decision 1)', () => {
-  it.each([
-    ['a fresh day', FRESH_11, ['Start Recognise — Choice · Swipe, 11 cards · 2 min, up next']],
-    [
-      'New words done, Recognise part-done, Master waiting',
-      OPEN_THREE,
-      [
-        'New words — Matching, done, 6 of 8 right',
-        'Continue Recognise — Choice · Swipe, 13 of 16 left · 2 min, up next',
-        'Start Master — Typing, 8 cards · 2 min',
-      ],
-    ],
-  ])('%s', (_, state, phrases) => {
-    expect(rowsOf(state).map((row) => spoken(one(row, 'round-row__button') || row))).toEqual(
-      phrases,
-    );
-    expect(html(state)).not.toMatch(/<button\b[^>]*round-row__button[^>]*aria-label/);
   });
 });
 

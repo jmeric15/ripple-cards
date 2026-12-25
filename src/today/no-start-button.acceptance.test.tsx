@@ -45,7 +45,7 @@ describe('no Start or Continue button outside the rows (plan step 1)', () => {
   });
 });
 
-describe('the coral node opens the round to do now (plan step 1, r1-8)', () => {
+describe('the coral row opens the round to do now (plan step 1, r1-8)', () => {
   /** The buttons that start round `index` when clicked, each clicked in turn. */
   const openers = (state: TodayState, index: number) => {
     let started: number | undefined;
@@ -65,7 +65,7 @@ describe('the coral node opens the round to do now (plan step 1, r1-8)', () => {
   it.each([
     ['a fresh day', 0, FRESH],
     ['Sort part-done, Recognise untouched', 1, SORT_PART],
-  ])('%s: only the coral node starts round %i', (_, index, state) => {
+  ])('%s: only the coral row starts round %i', (_, index, state) => {
     const found = openers(state, index);
     expect(found).toHaveLength(1);
     expect(classes(found[0])).toContain('round-row__button--now'); // M14 14.3b-3: the row is the button

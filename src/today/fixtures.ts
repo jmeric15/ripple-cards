@@ -60,12 +60,19 @@ const cutAll = (markup: string, open: RegExp): string => {
 };
 
 /** Markup without its aria-hidden="true" elements: what VoiceOver reads. */
-export const stripHidden = (markup: string) =>
+export const stripAriaHidden = (markup: string) =>
   cutAll(markup, /<(\w+)\b[^>]*\baria-hidden="true"[^>]*>/);
 
 /** Markup without its visually-hidden elements: what the eye reads. */
-export const stripUnseen = (markup: string) =>
+export const stripVisuallyHidden = (markup: string) =>
   cutAll(markup, /<(\w+)\b[^>]*\bclass="visually-hidden"[^>]*>/);
+
+/** What VoiceOver reads; shown()'s space before a comma is a tag, not speech. */
+export const voiced = (markup: string) => shown(stripAriaHidden(markup)).replace(/\s+,/g, ',');
+
+/** Each open row's button as VoiceOver leads it, the action and the level: "Start Recognise". */
+export const rowLeads = (markup: string) =>
+  elements(markup, 'round-row__button').map((button) => voiced(button).split(' — ')[0]);
 
 /** The outer HTML of every element whose class list has `cls`, balanced on its tag name. */
 export const elements = (markup: string, cls: string): string[] => {

@@ -2,7 +2,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
 import type { ReviewGame } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { elements, props, shown, stripHidden } from './fixtures';
+import { elements, props, rowLeads, shown } from './fixtures';
 import { extraRoundAt, levelRounds, openCards, ROUND_NAMES, roundAt } from './rounds';
 import { buttons, spoken } from './testVnodes';
 import type { TodayState } from './todayActions';
@@ -45,9 +45,8 @@ const rowsOf = (state: TodayState) =>
   elements(html(state), 'round-row').filter((row) => row.startsWith('<li'));
 const part = (cls: string) => (row: string) => shown(elements(row, cls)[0] ?? '');
 // M14 14.3b-3: a row is one button named by its content, led by "Start <level> — ".
-const leads = (buttons: string[]) => buttons.map((b) => shown(stripHidden(b)).split(' — ')[0]);
-const labels = (markup: string) => leads(elements(markup, 'round-row__button'));
-const ringed = (markup: string) => leads(elements(markup, 'round-row__button--now'));
+const labels = rowLeads;
+const ringed = (markup: string) => rowLeads(elements(markup, 'round-row__button--now').join(''));
 
 describe("Today's rows are the level rounds (plan step 1)", () => {
   it("names each row by its level, easiest first, with its level's mark in its circle", () => {

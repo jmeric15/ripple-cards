@@ -1497,7 +1497,7 @@ textarea.field-input {
   font-weight: 700;
 }
 
-/* Today's rounds: one row each, its node, its name over its games, then its status. */
+/* Today's rounds: one row each, its circle, its name over its games, then its status. */
 .round-list {
   list-style: none;
   padding: 0;

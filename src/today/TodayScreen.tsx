@@ -481,7 +481,7 @@ function TodayBody(props: TodayBodyProps) {
   const catchUp = day ? catchUpLeft(day, open) : 0;
   const going = complete && keepGoingOpen(day, open);
   const weak = going ? weakCards(open, KEEP_GOING_SIZE).length : 0;
-  // The round to do now (its node ringed coral); a Keep going one only once the day is done.
+  // The round to do now (its circle ringed coral); a Keep going one only once the day is done.
   const nowAt = nowRound(rounds);
   const extraNowAt = nowRound(extras);
   const minutes = minutesLeft(rounds);
@@ -666,7 +666,7 @@ interface RowLook {
   mark: ComponentChildren;
   /** Its games' short names: "Choice · Pick the word · Swipe". */
   games: string;
-  /** What's left while open ("10 · 2 min", "3 of 8 left · 1 min"); shown on the right. */
+  /** What's left while open ("10 · 2 min", "3 of 8 left · 1 min"); only heard on the round to do now. */
   left: ComponentChildren;
 }
 

@@ -1,7 +1,7 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import type { DayRecord } from '../storage/db';
-import { deck, elements, keys, props, ready, shown, stripHidden } from './fixtures';
+import { deck, elements, keys, props, ready, rowLeads, shown } from './fixtures';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -26,9 +26,6 @@ const NOTHING_DUE: TodayState = {
 
 const html = (state: TodayState) => renderToString(<TodayView {...props(state)} />);
 const labels = (markup: string) => [...markup.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]);
-// M14 14.3b-3: a row is one button named by its content, led by "Start <name> — ".
-const rowLeads = (markup: string) =>
-  elements(markup, 'round-row__button').map((b) => shown(stripHidden(b)).split(' — ')[0]);
 const ROW_ACTION = /^(Start|Continue) /;
 
 const DAYS: [string, TodayState][] = [

@@ -564,7 +564,7 @@ export function extraRoundAt(
 }
 
 /**
- * The round to do now, its node ringed coral on Today: the first one part-way through, else the
+ * The round to do now, its circle ringed coral on Today: the first one part-way through, else the
  * first not done; none once every round is done.
  */
 export function nowRound(rounds: TodayRound[]): number | undefined {
