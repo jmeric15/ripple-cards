@@ -77,7 +77,7 @@ export const STAGE_LINES: Record<Game, string> = {
 /** The names of new words' stage and of Keep going's rows. */
 export const KIND_NAMES = { new: 'New words', extra: 'More new words' } as const;
 
-/** Each game's short name, as round rows list them: "Choice · Typing · New". */
+/** Each game's short name, as round rows list them: "Choice · Pick · Swipe". */
 export const GAME_SHORT_NAMES: Record<Game, string> = {
   choice: 'Choice',
   pick: 'Pick',

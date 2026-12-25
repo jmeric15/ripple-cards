@@ -662,7 +662,7 @@ interface RowLook {
   /** An extra round's game, which colours its node; none for a round of the day. */
   game?: Game;
   mark: ComponentChildren;
-  /** Its games' short names: "Choice · Typing · New". */
+  /** Its games' short names: "Choice · Pick · Swipe". */
   games: string;
   /** What's left while open ("11 cards", "3 of 8 left"); shown on the right. */
   left: string;
@@ -736,7 +736,7 @@ function roundRow(props: {
           </span>
         </button>
       )}
-      {/* The hidden dash and comma keep "Round 1 — Choice · Typing, 11 cards" one phrase
+      {/* The hidden dash and comma keep "Recognise — Choice · Pick, 11 cards" one phrase
           for VoiceOver. */}
       <span class="round-row__text">
         <span class="round-row__name">{row.name}</span>
