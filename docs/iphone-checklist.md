@@ -122,9 +122,10 @@ mode (Settings → Display & Brightness).
       the gap and Sentence builder teal, Typing gold, Matching grey; each is easy to see on its track.
       Your words' Meet tile and a Meet word's chip take Meet's own grey, the white count clear.
 - [ ] On a 320pt-wide phone and at large text, each row's words wrap and its circle stays in place.
-- [ ] VoiceOver reads "Today's job", then the day's count, "16 cards left · 3 min", once, and reads
-      the visible "Today" as a heading; touching the large "Today" says nothing confusing. With a
-      streak it then reads "6-day streak" (not "fire") and the forgiven line, then the rows.
+- [ ] VoiceOver reads "Today's job", then the day's count, "16 cards left · 3 min", once; the large
+      "Today" is heard only as the heading "Today's job", never as a second "Today" heading, and
+      touching it says nothing confusing. With a streak it then reads "6-day streak" (not "fire")
+      and the forgiven line, then the rows.
 - [ ] Milestone 14: a row per level with cards today, in order **New words**, **Recognise**, **Sort**,
       **Build**, **Recall**, **Master**, each circle in its colour with 1, 2, ⇄, 3, 4, 5 (Master's dark,
       the rest white), "14 · 3 min" and its games (New words shows its game), in light and dark.

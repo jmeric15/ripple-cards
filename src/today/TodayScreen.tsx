@@ -460,8 +460,7 @@ function TodayBody(props: TodayBodyProps) {
     return (
       <>
         <WordsMastered cards={cards} week={props.weekMastered} />
-        <section class="today-job" aria-labelledby="today-job-title">
-          <TodayLine streak={streak} freeze={freeze} />
+        <TodaySection streak={streak} freeze={freeze}>
           <div class="today-hero">
             <Pip pose="sleepy" size={96} />
             <div class="today-hero__text">
@@ -469,7 +468,7 @@ function TodayBody(props: TodayBodyProps) {
               <p class="muted">{nothingDueNote(open, newPerDay, now)}</p>
             </div>
           </div>
-        </section>
+        </TodaySection>
         <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
         <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
         {shortcuts(true)}
@@ -495,17 +494,16 @@ function TodayBody(props: TodayBodyProps) {
   return (
     <>
       <WordsMastered cards={cards} week={props.weekMastered} />
-      <section class="today-job" aria-labelledby="today-job-title">
-        <TodayLine
-          streak={streak}
-          freeze={freeze}
-          ticks={complete && celebrate}
-          count={
-            done < total
-              ? `${plural(total - done, 'card')} left · ${minutes} min`
-              : `${plural(total, 'card')} done`
-          }
-        />
+      <TodaySection
+        streak={streak}
+        freeze={freeze}
+        ticks={complete && celebrate}
+        count={
+          done < total
+            ? `${plural(total - done, 'card')} left · ${minutes} min`
+            : `${plural(total, 'card')} done`
+        }
+      >
         {complete && (
           <div class="today-hero">
             {/* Behind the text, so the pieces fly out from the middle of the card. */}
@@ -548,7 +546,7 @@ function TodayBody(props: TodayBodyProps) {
           {run > 0 && <p class="today-job__run">{`Best run so far: ${run}`}</p>}
           {shortcuts(false)}
         </div>
-      </section>
+      </TodaySection>
       <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
       {(more.length > 0 || weak > 0 || (complete && catchUp > 0 && keepGoingOpen(day, open))) && (
         <KeepGoing
@@ -859,9 +857,8 @@ function CatchUp({ today, left }: { today: number; left: number }) {
   return <p class="today-job__catch-up">{`Catching up: ${today} today, the rest over ${over}`}</p>;
 }
 
-/** The streak line; nothing before the first complete day. `ticks`: the number pops in. */
+/** The streak pill. `ticks`: the number pops in. */
 function Streak({ days, ticks = false }: { days: number; ticks?: boolean }) {
-  if (days === 0) return null;
   return (
     <p class="today-streak">
       <span aria-hidden="true">🔥</span>{' '}
@@ -1019,18 +1016,20 @@ function GrowthLine({ weeks, start }: { weeks: number[]; start: string }) {
 }
 
 /**
- * The Today line, as the mock-up's: a large "Today" (VoiceOver hears the heading "Today's job"; the
- * hidden h1 stays the screen's one Today heading) with the day's count, then the streak pill and
- * why a missed day didn't break it, on a row of their own so the pill keeps one place.
+ * Today's section: the Today line, as the mock-up's (a large "Today", which VoiceOver hears as the
+ * heading "Today's job" so the hidden h1 stays the screen's one Today heading, with the day's
+ * count); then, from the first complete day, the streak pill and why a missed day didn't break it,
+ * on a row of their own so the pill keeps one place; then the cards it holds.
  */
-function TodayLine(props: {
+function TodaySection(props: {
   streak: number;
   freeze: StreakFreeze;
   count?: string;
   ticks?: boolean;
+  children: ComponentChildren;
 }) {
   return (
-    <>
+    <section class="today-job" aria-labelledby="today-job-title">
       <div class="today-job__head">
         <h2 id="today-job-title" class="today-job__title">
           <span aria-hidden="true">Today</span>
@@ -1044,7 +1043,8 @@ function TodayLine(props: {
           <Forgiven {...props.freeze} />
         </div>
       )}
-    </>
+      {props.children}
+    </section>
   );
 }
 

@@ -1273,7 +1273,8 @@ textarea.field-input {
   font-size: var(--text-lg);
 }
 
-/* Today's job: the Today line (its count), over the card of rounds. */
+/* Today's job: the Today line, the streak row, then Day complete or Nothing due and the card of
+   rounds. */
 .today-job {
   display: flex;
   flex-direction: column;

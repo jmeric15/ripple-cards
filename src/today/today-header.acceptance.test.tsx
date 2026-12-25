@@ -33,6 +33,14 @@ describe('the plain header (plan step 2)', () => {
   it('the Today line stretches across the page', () => {
     expect(values(rules, '.today-job', 'align-self')).toContain('stretch');
   });
+
+  // request.md:125 "'Today' heading ... in ink": nothing on its way sets another colour (14.4b
+  // review F6; the band's own ink test went with it).
+  it('the large "Today" stays ink', () => {
+    for (const selector of ['.today-job', '.today-job__head', '.today-job__title']) {
+      for (const colour of values(rules, selector, 'color')) expect(colour).toBe(INK);
+    }
+  });
 });
 
 describe('the streak pill (plan step 2, P1-6)', () => {
