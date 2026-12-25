@@ -6,6 +6,7 @@ import { StatsView } from '../stats/StatsScreen';
 import { parse, values } from '../design/testReading';
 import { buttons, byClass, classes, elements, text, type ElementNode } from '../today/testVnodes';
 import { SettingsView } from './SettingsScreen';
+import type { Settings } from './settings';
 
 // Acceptance, plan step 3. request.md:132 "Settings as a grouped list with a Stepper for new cards
 // per day and a Switch for accents"; request.md:133 (not a dropdown and a bare checkbox);
@@ -14,6 +15,11 @@ import { SettingsView } from './SettingsScreen';
 // 10, 15 and 20 minutes (request.md:49-51; design :43 "(default 15)") with unit "min" and the hint
 // below (plan.md:75-76; request.md is silent on the wording). Its ids aren't in the plan, so the row
 // is read through the group's aria-labelledby and aria-describedby.
+// 15.6 plan v2 Step 4 (r1 F3): under the Daily goal hint, `<p id="daily-goal-estimate"
+// class="settings-row__hint">` shows the chosen goal's estimate (the welcome shows only on an empty
+// app); the Stepper's describedBy becomes "daily-goal-hint daily-goal-estimate", and the line
+// follows − and +. The estimate lines are the design's (:44-45) as the approved mock-up's goal page
+// words them (plan.md header, project/Goal.dc.html), the same lines as the welcome's.
 const { readFileSync } = (await import('node:fs' as string)) as {
   readFileSync: (path: URL, encoding: 'utf8') => string;
 };
@@ -23,6 +29,12 @@ const APP = parse(
 const HINT_GOAL =
   'Reviews come first; new words fill the time left. A longer goal adds new words to today straight away.';
 const HINT_ACCENTS = 'Off: cafe counts as café.';
+// Acceptance, 15.6 plan v2 Step 4: design :44-45; the mock-up's goal page lines
+const ESTIMATES = {
+  10: 'About 4 new words a day · 900 words in 6 months',
+  15: 'About 6 new words a day · 1,350 words in 6 months',
+  20: 'About 9 new words a day · 1,700 words in 6 months',
+} as const;
 
 const attr = (el: { props: unknown }, name: string) => (el.props as Record<string, unknown>)[name];
 const render = (minutes: Goal['minutes'] = 15, accentsMustMatch = false) => {
@@ -45,6 +57,8 @@ const render = (minutes: Goal['minutes'] = 15, accentsMustMatch = false) => {
 const byId = (all: ElementNode[], id: unknown) => all.find((el) => attr(el, 'id') === id);
 const titleOf = (markup: string) => /<h2\b[^>]*>/.exec(markup)?.[0] ?? '';
 const flat = (s: string) => s.replace(/\s+/g, ' ').trim();
+// Acceptance, 15.6 plan v2 Step 4: aria-describedby takes a list of ids
+const describedBy = (el: ElementNode) => String(attr(el, 'aria-describedby') ?? '').split(/\s+/);
 
 describe('Settings as a grouped list', () => {
   // plan step 3: ul.settings-list with two li.settings-row; no select or checkbox (request.md:133)
@@ -73,7 +87,10 @@ describe('Settings as a grouped list', () => {
       const group = all.find((el) => attr(el, 'role') === 'group')!;
       const name = attr(group, 'aria-label') ?? text(byId(all, attr(group, 'aria-labelledby')));
       expect(name).toBe('Daily goal');
-      expect(flat(text(byId(all, attr(group, 'aria-describedby'))))).toContain(HINT_GOAL);
+      // Acceptance, 15.6 plan v2 Step 4: the hint is one of the group's aria-describedby ids, as
+      // describedBy becomes "daily-goal-hint daily-goal-estimate" (was: the one id)
+      const descriptions = describedBy(group).map((id) => flat(text(byId(all, id))));
+      expect(descriptions.some((d) => d.includes(HINT_GOAL))).toBe(true);
       expect(flat(text(all.find((el) => el.type === 'output')))).toBe(`${minutes} min`);
     },
   );
@@ -150,6 +167,69 @@ describe('Settings as a grouped list', () => {
     expect(String(attr(end, 'aria-disabled'))).toBe('true');
     end.props.onClick?.();
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+// Acceptance, 15.6 plan v2 Step 4 (r1 F3): the whole describe is new.
+describe("Settings shows the chosen goal's estimate (15.6 plan v2 Step 4)", () => {
+  const goalGroup = (all: ElementNode[]) => all.find((el) => attr(el, 'role') === 'group')!;
+
+  // plan v2 Step 4 "under the Daily goal hint, `<p id="daily-goal-estimate"
+  // class="settings-row__hint">{GOAL_ESTIMATES[settings.dailyGoal.minutes]}</p>`"; design :44-45
+  it.each([10, 15, 20] as const)(
+    "at a %i-minute goal, the Daily goal row shows that goal's estimate under its hint, and no other",
+    (minutes) => {
+      const { tree, all } = render(minutes);
+      const estimate = byId(all, 'daily-goal-estimate');
+      expect(estimate, 'an element with id daily-goal-estimate').toBeDefined();
+      expect(estimate!.type).toBe('p');
+      expect(classes(estimate!)).toContain('settings-row__hint');
+      expect(flat(text(estimate))).toBe(ESTIMATES[minutes]);
+      const row = elements(byClass(tree, 'settings-row')[0]);
+      const hintAt = row.findIndex((el) => flat(text(el)) === HINT_GOAL);
+      expect(hintAt, 'the hint in the Daily goal row').toBeGreaterThan(-1);
+      expect(row.indexOf(estimate!)).toBeGreaterThan(hintAt);
+      const shown = flat(text(tree));
+      for (const [goal, line] of Object.entries(ESTIMATES))
+        if (Number(goal) !== minutes) expect(shown).not.toContain(line);
+    },
+  );
+
+  // plan v2 Step 4 "the Stepper's `describedBy="daily-goal-hint daily-goal-estimate"`
+  // (aria-describedby takes a list)": VoiceOver reads the hint, then the estimate
+  it.each([10, 15, 20] as const)(
+    'at a %i-minute goal, the Daily goal group is described by its hint, then the estimate',
+    (minutes) => {
+      const { all } = render(minutes);
+      const ids = describedBy(goalGroup(all));
+      expect(ids).toHaveLength(2);
+      expect(ids[1]).toBe('daily-goal-estimate');
+      const [hint, estimate] = ids.map((id) => flat(text(byId(all, id))));
+      expect(hint).toContain(HINT_GOAL);
+      expect(estimate).toBe(ESTIMATES[minutes]);
+    },
+  );
+
+  // plan v2 Step 4 "It follows − and +": a tap reports the new settings (onChange), and Settings
+  // shown with them names the new goal's estimate
+  it.each([
+    [15, 'Increase', 20],
+    [20, 'Decrease', 15],
+    [15, 'Decrease', 10],
+    [10, 'Increase', 15],
+  ] as const)('from %i minutes, %s then shows the %i-minute estimate', (from, label, to) => {
+    const { tree, onChange } = render(from);
+    buttons(tree)
+      .find((b) => attr(b, 'aria-label') === label)
+      ?.props.onClick?.();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const [next] = onChange.mock.calls[0] as [Settings];
+    expect(next.dailyGoal).toEqual({ minutes: to });
+    const shownAgain = elements(
+      SettingsView({ settings: next, onChange: vi.fn(), onBack: vi.fn() }),
+    );
+    expect(flat(text(byId(shownAgain, 'daily-goal-estimate')))).toBe(ESTIMATES[to]);
+    expect(describedBy(goalGroup(shownAgain))).toContain('daily-goal-estimate');
   });
 });
 
