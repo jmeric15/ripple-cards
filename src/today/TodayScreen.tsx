@@ -659,7 +659,7 @@ function Tomorrow({ count }: { count: number }) {
 interface RowLook {
   name: string;
   which: string;
-  /** An extra round's game, whose icon its node shows; none for a round of the day. */
+  /** An extra round's game; its class greys the node's disc. None for a round of the day. */
   game?: Game;
   mark: ComponentChildren;
   /** Its games' short names: "Choice · Pick the word · Swipe". */
