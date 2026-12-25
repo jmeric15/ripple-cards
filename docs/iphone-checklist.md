@@ -95,8 +95,9 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads only the label of each shortcut ("Stats, button"), not its icon.
 - [ ] Milestone 7: Today's rounds are rows on the Today's job card in light and dark, each starting
       with its circle: done green with a ✓, the round to do now in a coral ring, a card-coloured gap
-      inside it (Milestone 14); the right side "11 · 2 min", "3 of 8 left · 1 min" or "9 of 11
-      right" in green; on a 320 pt phone or at large text, "· 2 min" never sits alone on a line.
+      inside it (Milestone 14); the right side "11 · 2 min", "3 of 8 left · 1 min" or, once done,
+      "9 of 11 right" in green (Milestone 14); on a 320 pt phone or at large text, "· 2 min" never
+      sits alone on a line.
 - [ ] Milestone 14: tapping anywhere on a row opens its round; with Reduce Motion it doesn't dip.
 - [ ] Milestone 7: on a 320pt-wide phone (and at large text) a row's status on the right and a long
       "More new words" name both fit, wrapping onto more lines without truncating.

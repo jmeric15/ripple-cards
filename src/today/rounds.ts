@@ -264,7 +264,7 @@ export interface LevelRound extends TodayRound {
 }
 
 const [, RECOGNISE, BUILD, RECALL, MASTER] = LEVEL_NAMES;
-/** Each level's round name, on its row, its circle and Round's line and result. */
+/** Each level's round name, on its row and Round's line and result. */
 export const ROUND_NAMES: Record<RoundLevel, string> = {
   new: KIND_NAMES.new,
   recognise: RECOGNISE,
