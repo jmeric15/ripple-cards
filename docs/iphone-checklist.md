@@ -185,10 +185,11 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 16: with cards due tomorrow, **Review N cards ahead** is Keep going's first tile, at
       320 and 390 pt, in light and dark (name, line, list icon and minutes fit).
 - [ ] Milestone 16: Review ahead's round plays each card at its level's game, except: Build plays
-      multiple choice back to front and for a word too short to spell (such as "я"); Recall plays
-      the hint back to front; Recognise never plays Swipe. Answer two, close the app, reopen: after
-      the reload those two stay answered, and the tile offers the cards not yet answered, topped up
-      to 10 if more are due by tomorrow's end.
+      multiple choice back to front and for a word that makes no puzzle (one letter such as "я",
+      one letter repeated, or over 20 letters); Recall plays the hint back to front; Recognise
+      never plays Swipe. Answer two, close the app, reopen: after the reload those two stay
+      answered, and the tile offers the cards not yet answered, topped up to 10 if more are due by
+      tomorrow's end.
 - [ ] Milestone 16: Undo in Review ahead takes the answer back; finish the round and the day stays
       done, with no second celebration and the same streak.
 

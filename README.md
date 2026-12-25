@@ -310,9 +310,9 @@ today. The day stays done, with no second celebration, and the tile shows while 
 Tomorrow then has fewer reviews and usually fewer minutes: the daily goal may spend some of the
 time they free on new words (in fives, at most 10 a day, none while catching up). Leave the round
 with Stop or a reload and the tile picks again: the cards not yet answered, soonest first, topped up
-to 10, so a miss waiting to be asked again isn't kept. Once you have no new words left, answer a
-whole day's cards ahead and that day has nothing due, which keeps the streak and offers no Keep
-going.
+to 10, so a miss waiting to be asked again isn't kept. Answering ahead can leave tomorrow with
+nothing due, though new words, a card you missed or cards held back while catching up still fill
+it; a day with nothing due keeps the streak and offers no Keep going.
 
 Its **Practise N weak words** tile shows once you've reviewed some words, timed at your own pace
 for multiple choice and typing: up to 10 of the words you find hardest: the words that keep slipping first (see Stats), then the least stable
