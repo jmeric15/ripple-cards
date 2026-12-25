@@ -4,7 +4,14 @@ import { newCapFor, type Goal } from '../schedule/goal';
 import { SECONDS, type OwnPace } from '../schedule/pace';
 import { byKey, heldBack, newInImportOrder } from '../schedule/queue';
 import type { Outcome } from '../schedule/scheduler';
-import { dayGames, learntGap, LEVEL_NAMES, storedGame, type ReviewGame } from '../schedule/stage';
+import {
+  dayGames,
+  stuckFirst,
+  learntGap,
+  LEVEL_NAMES,
+  storedGame,
+  type ReviewGame,
+} from '../schedule/stage';
 import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 import {
   backPool,
@@ -242,11 +249,17 @@ function playedGames(
   );
 }
 
-/** `reviewed` staged by their `played` game, in PLAYED_STAGES order (empty stages kept). */
+/**
+ * `reviewed` staged by their `played` game, in PLAYED_STAGES order (empty stages kept), each stage's
+ * stuck words first.
+ */
 const reviewStages = (reviewed: StoredCard[], played: Map<string, Game>, choice: Game): Stage[] =>
   PLAYED_STAGES.map((stage) => ({
     game: stage === 'choice' ? choice : stage,
-    cards: reviewed.filter((card) => played.get(card.key) === stage),
+    cards: stuckFirst(
+      reviewed.filter((card) => played.get(card.key) === stage),
+      (card) => card,
+    ),
   }));
 
 /** A round of the day by level, easiest first; Sort is the Recognise level's Swipe words. */

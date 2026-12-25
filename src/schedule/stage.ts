@@ -24,6 +24,19 @@ export const isTypedReview = (schedule: Schedule): boolean =>
 export const learntGap = (from: number, due: number): boolean => gapAtLeast(from, due, MATURE_DAYS);
 
 /** A word's level, 1 (Meet) to 5 (Master); LEVEL_NAMES[level − 1] is its name. */
+/** Misses after a word's first answer (schedule.lapses) that make it stuck: its miss offers Fix this word. */
+export const STUCK_LAPSES = 4;
+
+/** Whether `card` is stuck: missed STUCK_LAPSES or more times after its first answer. */
+export const isStuck = ({ schedule }: Pick<StoredCard, 'schedule'>): boolean =>
+  (schedule?.lapses ?? 0) >= STUCK_LAPSES;
+
+/** `items` with the stuck words first, each part in its order: a stable split, not a sort. */
+export const stuckFirst = <T>(items: T[], cardOf: (item: T) => StoredCard): T[] => [
+  ...items.filter((item) => isStuck(cardOf(item))),
+  ...items.filter((item) => !isStuck(cardOf(item))),
+];
+
 export type Level = 1 | 2 | 3 | 4 | 5;
 export const LEVEL_NAMES = ['Meet', 'Recognise', 'Build', 'Recall', 'Master'] as const;
 

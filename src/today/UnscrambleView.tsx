@@ -18,8 +18,8 @@ interface UnscrambleViewProps {
   onCheck: () => void;
   /** The level-up this answer gives, shown in the answer panel. */
   levelUp?: LevelRise;
-  /** This miss brings the word to LEECH_LAPSES: the panel suggests rewriting it. */
-  leech?: boolean;
+  /** This miss makes the word stuck (STUCK_LAPSES): its number, for the panel's note and Fix this word. */
+  stuckMiss?: number;
   onNext: () => void;
   /** Stops the pause before a right answer moves on by itself. */
   onHold?: () => void;
@@ -134,7 +134,7 @@ export function UnscrambleView(props: UnscrambleViewProps) {
           }
         }
         levelUp={props.levelUp}
-        leech={props.leech}
+        stuckMiss={props.stuckMiss}
         onNext={props.onNext}
         onHold={props.onHold}
         onEdit={props.onEdit}
