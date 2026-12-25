@@ -14,7 +14,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { askedCard } from './choice';
 import { elements as markupOf, props as todayProps, shown as shownText } from './fixtures';
 import { Round } from './Round';
-import { roundAt, todayRounds } from './rounds';
+import { roundAt, levelRounds } from './rounds';
 import type { Stage } from './session';
 import { buttons, byClass, text } from './testVnodes';
 import { recordAnswer, type TodayState } from './todayActions';
@@ -242,7 +242,7 @@ describe('over many words (plan step 1; properties, no draw recomputed)', () => 
   const LATER = { ...games('unscramble', ...BUILD), ...games('hint', ...RECALL) };
   const reviews = { ...games('choice', ...RECOGNISE), ...LATER, ...games('typing', ...MASTER) };
   const MANY_DAY = dayOf(reviews, ks(NEW));
-  const staged = (day: DayRecord) => todayRounds(day, MANY).flatMap((round) => round.stages);
+  const staged = (day: DayRecord) => levelRounds(day, MANY).flatMap((round) => round.stages);
   const swiped = (day: DayRecord) =>
     staged(day).flatMap((s) => (s.game === 'swipe' ? s.cards.map((c) => c.key) : []));
 

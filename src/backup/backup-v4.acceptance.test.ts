@@ -4,7 +4,7 @@ import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dayGames } from '../schedule/stage';
 import { getDb } from '../storage/connection';
-import { todayRounds } from '../today/rounds';
+import { levelRounds } from '../today/rounds';
 import { loadToday } from '../today/todayActions';
 import { readBackup, restoreBackup } from './backupActions';
 import fixture from './fixtures/v1-backup.json';
@@ -121,7 +121,7 @@ describe('older backups still restore (plan step 5)', () => {
     expect(state.day).toEqual(backup.days[2]);
     expect(put.mock.contexts.filter((s) => (s as IDBObjectStore).name === 'days')).toHaveLength(0);
     expect(dayGames(state.day)).toEqual({ 'front:hola': 'typing' });
-    const [round] = todayRounds(state.day, state.cards);
+    const [round] = levelRounds(state.day, state.cards);
     expect(round.stages.map((s) => [s.game, s.cards.map((c) => c.key)])).toEqual([
       ['typing', ['front:hola']],
     ]);

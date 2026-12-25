@@ -3,7 +3,7 @@ import { decls, parse } from '../design/testReading';
 import { reviewGame } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { stylesheets } from './fixtures';
-import { GAME_NAMES, GAME_SHORT_NAMES, todayRounds } from './rounds';
+import { GAME_NAMES, GAME_SHORT_NAMES, levelRounds } from './rounds';
 
 // Acceptance, plan steps 1 and 2 (stored game, stage, names, CSS). request.md roadmap M9 table
 // "3 | Build | 3–7 days | Unscramble"; Gate 0 Q1 "An answer with alternatives ("dog, hound")
@@ -33,7 +33,7 @@ const day = (fields: Partial<DayRecord>): DayRecord => ({
   ...fields,
 });
 const stagesOf = (d: DayRecord) => {
-  const [round] = todayRounds(d, DECK);
+  const [round] = levelRounds(d, DECK);
   return round.stages.map((s) => [s.game, s.cards.map((c) => c.key).sort()]);
 };
 
@@ -79,7 +79,7 @@ describe('the unscramble stage (plan step 2)', () => {
 
   // plan step 2 "SECONDS 12"
   it('guesses 12 seconds a card', () => {
-    const [round] = todayRounds(
+    const [round] = levelRounds(
       day({ reviews: ['a', 'b'], games: { a: 'unscramble', b: 'unscramble' } }),
       DECK,
     );

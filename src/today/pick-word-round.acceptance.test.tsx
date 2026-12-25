@@ -38,7 +38,7 @@ import {
   playedGame,
   practiceAt,
   roundAt,
-  todayRounds,
+  levelRounds,
 } from './rounds';
 import type { Stage } from './session';
 import { buttons, classes, elements, text } from './testVnodes';
@@ -391,7 +391,7 @@ describe('Today\'s round: the stage matches the question (plan.md step 1; plan "
       ...{ [KOT.key]: 'choice', [SOBAKA.key]: 'choice', [KNIGA.key]: 'unscramble' },
       ...{ [SPANISH[1].key]: 'hint', [SPANISH[2].key]: 'typing' },
     });
-    const [round] = todayRounds(day, openCards(stateOf(day)));
+    const [round] = levelRounds(day, openCards(stateOf(day)));
     expect(round.stages.map((stage) => stage.game)).toEqual([
       ...['choice', 'pick', 'unscramble', 'hint', 'typing'],
     ]);

@@ -4,7 +4,7 @@ import { useFocusOnChange } from '../design/focus';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { frontGroups } from './choice';
 import { Round } from './Round';
-import { todayRounds } from './rounds';
+import { levelRounds } from './rounds';
 import type { Stage } from './session';
 import { elements } from './testVnodes';
 
@@ -133,11 +133,11 @@ describe("focus while building moves to Check at the dealt puzzle's last tile (p
   });
 
   // Plan step 1 "and for a sentence", dealt as Today deals it: stored `hint` (milestone plan 13.5
-  // "Dealt from stored `hint`"), staged by todayRounds.
+  // "Dealt from stored `hint`"), staged by levelRounds.
   it("Sentence builder at Recall in Today's round: Check only after the fourth word", () => {
     const games = { [PERRO_SENTENCE.key]: 'hint' } as const;
     const day: DayRecord = { ...DAY, reviews: [PERRO_SENTENCE.key], games };
-    const [round] = todayRounds(day, [PERRO_SENTENCE, ...OTHERS]);
+    const [round] = levelRounds(day, [PERRO_SENTENCE, ...OTHERS]);
     const render = mount({ stages: round.stages }, day);
     expectCheckOnlyAtLast(
       render,

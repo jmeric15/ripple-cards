@@ -3,7 +3,7 @@ import { decls, parse } from '../design/testReading';
 import { reviewGame } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { stylesheets } from './fixtures';
-import { GAME_NAMES, GAME_SHORT_NAMES, todayRounds } from './rounds';
+import { GAME_NAMES, GAME_SHORT_NAMES, levelRounds } from './rounds';
 
 // Acceptance, plan step 2 (stored game, stage, names, CSS). request.md roadmap M9 table: "4 |
 // Recall | 7–21 days | Hint typing", "5 | Master | 21+ days | typing with no hint"; Gate 0 Q4
@@ -39,9 +39,9 @@ describe('the hint stage (plan step 2)', () => {
     expect([GAME_NAMES.hint, GAME_SHORT_NAMES.hint]).toEqual(['Typing with a hint', 'Hint']);
   });
 
-  it('plays between choice and typing, then new words', () => {
+  it('plays between choice and typing', () => {
     const games = { a: 'typing', b: 'hint', c: 'choice', d: 'hint' } as const;
-    const [round] = todayRounds(day({ games }), DECK);
+    const [round] = levelRounds(day({ games }), DECK);
     const order = round.stages.map((s) => [s.game, s.cards.map((c) => c.key).sort()]);
     expect(order).toEqual([
       ['choice', ['c']],
@@ -52,7 +52,7 @@ describe('the hint stage (plan step 2)', () => {
 
   // plan step 2 "SECONDS 12 a card"
   it('guesses 12 seconds a card', () => {
-    const [round] = todayRounds(
+    const [round] = levelRounds(
       day({ reviews: ['a', 'b'], games: { a: 'hint', b: 'hint' } }),
       DECK,
     );

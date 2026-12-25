@@ -4,7 +4,7 @@ import { decls, parse } from '../design/testReading';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { stylesheets } from './fixtures';
 import { Round } from './Round';
-import { todayRounds } from './rounds';
+import { levelRounds } from './rounds';
 import type { Stage } from './session';
 import { buttons, classes, elements, text } from './testVnodes';
 import { recordAnswer } from './todayActions';
@@ -14,7 +14,7 @@ import { recordAnswer } from './todayActions';
 // example's word tiles into order (… copy 'Tap the words into order.'). Right = `recognised` …,
 // wrong = `wrong`". Plan: tile labels "Word X" / "Remove X", class `unscramble--words`, the status
 // quotes the example and the panel's example line is dropped; v2 F4 roundFocus full check from the
-// example (M13 13.5: in tile-focus.acceptance.test.tsx); v2 F11 Next card via todayRounds and "Your answer so far: ¿Dónde está"; v2 F1/F5 CSS.
+// example (M13 13.5: in tile-focus.acceptance.test.tsx); v2 F11 Next card via levelRounds and "Your answer so far: ¿Dónde está"; v2 F1/F5 CSS.
 // Harness copied from unscramble-round.acceptance.test.tsx (Round under a preact/hooks stand-in).
 const hooks = vi.hoisted(() => ({ slots: [] as { v: unknown }[], i: 0, owned: false }));
 vi.mock('preact/hooks', async (importOriginal) => {
@@ -152,10 +152,10 @@ describe('sentence grading (plan step 3; request.md:18 "known but hard", :56)', 
   });
 });
 
-// plan v2 F11: dealt by todayRounds, the stage card names the game and says what it asks
+// plan v2 F11: dealt by levelRounds, the stage card names the game and says what it asks
 it('the Next card before a sentence stage names it and says what it asks', async () => {
   const games = { k0: 'choice', s: 'hint' } as const; // M13 13.5: a Recall card
-  const [round] = todayRounds({ ...DAY, games }, [S, ...OTHERS]);
+  const [round] = levelRounds({ ...DAY, games }, [S, ...OTHERS]);
   const render = mount({ stages: round.stages });
   const choice = elements(render()).find((el) => classes(el).includes('choice'));
   button(choice, 'gato')!.props.onClick?.();
