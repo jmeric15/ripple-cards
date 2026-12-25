@@ -292,17 +292,17 @@ reaches 21 days. A **Tomorrow** card under the day's job (and under Keep going) 
 tomorrow's queue would hold as things stand, reviews due by then plus its new words: "About 12
 cards", or "Nothing due tomorrow".
 
-**Keep going**: once the day is complete, a card under the rows offers more new words beyond the
-day's cap: **Learn N new words** (up to 10, or as many as are left) starts Test it first over
-them, then a round of the words not known, introduced and played like any New words round. It stays on Today as a **More new
+**Keep going**: once the day is complete, a card under the rows offers tiles, each saying what it
+does and its minutes. **Learn 5 more words** (up to 5, or as many as are left) takes new words beyond
+the day's cap: it starts Test it first over them, then a round of the words not known, introduced and played like any New words round. It stays on Today as a **More new
 words** row; leave it with some words answered and its Continue picks it up again, and the card comes back once it's
 finished. The day stays done: the streak and "Day complete!" don't change, and leaving
 the round doesn't celebrate again. Each word you learn this way comes back for later reviews like
 any other, so it adds to the days ahead. A day with nothing due has no checklist to finish, so it
 offers no Keep going.
 
-The same card offers **Practise N weak words** once you've reviewed some words: up to 10 of the
-words you find hardest: the words that keep slipping first (see Stats), then the least stable
+Its **Practise N weak words** tile shows once you've reviewed some words, timed at your own pace
+for multiple choice and typing: up to 10 of the words you find hardest: the words that keep slipping first (see Stats), then the least stable
 (ties: the most missed), words from today included. Each is asked as multiple choice, then a **Next: Typing** card marks the change and
 each is typed. A miss is asked once more, in the same way, at the end of its pass: a
 multiple-choice miss comes back before the typed pass. Nothing is saved: no schedule, log entry

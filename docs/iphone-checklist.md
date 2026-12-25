@@ -174,9 +174,14 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 7: the Your words card ends with a **Your journey** button, in light and dark, and
       it fits at 320 pt and large text; VoiceOver reads it after the level counts.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
-      VoiceOver reads its title, the line and "Learn N new words".
-- [ ] With reviewed words, the card also shows an outlined **Practise N weak words** under Learn
-      (or on its own once no new word is left), in light and dark.
+      VoiceOver reads its title, the line and the **Learn 5 more words** tile.
+- [ ] With reviewed words, the card also shows an outlined **Practise N weak words** tile under
+      Learn (or on its own once no new word is left), in light and dark.
+- [ ] Milestone 16: the Keep going tiles at 320 and 390 pt, in light and dark: each shows its icon,
+      name, a line on what it does and its minutes ("2 min"); at 320 pt the name and line wrap and
+      the minutes stay on one line. A tap dips the tile; with Reduce Motion it doesn't move.
+- [ ] Milestone 16: VoiceOver reads each Keep going tile as one phrase: name, line, minutes
+      ("Learn 5 more words — Saved and scheduled like any new words, 2 min").
 
 ## Journey
 
@@ -291,7 +296,7 @@ mode (Settings → Display & Brightness).
       right"; Show me moves straight on. Then the round shows only the words not known.
 - [ ] Reload (or close and reopen the app) mid-test: words already shown or answered aren't asked
       again; tapping New words carries on with the rest.
-- [ ] Keep going's **Learn N new words** starts with Test it first too; every word known goes back
+- [ ] Keep going's **Learn 5 more words** starts with Test it first too; every word known goes back
       to Today.
 - [ ] VoiceOver: the screen opens on "Test it first"; the box reads "Answer for …"; after Check
       focus is on Next with the result read once; after I was right, Next again; each new word's
@@ -509,7 +514,7 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Confetti colours look right in dark mode.
 - [ ] No vibration and no error (iPhone Safari can't vibrate).
 - [ ] VoiceOver still reads "5-day streak" (or your number) as one phrase.
-- [ ] Keep going: **Learn N new words** opens the new words' intro at once; VoiceOver lands in
+- [ ] Keep going: **Learn 5 more words** opens the new words' intro at once; VoiceOver lands in
       the round. Leaving it shows a More new words row and no second celebration or confetti;
       "Day complete!" stays and the streak is unchanged.
 - [ ] Next day, words learnt with Keep going come back as reviews when due.
