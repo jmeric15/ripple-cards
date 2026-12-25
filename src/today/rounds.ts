@@ -19,15 +19,17 @@ import {
   backPool,
   frontGroups,
   gameFor,
+  sameKey,
   seededRandom,
   suitsPickWord,
   type FrontGroups,
 } from './choice';
 import { MATCH_MIN } from './matching';
+import type { MixUp } from './mixUps';
 import { gapOf } from './gap';
 import { suitsSentence, suitsUnscramble } from './unscramble';
 import { hasFalseMeaning } from './swipe';
-import { liveCards, practiceStages, todayProgress, type Stage } from './session';
+import { liveCards, todayProgress, type Stage } from './session';
 import { dayComplete } from './streak';
 import type { TodayState } from './todayActions';
 
@@ -721,6 +723,42 @@ export function practiceAt(state: TodayState | undefined, size: number) {
   return cards.length > 0 ? { day: state.day, cards, ...poolsOf(state) } : undefined;
 }
 
+/** Words you mix up's round: one Multiple choice stage over the pairs' words. */
+export const mixUpStages = (words: StoredCard[]): Stage[] => [{ game: 'choice', cards: words }];
+
+/**
+ * What Words you mix up asks of `pairs` (mixUps) among the `open` cards: the pairs it keeps (both
+ * words still open, as they are now, and differing in meaning and in word, so the partner's meaning
+ * is a wrong option and the question can be told apart), their words once each in pair order, and
+ * each word's partners' meanings in pair order (the options to deal it). Its tile and round read it.
+ */
+export function mixUpRound(pairs: MixUp[], open: StoredCard[]) {
+  const byKey = new Map(open.map((card) => [card.key, card]));
+  const kept: MixUp[] = [];
+  const partners: Record<string, string[]> = {};
+  for (const { words, picks } of pairs) {
+    const [a, b] = words.map((word) => byKey.get(word.key));
+    if (!a || !b || sameKey(a.back) === sameKey(b.back) || sameKey(a.front) === sameKey(b.front)) {
+      continue;
+    }
+    kept.push({ words: [a, b], picks });
+    (partners[a.key] ??= []).push(b.back);
+    (partners[b.key] ??= []).push(a.back);
+  }
+  const cards = [...new Set(kept.flatMap((pair) => pair.words))];
+  return { pairs: kept, cards, partners };
+}
+
+/**
+ * Words you mix up's round over the tile's `pairs` (mixUpRound over the open cards), with its day
+ * and pools; undefined before load, with no day, or with no pair it keeps.
+ */
+export function mixUpsAt(state: TodayState | undefined, pairs: MixUp[]) {
+  if (state?.status !== 'ready' || !state.day) return undefined;
+  const { cards, partners } = mixUpRound(pairs, openCards(state));
+  return cards.length > 0 ? { day: state.day, cards, partners, ...poolsOf(state) } : undefined;
+}
+
 /** An extra round to run, as roundAt gives a day's round, or undefined (see roundAt). */
 export function extraRoundAt(
   state: TodayState | undefined,
@@ -753,11 +791,11 @@ const paceFor = (pace: OwnPace, game: Game): number | undefined =>
   (REVIEW_GAMES as readonly Game[]).includes(game) ? pace[game as ReviewGame] : undefined;
 
 /**
- * Seconds practice over `cards` might take: each stage it plays (practiceStages), every card at the
- * user's `pace` for that stage's game when measured, else the stage's guess. Re-asks aren't counted.
+ * Seconds `stages` might take (practice's, Words you mix up's): every card at the user's `pace` for
+ * its stage's game when measured, else the stage's guess. Re-asks aren't counted.
  */
-export const practiceSeconds = (cards: StoredCard[], pace: OwnPace): number =>
-  practiceStages(cards).reduce(
+export const stageSeconds = (stages: Stage[], pace: OwnPace): number =>
+  stages.reduce(
     (sum, stage) => sum + stage.cards.length * (paceFor(pace, stage.game) ?? secondsFor(stage)),
     0,
   );

@@ -5,7 +5,8 @@ import type { OwnPace } from '../schedule/pace';
 import type { Schedule } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { elements, props, shown, stripVisuallyHidden, voiced } from './fixtures';
-import { estimateMinutes, practiceSeconds } from './rounds';
+import { estimateMinutes, stageSeconds } from './rounds';
+import { practiceStages } from './session';
 import { byClass, iconOf } from './testVnodes';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
@@ -87,7 +88,7 @@ const tileOf = (state: TodayState, name: RegExp) =>
 const LEARN = /^Learn \d+ more words?$/;
 const PRACTISE = /^Practise \d+ weak words?$/;
 
-describe('practiceSeconds and estimateMinutes (plan Step 1)', () => {
+describe('stageSeconds over practiceStages, and estimateMinutes (plan Step 1)', () => {
   // Plan :48 "estimateMinutes(seconds) = Math.ceil(seconds / 60)"; :137-139 "5 new words → 2 min
   // (100 s); 3 → 1 min (60 s, catches floor + 1) … 4 min (230 s) … 3 min (180 s) … 4 min (210 s; …
   // 140 s, 3 min)". 0 and 1 s are the edges of the same rule (0 → nothing to do; 1 s → a minute).
@@ -110,6 +111,7 @@ describe('practiceSeconds and estimateMinutes (plan Step 1)', () => {
   // typing), else the stage's guess … 10 words at the guesses: 10 × (8 + 15) = 230 s"; :138-140
   // "pace { choice: 6, typing: 12 } → 3 min (180 s); only one game measured, { choice: 6 } → 4 min
   // (210 s; swapped fallbacks give 140 s, 3 min); 1 word → 1 min" (one word: 8 + 15 = 23 s).
+  // M16 16.6 plan v2 F2: practiceSeconds(words, pace) became stageSeconds(practiceStages(words), pace).
   it.each<[string, OwnPace, number, number]>([
     ['10 words at the guesses', {}, 230, 10],
     ['10 words at { choice: 6, typing: 12 }', { choice: 6, typing: 12 }, 180, 10],
@@ -119,7 +121,7 @@ describe('practiceSeconds and estimateMinutes (plan Step 1)', () => {
     ['1 word at the guesses', {}, 23, 1],
     ['no words', {}, 0, 0],
   ])('%s (pace %j): %i s', (_, pace, seconds, n) => {
-    expect(practiceSeconds(weakWords(n), pace)).toBe(seconds);
+    expect(stageSeconds(practiceStages(weakWords(n)), pace)).toBe(seconds);
   });
 });
 

@@ -60,7 +60,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
 import { TestFirst } from './TestFirstScreen';
 import { readShown, testWords } from './testFirst';
-import { keepReasks, liveCards, rekeyKept, type KeptReasks } from './session';
+import { keepReasks, liveCards, practiceStages, rekeyKept, type KeptReasks } from './session';
 import { streakFreeze, type StreakFreeze } from './streak';
 import {
   GAME_SHORT_NAMES,
@@ -87,12 +87,12 @@ import {
   roundsComplete,
   LEARN_MORE_SIZE,
   PRACTICE_SIZE,
-  practiceSeconds,
   estimateMinutes,
   levelRounds,
   nowRound,
   minutesLeft,
   roundMinutes,
+  stageSeconds,
   type Game,
   type RoundLevel,
   type TodayRound,
@@ -541,7 +541,7 @@ function TodayBody(props: TodayBodyProps) {
       icon: 'cards',
       name: `Practise ${plural(weak.length, 'weak word')}`,
       what: 'Your hardest words; nothing is saved',
-      minutes: estimateMinutes(practiceSeconds(weak, pace)),
+      minutes: estimateMinutes(stageSeconds(practiceStages(weak), pace)),
       onClick: onPractise,
     },
   ]);
