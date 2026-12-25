@@ -666,7 +666,7 @@ interface RowLook {
   mark: ComponentChildren;
   /** Its games' short names: "Choice · Pick the word · Swipe". */
   games: string;
-  /** What's left while open ("10 · 2 min", "3 of 8 left · 1 min"); only heard on the round to do now. */
+  /** What's left while open ("10 · 2 min"); on the right, only heard on the round to do now. */
   left: ComponentChildren;
 }
 

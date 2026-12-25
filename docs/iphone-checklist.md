@@ -74,8 +74,8 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 7: the **Today's job** card under the band looks right in light and dark: its
       title, "N of M cards · about N min left" (Milestone 14: the rows' minutes added up), the rows,
       then the shortcuts: no big Start button (Milestone 14).
-- [ ] Milestone 14: the coral ring and "Start ›" are on New words on a fresh day with new words,
-      "Continue ›" on Recognise part-way through it; on Day complete the confetti bursts from the
+- [ ] The coral ring and "Start ›" are on New words on a fresh day with new words, "Continue ›" on
+      Recognise part-way through it (Milestone 14); on Day complete the confetti bursts from the
       middle of the band's card without being cut off at its edge.
 - [ ] On a 320pt-wide phone (an SE, or Display Zoom) the band and the Today's job card read well at
       default and large text, and nothing runs off either card.
@@ -95,8 +95,8 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads only the label of each shortcut ("Stats, button"), not its icon.
 - [ ] Milestone 7: Today's rounds are rows on the Today's job card in light and dark, each starting
       with its circle: done green with a ✓, the round to do now in a coral ring, a card-coloured gap
-      inside it; the right side "11 · 2 min", "3 of 8 left · 1 min" or "9 of 11 right" in green;
-      on a 320 pt phone or at large text, "· 2 min" never sits alone on a line.
+      inside it (Milestone 14); the right side "11 · 2 min", "3 of 8 left · 1 min" or "9 of 11
+      right" in green; on a 320 pt phone or at large text, "· 2 min" never sits alone on a line.
 - [ ] Milestone 14: tapping anywhere on a row opens its round; with Reduce Motion it doesn't dip.
 - [ ] Milestone 7: on a 320pt-wide phone (and at large text) a row's status on the right and a long
       "More new words" name both fit, wrapping onto more lines without truncating.
