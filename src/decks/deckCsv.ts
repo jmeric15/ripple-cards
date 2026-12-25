@@ -1,5 +1,6 @@
 // A deck as a CSV the importer reads back (parseCards): the header names every column, `id` first
 // so a front starting with # is never a row's first cell.
+import type { ShareWords } from '../backup/shareFile';
 import type { StoredCard } from '../storage/db';
 import { inDeck } from './deck';
 
@@ -20,6 +21,12 @@ const row = (card: StoredCard) => [
   card.notes,
   card.tags.map((tag) => tag.replace(TAG_SPLITTERS, ' ')).join(';'),
 ];
+
+/** Share as CSV's words in shareFile's messages (the Decks screen's and Add words' buttons). */
+export const DECK_SHARE_WORDS: ShareWords = {
+  action: 'share the deck',
+  again: 'Tap Share as CSV again.',
+};
 
 /** The deck's active words as `<deck>.csv`, RFC 4180 (CRLF rows), in the order they're stored. */
 export function deckCsv(cards: StoredCard[], deck: string): File {

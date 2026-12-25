@@ -9,7 +9,7 @@ import {
   deckListAfter,
   type PauseAction,
 } from '../decks/deck';
-import { deckCsv } from '../decks/deckCsv';
+import { DECK_SHARE_WORDS, deckCsv } from '../decks/deckCsv';
 import { DecksView } from '../decks/DecksScreen';
 import { useFocusOnChange } from '../design/focus';
 import { Icon } from '../design/Icon';
@@ -53,7 +53,6 @@ interface WordListViewProps {
   paused?: string[];
 }
 
-const DECK_SHARE_WORDS = { action: 'share the deck', again: 'Tap Share as CSV again.' };
 /** The Word list for a given search and toast; `WordListScreen` holds the state. */
 export function WordListView(props: WordListViewProps) {
   const { cards, day, now, query, onQuery, toast, error, onEdit, onUndo, onUnarchive } = props;
