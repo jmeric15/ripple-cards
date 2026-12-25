@@ -302,14 +302,15 @@ any other, so it adds to the days ahead. A day with nothing due has no checklist
 offers no Keep going.
 
 Its **Review N cards ahead** tile comes first: up to 10 cards due by the end of tomorrow that
-today's lists don't hold, soonest due first, in both directions. Each plays its level's game, as in
-the day's rounds (back to front, or for a word that makes no puzzle, Build plays multiple choice;
-back to front, Recall plays the hint), timed at your own pace. Each answer is saved like any other,
+today's lists don't hold, soonest due first, in both directions. Each plays its level's game
+(back to front, or for a word that makes no puzzle, Build plays multiple choice; back to front,
+Recall plays the hint), timed at your own pace. Each answer is saved like any other,
 so it counts in Stats, Today so far and the best run, and a card answered ahead is not asked again
 today. The day stays done, with no second celebration, and the tile shows while catching up too.
-Tomorrow then has fewer reviews, though not fewer minutes: the daily goal fills the time they free
-with new words. Leave the round with Stop or a reload and the tile picks again: the cards not yet
-answered, soonest first, topped up to 10, so a miss waiting to be asked again isn't kept. Answer a
+Tomorrow then has fewer reviews and usually fewer minutes: the daily goal may spend some of the
+time they free on new words (in fives, at most 10 a day, none while catching up). Leave the round
+with Stop or a reload and the tile picks again: the cards not yet answered, soonest first, topped up
+to 10, so a miss waiting to be asked again isn't kept. Once you have no new words left, answer a
 whole day's cards ahead and that day has nothing due, which keeps the streak and offers no Keep
 going.
 
