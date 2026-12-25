@@ -226,6 +226,16 @@ export function questionKey(
 }
 
 /**
+ * Where focus goes on a typing card whose question has `key`: its front, then Next once answered,
+ * and Next again after "I was right" (a re-mark removes the button that had focus).
+ */
+export function typedFocus(key: string, typed?: TypedAnswer): { key: string; selector: string } {
+  if (typed?.overruled) return { key: `${key}|overruled`, selector: target('next') };
+  if (typed) return { key: `${key}|answered`, selector: target('next') };
+  return { key, selector: target('question') };
+}
+
+/**
  * Where focus goes in a round, and the key that moves it there when it changes: a Next card's
  * title, each new word's front during the intro, each new question's front, its answer once
  * shown, Next once answered, a new board, a finished board's button, and Round done; while a card
@@ -251,11 +261,8 @@ export function roundFocus(
     if (boardDone(match.step)) return { key: `${key}|done`, selector: target('next') };
     return { key, selector: target('board') };
   }
-  // A re-mark removes the button that had focus: Next takes it, with the new status.
-  if (step.typed?.overruled) return { key: `${key}|overruled`, selector: target('next') };
-  if (step.typed || step.pick || step.built?.result) {
-    return { key: `${key}|answered`, selector: target('next') };
-  }
+  if (step.typed) return typedFocus(key, step.typed);
+  if (step.pick || step.built?.result) return { key: `${key}|answered`, selector: target('next') };
   // A tile placed or sent back is disabled or gone, which drops VoiceOver's focus: move it on.
   if (step.built) {
     const full = step.built.placed.length === step.built.tileCount;
@@ -775,12 +782,22 @@ export function RoundView({
 }
 
 /** A failed answer save, above the question or the card form. */
-function RoundError({ error }: { error?: string }) {
+export function RoundError({ error }: { error?: string }) {
   return error ? (
     <div class="card" role="alert">
       <p>{error}</p>
     </div>
   ) : null;
+}
+
+/** The round's close button: leaves without saving anything more. */
+export function StopButton({ onExit }: { onExit: () => void }) {
+  return (
+    <button type="button" class="btn--close" onClick={onExit}>
+      <Icon name="x" />
+      <span class="visually-hidden">Stop</span>
+    </button>
+  );
 }
 
 /** The close button and a bar of the round's cards done, in its game's level colour. */
@@ -795,10 +812,7 @@ function RoundHead({
   const done = total - new Set(session.pending.map((item) => `${item.card.key}|${item.game}`)).size;
   return (
     <div class="round-head">
-      <button type="button" class="btn--close" onClick={onExit}>
-        <Icon name="x" />
-        <span class="visually-hidden">Stop</span>
-      </button>
+      <StopButton onExit={onExit} />
       <div
         class="round-progress"
         role="progressbar"

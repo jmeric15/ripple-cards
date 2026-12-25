@@ -1,7 +1,7 @@
 import { DAY_MS } from '../schedule/day';
 import type { StoredCard } from '../storage/db';
 import { wordsMet } from '../stats/stats';
-import type { KeyValueStore } from './lastBackup';
+import { readKey as read, writeKey as write, type KeyValueStore } from './lastBackup';
 
 /** Words met, and days of streak, at which Today asks once for a backup. */
 export const MILESTONE_WORDS = 50;
@@ -14,23 +14,6 @@ export type Milestone = 'words50' | 'streak7';
 // Facts about the phone, like ripple.lastBackupAt: in localStorage, outside the backup file.
 const SEEN = (milestone: Milestone) => `ripple.backupPrompt.${milestone}`;
 const SNOOZED = 'ripple.backupReminder.snoozed';
-
-// `localStorage` is resolved inside each `try`: merely reading it throws when site data is blocked.
-function read(key: string, store?: KeyValueStore): string | null | undefined {
-  try {
-    return (store ?? localStorage).getItem(key);
-  } catch {
-    return undefined; // storage can throw in private mode
-  }
-}
-
-function write(key: string, value: string, store?: KeyValueStore): void {
-  try {
-    (store ?? localStorage).setItem(key, value);
-  } catch {
-    // Refused (quota, private mode): the prompt may come back, which is harmless.
-  }
-}
 
 const markSeen = (milestones: Milestone[], store?: KeyValueStore) =>
   milestones.forEach((milestone) => write(SEEN(milestone), '1', store));
