@@ -1364,7 +1364,7 @@ textarea.field-input {
   background: var(--color-level-master);
 }
 
-/* Since you started: progress on a teal tint, above Today's job. */
+/* Since you started: progress on a teal tint, under the rows. */
 .since {
   display: flex;
   flex-direction: column;

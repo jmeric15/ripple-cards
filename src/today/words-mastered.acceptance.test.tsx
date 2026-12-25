@@ -185,6 +185,11 @@ describe('the Words mastered card (plan Step 1, Decisions 1, 4, 5)', () => {
     expect(shown(card(html(MILESTONE, { weekMastered: 1 })))).toContain('+1 this week');
   });
 
+  // Gate 1 Unsettled 5: the usual number format (code review r1 c1).
+  it('1,206 this week: "+1,206 this week"', () => {
+    expect(shown(card(html(MILESTONE, { weekMastered: 1206 })))).toContain('+1,206 this week');
+  });
+
   // Decision 3: "the last number stays shown while it is [re-read] (no flicker)": the day shown
   // while Today reloads keeps the card and its "+N".
   it('while Today reloads (the previous day kept on screen): the card keeps "+21 this week"', () => {

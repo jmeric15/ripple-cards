@@ -48,7 +48,9 @@ mode (Settings → Display & Brightness).
       with "+N this week" in gold on the right a moment after Today shows (none when 0, and the same
       number as Stats' Your week "learnt"), "N of M words" with N large, and a gold bar filled N/M that
       is easy to see on its track; VoiceOver reads the heading, "+N this week", then "N of M words"
-      and skips the bar. With a big review log, Today shows first and taps aren't slowed.
+      and skips the bar. At 320 pt and large text the head wraps ("+N this week" under the title)
+      and a 4-digit count ("1,206 of 2,000 words") fits. With a big review log, Today shows first
+      and taps aren't slowed.
 - [ ] Since you started sits under the rows and Keep going (Milestone 14; on a nothing-due day,
       before the shortcuts), as a teal card in light and dark: the words-met count pops in once (not with
       Reduce Motion), three white tiles read right answers, mastered and best streak; VoiceOver reads
@@ -89,7 +91,8 @@ mode (Settings → Display & Brightness).
 - [ ] After a long break, a 3-digit count like "120 of 150 cards" fits the Today's job head at 375pt
       and 320pt.
 - [ ] Milestone 7: under the rows, the Words, Add and Stats shortcuts sit three across in light and
-      dark, each icon in its colour; on a nothing-due day they sit under the band, outlined.
+      dark, each icon in its colour; on a nothing-due day they sit higher, outlined, under Words
+      mastered (and Since you started, once a word has been met; Milestone 14).
 - [ ] Milestone 7: on a 320 pt phone no shortcut label breaks mid-word, inside the card or not.
 - [ ] Milestone 7: the bottom tiles (Backup "saved N days ago", Import cards, Settings) are plain
       white tiles with a grey edge, 3 columns wide in light and dark, and easy to tap.

@@ -52,7 +52,7 @@ import { CATCH_UP_PER_DAY, NEW_PER_DAY_DEFAULT, tomorrowCount } from '../schedul
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
-import { levelCounts, wordsMet } from '../stats/stats';
+import { levelCounts, wordsMastered, wordsMet } from '../stats/stats';
 import { DeckChips, deckShown } from '../decks/DeckChips';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
@@ -939,9 +939,8 @@ const count = (n: number) => n.toLocaleString('en-GB');
  * bar is hidden from VoiceOver: the count says the same.
  */
 function WordsMastered({ cards, week }: { cards: StoredCard[]; week: number | undefined }) {
-  const counts = levelCounts(cards);
-  const total = counts.reduce((sum, n) => sum + n, 0);
-  const mastered = counts.at(-1) ?? 0;
+  const total = levelCounts(cards).reduce((sum, n) => sum + n, 0);
+  const mastered = wordsMastered(cards);
   return (
     <section class="card mastered" aria-labelledby="mastered-title">
       <div class="card-head">
@@ -949,7 +948,7 @@ function WordsMastered({ cards, week }: { cards: StoredCard[]; week: number | un
           Words mastered
         </h2>
         {week !== undefined && week > 0 && (
-          <span class="mastered__week">{`+${week} this week`}</span>
+          <span class="mastered__week">{`+${count(week)} this week`}</span>
         )}
       </div>
       <p class="mastered__count">
@@ -997,7 +996,7 @@ function SinceStarted({
       </div>
       <ul class="stat-tiles since__tiles">
         <StatTile value={count(rightAnswers(days))} label="right answers" />
-        <StatTile value={count(levelCounts(cards).at(-1) ?? 0)} label="mastered" />
+        <StatTile value={count(wordsMastered(cards))} label="mastered" />
         <StatTile value={count(bestStreak(days, streakCards, todayKey))} label="best streak" />
       </ul>
     </section>

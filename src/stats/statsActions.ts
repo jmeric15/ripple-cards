@@ -29,7 +29,7 @@ export async function loadStats(now: number): Promise<StatsState> {
 /**
  * Today's "+N this week": reads the log as Stats does and reports the words learnt (mastered) this
  * week, Stats' own Your week count. An error reports nothing; call the returned function to drop a
- * result that lands later (Today reloaded or left).
+ * result that lands later (Today's state reloaded or cleared).
  */
 export function trackWeekMastered(
   cards: StoredCard[],
