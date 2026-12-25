@@ -3,7 +3,7 @@ import { Icon } from '../design/Icon';
 import { Stepper } from '../design/Stepper';
 import { Switch } from '../design/Switch';
 import { appAudio, playCue } from '../sound/sound';
-import { GOAL_MINUTES } from '../schedule/goal';
+import { GOAL_ESTIMATES, GOAL_MINUTES } from '../schedule/goal';
 import { addNewToday } from '../today/todayActions';
 import { readSettings, saveSettings, type Settings } from './settings';
 
@@ -32,10 +32,13 @@ export function SettingsView({ settings, onChange, onBack, addError }: SettingsV
               Reviews come first; new words fill the time left. A longer goal adds new words to
               today straight away.
             </p>
+            <p id="daily-goal-estimate" class="settings-row__hint">
+              {GOAL_ESTIMATES[settings.dailyGoal.minutes]}
+            </p>
           </div>
           <Stepper
             labelledBy="daily-goal-label"
-            describedBy="daily-goal-hint"
+            describedBy="daily-goal-hint daily-goal-estimate"
             value={settings.dailyGoal.minutes}
             values={GOAL_MINUTES}
             unit="min"

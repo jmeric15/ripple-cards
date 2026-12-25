@@ -1,58 +1,113 @@
 import { useRef, useState } from 'preact/hooks';
 import { useFocusOnChange } from '../design/focus';
 import { Pip } from '../design/Pip';
+import {
+  GOAL_ESTIMATES,
+  GOAL_MINUTES,
+  NEW_WORDS_A_DAY_MAX,
+  NEW_WORDS_BATCH,
+  type GoalMinutes,
+} from '../schedule/goal';
+import { readSettings, saveSettings } from '../settings/settings';
 
-type Step = 'goal' | 'rounds' | 'stages' | 'done';
-const STEPS: Step[] = ['goal', 'rounds', 'stages', 'done'];
+type Step = 'hello' | 'goal' | 'rounds' | 'stages' | 'done';
+const STEPS: Step[] = ['hello', 'goal', 'rounds', 'stages', 'done'];
 
 // The walkthrough's words, from the README's Today section.
-const WALKTHROUGH: Record<Exclude<Step, 'goal'>, { title: string; text: string }> = {
+const WALKTHROUGH: Record<Exclude<Step, 'hello' | 'goal'>, { title: string; text: string }> = {
   rounds: {
     title: 'Your day in rounds',
-    text: 'Each day Ripple puts the words due today, and a few new ones, into a round for each level, from New words to Master. Start them in any order; Stop keeps your place.',
+    text: 'Each day Ripple puts the words due today, and a few new ones, into a round for each level: New words, Recognise, Build, Recall and Master. Start them in any order; Stop keeps your place.',
   },
   stages: {
-    title: 'Words grow in stages',
-    text: 'A new word is shown with its meaning, then played as matching pairs. Reviews start as multiple choice; once a word sticks for a week, you switch to typing it.',
+    title: 'Words climb the levels',
+    text: "Each new word starts with Test it first: type its meaning, or say it's new and meet it in matching pairs. Then Recognise plays Multiple choice, Pick the word or Swipe true or false; Build, Spell the word; Recall, Typing with a hint, Fill the gap or Sentence builder; Master, Typing.",
   },
   done: {
     title: 'Done for today',
-    text: "When every round is finished the ring fills and you're done for today. Keep going adds more new words if you want them; each answer sets when a word comes back.",
+    text: "When every round is finished, Today says Day complete! and you're done for today. Keep going adds more new words if you want them; each answer sets when a word comes back.",
   },
 };
 
+const TITLES: Record<Step, string> = {
+  hello: 'Welcome to Ripple',
+  goal: 'Your daily goal',
+  rounds: WALKTHROUGH.rounds.title,
+  stages: WALKTHROUGH.stages.title,
+  done: WALKTHROUGH.done.title,
+};
+
+/** The goal step: a choice of goal, each with its estimate, then how new words fit it. */
+function GoalChoice({ minutes, onGoal }: Pick<WelcomeViewProps, 'minutes' | 'onGoal'>) {
+  return (
+    <>
+      <p>How long you'd like to practise each day.</p>
+      <fieldset class="welcome__goals">
+        <legend class="visually-hidden">Daily goal</legend>
+        {GOAL_MINUTES.map((option) => (
+          <label
+            key={option}
+            class={`welcome__goal${option === minutes ? ' welcome__goal--chosen' : ''}`}
+          >
+            <input
+              type="radio"
+              name="daily-goal"
+              value={option}
+              checked={option === minutes}
+              onChange={() => onGoal(option)}
+            />
+            <span class="welcome__goal-text">
+              <span class="welcome__goal-minutes">{option} minutes</span>
+              <span class="muted">{GOAL_ESTIMATES[option]}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="welcome__how">
+        <h2>How it works</h2>
+        <p class="muted">
+          Reviews always come first. New words fill the time left, {NEW_WORDS_BATCH} at a time, up
+          to {NEW_WORDS_A_DAY_MAX} a day.
+        </p>
+        <p class="muted">
+          Words you already know in Test it first don't take a place. A word you keep missing comes
+          back sooner, so it takes time before new words do.
+        </p>
+      </div>
+      <p class="muted">These are estimates.</p>
+    </>
+  );
+}
+
 interface WelcomeViewProps {
   step: Step;
+  minutes: GoalMinutes;
+  onGoal: (minutes: GoalMinutes) => void;
   onNext: () => void;
   onSkip: () => void;
 }
 
-/** One step of the first run: a welcome with the daily goal, then three walkthrough cards. No hooks. */
-export function WelcomeView({ step, onNext, onSkip }: WelcomeViewProps) {
+/** One step of the first run: a welcome, the daily goal, then three walkthrough cards. No hooks. */
+export function WelcomeView({ step, minutes, onGoal, onNext, onSkip }: WelcomeViewProps) {
   const place = `${STEPS.indexOf(step) + 1} of ${STEPS.length}`;
-  const title = step === 'goal' ? 'Welcome to Ripple' : WALKTHROUGH[step].title;
   return (
     <section class="welcome">
       <h1 class="screen-title" data-focus="screen" tabIndex={-1}>
-        {title}
+        {TITLES[step]}
       </h1>
       {/* After the heading, where focus lands, so VoiceOver reads it next; shown above it. */}
       <p class="muted welcome__place">{place}</p>
-      {step === 'goal' ? (
+      {step === 'hello' && (
         <>
           <Pip pose="happy" size={96} />
           <p>
             A few minutes a day, a round at a time. It works offline, and your words stay on this
             phone.
           </p>
-          {/* The default New cards per day (10) gives the 15-minute goal. */}
-          <p class="muted">
-            New words fit a daily goal of about 15 minutes. You can change it in Settings.
-          </p>
         </>
-      ) : (
-        <p>{WALKTHROUGH[step].text}</p>
       )}
+      {step === 'goal' && <GoalChoice minutes={minutes} onGoal={onGoal} />}
+      {step !== 'hello' && step !== 'goal' && <p>{WALKTHROUGH[step].text}</p>}
       <button type="button" class="btn btn--block" onClick={onNext}>
         {step === 'done' ? 'Pick your words' : 'Next'}
       </button>
@@ -65,9 +120,10 @@ export function WelcomeView({ step, onNext, onSkip }: WelcomeViewProps) {
   );
 }
 
-/** The first run: holds the step; finishing or skipping calls `onDone`. */
+/** The first run: holds the step and the goal, saved on each choice; finishing or skipping calls `onDone`. */
 export function WelcomeScreen({ onDone }: { onDone: () => void }) {
-  const [step, setStep] = useState<Step>('goal');
+  const [step, setStep] = useState<Step>('hello');
+  const [minutes, setMinutes] = useState(() => readSettings().dailyGoal.minutes);
   const root = useRef<HTMLDivElement>(null);
   useFocusOnChange(root, step, '[data-focus="screen"]');
   const next = () => {
@@ -75,9 +131,13 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
     if (at === STEPS.length - 1) return onDone();
     setStep(STEPS[at + 1]);
   };
+  const goal = (chosen: GoalMinutes) => {
+    saveSettings({ ...readSettings(), dailyGoal: { minutes: chosen } });
+    setMinutes(chosen);
+  };
   return (
     <div ref={root}>
-      <WelcomeView step={step} onNext={next} onSkip={onDone} />
+      <WelcomeView step={step} minutes={minutes} onGoal={goal} onNext={next} onSkip={onDone} />
     </div>
   );
 }

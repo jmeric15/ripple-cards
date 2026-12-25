@@ -15,6 +15,10 @@ import { describe, expect, it } from 'vitest';
 // cards per day carrying over as its goal (request.md:49-51 answer 3); the band assertions here go
 // for goal ones (plan.md:115-116). no-band-docs.acceptance's rule holds: no "band" in README's
 // ## Today or in any checklist item (plan.md:116-117).
+//
+// 15.6 plan v2 Step 4 (feat/goal-first-run, r1 F3): Settings' Daily goal row shows the chosen goal's
+// estimate (design :44-45), so "README Settings: the row shows the chosen goal's estimate.
+// Checklist Settings: the estimate under Daily goal changes with − and +."
 const { readFileSync } = (await import('node:fs' as string)) as {
   readFileSync: (path: URL, encoding: 'utf8') => string;
 };
@@ -200,5 +204,19 @@ describe('iPhone checklist: the Daily goal (15.5b plan Step 5)', () => {
     expect(has(items('Settings'), /Milestone 4/, /three rows/, /Daily goal/)).not.toEqual([]);
     expect(has(allItems(), /Milestone 14/, /a longer daily goal/, /regroup/)).not.toEqual([]);
     expect(has(allItems(), /raising New cards per day/i)).toEqual([]);
+  });
+});
+
+// Acceptance, 15.6 plan v2 Step 4 (r1 F3): the whole describe is new.
+describe("README and checklist: Settings shows the chosen goal's estimate (15.6 plan v2 Step 4)", () => {
+  // plan v2 Step 4 "README Settings: the row shows the chosen goal's estimate"
+  it("README's Settings section says the Daily goal row shows the chosen goal's estimate", () => {
+    const settings = readmeSection('Settings');
+    expect(settings).toMatch(/goal[^.]*\bestimate|\bestimate[^.]*goal/i);
+  });
+
+  // plan v2 Step 4 "Checklist Settings: the estimate under Daily goal changes with − and +"
+  it('a checklist Settings item: the estimate under Daily goal changes with − and +', () => {
+    expect(has(items('Settings'), /Daily goal/, /\bestimate/i, /−/, /\+/)).not.toEqual([]);
   });
 });
