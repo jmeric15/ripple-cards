@@ -1247,7 +1247,7 @@ textarea.field-input {
   }
 }
 
-/* Keep going, under a finished day's rows: a title, what it adds, and the one button. */
+/* Keep going, under a finished day's rows: a title, a note and its tiles. */
 .keep-going {
   display: flex;
   flex-direction: column;

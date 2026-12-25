@@ -403,8 +403,8 @@ interface TodayBodyProps {
   days: DayRecord[];
   goal: Goal;
   /**
-   * The user's own pace for today: the rows, the Today line, the goal's new words, Tomorrow and the
-   * empty day's note read it.
+   * The user's own pace for today: the rows, the Today line, the goal's new words, Tomorrow, Keep
+   * going's Practise minutes and the empty day's note read it.
    */
   pace: OwnPace;
   celebrate: boolean;
@@ -575,7 +575,8 @@ function TodayBody(props: TodayBodyProps) {
         <KeepGoing
           words={more.length}
           weak={weak.length}
-          // A new word's guess, as the New words rows (its intro isn't timed).
+          // A new word's guess, as the New words rows (own pace never times intros; Test it first
+          // isn't counted).
           learnMinutes={estimateMinutes(more.length * SECONDS.new)}
           practiseMinutes={estimateMinutes(practiceSeconds(weak, pace))}
           catchingUp={catchUp > 0}

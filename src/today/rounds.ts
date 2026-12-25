@@ -700,10 +700,10 @@ export function nowRound(rounds: TodayRound[]): number | undefined {
   return open >= 0 ? open : undefined;
 }
 
-/** Whole minutes a round's unanswered cards might take, rounded up: its row's "2 min". */
 /** Seconds as the whole minutes Today shows: rounded up, so a short round never reads 0 min. */
 export const estimateMinutes = (seconds: number): number => Math.ceil(seconds / 60);
 
+/** Whole minutes a round's unanswered cards might take, rounded up: its row's "2 min". */
 export const roundMinutes = (round: TodayRound): number => estimateMinutes(round.estimate);
 
 /** `game`'s own pace, when it's a game OwnPace measures (a stored review game). */
