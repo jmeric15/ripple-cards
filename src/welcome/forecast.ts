@@ -17,7 +17,7 @@ const RECALLED_FROM: Level = 3;
  * Each day's reviews and total steps for a learner who starts with no words and adds `newPerDay` a
  * day, answered as Ripple grades them: new words (matched) and Recognise reviews (picked) known but
  * hard, reviews at Build and above recalled (known), and every `wrongEvery`-th answer wrong (0:
- * none). As in the daily queue, a day with a review backlog adds no new words.
+ * none).
  */
 function simulate(newPerDay: number, days: number, wrongEvery: number) {
   let answers = 0;
@@ -39,8 +39,7 @@ function simulate(newPerDay: number, days: number, wrongEvery: number) {
       reviews += 1;
       return answer(card, now);
     });
-    const added = newPerDay;
-    for (let i = 0; i < added; i++) cards.push(answer({}, now));
+    for (let i = 0; i < newPerDay; i++) cards.push(answer({}, now));
     perDay.push({ reviews, steps: stepsOf(cards) });
   }
   return perDay;

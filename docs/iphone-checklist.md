@@ -596,7 +596,7 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Milestone 15: raising New cards per day from 10 to 11 (the 15-min goal to the 20-min one)
       and going Back adds new words on Today at once when today's reviews leave room in 20 minutes
       and fewer than 10 new words joined; the rows may regroup, and nothing answered is lost.
-      Raising 5 → 6 (still the 15-min goal) changes nothing. Lowering keeps today's words.
+      Raising 5 → 6 (still the 15-min goal) usually changes nothing. Lowering keeps today's words.
 - [ ] Milestone 15: on a finished day, raising New cards per day from 4 to 5 (10-min goal to
       15-min) adds a **More new words** row when the longer goal leaves room; "Day complete!" stays
       and the streak doesn't change.

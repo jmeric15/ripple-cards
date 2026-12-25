@@ -1,5 +1,6 @@
 import { readKey, writeKey, type KeyValueStore } from '../storage/keyValue';
 import { deckKey, isDeckName, normaliseDeckName } from '../decks/deck';
+import { goalFromNewPerDay, type Goal } from '../schedule/goal';
 import { NEW_PER_DAY_DEFAULT, NEW_PER_DAY_MAX } from '../schedule/queue';
 
 /** This phone's preferences. Kept out of the backup file: a restore keeps the phone's own. */
@@ -75,6 +76,13 @@ export function readSettings(store?: KeyValueStore): Settings {
     reverseDecks: deckListFrom(reverseDecks),
   };
 }
+
+/**
+ * The daily goal in force, read in this one place: until the Daily goal setting, the goal the stored
+ * New cards per day maps to.
+ */
+export const readGoal = (store?: KeyValueStore): Goal =>
+  goalFromNewPerDay(readSettings(store).newPerDay);
 
 /** Stores `settings`; a storage that refuses (quota, private mode) is ignored. */
 export function saveSettings(settings: Settings, store?: KeyValueStore): void {

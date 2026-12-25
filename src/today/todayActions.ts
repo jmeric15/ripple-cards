@@ -10,7 +10,7 @@ import {
 import { describeError } from '../import/importActions';
 import { studiable } from '../decks/deck';
 import { localDayKey, localDayStart } from '../schedule/day';
-import { goalFromNewPerDay, newCapFor, queueFor, type Goal } from '../schedule/goal';
+import { newCapFor, queueFor, type Goal } from '../schedule/goal';
 import { buildDailyQueue, CATCH_UP_PER_DAY } from '../schedule/queue';
 import {
   bestFrom,
@@ -22,7 +22,7 @@ import {
   type LevelRise,
 } from '../schedule/stage';
 import { nextSchedule, type Outcome, type Schedule } from '../schedule/scheduler';
-import { readSettings } from '../settings/settings';
+import { readGoal, readSettings } from '../settings/settings';
 import { getDb } from '../storage/connection';
 import {
   commitWrites,
@@ -99,7 +99,7 @@ const ticked = (day: DayRecord, open: StoredCard[]): DayRecord =>
  */
 export async function loadToday(
   now: number,
-  goal = goalFromNewPerDay(readSettings().newPerDay),
+  goal = readGoal(),
   paused = readSettings().pausedDecks,
   reverseDecks = readSettings().reverseDecks,
 ): Promise<TodayState> {
@@ -361,7 +361,7 @@ export async function pauseChanged(
   now: number,
   before: string[],
   after: string[],
-  goal = goalFromNewPerDay(readSettings().newPerDay),
+  goal = readGoal(),
   reverseDecks = readSettings().reverseDecks,
 ): Promise<{ ok: true; day: DayRecord | undefined } | { ok: false; message: string }> {
   try {

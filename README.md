@@ -422,11 +422,11 @@ Paused decks are this phone's choice, like Settings: a restore keeps them as the
 **Back to front** on a deck asks its words the other way round too: you see the meaning and give
 the word. Each word you've met gets a back-to-front card with its own schedule and level, labelled
 "Back to front" in a round; any word of the deck with the same meaning counts as right. Ones
-already started come with your reviews when due. New ones join a day's list, inside New cards per
-day, only once every word not yet met (in all your open decks) has come up; at 0 new cards a day
-none join. In time it about doubles that deck's reviews, and the Decks screen says so when you
-switch it on. Today's list is kept, and Keep going and extra new words stay with words, so
-back-to-front cards first come in the next day's list; switching it off leaves them out of today.
+already started come with your reviews when due. New ones join a day's list, inside the day's new
+words, only once every word not yet met (in all your open decks) has come up. In time it about
+doubles that deck's reviews, and the Decks screen says so when you switch it on. Today's list is
+kept, and Keep going and extra new words stay with words, so back-to-front cards first come in the
+next day's list; switching it off leaves them out of today.
 The day's work (rounds, cards left, Day complete, the streak, accuracy, the Stats forecast) counts
 both directions, while levels, steps, words met and the Word list count words. Past days are
 judged with the decks switched on now, so switching can change the streak shown. Back-to-front
@@ -460,8 +460,10 @@ before the next card. Each change is saved as it's made. Raising it into a highe
 10 → 11) moves to a longer goal and adds to today straight away the new words that goal leaves room
 for (Keep going's words count towards it): they join today's new words and the rounds regroup (a
 day with nothing due gets them as its round), or come as a **More new words** row once the day is
-done, so the day stays ticked. A raise within a band changes nothing today. Lowering it keeps
-today's new words; the shorter goal applies from the next day.
+done, so the day stays ticked. A raise within a band keeps the same goal, so it adds only words
+that goal had room for and today's list doesn't hold yet (say, words imported since the day
+began): usually none. Lowering it keeps today's new words; the shorter goal applies from the next
+day.
 Cards imported later in the day still wait for the next day. Settings are kept on this phone only: a
 backup doesn't include them, and a restore keeps the phone's own.
 
