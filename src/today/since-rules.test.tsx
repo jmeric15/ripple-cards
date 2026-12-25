@@ -61,10 +61,12 @@ describe('when the card shows', () => {
     expect(elements(page([card('a')], HISTORY, TODAY), 'since')).toEqual([]);
   });
 
-  it('on a nothing-due day: after the band, before the shortcuts', () => {
+  // M14 14.4b: after the Today line (the band went).
+  it('on a nothing-due day: after the Today line, before the shortcuts', () => {
     const markup = page([met('a')], HISTORY, TODAY);
     const at = (cls: string) => markup.indexOf(elements(markup, cls)[0]);
-    expect(at('today-band')).toBeLessThan(at('since'));
+    expect(at('today-job')).toBeGreaterThanOrEqual(0);
+    expect(at('today-job')).toBeLessThan(at('since'));
     expect(at('since')).toBeLessThan(at('today-shortcuts'));
   });
 

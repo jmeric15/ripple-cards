@@ -57,7 +57,3 @@ export const DAY_MS = 86_400_000;
  * as UTC midnights, so a 23- or 25-hour DST day still counts as one. */
 export const daysBetween = (from: string, to: string): number =>
   Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
-
-/** The day as Today's band shows it: "Tuesday 22 December". */
-export const todayDate = (now: number): string =>
-  new Date(now).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });

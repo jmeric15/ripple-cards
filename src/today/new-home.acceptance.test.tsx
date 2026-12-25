@@ -70,19 +70,21 @@ const one = (page: string, cls: string) => {
   return found[0];
 };
 const count = (haystack: string, needle: string) => haystack.split(needle).length - 1;
-describe('the band (plan Decisions "Band", R1-5)', () => {
-  it('Today opens with it: date, visible Today, streak pill, before the round rows', () => {
+// M14 14.4b: the band went (the mock-up has none); its "Today" and streak pill are the Today line's.
+describe('the Today line (plan Decisions "Band", R1-5; M14 14.4b)', () => {
+  it('Today opens with Words mastered, then the Today line with the streak pill, then the rows', () => {
     const page = html(MID);
-    const band = one(page, 'today-band');
-    expect(shown(band)).toMatch(/^Tuesday 22 December Today\b/);
-    expect(shown(one(band, 'today-streak'))).toBe('🔥 6-day streak');
-    expect(page.indexOf('today-band')).toBeLessThan(page.indexOf('round-list'));
+    expect(page).not.toContain('today-band');
+    expect(shown(page)).not.toContain('Tuesday 22 December');
+    expect(shown(one(page, 'today-job__streak'))).toBe('🔥 6-day streak');
+    expect(page.indexOf('class="card mastered"')).toBeLessThan(page.indexOf('today-job__head'));
+    expect(page.indexOf('today-job__head')).toBeLessThan(page.indexOf('round-list'));
   });
 
   it('the visible "Today" is aria-hidden; the hidden h1 stays first and the only Today heading', () => {
     const page = html(MID);
     expect(page).toMatch(/^<h1 class="visually-hidden"[^>]*>Today<\/h1>/);
-    expect(one(page, 'today-band')).toMatch(
+    expect(one(page, 'today-job__head')).toMatch(
       /<(\w+)\b[^>]*aria-hidden="true"[^>]*>\s*Today\s*<\/\1>/,
     );
     // A visible heading marked aria-hidden is fine; only one Today heading reaches VoiceOver.
@@ -90,12 +92,11 @@ describe('the band (plan Decisions "Band", R1-5)', () => {
     expect(page.match(headings)).toHaveLength(1);
   });
 
-  // M7 T1.5b-1: an open day's band holds only the date, Today and the streak; the count is on the
-  // Today's job card after it (M14 14.3b-2: the Start button there went).
-  it("holds no card on an open day; Today's job follows it", () => {
+  // M7 T1.5b-1: an open day shows no hero card (M14 14.4b: the rows card follows the Today line).
+  it('holds no Day complete card on an open day; the rows card follows the Today line', () => {
     const page = html(MID);
-    expect(one(page, 'today-band')).not.toContain('today-hero');
-    expect(page.indexOf('today-job')).toBeGreaterThan(page.indexOf('today-band'));
+    expect(page).not.toContain('today-hero');
+    expect(page.indexOf('today-job__card')).toBeGreaterThan(page.indexOf('today-job__head'));
   });
 
   it('no streak pill at 0 days', () => {
@@ -119,7 +120,7 @@ describe('the day\'s count (plan Decisions "Ring card", R1-10; M7 T1.5a-1, T1.5b
 describe('Day complete on the hero (plan Decisions "Ring card", request.md:69)', () => {
   it('"Day complete!" in the card', () => {
     const page = html(COMPLETE);
-    const hero = one(one(page, 'today-band'), 'today-hero');
+    const hero = one(one(page, 'today-job'), 'today-hero'); // M14 14.4b: under the Today line
     expect(shown(one(hero, 'today-complete'))).toBe('Day complete!');
   });
 
@@ -129,24 +130,25 @@ describe('Day complete on the hero (plan Decisions "Ring card", request.md:69)',
 });
 
 describe('other Today states (plan Decisions "Nothing due", "Band")', () => {
-  it('nothing due: the band with sleepy Pip and "Nothing due today"', () => {
+  // M14 14.4b: the Today line (with the streak) over the nothing-due card; no date.
+  it('nothing due: the Today line with sleepy Pip and "Nothing due today"', () => {
     const page = html(NOTHING_DUE);
-    const band = one(page, 'today-band');
-    expect(shown(band)).toContain('Tuesday 22 December');
-    expect(shown(band)).toContain('Nothing due today');
-    expect(band).toContain('aria-label="Pip the brain, sleepy"');
-    expect(one(band, 'today-streak')).toBeTruthy();
+    const today = one(page, 'today-job');
+    expect(shown(page)).not.toContain('Tuesday 22 December');
+    expect(shown(today)).toContain('Nothing due today');
+    expect(today).toContain('aria-label="Pip the brain, sleepy"');
+    expect(one(today, 'today-streak')).toBeTruthy();
   });
 
-  it('empty deck: no band, the welcome message as before', () => {
+  it('empty deck: no Today line, the welcome message as before', () => {
     const page = html({ status: 'ready', day: undefined, cards: [], streak: 0 });
-    expect(page).not.toContain('today-band');
+    expect(page).not.toContain('today-job');
     expect(shown(page)).toContain('Add some words to start');
   });
 
-  it('every card archived: no band, the archived message as before', () => {
+  it('every card archived: no Today line, the archived message as before', () => {
     const page = html(state(deck(3, { archived: true }), []));
-    expect(page).not.toContain('today-band');
+    expect(page).not.toContain('today-job');
     expect(shown(page)).toContain('All your cards are archived.');
   });
 });
@@ -159,10 +161,9 @@ describe('hero CSS (plan Decisions "Band", R1-4, R1-5, R2-1)', () => {
       .filter(([p]) => p === 'background' || p === 'background-color')
       .map(([, v]) => v);
 
-  // M7 T1.2: the band has no fill (teal is for progress); its text is ink on the page.
-  it('the band has no fill and sets ink text', () => {
-    expect(fill('.today-band')).toEqual([]);
-    expect(values(rules, '.today-band', 'color')).toContain('var(--color-text)');
+  // M7 T1.2: the band had no fill (teal is for progress); M14 14.4b: nor has the Today line.
+  it('the Today line has no fill', () => {
+    expect(fill('.today-job')).toEqual([]);
   });
 
   it("the card sets ink text (not the band's white) and the steps pill is text on gold-soft", () => {
@@ -176,8 +177,9 @@ describe('hero CSS (plan Decisions "Band", R1-4, R1-5, R2-1)', () => {
     }
   });
 
-  it('nothing clips the band or the card (overflow visible only)', () => {
-    for (const selector of ['.today-band', '.today-hero']) {
+  // M14 14.4b: the card's parent is the Today line now.
+  it('nothing clips the Today line or the card (overflow visible only)', () => {
+    for (const selector of ['.today-job', '.today-hero']) {
       for (const [p, v] of decls(rules, (s) => s === selector)) {
         if (/^overflow(-x|-y)?$/.test(p))
           expect(`${selector} ${p}: ${v}`).toBe(`${selector} ${p}: visible`);
@@ -185,8 +187,8 @@ describe('hero CSS (plan Decisions "Band", R1-4, R1-5, R2-1)', () => {
     }
   });
 
-  it('band and card align text to the start (main centres text)', () => {
-    expect(values(rules, '.today-band', 'text-align')).toContain('start');
+  it('the Today line and card align text to the start (main centres text)', () => {
+    expect(values(rules, '.today-job', 'text-align')).toContain('start');
     expect(values(rules, '.today-hero', 'text-align')).toContain('start');
   });
 });

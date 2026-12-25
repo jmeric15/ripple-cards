@@ -28,7 +28,7 @@ const day = (
   answered: Object.fromEntries(rec.answered.map((k) => [k, 'right' as const])),
 });
 const state = (today: DayRecord, reverseDecks?: string[], days: DayRecord[] = [today]): Ready => ({
-  // A streak above 0, so the band can show its forgiven line (which reads the freeze, not this).
+  // A streak above 0, so the Today line can show its forgiven line (which reads the freeze, not this).
   ...{ status: 'ready', day: today, cards: CARDS, streak: 1, days },
   ...(reverseDecks && { reverseDecks }),
 });

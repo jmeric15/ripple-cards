@@ -122,8 +122,9 @@ describe('Day complete (plan Step 2)', () => {
 });
 
 // plan.md:19 Step 2: "The nothing-due band keeps its sleepy Pip and note."
+// M14 14.4b: its card, under the Today line now.
 describe('nothing-due band (plan Step 2)', () => {
-  it('still says "Nothing due today" in the band', () => {
+  it('still says "Nothing due today" in its card', () => {
     expect(shown(one(html(NOTHING_DUE), 'today-hero'))).toContain('Nothing due today');
   });
 });

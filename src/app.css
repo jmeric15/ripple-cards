@@ -247,29 +247,9 @@ main {
   border-radius: 50%;
 }
 
-/* Today's band: the date, "Today" and the streak, plain on the page (no fill: teal is for progress),
-   over the Day complete or nothing-due card. Nothing clips it, so the confetti can spill past it. */
-.today-band {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  align-self: stretch;
-  box-sizing: border-box;
-  color: var(--color-text);
-  text-align: start;
-}
-
 .today-paused {
   align-self: center;
   color: var(--color-text-muted);
-}
-
-.today-band__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
 }
 
 /* Today's job after time away: how the overdue cards are being spread. Small and muted. */
@@ -279,32 +259,22 @@ main {
   color: var(--color-text-muted);
 }
 
-/* Under the streak: why a missed day didn't break it. Small and muted, no motion. */
-.today-band__forgiven {
-  margin: var(--space-1) 0 0;
-  text-align: end;
+/* The Today line's streak row: the pill, then why a missed day didn't break it, in one place. */
+.today-job__streak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+/* Beside the pill: small and muted, no motion. */
+.today-job__forgiven {
+  margin: 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
-/* The date on one line; on a narrow phone the streak pill wraps under it instead. */
-.today-band__date,
-.today-band__title {
-  margin: 0;
-  white-space: nowrap;
-}
-
-.today-band__date {
-  color: var(--color-text-muted);
-}
-
-.today-band__title {
-  font-size: var(--text-2xl);
-  font-weight: 800;
-  line-height: 1.05;
-}
-
-/* The band's card: Day complete, or nothing due. Positioned for the confetti burst. */
+/* The Today line's card: Day complete, or nothing due. Positioned for the confetti burst. */
 .today-hero {
   position: relative;
   display: flex;
@@ -420,7 +390,7 @@ main {
   display: inline-block;
 }
 
-/* The day's headline: the band title's size, in the colour of a right answer. */
+/* The day's headline: the Today line's size, in the colour of a right answer. */
 .today-complete {
   margin: 0;
   font-size: var(--text-2xl);
@@ -1276,7 +1246,7 @@ textarea.field-input {
   margin: 0;
 }
 
-/* Day complete's Tomorrow card: a title over one line, as wide as the band. */
+/* Day complete's Tomorrow card: a title over one line, as wide as the page's other cards. */
 .today-tomorrow {
   display: flex;
   flex-direction: column;
@@ -1316,6 +1286,11 @@ textarea.field-input {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+/* Clear of the Day complete card's 6px ledge. */
+.today-hero + .today-job__card {
+  margin-top: var(--space-2);
 }
 
 /* Words mastered, at the top of Today: the count over a gold bar. */
@@ -1358,7 +1333,7 @@ textarea.field-input {
 /* Gold on the track is 3.1:1 light, 8:1 dark: a graphic needs 3:1. */
 .mastered__track {
   height: 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-track);
   overflow: hidden;
 }

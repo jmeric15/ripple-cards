@@ -127,12 +127,13 @@ describe("the Today's job card (plan Step 2)", () => {
     },
   );
 
+  // M14 14.4b: a nothing-due day has the Today line (for the streak) but no card of rows.
   it.each([
     ['a nothing-due day', NOTHING_DUE],
     ['an empty deck', EMPTY],
     ['every card archived', ALL_ARCHIVED],
   ])('%s: no job card', (_, state) => {
-    expect(jobCards(html(state))).toEqual([]);
+    expect(elements(html(state), 'today-job__card')).toEqual([]);
   });
 
   it.each([
@@ -168,17 +169,18 @@ describe("the Today's job card (plan Step 2)", () => {
   it.each([
     ['open', FRESH_11],
     ['part-done', OPEN_THREE],
-  ])('%s day: the band holds no button and no hero count; the job card follows it', (_, state) => {
+    // M14 14.4b: no band; the job card follows Words mastered, with no hero card between.
+  ])('%s day: no band and no hero card; the job card follows Words mastered', (_, state) => {
     const markup = html(state);
-    const [band] = elements(markup, 'today-band');
-    expect(band, '.today-band').toBeDefined();
-    expect(band).not.toMatch(/<button\b/);
-    expect(band).not.toContain('today-hero__count');
-    expect(markup.indexOf(jobCard(markup))).toBeGreaterThan(markup.indexOf(band));
+    expect(markup).not.toContain('today-band');
+    expect(markup).not.toContain('today-hero');
+    expect(markup.indexOf(jobCard(markup))).toBeGreaterThan(
+      markup.indexOf('class="card mastered"'),
+    );
   });
 
-  it('complete day: the band keeps "Day complete!"', () => {
-    expect(text(elements(html(MIXED), 'today-band')[0])).toContain('Day complete!');
+  it('complete day: the job card keeps "Day complete!" (M14 14.4b: under the Today line)', () => {
+    expect(text(elements(jobCard(html(MIXED)), 'today-hero')[0] ?? '')).toContain('Day complete!');
   });
 
   it('complete day: Keep going comes after the job card', () => {

@@ -153,9 +153,11 @@ describe('the Today line count (plan Step 2, Decision 6)', () => {
     expect(tag).not.toContain('aria-hidden');
   });
 
-  it('[guard] a nothing-due day: no Today section and no count', () => {
+  // M14 14.4b: a nothing-due day gets the Today line too (for the streak), with no count or rows.
+  it('a nothing-due day: the Today line with no count and no rows card', () => {
     const markup = html(NOTHING_DUE);
-    expect(elements(markup, 'today-job')).toEqual([]);
+    expect(elements(markup, 'today-job__count')).toEqual([]);
+    expect(elements(markup, 'today-job__card')).toEqual([]);
     expect(shown(markup)).not.toMatch(/cards? left/);
   });
 });
