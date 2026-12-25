@@ -1,6 +1,7 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
 import { ImportView } from '../import/ImportScreen';
+import type { Goal } from '../schedule/goal';
 import { StatsView } from '../stats/StatsScreen';
 import { parse, values } from '../design/testReading';
 import { buttons, byClass, classes, elements, text, type ElementNode } from '../today/testVnodes';
@@ -9,21 +10,26 @@ import { SettingsView } from './SettingsScreen';
 // Acceptance, plan step 3. request.md:132 "Settings as a grouped list with a Stepper for new cards
 // per day and a Switch for accents"; request.md:133 (not a dropdown and a bare checkbox);
 // request.md:135 screen titles "clearly distinct from the brand bar". Ids, classes: plan step 3.
+// 15.5b plan Step 3 (plan.md:74-77): the New cards per day row becomes **Daily goal**, a Stepper over
+// 10, 15 and 20 minutes (request.md:49-51; design :43 "(default 15)") with unit "min" and the hint
+// below (plan.md:75-76; request.md is silent on the wording). Its ids aren't in the plan, so the row
+// is read through the group's aria-labelledby and aria-describedby.
 const { readFileSync } = (await import('node:fs' as string)) as {
   readFileSync: (path: URL, encoding: 'utf8') => string;
 };
 const APP = parse(
   readFileSync(new URL('../app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''),
 );
-const HINT_NEW = 'Raising it adds new words to today straight away.';
+const HINT_GOAL =
+  'Reviews come first; new words fill the time left. A longer goal adds new words to today straight away.';
 const HINT_ACCENTS = 'Off: cafe counts as café.';
 
 const attr = (el: { props: unknown }, name: string) => (el.props as Record<string, unknown>)[name];
-const render = (newPerDay = 10, accentsMustMatch = false) => {
+const render = (minutes: Goal['minutes'] = 15, accentsMustMatch = false) => {
   const [onChange, onBack] = [vi.fn(), vi.fn()];
   const tree = SettingsView({
     settings: {
-      newPerDay,
+      dailyGoal: { minutes },
       accentsMustMatch,
       sound: false,
       autoAdvance: true,
@@ -38,6 +44,7 @@ const render = (newPerDay = 10, accentsMustMatch = false) => {
 };
 const byId = (all: ElementNode[], id: unknown) => all.find((el) => attr(el, 'id') === id);
 const titleOf = (markup: string) => /<h2\b[^>]*>/.exec(markup)?.[0] ?? '';
+const flat = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 describe('Settings as a grouped list', () => {
   // plan step 3: ul.settings-list with two li.settings-row; no select or checkbox (request.md:133)
@@ -48,28 +55,33 @@ describe('Settings as a grouped list', () => {
     const rows = byClass(tree, 'settings-row');
     expect(rows.map((r) => r.type)).toEqual(['li', 'li', 'li', 'li']); // M4: Cards per round went; 6.9: Move on
     expect(all.some((el) => el.type === 'select' || el.type === 'input')).toBe(false);
-    expect(text(rows[0])).toContain('New cards per day');
-    expect(text(rows[0])).toContain(HINT_NEW);
+    // 15.5b plan Step 3: the first row is Daily goal with its hint (was New cards per day)
+    expect(text(rows[0])).toContain('Daily goal');
+    expect(flat(text(rows[0]))).toContain(HINT_GOAL);
     expect(text(rows[1])).toContain('Accents must match');
     expect(text(rows[1])).toContain(HINT_ACCENTS);
   });
 
-  // plan step 3 + decisions round 1: the Stepper is named "New cards per day", shows the stored
-  // value, and its hint is reached through aria-describedby
-  it.each([0, 7, 50])('the stepper shows newPerDay %i with its name and hint', (newPerDay) => {
-    const { all } = render(newPerDay);
-    const group = all.find((el) => attr(el, 'role') === 'group')!;
-    const name = attr(group, 'aria-label') ?? text(byId(all, attr(group, 'aria-labelledby')));
-    expect(name).toBe('New cards per day');
-    expect(text(byId(all, attr(group, 'aria-describedby')))).toContain(HINT_NEW);
-    expect(text(all.find((el) => el.type === 'output')).trim()).toBe(String(newPerDay));
-    expect(text(byId(all, 'new-per-day-label'))).toBe('New cards per day');
-  });
+  // plan step 3 + decisions round 1: the Stepper is named, shows the stored value, and its hint is
+  // reached through aria-describedby
+  // 15.5b plan Step 3: named "Daily goal", showing "N min" for each goal (was New cards per day 0, 7,
+  // 50 shown as the bare number, and its label's id new-per-day-label)
+  it.each([10, 15, 20] as const)(
+    'the stepper shows a %i-minute goal with its name and hint',
+    (minutes) => {
+      const { all } = render(minutes);
+      const group = all.find((el) => attr(el, 'role') === 'group')!;
+      const name = attr(group, 'aria-label') ?? text(byId(all, attr(group, 'aria-labelledby')));
+      expect(name).toBe('Daily goal');
+      expect(flat(text(byId(all, attr(group, 'aria-describedby'))))).toContain(HINT_GOAL);
+      expect(flat(text(all.find((el) => el.type === 'output')))).toBe(`${minutes} min`);
+    },
+  );
 
   // plan step 3: the Switch is labelled by span#accents-label, checked = accentsMustMatch,
   // described by its hint
   it.each([true, false])('the switch reflects accentsMustMatch %s', (accents) => {
-    const { all } = render(10, accents);
+    const { all } = render(15, accents);
     const sw = all.find((el) => attr(el, 'role') === 'switch')!;
     expect(String(attr(sw, 'aria-checked'))).toBe(String(accents));
     expect(attr(sw, 'aria-labelledby')).toBe('accents-label');
@@ -79,8 +91,9 @@ describe('Settings as a grouped list', () => {
 
   // request.md:39–40 an adjustable new-per-day setting, saved on change as whole Settings (the
   // existing onChange contract); plan step 3 Back is btn--ghost btn--block
+  // 15.5b plan Step 3: from 15 minutes, + gives 20 and − gives 10 (was New cards per day 10 → 11, 9)
   it('reports each change as whole settings, and Back goes back', () => {
-    const { tree, onChange, onBack } = render(10, false);
+    const { tree, onChange, onBack } = render(15, false);
     const tap = (pick: (b: ElementNode) => boolean) => buttons(tree).find(pick)?.props.onClick?.();
     tap((b) => attr(b, 'aria-label') === 'Increase');
     tap((b) => attr(b, 'aria-label') === 'Decrease');
@@ -88,7 +101,7 @@ describe('Settings as a grouped list', () => {
     expect(onChange.mock.calls).toEqual([
       [
         {
-          newPerDay: 11,
+          dailyGoal: { minutes: 20 },
           accentsMustMatch: false,
           sound: false,
           autoAdvance: true,
@@ -99,7 +112,7 @@ describe('Settings as a grouped list', () => {
       ],
       [
         {
-          newPerDay: 9,
+          dailyGoal: { minutes: 10 },
           accentsMustMatch: false,
           sound: false,
           autoAdvance: true,
@@ -110,7 +123,7 @@ describe('Settings as a grouped list', () => {
       ],
       [
         {
-          newPerDay: 10,
+          dailyGoal: { minutes: 15 },
           accentsMustMatch: true,
           sound: false,
           autoAdvance: true,
@@ -125,6 +138,19 @@ describe('Settings as a grouped list', () => {
     back.props.onClick?.();
     expect(onBack).toHaveBeenCalledTimes(1);
   });
+
+  // Acceptance, 15.5b plan Step 3: plan.md:72 "− and + … dim at the first and last"; plan.md:81
+  // "ends 10 and 20": the end button is aria-disabled and a tap there reports nothing
+  it.each([
+    [10, 'Decrease'],
+    [20, 'Increase'],
+  ] as const)('at a %i-minute goal, %s is dimmed and reports nothing', (minutes, label) => {
+    const { tree, onChange } = render(minutes);
+    const end = buttons(tree).find((b) => attr(b, 'aria-label') === label)!;
+    expect(String(attr(end, 'aria-disabled'))).toBe('true');
+    end.props.onClick?.();
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });
 
 describe('screen titles', () => {
@@ -137,7 +163,7 @@ describe('screen titles', () => {
         renderToString(
           SettingsView({
             settings: {
-              newPerDay: 10,
+              dailyGoal: { minutes: 15 }, // 15.5b: was newPerDay: 10
               accentsMustMatch: false,
               sound: false,
               autoAdvance: true,

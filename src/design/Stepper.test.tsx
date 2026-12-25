@@ -6,18 +6,24 @@ import { Stepper } from './Stepper';
 // Acceptance, plan step 1. request.md:132 "a Stepper for new cards per day"; request.md:82
 // accessibility (VoiceOver labels, focus). Shape: plan step 1 and decisions round 1 (aria-disabled
 // at the ends, focus kept). Stepper is controlled (value + onChange), so it is called hook-free.
+// 15.5b plan Step 3 (plan.md:70-73): the Stepper steps through a list, `values`, with `unit` shown
+// after the value inside the live output ("15 min"); − and + move to the neighbouring value and dim
+// at the first and last; `min`, `max` and the ±1 step go. The list is the goals' (request.md:49-51
+// "10 min … 15 min … 20 min").
 const { readFileSync } = (await import('node:fs' as string)) as {
   readFileSync: (path: URL, encoding: 'utf8') => string;
 };
 const BASE = parse(readFileSync(new URL('./base.css', import.meta.url), 'utf8'));
 
-const render = (value: number, onChange = vi.fn()) => ({
+const GOALS = [10, 15, 20] as const;
+type Minutes = (typeof GOALS)[number];
+const render = (value: Minutes, onChange = vi.fn()) => ({
   tree: Stepper({
-    labelledBy: 'new-per-day-label',
-    describedBy: 'new-per-day-hint',
+    labelledBy: 'goal-label',
+    describedBy: 'goal-hint',
     value,
-    min: 0,
-    max: 50,
+    values: GOALS,
+    unit: 'min',
     onChange,
   }),
   onChange,
@@ -25,40 +31,46 @@ const render = (value: number, onChange = vi.fn()) => ({
 const attr = (el: { props: unknown }, name: string) => (el.props as Record<string, unknown>)[name];
 const named = (tree: unknown, label: string) =>
   buttons(tree as never).find((b) => attr(b, 'aria-label') === label);
+const outputOf = (tree: unknown) => elements(tree as never).find((el) => el.type === 'output');
+const shownValue = (tree: unknown) =>
+  text(outputOf(tree)?.props.children).replace(/\s+/g, ' ').trim();
 
 describe('Stepper', () => {
   // plan step 1: div.stepper[role=group] named by its label, the value in output.stepper__value
   // (aria-live polite), "Decrease" and "Increase" buttons
+  // 15.5b plan Step 3: the output shows "15 min" (was the bare number, "10")
   it('is a named group showing the value between Decrease and Increase', () => {
-    const { tree } = render(10);
+    const { tree } = render(15);
     const group = elements(tree).find((el) => attr(el, 'role') === 'group') as ElementNode;
     expect(String(group.props.class ?? group.props.className)).toMatch(/\bstepper\b/);
     // Named by aria-label (step 1) or aria-labelledby (decisions round 1): either names the group.
     expect(attr(group, 'aria-label') ?? attr(group, 'aria-labelledby')).toBeTruthy();
-    const output = elements(tree).find((el) => el.type === 'output') as ElementNode;
+    const output = outputOf(tree) as ElementNode;
     expect(String(output.props.class ?? output.props.className)).toMatch(/\bstepper__value\b/);
     expect(attr(output, 'aria-live')).toBe('polite');
-    expect(text(output.props.children).trim()).toBe('10');
+    expect(shownValue(tree)).toBe('15 min');
     expect(buttons(tree).map((b) => attr(b, 'aria-label'))).toEqual(['Decrease', 'Increase']);
     buttons(tree).forEach((b) => expect(attr(b, 'type')).toBe('button'));
   });
 
   // plan step 1: onChange(value ∓ 1)
+  // 15.5b plan Step 3: − and + move to the neighbouring value in the list (was 10 → 9 and 11)
   it.each([
-    ['Decrease', 9],
-    ['Increase', 11],
-  ])('%s at 10 reports %i', (label, expected) => {
-    const { tree, onChange } = render(10);
+    ['Decrease', 10],
+    ['Increase', 20],
+  ])('%s at 15 reports %i', (label, expected) => {
+    const { tree, onChange } = render(15);
     named(tree, label)?.props.onClick?.();
     expect(onChange.mock.calls).toEqual([[expected]]);
   });
 
   // plan step 5 / decisions round 1: aria-disabled (not disabled, so focus stays) at its end of
   // the range, and a tap there changes nothing; the other button stays live
+  // 15.5b plan Step 3: the ends are the list's first and last values (were 0 and 50)
   it.each([
-    [0, 'Decrease', 'Increase'],
-    [50, 'Increase', 'Decrease'],
-  ])('at %i, %s is aria-disabled and inert; %s is not', (value, end, other) => {
+    [10, 'Decrease', 'Increase'],
+    [20, 'Increase', 'Decrease'],
+  ] as const)('at %i, %s is aria-disabled and inert; %s is not', (value, end, other) => {
     const { tree, onChange } = render(value);
     const atEnd = named(tree, end)!;
     expect(String(attr(atEnd, 'aria-disabled'))).toBe('true');
@@ -75,4 +87,57 @@ describe('Stepper', () => {
     expect(body).toMatch(/(?:^|[;\s])(?:min-)?width\s*:\s*44px/);
     expect(body).toMatch(/(?:^|[;\s])(?:min-)?height\s*:\s*44px/);
   });
+});
+
+// Acceptance, 15.5b plan Step 3
+describe('Stepper over a list of values (15.5b plan Step 3)', () => {
+  // plan.md:71 "unit shown after the value inside the live output ("15 min")"
+  it.each(GOALS)('shows %i with its unit inside the live output', (value) => {
+    const { tree } = render(value);
+    expect(attr(outputOf(tree)!, 'aria-live')).toBe('polite');
+    expect(shownValue(tree)).toBe(`${value} min`);
+  });
+
+  // plan.md:70-72 "steps through a list, values: readonly T[] … − and + move to the neighbouring
+  // value": any list, its gaps uneven (none of them 1, so a ±1 step can't pass)
+  it.each([
+    [3, 'Decrease', 1],
+    [3, 'Increase', 6],
+    [6, 'Decrease', 3],
+    [6, 'Increase', 10],
+  ] as const)('in 1, 3, 6, 10: at %i, %s reports %i', (value, label, expected) => {
+    const onChange = vi.fn();
+    const tree = Stepper({
+      labelledBy: 'l',
+      describedBy: 'h',
+      value,
+      values: [1, 3, 6, 10] as const,
+      unit: 's',
+      onChange,
+    });
+    named(tree, label)?.props.onClick?.();
+    expect(onChange.mock.calls).toEqual([[expected]]);
+  });
+
+  // plan.md:72 "dim at the first and last": both ends of the longer list, the other button live
+  it.each([
+    [1, ['true', 'false']],
+    [10, ['false', 'true']],
+  ] as const)(
+    'in 1, 3, 6, 10: at %i, Decrease and Increase are aria-disabled %j',
+    (value, want) => {
+      const tree = Stepper({
+        labelledBy: 'l',
+        describedBy: 'h',
+        value,
+        values: [1, 3, 6, 10] as const,
+        unit: 's',
+        onChange: vi.fn(),
+      });
+      const dimmed = ['Decrease', 'Increase'].map((label) =>
+        String(attr(named(tree, label)!, 'aria-disabled') ?? 'false'),
+      );
+      expect(dimmed).toEqual(want);
+    },
+  );
 });

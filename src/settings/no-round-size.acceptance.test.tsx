@@ -18,8 +18,9 @@ const fakeStore = (stored?: object) => {
   };
 };
 const OLD = { newPerDay: 7, accentsMustMatch: true, sound: true, roundSize: 12 };
+// 15.5b: the old count 7 reads as the 15-minute goal (plan-gate answer 3: 5–10 → 15).
 const KEPT = {
-  newPerDay: 7,
+  dailyGoal: { minutes: 15 },
   accentsMustMatch: true,
   sound: true,
   autoAdvance: true,
@@ -29,11 +30,11 @@ const KEPT = {
 }; // 6.9 added autoAdvance
 
 describe('Settings without roundSize (plan step 2)', () => {
-  it('DEFAULT_SETTINGS holds exactly newPerDay, accentsMustMatch, sound, autoAdvance and welcomed', () => {
+  it('DEFAULT_SETTINGS holds exactly dailyGoal, accentsMustMatch, sound, autoAdvance and welcomed', () => {
     expect(Object.keys(DEFAULT_SETTINGS).sort()).toEqual([
       'accentsMustMatch',
       'autoAdvance',
-      'newPerDay',
+      'dailyGoal', // 15.5b (was newPerDay)
       'pausedDecks', // M10 8.2b-1
       'reverseDecks', // M11 9.1a
       'sound',
@@ -52,19 +53,20 @@ describe('Settings without roundSize (plan step 2)', () => {
   it('the next save drops the stored roundSize', () => {
     const store = fakeStore(OLD);
     saveSettings(readSettings(store), store);
-    expect(JSON.parse(store.map.get(KEY)!)).toEqual(KEPT);
+    // 15.5b: the stored 7 rides along (it gives the same goal) so an older build keeps it.
+    expect(JSON.parse(store.map.get(KEY)!)).toEqual({ ...KEPT, newPerDay: 7 });
   });
 });
 
 // 6.9 added the auto-advance row last.
-const ROWS = ['New cards per day', 'Accents must match', 'Sounds', 'Move on after a right answer'];
+const ROWS = ['Daily goal', 'Accents must match', 'Sounds', 'Move on after a right answer']; // 15.5b
 
 describe('Settings screen (plan step 2, request.md:25)', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('shows four rows, New cards per day · Accents must match · Sounds · Move on', () => {
+  it('shows four rows, Daily goal · Accents must match · Sounds · Move on', () => {
     const tree = SettingsView({ settings: DEFAULT_SETTINGS, onChange: () => {}, onBack: () => {} });
     const rows = byClass(tree, 'settings-row').map((row) => text(row));
     expect(rows).toHaveLength(4);

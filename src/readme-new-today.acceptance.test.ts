@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 // Acceptance, plan.md step 4 (README Settings paragraph, docs/iphone-checklist.md Settings).
 // request.md:30 "raising 'New cards per day' in Settings adds the extra new words to today
-// straight away (lowering it never removes any). Today it waits until tomorrow".
+// straight away (lowering it never removes any). Today it waits until tomorrow". 15.5b: the setting
+// is the Daily goal, so a raise is a longer goal and lowering is a shorter one.
 const { readFileSync } = (await import('node:fs' as string)) as {
   readFileSync: (path: URL, encoding: 'utf8') => string;
 };
@@ -23,24 +24,24 @@ describe('README Settings paragraph (plan step 4)', () => {
   // request.md:30 raising adds to today at once; plan.md step 4 "or as a More new words row".
   it('says raising adds new words to today, and a finished day gets a More new words row', () => {
     const settings = readme.slice(readme.indexOf('**Settings**'), readme.indexOf('## Backup'));
-    expect(settings).toMatch(/rais\w*[^.]*today/i);
+    expect(settings).toMatch(/longer goal[^.]*today/i);
     expect(settings).toMatch(/More new words/);
   });
 
   // request.md:30 "(lowering it never removes any)"
   it("says lowering it keeps today's new words", () => {
     const settings = readme.slice(readme.indexOf('**Settings**'), readme.indexOf('## Backup'));
-    expect(settings).toMatch(/lower\w*[^.]*(keeps|never removes|doesn't remove)/i);
+    expect(settings).toMatch(/shorter goal[^.]*(keeps|never removes|doesn't remove)/i);
   });
 });
 
 describe('iPhone checklist Settings section (plan step 4)', () => {
   // plan.md step 4 "add checks (Settings section)" for the raise reaching Today.
-  it('has a check that raising New cards per day adds new words to Today', () => {
+  it('has a check that a longer Daily goal adds new words to Today', () => {
     const settings = section(checklist, 'Settings');
     // Flattened, so one check runs from its "- [ ]" to the next "[".
     expect(settings).toMatch(
-      /- \[ \][^[]*(rais[^[]*New cards per day|New cards per day[^[]*rais)/i,
+      /- \[ \][^[]*Daily goal[^[]*\b15 → 20 min[^[]*adds new words on Today/i,
     );
   });
 });

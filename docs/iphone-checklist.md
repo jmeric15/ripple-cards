@@ -129,7 +129,7 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 14: a row per level with cards today, in order **New words**, **Recognise**, **Sort**,
       **Build**, **Recall**, **Master**, each circle in its colour with 1, 2, ⇄, 3, 4, 5 (Master's dark,
       the rest white), "14 · 3 min" and its games (New words shows its game), in light and dark.
-- [ ] Milestone 14: raising New cards per day, archiving, pausing a deck or Back to front can regroup
+- [ ] Milestone 14: a longer daily goal, archiving, pausing a deck or Back to front can regroup
       the rows between rounds (or reopen a finished one); nothing answered is lost.
 - [ ] Milestone 14: Sort (the Recognise words that swipe) is its own row only when Recognise has over
       15 cards; a level with under 4 reviews joins the review row before it, never Sort (the first one
@@ -384,8 +384,8 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       the goal line.
 - [ ] Milestone 5: **Skip** (or **Pick your words**) lands on the empty Today with focus on its
       heading; after closing and reopening the app (a reload), the welcome doesn't come back.
-- [ ] Milestone 15: after the welcome, Settings shows New cards per day at 10 (the 15-minute goal),
-      and the first deck's day gets up to 10 new words.
+- [ ] Milestone 15: after the welcome, Settings shows a Daily goal of 15 minutes, and the first
+      deck's day gets up to 10 new words.
 
 ## Word list
 
@@ -591,19 +591,17 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 ## Settings
 
 - [ ] The screen titles on Settings, Import and Stats look clearly bigger than the "Ripple" bar.
-- [ ] VoiceOver reads "New cards per day, group" with its hint, "Decrease, button" and "Increase,
-      button", and announces the new value after a tap. At 0 and 50 the end button reads dimmed and
-      keeps focus.
-- [ ] Milestone 15: raising New cards per day from 10 to 11 (the 15-min goal to the 20-min one)
-      and going Back adds new words on Today at once when today's reviews leave room in 20 minutes
-      and fewer than 10 new words joined; the rows may regroup, and nothing answered is lost.
-      Raising 5 → 6 (still the 15-min goal) changes nothing. Lowering keeps today's words.
-- [ ] Milestone 15: on a finished day, raising New cards per day from 4 to 5 (10-min goal to
-      15-min) adds a **More new words** row when the longer goal leaves room; "Day complete!" stays
-      and the streak doesn't change.
-- [ ] Milestone 15: with New cards per day at 0, the next day's queue has new words (up to 10), and
-      Day complete's Tomorrow line counts them.
-- [ ] Milestone 4: Settings shows three rows (New cards per day, Accents must match, Sounds);
+- [ ] VoiceOver reads "Daily goal, group" with its hint, "Decrease, button" and "Increase,
+      button", and "15 min"; it announces the new value after a tap. At 10 and 20 min the end
+      button reads dimmed and keeps focus.
+- [ ] Milestone 15: the Daily goal from 15 → 20 min and going Back adds new words on Today at once
+      when today's reviews leave room in 20 minutes and fewer than 10 new words joined; the rows may
+      regroup, and nothing answered is lost. A shorter goal keeps today's words.
+- [ ] Milestone 15: on a finished day, the Daily goal from 10 → 15 min adds a **More new words** row
+      when the longer goal leaves room; "Day complete!" stays and the streak doesn't change.
+- [ ] Milestone 15: after updating, Daily goal shows the goal New cards per day gave (0–4 → 10 min,
+      5–10 → 15, 11 or more → 20), and today's rows don't change.
+- [ ] Milestone 4: Settings shows three rows (Daily goal, Accents must match, Sounds);
       Cards per round is gone. If you'd set it to something other than 8, Today's rows regroup
       once at 8 and nothing answered is lost.
 - [ ] VoiceOver reads "Accents must match, switch, off" with its hint; a double-tap turns it on and

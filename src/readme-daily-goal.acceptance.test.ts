@@ -9,6 +9,12 @@ import { describe, expect, it } from 'vitest';
 // the 15.2b note at iphone-checklist.md:268 ('(up to 10 a day, while new words are left)')".
 // Bands: plan gate answer 3 (request.md:49-51) "0–4 → 10 min, 5–10 → 15 min, 11+ → 20 min (a stored
 // 0 starts getting new words)". Design :48 "5 at a time …, at most 10 a day".
+//
+// 15.5b plan Step 5 (plan.md:101-117): the docs name the **Daily goal** setting (10, 15 or 20
+// minutes, default 15: design :43; request.md:49-51) in place of New cards per day, an earlier New
+// cards per day carrying over as its goal (request.md:49-51 answer 3); the band assertions here go
+// for goal ones (plan.md:115-116). no-band-docs.acceptance's rule holds: no "band" in README's
+// ## Today or in any checklist item (plan.md:116-117).
 const { readFileSync } = (await import('node:fs' as string)) as {
   readFileSync: (path: URL, encoding: 'utf8') => string;
 };
@@ -20,6 +26,25 @@ const paragraph = (marker: string) =>
   flat(readmeRaw.split(/\n\s*\n/).find((p) => flat(p).includes(marker)) ?? '');
 const section = (heading: string) =>
   flat(checklistRaw.split(/^## /m).find((s) => s.startsWith(heading)) ?? '');
+const BAND = /\bband\b/i;
+/** README's ## heading section, whitespace flattened. */
+const readmeSection = (heading: string) =>
+  flat(readmeRaw.split(/^## /m).find((s) => s.startsWith(`${heading}\n`)) ?? '');
+/** The checklist items under `heading`, each with its wrapped lines joined. */
+const items = (heading: string) =>
+  (checklistRaw.split(/^## /m).find((s) => s.startsWith(heading)) ?? '')
+    .split(/\n(?=\s*- \[ \]|\S)/)
+    .filter((item) => /^\s*- \[ \]/.test(item))
+    .map(flat);
+const allItems = () =>
+  checklistRaw
+    .split(/\n(?=\s*- \[ \]|\S)/)
+    .filter((item) => /^\s*- \[ \]/.test(item))
+    .map(flat);
+const has = (list: string[], ...patterns: RegExp[]) =>
+  list.filter((item) => patterns.every((p) => p.test(item)));
+/** "10, 15 or 20 minutes" (or min), in that order. */
+const THREE_GOALS = /\b10\b[^.]*\b15\b[^.]*\b20[- ]?min/i;
 
 describe("README: the day's queue paragraph (plan Step 5)", () => {
   const queue = paragraph('first time Ripple opens each day');
@@ -35,11 +60,15 @@ describe("README: the day's queue paragraph (plan Step 5)", () => {
 
   // plan.md:97-98 "the setting picks the goal by band"; request.md:49-51 the three bands. (This
   // paragraph is in README's Today section, where no-band-docs.acceptance forbids the word "band".)
-  it('says New cards per day picks a 10, 15 or 20-minute goal by band', () => {
-    expect(queue).toMatch(/0\s*(–|-|to)\s*4\b/);
-    expect(queue).toMatch(/5\s*(–|-|to)\s*10\b/);
-    expect(queue).toMatch(/\b11\b/);
-    for (const minutes of [10, 15, 20]) expect(queue).toMatch(new RegExp(`\\b${minutes}[- ]min`));
+  // 15.5b plan.md:103-104: the paragraph drops "Until Settings shows the goal itself, New cards per
+  // day picks it…" and says the goal is set in Settings, an earlier New cards per day carrying over
+  // as its goal (was: New cards per day picks a 10, 15 or 20-minute goal by band)
+  it('says the goal is set in Settings, and an earlier New cards per day carries over as its goal', () => {
+    expect(queue).not.toContain('Until Settings shows the goal itself');
+    expect(queue).not.toMatch(/New cards per day picks/);
+    expect(queue).toMatch(/goal[^.]*\bSettings\b|\bSettings\b[^.]*goal/);
+    expect(queue).toMatch(/New cards per day[^.]*carr(y|ies) over/i);
+    expect(queue).not.toMatch(BAND);
   });
 
   // plan.md:98-99 (r1 F2) "a stored 0 now gets new words, so idle days with words left count as missed"
@@ -59,10 +88,38 @@ describe('README: pause and Settings paragraphs (plan Step 5)', () => {
 
   // plan.md:99-100 (r1 F3) "raising into a higher band adds the words the longer goal leaves room
   // for"; the old "up to the new count" no longer holds (5 → 6 adds nothing, plan.md:91-92)
-  it('says raising adds words only when it moves into a higher band', () => {
+  // 15.5b plan.md:105-107: Settings describes Daily goal, "a longer goal adding today's words
+  // straight away, a shorter one keeping them, and drops the band sentences" (was: raising adds words
+  // only when it moves into a higher band)
+  it('says a longer goal adds words to today straight away, and has no band sentences', () => {
     const settings = paragraph('**Settings**');
     expect(settings).not.toContain('up to the new count');
-    expect(settings).toMatch(/rais[^.]*band/i);
+    expect(settings).toMatch(
+      /longer goal[^.]*today[^.]*straight away|longer goal[^.]*straight away[^.]*today/i,
+    );
+    expect(readmeSection('Settings')).not.toMatch(BAND);
+  });
+});
+
+// Acceptance, 15.5b plan Step 5
+describe('README: the Daily goal setting (15.5b plan Step 5)', () => {
+  // Acceptance, 15.5b plan Step 5: plan.md:105 ":111 and :141 'raising New cards per day' → 'a
+  // longer daily goal'"
+  it('says "a longer daily goal" where it said "raising New cards per day"', () => {
+    expect(flat(readmeRaw)).not.toMatch(/raising New cards per day/i);
+    expect(paragraph("not in the day's queue")).toMatch(/a longer daily goal/);
+    expect(paragraph('Between rounds the rows can regroup')).toMatch(/a longer daily goal/);
+  });
+
+  // Acceptance, 15.5b plan Step 5: plan.md:105-107 "Settings (:451-467) describes Daily goal (10,
+  // 15 or 20 min, − and +) …, a shorter one keeping them"
+  it("Settings describes Daily goal (10, 15 or 20 min, − and +), and a shorter goal keeps today's words", () => {
+    const settings = paragraph('**Settings**');
+    expect(settings).toMatch(/Daily goal/);
+    expect(settings).toMatch(THREE_GOALS);
+    expect(settings).toMatch(/− and \+/);
+    expect(settings).toMatch(/shorter[^.]*keeps/i);
+    expect(settings).not.toMatch(/New cards per day \(0–50/);
   });
 });
 
@@ -76,11 +133,72 @@ describe('iPhone checklist (plan Step 5)', () => {
   // plan.md:101 (r1 F3) the Milestone 4 raise items rewritten for bands: 10 → 12 no longer means
   // "2 more new words", and a stored 0 no longer gives a day with nothing new. The bands are named
   // by their minutes: no-band-docs.acceptance forbids the word "band" in any checklist item.
-  it('Settings: the raise checks follow goal bands, not "10 → 12 shows 2 more"', () => {
+  // 15.5b plan.md:110-111: "the three Milestone 15 raise checks become goal checks (15 → 20 adds
+  // words when reviews leave room; …)" (was: a raise item naming a 10, 15 or 20-min goal)
+  it('Settings: the raise checks follow the goal, not "10 → 12 shows 2 more"', () => {
     const settings = section('Settings');
     expect(settings).not.toContain('say 10 → 12');
     expect(settings).not.toContain('shows 2 more new words');
     expect(settings).not.toContain('New cards per day was 0');
-    expect(settings).toMatch(/- \[ \][^[]*rais[^[]*\b(10|15|20)[- ]min/i);
+    const raise = has(
+      items('Settings'),
+      /Milestone 15/,
+      /Daily goal/,
+      /\b15\s*(→|to)\s*20\b/,
+      /room/,
+    );
+    expect(raise.filter((item) => !BAND.test(item))).not.toEqual([]);
+  });
+});
+
+// Acceptance, 15.5b plan Step 5
+describe('iPhone checklist: the Daily goal (15.5b plan Step 5)', () => {
+  // Acceptance, 15.5b plan Step 5: plan.md:109 "the VoiceOver check reads 'Daily goal, group' and
+  // '15 min', ends at 10 and 20"
+  it('Settings: VoiceOver reads "Daily goal, group" and "15 min", with the ends at 10 and 20', () => {
+    const settings = items('Settings');
+    expect(
+      has(settings, /VoiceOver/, /"Daily goal, group"/, /"15 min"/, /\b10\b[^.]*\b20\b/),
+    ).not.toEqual([]);
+    expect(has(settings, /"New cards per day, group"/)).toEqual([]);
+  });
+
+  // Acceptance, 15.5b plan Step 5: plan.md:110-111 "10 → 15 on a finished day adds a More new words
+  // row"
+  it('Settings: 10 → 15 minutes on a finished day adds a More new words row', () => {
+    const finished = has(
+      items('Settings'),
+      /Milestone 15/,
+      /\b10\s*(→|to)\s*15\b/,
+      /More new words/,
+    );
+    expect(finished.filter((item) => !BAND.test(item))).not.toEqual([]);
+    expect(has(items('Settings'), /raising New cards per day/i)).toEqual([]);
+  });
+
+  // Acceptance, 15.5b plan Step 5: plan.md:111-113 "the 'at 0' check becomes an upgrade check: after
+  // updating, Daily goal shows the goal New cards per day gave (0–4 → 10, 5–10 → 15, 11+ → 20 min)
+  // and today's rows don't change" (mapping: request.md:49-51)
+  it('Settings: an upgrade check, Daily goal shows the goal New cards per day gave, rows unchanged', () => {
+    const upgrade = has(
+      items('Settings'),
+      /updat/i,
+      /Daily goal/,
+      /New cards per day/,
+      /\b0\s*(–|-|to)\s*4\b/,
+      /\b5\s*(–|-|to)\s*10\b/,
+      /\b11\b/,
+      /\brows\b[^.]*(don't|do not|doesn't|does not|didn't) change|\brows\b[^.]*(unchanged|stay the same)/i,
+    );
+    expect(upgrade.filter((item) => !BAND.test(item))).not.toEqual([]);
+    expect(has(items('Settings'), /with New cards per day at 0/)).toEqual([]);
+  });
+
+  // Acceptance, 15.5b plan Step 5: plan.md:113-114 "the Milestone 4 'three rows' check names Daily
+  // goal; :132 'raising New cards per day' → 'a longer daily goal'"
+  it('the Milestone 4 three-rows check names Daily goal, and the regroup check says "a longer daily goal"', () => {
+    expect(has(items('Settings'), /Milestone 4/, /three rows/, /Daily goal/)).not.toEqual([]);
+    expect(has(allItems(), /Milestone 14/, /a longer daily goal/, /regroup/)).not.toEqual([]);
+    expect(has(allItems(), /raising New cards per day/i)).toEqual([]);
   });
 });

@@ -6,7 +6,6 @@ import {
   NEW_WORDS_BATCH,
   type Goal,
 } from './goal';
-import { NEW_PER_DAY_DEFAULT } from './queue';
 
 // Acceptance, M15 15.3 plan step 2 (the goal engine in `schedule/goal.ts`). Design
 // (.git/ripple-m13-16-design.md:42-52) "How many new words: a daily time goal": ":43 Daily goal: 10,
@@ -94,8 +93,8 @@ describe('goalFromNewPerDay: the old New cards per day becomes a goal (plan step
   // milestone plan :239-240 "5–10 → 15 min (the old default lands on the new default)"; design :43
   // "(default 15)"
   it('the old default, 10 a day, lands on the new default, 15 minutes', () => {
-    expect(NEW_PER_DAY_DEFAULT).toBe(10);
-    expect(goalFromNewPerDay(NEW_PER_DAY_DEFAULT)).toEqual({ minutes: 15 });
+    // 15.5b: NEW_PER_DAY_DEFAULT went; the old default was 10 (project-plan "default 10 (0–50)")
+    expect(goalFromNewPerDay(10)).toEqual({ minutes: 15 });
   });
 
   // request.md:50 "(a stored 0 starts getting new words)"; milestone plan :240 "A stored 0 gets new

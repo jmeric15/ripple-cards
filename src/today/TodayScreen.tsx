@@ -47,8 +47,8 @@ import {
 } from '../progress/history';
 import { stepsToday } from '../progress/journey';
 import { StatTile } from '../design/StatTile';
-import { goalFromNewPerDay, queueFor, tomorrowCount, type Goal } from '../schedule/goal';
-import { CATCH_UP_PER_DAY, NEW_PER_DAY_DEFAULT } from '../schedule/queue';
+import { DEFAULT_GOAL, queueFor, tomorrowCount, type Goal } from '../schedule/goal';
+import { CATCH_UP_PER_DAY } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readGoal, readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
@@ -109,7 +109,7 @@ interface TodayViewProps {
   lastBackupAt?: number;
   onBackup: () => void;
   onSettings: () => void;
-  /** The daily goal, for Tomorrow's count; default the goal of the default New cards per day. */
+  /** The daily goal, for Tomorrow's count and the empty day's note; default DEFAULT_GOAL. */
   goal?: Goal;
   /** Called with the index of the Keep going round to start. */
   onStartExtra?: (index: number) => void;
@@ -234,9 +234,6 @@ function BackupPrompt(props: {
     </div>
   );
 }
-
-/** Tomorrow's goal when none is passed: the one the default New cards per day gives (15 min). */
-const DEFAULT_GOAL = goalFromNewPerDay(NEW_PER_DAY_DEFAULT);
 
 function ReadyDay(props: ReadyDayProps) {
   const { state, onStart, onImport, onStats, backupDue, onBackup, onSettings, reloading } = props;

@@ -82,7 +82,7 @@ describe('loadToday', () => {
     expect((await stored()).days).toEqual([want]);
   });
 
-  // project-plan: NEW_PER_DAY_DEFAULT is 10; plan: no settings store yet, so the default applies
+  // 15.5b: no settings stored, so the default 15-minute goal applies: no reviews leave room for 10
   it('takes at most 10 new cards', async () => {
     await seed(Array.from({ length: 12 }, (_, i) => card(`n${i}`, { createdAt: OLD + i })));
     const state = await loadToday(NOW);

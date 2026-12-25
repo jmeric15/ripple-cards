@@ -310,7 +310,8 @@ describe('Settings.autoAdvance (plan Design, r1 C3)', () => {
   it('reads settings saved before this PR as on, keeping their other fields', () => {
     const old = '{"newPerDay":3,"accentsMustMatch":true,"sound":true,"welcomed":true}';
     expect(readSettings(fakeStore(old))).toEqual({
-      ...{ newPerDay: 3, accentsMustMatch: true, sound: true, welcomed: true },
+      // 15.5b: the old count 3 reads as the 10-minute goal (plan-gate answer 3: 0–4 → 10)
+      ...{ dailyGoal: { minutes: 10 }, accentsMustMatch: true, sound: true, welcomed: true },
       autoAdvance: true,
       pausedDecks: [], // M10 8.2b-1
       reverseDecks: [], // M11 9.1a
@@ -327,7 +328,7 @@ describe('Settings.autoAdvance (plan Design, r1 C3)', () => {
 
   it.each([true, false])('reads back a saved autoAdvance of %s', (autoAdvance) => {
     const store = fakeStore();
-    const settings: Settings = { ...DEFAULT_SETTINGS, newPerDay: 7, autoAdvance };
+    const settings: Settings = { ...DEFAULT_SETTINGS, dailyGoal: { minutes: 15 }, autoAdvance };
     saveSettings(settings, store);
     expect(readSettings(store)).toEqual(settings);
   });
@@ -356,7 +357,10 @@ describe('the "Move on after a right answer" row (plan Design)', () => {
   });
 
   it.each([true, false])('a tap from %s flips only autoAdvance', (autoAdvance) => {
-    const settings: Settings = { ...DEFAULT_SETTINGS, newPerDay: 12, sound: true, autoAdvance };
+    const settings: Settings = {
+      ...{ ...DEFAULT_SETTINGS, dailyGoal: { minutes: 20 } },
+      ...{ sound: true, autoAdvance },
+    };
     const { sw, onChange } = view(settings);
     (sw?.props.onClick as (() => void) | undefined)?.();
     expect(onChange.mock.calls).toEqual([[{ ...settings, autoAdvance: !autoAdvance }]]);

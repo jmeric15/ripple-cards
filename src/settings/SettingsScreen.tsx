@@ -2,9 +2,8 @@ import { useState } from 'preact/hooks';
 import { Icon } from '../design/Icon';
 import { Stepper } from '../design/Stepper';
 import { Switch } from '../design/Switch';
-import { NEW_PER_DAY_MAX } from '../schedule/queue';
 import { appAudio, playCue } from '../sound/sound';
-import { goalFromNewPerDay } from '../schedule/goal';
+import { GOAL_MINUTES } from '../schedule/goal';
 import { addNewToday } from '../today/todayActions';
 import { readSettings, saveSettings, type Settings } from './settings';
 
@@ -27,19 +26,20 @@ export function SettingsView({ settings, onChange, onBack, addError }: SettingsV
       <ul class="settings-list">
         <li class="settings-row">
           <div class="settings-row__text">
-            <span id="new-per-day-label">New cards per day</span>
-            {/* Lowering keeps today's words: only a raise reaches today (addNewToday). */}
-            <p id="new-per-day-hint" class="settings-row__hint">
-              Raising it adds new words to today straight away.
+            <span id="daily-goal-label">Daily goal</span>
+            {/* A shorter goal keeps today's words: only a longer one reaches today (addNewToday). */}
+            <p id="daily-goal-hint" class="settings-row__hint">
+              Reviews come first; new words fill the time left. A longer goal adds new words to
+              today straight away.
             </p>
           </div>
           <Stepper
-            labelledBy="new-per-day-label"
-            describedBy="new-per-day-hint"
-            value={settings.newPerDay}
-            min={0}
-            max={NEW_PER_DAY_MAX}
-            onChange={(newPerDay) => onChange({ ...settings, newPerDay })}
+            labelledBy="daily-goal-label"
+            describedBy="daily-goal-hint"
+            value={settings.dailyGoal.minutes}
+            values={GOAL_MINUTES}
+            unit="min"
+            onChange={(minutes) => onChange({ ...settings, dailyGoal: { minutes } })}
           />
         </li>
         <li class="settings-row">
@@ -99,8 +99,8 @@ export function SettingsView({ settings, onChange, onBack, addError }: SettingsV
 }
 
 /**
- * The Settings screen, saving each change as it's made. A New cards per day raised into a longer
- * goal also adds that goal's words to today (`addNew`). Back doesn't wait for that write: Today's reload opens its
+ * The Settings screen, saving each change as it's made. A longer daily goal also adds the words it
+ * leaves room for to today (`addNew`); after a failed add, − then + tries again. Back doesn't wait for that write: Today's reload opens its
  * transaction later, and IndexedDB runs them in order.
  */
 export function SettingsScreen({
@@ -115,10 +115,8 @@ export function SettingsScreen({
   const change = (next: Settings) => {
     // A sample as Sounds turns on; playing inside the tap also lets iOS start audio for rounds.
     if (next.sound && !settings.sound) playCue('right', appAudio());
-    const goal = goalFromNewPerDay(next.newPerDay);
-    // A raise that keeps the goal leaves today as it was built: only a longer goal has more room.
-    if (goal.minutes > goalFromNewPerDay(settings.newPerDay).minutes) {
-      void addNew(goal, Date.now()).then((result) =>
+    if (next.dailyGoal.minutes > settings.dailyGoal.minutes) {
+      void addNew(next.dailyGoal, Date.now()).then((result) =>
         setAddError(result.ok ? undefined : result.message),
       );
     }
