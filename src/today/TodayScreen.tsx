@@ -399,7 +399,10 @@ interface TodayBodyProps {
   /** Every day record up to today, oldest first: the streak, Since you started and This week. */
   days: DayRecord[];
   goal: Goal;
-  /** The user's own pace for today: the goal's new words and Tomorrow read it. */
+  /**
+   * The user's own pace for today: the rows, the Today line, the goal's new words, Tomorrow and the
+   * empty day's note read it.
+   */
   pace: OwnPace;
   celebrate: boolean;
   onStart: (index: number) => void;
