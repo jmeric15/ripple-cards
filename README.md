@@ -463,9 +463,8 @@ day with nothing due gets them as its round), or come as a **More new words** ro
 done, so the day stays ticked. A raise within a band keeps the same goal, so it adds only words
 that goal had room for and today's list doesn't hold yet (say, words imported since the day
 began): usually none. Lowering it keeps today's new words; the shorter goal applies from the next
-day.
-Cards imported later in the day still wait for the next day. Settings are kept on this phone only: a
-backup doesn't include them, and a restore keeps the phone's own.
+day. Otherwise, cards imported later in the day wait for the next day. Settings are kept on this
+phone only: a backup doesn't include them, and a restore keeps the phone's own.
 
 ## Backup
 
