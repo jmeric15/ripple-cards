@@ -143,6 +143,24 @@ describe('New cards per day in Settings (plan step 3)', () => {
     expect(readSettings(store).newPerDay).toBe(9);
   });
 
+  // 15.5a: only a raise into a longer goal reaches today; lowering out of one never does.
+  it('− from 11 saves 10 and does not call addNew', () => {
+    store = fakeStore({ ...DEFAULT_SETTINGS, newPerDay: 11 });
+    vi.stubGlobal('localStorage', store);
+    const addNew = vi.fn<AddNew>(async () => ({ ok: true }));
+    tap(render({ onBack: () => {}, addNew }), 'Decrease');
+    expect(addNew).not.toHaveBeenCalled();
+    expect(readSettings(store).newPerDay).toBe(10);
+  });
+
+  it('+ twice from 10 calls addNew once: 11 → 12 keeps the 20-minute goal', () => {
+    const addNew = vi.fn<AddNew>(async () => ({ ok: true }));
+    tap(render({ onBack: () => {}, addNew }), 'Increase');
+    tap(render({ onBack: () => {}, addNew }), 'Increase');
+    expect(addNew.mock.calls).toEqual([[{ minutes: 20 }, T]]);
+    expect(readSettings(store).newPerDay).toBe(12);
+  });
+
   // plan.md step 3: the default addNew is addNewToday.
   it('without an injected addNew, + calls addNewToday with the 20-minute goal', () => {
     tap(render({ onBack: () => {} }), 'Increase');

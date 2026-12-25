@@ -46,6 +46,15 @@ it.each([
   // plan.md:49-52, 57, 84-85 unscheduled active cards join tomorrow (15.5a: every goal has room)
   ['an unscheduled card beside a scheduled one', 'a b@15', [NOTHING, JOIN]],
   ['an unscheduled card', 'a', [NOTHING, JOIN]],
+  // an archived new card waits for no day: the next review's date
+  ['an archived unscheduled card', 'a! b@15', [NOTHING, 'Next review: Tuesday 15 Dec']],
+  // 15.5a: 101 multiple-choice reviews tomorrow (808 s) leave no room for new words in the default
+  // 15-minute goal (a batch of 5 takes 100 s), so the next review's date, not new cards
+  [
+    'reviews filling tomorrow',
+    `a ${Array.from({ length: 101 }, (_, i) => `r${i}@14`).join(' ')}`,
+    [NOTHING, 'Next review: Monday 14 Dec'],
+  ],
   // plan.md:53-56, 85-86 only scheduled: the earliest active card's date (archived ignored)
   ['only scheduled cards', 'a@20 b@15 c!@14', [NOTHING, 'Next review: Tuesday 15 Dec']],
   // plan.md:53-55, 87 a card due earlier today (09:00) gives tomorrow's date
