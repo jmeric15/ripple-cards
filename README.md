@@ -121,10 +121,16 @@ says how it's going:
   same) Sentence builder; when both fit, one is picked for the day.
 - **Review, typing**: learnt cards, whose gap has grown to 21 days or more (Master, the "Mature"
   count in Stats).
-- **New words, matching pairs**: cards seen for the first time. The round first shows each word
-  with its answer (and any example or notes); "Got it" moves to the next, and the game starts after
-  the last. The intro isn't scored. A round reopened after Stop introduces only the words not yet
-  answered.
+- **New words, matching pairs**: cards seen for the first time. **Test it first** comes before the
+  round: for each new word, type its meaning, or tap **Show me, it's new**. Typed right first try,
+  the word is saved as "knew it already" (next in about 8 days), and the next new word takes its
+  place and is asked after the rest, for up to 10 known words a day. One slip (or a miss you re-mark
+  with **I was right**) counts as known, saved as right; it doesn't free a place. A miss, or Show
+  me, saves nothing: the word is taught in the round. A word whose meaning was shown isn't tested
+  again that day, even after a reload, and back-to-front cards skip the test. Stop leaves the test;
+  what you answered is kept. The round then shows each word left with its answer (and any example or
+  notes); "Got it" moves to the next, and the game starts after the last. The intro isn't scored. A
+  round reopened after Stop introduces only the words not yet answered.
 
 Each card's game is fixed when the day's queue is built, so answering a card never moves it to
 another row that day. Between rounds the rows can regroup (an edit, raising New cards per day,
@@ -263,14 +269,14 @@ day's card and the streak number pops as it ticks up, plus a short buzz where th
 vibrate (Chrome on Android; iPhone Safari can't). With Reduce Motion on there is no confetti, pop or
 buzz.
 Under "Day complete!", a line counts the new words answered today, Keep going's included: "3 new
-words met today": met means introduced and answered; Stats calls a word learnt once its gap
+words met today": met means answered, Test it first's known words included; Stats calls a word learnt once its gap
 reaches 21 days. A **Tomorrow** card under the day's job (and under Keep going) says how many cards
 tomorrow's queue would hold as things stand, reviews due by then plus its new words: "About 12
 cards", or "Nothing due tomorrow".
 
 **Keep going**: once the day is complete, a card under the rows offers more new words beyond the
-day's cap: **Learn N new words** (up to 10, or as many as are left) opens a round of
-them at once, introduced and played like any New words round. It stays on Today as a **More new
+day's cap: **Learn N new words** (up to 10, or as many as are left) starts Test it first over
+them, then a round of the words not known, introduced and played like any New words round. It stays on Today as a **More new
 words** row; leave it with some words answered and its Continue picks it up again, and the card comes back once it's
 finished. The day stays done: the streak and "Day complete!" don't change, and leaving
 the round doesn't celebrate again. Each word you learn this way comes back for later reviews like
