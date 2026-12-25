@@ -1,3 +1,4 @@
+import type { IDBPObjectStore, StoreNames } from 'idb';
 import {
   baseKeyOf,
   isReverseKey,
@@ -30,9 +31,12 @@ import {
   queueKeys,
   writeTransaction,
   type DayRecord,
+  type ReviewEntry,
+  type RippleSchema,
   type StoredCard,
   type WrongPick,
 } from '../storage/db';
+import { MIX_UP_DAYS, mixUps, type MixUp } from './mixUps';
 import {
   freesPlace,
   goalCap,
@@ -88,35 +92,56 @@ export type AnswerResult =
 const ticked = (day: DayRecord, open: StoredCard[]): DayRecord =>
   !day.complete && dayComplete(day, open) ? { ...day, complete: true } : day;
 
-/** The log is stepped back this many entries at a time to find where own pace's window starts. */
-const PACE_READ_STEP = 200;
+/** The log is stepped back this many entries at a time to find where a window of days starts. */
+const LOG_READ_STEP = 200;
+
+/**
+ * The log's entries from where the window starting on day `first` begins (some just before it may
+ * come too: readers filter by day). Log keys follow answer time (one append per answer; a restore
+ * re-adds in file order), so a newest-first cursor stepping LOG_READ_STEP entries finds that start
+ * without reading the whole log, then one getAll reads from it. It steps by `at`, not `day`: an
+ * answer is saved to the day its round began, which can be before midnight, never after.
+ */
+async function logFrom(
+  log: IDBPObjectStore<RippleSchema, ArrayLike<StoreNames<RippleSchema>>, 'reviewLog', 'readonly'>,
+  first: string,
+): Promise<ReviewEntry[]> {
+  let cursor = await log.openCursor(null, 'prev');
+  while (cursor && cursor.value.at >= localKeyStart(first))
+    cursor = await cursor.advance(LOG_READ_STEP);
+  const start = cursor?.primaryKey;
+  return log.getAll(start === undefined ? undefined : IDBKeyRange.lowerBound(start));
+}
 
 /**
  * The user's own pace for `dayKey` (ownPace), in its own read-only transaction: the window's day
- * records and the log from the window's start. Log keys follow answer time (one append per answer;
- * a restore re-adds in file order), so a newest-first cursor stepping PACE_READ_STEP entries finds
- * that start without reading the whole log, then one getAll reads from it. It steps by `at`, not
- * `day`: an answer is saved to the day its round began, which can be before midnight. Throws
- * IndexedDB's error.
+ * records and the log from the window's start (logFrom). Throws IndexedDB's error.
  */
 export async function readOwnPace(dayKey: string): Promise<OwnPace> {
   const tx = (await getDb()).transaction(['days', 'reviewLog']);
   // A failed read rejects the awaited request; the transaction's own rejection then has no reader.
   tx.done.catch(() => undefined);
   const first = addDays(dayKey, -PACE_DAYS);
+  // The log's store is taken before the days read: a failed read aborts the transaction, and taking
+  // a store after that throws before Promise.all can catch the read's rejection (streak.test.ts).
   const log = tx.objectStore('reviewLog');
-  const findStart = async () => {
-    let cursor = await log.openCursor(null, 'prev');
-    while (cursor && cursor.value.at >= localKeyStart(first))
-      cursor = await cursor.advance(PACE_READ_STEP);
-    return cursor?.primaryKey;
-  };
-  const [days, start] = await Promise.all([
+  const [days, entries] = await Promise.all([
     tx.objectStore('days').getAll(IDBKeyRange.bound(first, addDays(dayKey, -1))),
-    findStart(),
+    logFrom(log, first),
   ]);
-  const entries = await log.getAll(start === undefined ? undefined : IDBKeyRange.lowerBound(start));
   return ownPace(entries, days, dayKey);
+}
+
+/**
+ * The words confused with each other up to `dayKey` (mixUps), matched against `cards` (Today's open
+ * cards), in its own read-only transaction over the log from the window's start (logFrom). Throws
+ * IndexedDB's error.
+ */
+export async function readMixUps(dayKey: string, cards: StoredCard[]): Promise<MixUp[]> {
+  const tx = (await getDb()).transaction('reviewLog');
+  tx.done.catch(() => undefined);
+  const entries = await logFrom(tx.objectStore('reviewLog'), addDays(dayKey, 1 - MIX_UP_DAYS));
+  return mixUps(entries, cards, dayKey);
 }
 
 /**
