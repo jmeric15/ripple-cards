@@ -178,6 +178,12 @@ describe('rows: mark, text, status (plan Step 2)', () => {
     expect(status).toContain('\u00a0· 2\u00a0min');
   });
 
+  // The readers above fold every tag into a space, so they can't see the hidden word's own space.
+  it('a one-card row hides " card", with its space, for VoiceOver', () => {
+    const [status] = elements(rowsOf(html(ready(deck(1))))[0], 'round-row__status');
+    expect(status).toContain('1<span class="visually-hidden"> card</span>');
+  });
+
   it('a done Keep going row: "3 of 4 right" (recognised ×3, wrong ×1)', () => {
     const rows = rowsOf(html(EXTRA_DONE));
     expect(seenStatus(rows.at(-1)!)).toBe('3 of 4 right');

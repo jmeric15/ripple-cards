@@ -138,7 +138,7 @@ grey one, each with its number (a More new words round shows its game's icon on 
 Tap a mark to start or continue its round.
 
 A round with some cards answered says "3 of 8 left · 1 min", and its mark is **Continue** (VoiceOver:
-"Continue Recognise"); inside, its line reads "Recognise · 3 left". Continue asks the cards
+"Continue Recognise"); inside, its line names the level, "Recognise · N left". Continue asks the cards
 you haven't answered, then the ones you missed that were still waiting to be asked again when you
 pressed Stop; those are kept for today only, and only while the app stays open. Asking a miss again
 never changes its schedule, so once every card in a round is answered the row is done and any miss

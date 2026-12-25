@@ -173,8 +173,8 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads "Round progress, 1 of 6 done" and "Stop, button".
 - [ ] The page doesn't scroll during a round, and nothing sits under the notch or Home indicator.
 - [ ] Each question slides in.
-- [ ] VoiceOver announces the screen heading, "Recognise · N left" (in Practise, "N left") and the
-      card's front.
+- [ ] VoiceOver announces the screen heading, "Recognise · N left" (in Keep going and Practise, "N
+      left") and the card's front.
 - [ ] Milestone 4: in Practise, after the last multiple-choice word, a **Next: Typing** card shows
       ("Type the answer for each word." and how many words) with Start, in light and dark; a missed
       word comes back before it, not after the typed words.
