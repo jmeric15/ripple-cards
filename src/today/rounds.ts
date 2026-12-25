@@ -1,5 +1,5 @@
 import { isReverseKey, openCardsOf } from '../cards/reverse';
-import { localKeyStart } from '../schedule/day';
+import { addDays, localKeyStart } from '../schedule/day';
 import { newCapFor, type Goal } from '../schedule/goal';
 import { SECONDS, type OwnPace } from '../schedule/pace';
 import { byKey, heldBack, newInImportOrder } from '../schedule/queue';
@@ -529,9 +529,10 @@ export function withNewCap(day: DayRecord, cards: StoredCard[], cap: number): Da
     return { ...day, extraRounds: [...(day.extraRounds ?? []), keys] };
   }
   const open = { ...day, newCards: [...day.newCards, ...keys] };
-  // A day ticked with nothing answered was ticked for having nothing to do: these words are its
-  // to do. One the user finished (its cards since archived) keeps the tick it earned.
-  if (Object.keys(day.answered).length === 0) delete open.complete;
+  // A day ticked with none of its own cards answered was ticked for having nothing to do: these
+  // words are its to do (Review ahead's answers are outside its lists). One the user finished (its
+  // cards since archived) keeps the tick it earned.
+  if (!dayKeys(day).some((key) => key in day.answered)) delete open.complete;
   return open;
 }
 
@@ -557,6 +558,31 @@ export const keepGoingOpen = (day: DayRecord, cards: StoredCard[]): boolean =>
  */
 export const keepGoingPick = (day: DayRecord, cards: StoredCard[], size: number): string[] =>
   keepGoingOpen(day, cards) ? nextExtraKeys(day, cards, size) : [];
+
+/**
+ * Review ahead can take `card` on `day`: it is due from the day's start to the end of the day
+ * after (key arithmetic, so a clock change can't shift it), outside the day's lists and not
+ * answered (a miss today is due tomorrow and is never rated twice in a day). Overdue cards are
+ * catch-up's. Archived cards are left out by the offer (aheadCards), not here, so one archived in
+ * another tab mid-round still saves.
+ */
+export function isAhead(day: DayRecord, card: StoredCard): boolean {
+  const due = card.schedule?.due;
+  return (
+    due !== undefined &&
+    due >= localKeyStart(day.day) &&
+    due < localKeyStart(addDays(day.day, 2)) &&
+    !dayKeys(day).includes(card.key) &&
+    !(card.key in day.answered)
+  );
+}
+
+/** The open `cards` Review ahead offers on `day`: ahead (isAhead), not archived, soonest due first,
+ * ties by key. */
+export const aheadCards = (day: DayRecord, cards: StoredCard[]): StoredCard[] =>
+  cards
+    .filter((card) => !card.archived && isAhead(day, card))
+    .sort((a, b) => a.schedule!.due - b.schedule!.due || byKey(a, b));
 
 /**
  * Today has cards and every one is answered: the checklist's "Day complete!". Every round is then
