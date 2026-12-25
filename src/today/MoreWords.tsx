@@ -3,6 +3,7 @@ import { shareFile } from '../backup/shareFile';
 import { studiable } from '../decks/deck';
 import { DECK_SHARE_WORDS, deckCsv } from '../decks/deckCsv';
 import { progressDecks } from '../decks/DeckChips';
+import { Icon } from '../design/Icon';
 import { plural } from '../import/ImportScreen';
 import type { StoredCard } from '../storage/db';
 import { backToFrontWords, outLine } from './moreWordsRules';
@@ -84,6 +85,7 @@ function AiSteps(props: {
         ))}
       </li>
       <li>
+        <p>Bring the chat&apos;s file back:</p>
         <button type="button" class="btn btn--ghost btn--block" onClick={props.onImport}>
           Import the file
         </button>
@@ -128,6 +130,7 @@ export function MoreWordsView(props: {
   return (
     <section class="more-words" aria-labelledby="more-words-title">
       <button type="button" class="btn btn--ghost btn--block" onClick={props.onBack}>
+        <Icon name="arrow-left" />
         Back
       </button>
       <h2 id="more-words-title" class="screen-title" data-focus="screen" tabIndex={-1}>

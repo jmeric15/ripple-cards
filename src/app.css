@@ -1250,6 +1250,12 @@ textarea.field-input {
 }
 
 /* Add words: its ways to add words as rows of one card, each a name over a muted line. */
+/* A deck name can be one long word (russian_core_vocabulary): it breaks rather than spills. */
+.more-words p,
+.more-words .btn {
+  overflow-wrap: anywhere;
+}
+
 .more-words p {
   margin: 0;
 }
@@ -1303,21 +1309,21 @@ textarea.field-input {
   font-size: var(--text-xl);
 }
 
-/* Add with AI's steps, under its row: the request stays selectable for when Copy can't work. */
+/* Add with AI's steps, under its row: list items (so their numbers draw) spaced by margins. */
 .more-words__steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
   margin: 0;
   padding: var(--space-3) 0 var(--space-4) var(--space-5);
 }
 
-.more-words__steps li {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.more-words__steps li + li {
+  margin-top: var(--space-4);
 }
 
+.more-words__steps li > * + * {
+  margin-top: var(--space-2);
+}
+
+/* The request stays selectable, for when Copy can't work. */
 .more-words__request {
   padding: var(--space-3);
   border-radius: var(--radius-md);
