@@ -149,6 +149,34 @@ describe("Keep going and addNewToday skip a paused deck's words (plan step 2)", 
   });
 });
 
+describe('pauseChanged reads the goal from the saved setting (15.5a, local check 1)', () => {
+  // The Decks screen calls pauseChanged without a goal: the default is the goal the saved New cards
+  // per day maps to (4 → 10 min, 11 → 20 min). French reopens with 100 one-day-interval reviews
+  // (multiple choice, 8 s: 800 s) and 12 new words: none fit 10 minutes, 10 fit 20.
+  it.each([
+    [4, 0],
+    [11, 10],
+  ])('a saved %i gives the reopened deck %i new words', async (saved, want) => {
+    const setting = JSON.stringify({ newPerDay: saved });
+    vi.stubGlobal('localStorage', { getItem: () => setting, setItem: () => {} });
+    const reviews = Array.from({ length: 100 }, (_, i) => ({
+      ...fresh(`f${String(i).padStart(3, '0')}`, FR),
+      schedule: {
+        ...{ due: DUE_TODAY, lastReview: DUE_TODAY - 86_400_000 },
+        ...{ stability: 1, difficulty: 5, reps: 1, lapses: 0 },
+      },
+    }));
+    const words = Array.from({ length: 12 }, (_, i) =>
+      fresh(`m${String(i).padStart(2, '0')}`, FR, 2 + i),
+    );
+    await seed([...reviews, ...words], [dayOf([])]);
+    const result = await pauseChanged(NOW, [FR], []);
+    if (!result.ok || !result.day) throw new Error('no day');
+    expect(result.day.reviews).toHaveLength(100);
+    expect(result.day.newCards).toEqual(keysOf(words.slice(0, want)));
+  });
+});
+
 describe('pauseChanged (plan step 2, R3-2)', () => {
   // F1: 6 of 10 answered, pause the deck holding the other 4. Next day, unpaused: 03-11 holds the
   // 4 unanswered, so only a stored complete on 03-10 gives streak 1 (re-checked: 0).
