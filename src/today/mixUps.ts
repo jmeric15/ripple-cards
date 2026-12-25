@@ -3,7 +3,7 @@
 import { baseKeyOf, isReverseKey } from '../cards/reverse';
 import { addDays } from '../schedule/day';
 import { byKey } from '../schedule/queue';
-import type { ReviewEntry, StoredCard, WrongPick } from '../storage/db';
+import type { CardSide, ReviewEntry, StoredCard, WrongPick } from '../storage/db';
 import { FRONT_GROUP_JOINER, sameKey } from './choice';
 
 /** Picks count over today and the days before it, this many days in all. */
@@ -19,18 +19,36 @@ export interface MixUp {
   picks: number;
 }
 
+/** The first day of the window that ends on `today`: the one place readers and mixUps take it from. */
+export const mixUpsFrom = (today: string) => addDays(today, 1 - MIX_UP_DAYS);
+
+/** The words by one side's text (sameKey), so each pick's text is one lookup. */
+function bySide(words: StoredCard[], side: CardSide): Map<string, StoredCard[]> {
+  const index = new Map<string, StoredCard[]>();
+  for (const word of words) {
+    const key = sameKey(word[side]);
+    const same = index.get(key);
+    if (same) same.push(word);
+    else index.set(key, [word]);
+  }
+  return index;
+}
+
 /**
- * The words `picked` names: those whose `side` field is its text. A front-side text may be a group
- * of fronts (a back-to-front option), so it names each part's words too; a back is matched whole,
- * so "dog, hound" never names a word whose back is just "dog".
+ * The texts `picked` may name words by. A back is matched whole, so "dog, hound" never names a word
+ * whose back is just "dog". A front-side text may be a group of fronts (a back-to-front option), so
+ * each run of its parts may be one front: "a / b / c" names a front "b / c" as well as "a".
  */
-function wordsNamed(picked: WrongPick, words: StoredCard[]): StoredCard[] {
-  const texts = [
-    picked.text,
-    ...(picked.side === 'front' ? picked.text.split(FRONT_GROUP_JOINER) : []),
-  ];
-  const names = new Set(texts.map(sameKey));
-  return words.filter((word) => names.has(sameKey(word[picked.side])));
+function namesOf({ side, text }: WrongPick): string[] {
+  if (side === 'back') return [text];
+  const parts = text.split(FRONT_GROUP_JOINER);
+  const runs: string[] = [];
+  for (let start = 0; start < parts.length; start++) {
+    for (let end = start + 1; end <= parts.length; end++) {
+      runs.push(parts.slice(start, end).join(FRONT_GROUP_JOINER));
+    }
+  }
+  return runs;
 }
 
 /**
@@ -43,15 +61,20 @@ function wordsNamed(picked: WrongPick, words: StoredCard[]): StoredCard[] {
 export function mixUps(entries: ReviewEntry[], cards: StoredCard[], today: string): MixUp[] {
   const words = cards.filter((card) => !card.archived && !isReverseKey(card.key));
   const open = new Map(words.map((word) => [word.key, word]));
-  const first = addDays(today, 1 - MIX_UP_DAYS);
+  const index = { front: bySide(words, 'front'), back: bySide(words, 'back') };
+  const first = mixUpsFrom(today);
   const pairs = new Map<string, MixUp & { last: number }>();
   for (const { cardKey, day, at, picked } of entries) {
     const answered = open.get(baseKeyOf(cardKey));
     if (!picked || !answered || day < first || day > today) continue;
-    for (const named of wordsNamed(picked, words)) {
-      if (named.key === answered.key) continue;
-      const pair = [answered, named].sort(byKey) as MixUp['words'];
-      const id = JSON.stringify(pair.map((word) => word.key));
+    const named = new Set(
+      namesOf(picked).flatMap((name) => index[picked.side].get(sameKey(name)) ?? []),
+    );
+    for (const word of named) {
+      if (word.key === answered.key) continue;
+      const pair = [answered, word].sort(byKey) as MixUp['words'];
+      // A key may hold any character, so no joiner keeps two pairs' ids apart; JSON does.
+      const id = JSON.stringify(pair.map((each) => each.key));
       const seen = pairs.get(id);
       pairs.set(id, {
         words: pair,

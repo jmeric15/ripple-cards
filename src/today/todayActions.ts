@@ -36,7 +36,7 @@ import {
   type StoredCard,
   type WrongPick,
 } from '../storage/db';
-import { MIX_UP_DAYS, mixUps, type MixUp } from './mixUps';
+import { mixUps, mixUpsFrom, type MixUp } from './mixUps';
 import {
   freesPlace,
   goalCap,
@@ -94,21 +94,24 @@ const ticked = (day: DayRecord, open: StoredCard[]): DayRecord =>
 
 /** The log is stepped back this many entries at a time to find where a window of days starts. */
 const LOG_READ_STEP = 200;
+// An answer's `at` can fall before its day starts here when it was given in a time zone up to 26 h
+// behind (UTC-12 vs UTC+14), so the start is looked for this many days early; readers filter by day.
+const LOG_SLACK_DAYS = 2;
 
 /**
  * The log's entries from where the window starting on day `first` begins (some just before it may
  * come too: readers filter by day). Log keys follow answer time (one append per answer; a restore
  * re-adds in file order), so a newest-first cursor stepping LOG_READ_STEP entries finds that start
  * without reading the whole log, then one getAll reads from it. It steps by `at`, not `day`: an
- * answer is saved to the day its round began, which can be before midnight, never after.
+ * answer is saved to the day its round began, which can be before midnight.
  */
 async function logFrom(
   log: IDBPObjectStore<RippleSchema, ArrayLike<StoreNames<RippleSchema>>, 'reviewLog', 'readonly'>,
   first: string,
 ): Promise<ReviewEntry[]> {
+  const from = localKeyStart(addDays(first, -LOG_SLACK_DAYS));
   let cursor = await log.openCursor(null, 'prev');
-  while (cursor && cursor.value.at >= localKeyStart(first))
-    cursor = await cursor.advance(LOG_READ_STEP);
+  while (cursor && cursor.value.at >= from) cursor = await cursor.advance(LOG_READ_STEP);
   const start = cursor?.primaryKey;
   return log.getAll(start === undefined ? undefined : IDBKeyRange.lowerBound(start));
 }
@@ -140,7 +143,7 @@ export async function readOwnPace(dayKey: string): Promise<OwnPace> {
 export async function readMixUps(dayKey: string, cards: StoredCard[]): Promise<MixUp[]> {
   const tx = (await getDb()).transaction('reviewLog');
   tx.done.catch(() => undefined);
-  const entries = await logFrom(tx.objectStore('reviewLog'), addDays(dayKey, 1 - MIX_UP_DAYS));
+  const entries = await logFrom(tx.objectStore('reviewLog'), mixUpsFrom(dayKey));
   return mixUps(entries, cards, dayKey);
 }
 
