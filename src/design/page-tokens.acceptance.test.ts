@@ -36,13 +36,6 @@ describe('page and border tokens (plan step 1)', () => {
     );
   });
 
-  // Plan "Border token": "white text on it 3.31:1 (Meet tile, large text)".
-  it.each(THEMES)('%s: white (onTile) on border is at least 3:1', (theme) => {
-    expect(contrast(colour(theme, 'onTile'), colour(theme, 'border'))).toBeGreaterThanOrEqual(
-      GRAPHIC_MINIMUM,
-    );
-  });
-
   // request.md:78 "All text passes WCAG AA"; the header's ink and muted date sit on the page.
   it.each(THEMES.flatMap((t) => (['text', 'textMuted'] as const).map((fg) => [t, fg] as const)))(
     '%s: %s on background is at least 4.5:1',

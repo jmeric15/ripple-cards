@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { decls, parse } from '../design/testReading';
 import { reviewGame } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { stylesheets } from './fixtures';
 import { GAME_NAMES, GAME_SHORT_NAMES, levelRounds } from './rounds';
 
 // Acceptance, plan steps 1 and 2 (stored game, stage, names, CSS). request.md roadmap M9 table
@@ -85,15 +83,4 @@ describe('the unscramble stage (plan step 2)', () => {
     );
     expect(round.estimate).toBe(24);
   });
-});
-
-describe('unscramble stage colour (plan step 2; Gate 0 Q4 magenta)', () => {
-  const rules = parse(stylesheets());
-  it.each(['.round-progress__fill--unscramble', '.round-row__node--unscramble .round-row__disc'])(
-    '%s takes --color-game-unscramble',
-    (selector) => {
-      const background = decls(rules, (s) => s === selector).filter(([p]) => p === 'background');
-      expect(background.map(([, v]) => v)).toContain('var(--color-game-unscramble)');
-    },
-  );
 });

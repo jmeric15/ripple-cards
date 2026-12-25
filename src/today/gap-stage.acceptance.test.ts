@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decls, parse } from '../design/testReading';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { stylesheets } from './fixtures';
 import { GAME_NAMES, GAME_SHORT_NAMES, playedGame, levelRounds } from './rounds';
 
 // M13 13.5: playedGame takes the day (a Recall card's choice is seeded by day and card).
@@ -75,15 +73,4 @@ describe('the gap game (plan step 2)', () => {
     expect(rounds[0].stages.map((s) => s.game)).toEqual(['hint', 'gap']);
     expect(sets(mixed)).toEqual(sets(keys.map((k) => card(k))));
   });
-});
-
-describe('gap stage colour (plan step 2: shares the hint/typing colour)', () => {
-  const rules = parse(stylesheets());
-  it.each(['.round-progress__fill--gap', '.round-row__node--gap .round-row__disc'])(
-    '%s takes --color-game-typing',
-    (selector) => {
-      const background = decls(rules, (s) => s === selector).filter(([p]) => p === 'background');
-      expect(background.map(([, v]) => v)).toContain('var(--color-game-typing)');
-    },
-  );
 });

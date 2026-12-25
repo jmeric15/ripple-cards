@@ -331,14 +331,12 @@ describe('row CSS (plan Step 2)', () => {
     expect(focus?.selectors).toContain('.round-row__node:focus-visible');
   });
 
-  it.each(['choice', 'typing', 'matching', 'flip'])(
-    'a Keep going %s disc: its game colour',
-    (game) => {
-      const sel = `.round-row__node--${game} .round-row__disc`;
-      const bg = [...values(rules, sel, 'background'), ...values(rules, sel, 'background-color')];
-      expect(bg.join(' ')).toContain(`var(--color-game-${game})`);
-    },
-  );
+  // M14 14.3b-1: a Keep going round is new words, played as one of these: New words' colour
+  it.each(['choice', 'matching', 'flip'])("a Keep going %s disc: New words' colour", (game) => {
+    const sel = `.round-row__node--${game} .round-row__disc`;
+    const bg = [...values(rules, sel, 'background'), ...values(rules, sel, 'background-color')];
+    expect(bg.join(' ')).toContain('var(--color-level-meet)');
+  });
 });
 
 // Rules that tie on specificity are decided by order, so read the files as main.tsx loads them.

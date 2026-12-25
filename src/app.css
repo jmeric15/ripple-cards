@@ -143,7 +143,7 @@ main {
    colour even in the tinted answer panel). */
 .level-tile__count--meet,
 .level-chip--meet .level-chip__dot {
-  background: var(--color-border);
+  background: var(--color-level-meet);
 }
 
 .level-tile__count--recognise,
@@ -378,7 +378,7 @@ main {
 
 /* The icons only decorate their labels; each takes the design's colour for its screen. */
 .btn--shortcut--words .btn--shortcut__icon {
-  color: var(--color-game-choice);
+  color: var(--color-level-recognise);
 }
 
 .btn--shortcut--add .btn--shortcut__icon {
@@ -386,7 +386,7 @@ main {
 }
 
 .btn--shortcut--stats .btn--shortcut__icon {
-  color: var(--color-game-typing);
+  color: var(--color-level-build);
 }
 
 /* The tile's sub-line ("saved 2 days ago"): smaller, muted, on its own line under the label. */
@@ -749,8 +749,9 @@ textarea.field-input {
   overflow-wrap: anywhere;
 }
 
+/* Spell the word's level (Sentence builder shares the slots). */
 .unscramble__slot--filled {
-  border-color: var(--color-game-unscramble);
+  border-color: var(--color-level-build);
 }
 
 .unscramble__slots--right .unscramble__slot {
@@ -1219,30 +1220,33 @@ textarea.field-input {
   transition: transform var(--motion-slow) var(--motion-ease-out);
 }
 
+/* Each game's bar takes its level's colour; Flip cards stands in for Multiple choice. */
 .round-progress__fill--choice,
 .round-progress__fill--pick,
+.round-progress__fill--flip {
+  background: var(--color-level-recognise);
+}
+
 .round-progress__fill--swipe {
-  background: var(--color-game-choice);
+  background: var(--color-level-sort);
+}
+
+.round-progress__fill--unscramble {
+  background: var(--color-level-build);
 }
 
 .round-progress__fill--hint,
 .round-progress__fill--gap,
-.round-progress__fill--typing {
-  background: var(--color-game-typing);
+.round-progress__fill--sentence {
+  background: var(--color-level-recall);
 }
 
-.round-progress__fill--unscramble,
-.round-progress__fill--sentence {
-  background: var(--color-game-unscramble);
+.round-progress__fill--typing {
+  background: var(--color-level-master);
 }
 
 .round-progress__fill--matching {
-  background: var(--color-game-matching);
-}
-
-/* Coral is 2.96:1 on the light track; the ring's deeper coral reaches 3:1, as the arc does. */
-.round-progress__fill--flip {
-  background: var(--color-progress);
+  background: var(--color-level-meet);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1564,40 +1568,14 @@ textarea.field-input {
   cursor: default;
 }
 
-/* A Keep going round's disc takes its game's colour, its icon white. */
-.round-row__node--choice .round-row__disc,
-.round-row__node--unscramble .round-row__disc,
-.round-row__node--sentence .round-row__disc,
-.round-row__node--hint .round-row__disc,
-.round-row__node--gap .round-row__disc,
-.round-row__node--typing .round-row__disc,
+/* A Keep going round is new words (Matching, or Multiple choice or Flip cards when small): New
+   words' colour, its game's icon white. */
 .round-row__node--matching .round-row__disc,
+.round-row__node--choice .round-row__disc,
 .round-row__node--flip .round-row__disc {
   border: 0;
-  color: var(--color-on-primary);
-}
-
-.round-row__node--choice .round-row__disc {
-  background: var(--color-game-choice);
-}
-
-.round-row__node--hint .round-row__disc,
-.round-row__node--gap .round-row__disc,
-.round-row__node--typing .round-row__disc {
-  background: var(--color-game-typing);
-}
-
-.round-row__node--unscramble .round-row__disc,
-.round-row__node--sentence .round-row__disc {
-  background: var(--color-game-unscramble);
-}
-
-.round-row__node--matching .round-row__disc {
-  background: var(--color-game-matching);
-}
-
-.round-row__node--flip .round-row__disc {
-  background: var(--color-game-flip);
+  background: var(--color-level-meet);
+  color: var(--color-on-tile);
 }
 
 .round-row__disc .icon {

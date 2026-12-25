@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decls, parse } from '../design/testReading';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { stylesheets } from './fixtures';
 import {
   GAME_NAMES,
   GAME_SHORT_NAMES,
@@ -114,15 +112,4 @@ describe('the sentence game (plan step 2)', () => {
     const edited = plain.map((c) => (c.key === 'k1' ? { ...c, back: 'aa' } : c));
     expect(sets(edited)).toEqual(sets(plain));
   });
-});
-
-describe('sentence stage colour (plan step 2: shares unscramble colour)', () => {
-  const rules = parse(stylesheets());
-  it.each(['.round-progress__fill--sentence', '.round-row__node--sentence .round-row__disc'])(
-    '%s takes --color-game-unscramble',
-    (selector) => {
-      const background = decls(rules, (s) => s === selector).filter(([p]) => p === 'background');
-      expect(background.map(([, v]) => v)).toContain('var(--color-game-unscramble)');
-    },
-  );
 });
