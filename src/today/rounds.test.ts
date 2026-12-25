@@ -5,9 +5,10 @@ import type { Outcome } from '../schedule/scheduler';
 import type { ReviewGame } from '../schedule/stage';
 import type { OwnPace } from '../schedule/pace';
 import type { DayRecord, StoredCard } from '../storage/db';
+import type { MixUp } from './mixUps';
 import type { TodayState } from './todayActions';
 // 15.7 plan v2 Step 1: goalCap (moved from todayActions), waitingNew, newWordsWhy, NEW_WORDS_WAIT.
-import { goalCap, NEW_WORDS_WAIT, newWordsWhy, roundAt, waitingNew } from './rounds';
+import { goalCap, mixUpRound, NEW_WORDS_WAIT, newWordsWhy, roundAt, waitingNew } from './rounds';
 import { liveCards } from './session';
 
 // Sources: plan.md Step 1 (liveCards and roundAt; M14 14.3a-2: Today's rounds are by level, tested
@@ -405,5 +406,29 @@ describe('newWordsWhy (15.7 plan v2 Step 1)', () => {
   ])('90 choice reviews on %s', (_, goal, newCards, why) => {
     const day = reviewDay({ choice: 90 }, { newCards });
     expect(newWordsWhy(day, cardsOf(day, 9), goal, NO_PACE)).toBe(why);
+  });
+});
+
+// 16.6a code review c1-F1: pairs read before a word was archived are held until the next read
+// lands (or for good if it fails); open cards still include archived words.
+describe('mixUpRound and archived words', () => {
+  const word = (key: string, back: string, archived = false): StoredCard => ({
+    ...{ key, front: key, back, tags: [], archived, createdAt: 1 },
+  });
+  const [kit, kot, dom, dym] = [
+    word('kit', 'whale'),
+    word('kot', 'cat'),
+    word('dom', 'house'),
+    word('dym', 'smoke'),
+  ];
+  const pairs: MixUp[] = [
+    { words: [kit, kot], picks: 2 },
+    { words: [dom, dym], picks: 2 },
+  ];
+
+  it('leaves out a pair whose word has been archived since the pairs were read', () => {
+    const round = mixUpRound(pairs, [{ ...kit, archived: true }, kot, dom, dym]);
+    expect(keys(round.cards)).toBe('dom dym');
+    expect(round.partners).toEqual({ dom: ['smoke'], dym: ['house'] });
   });
 });

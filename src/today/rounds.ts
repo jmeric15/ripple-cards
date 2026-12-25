@@ -728,8 +728,9 @@ export const mixUpStages = (words: StoredCard[]): Stage[] => [{ game: 'choice', 
 
 /**
  * What Words you mix up asks of `pairs` (mixUps) among the `open` cards: the pairs it keeps (both
- * words still open, as they are now, and differing in meaning and in word, so the partner's meaning
- * is a wrong option and the question can be told apart), their words once each in pair order, and
+ * words still open and not archived, as they are now, since pairs are held until the next read;
+ * and differing in meaning and in word, so the partner's meaning is a wrong option and the
+ * question can be told apart), their words once each in pair order, and
  * each word's partners' meanings in pair order (the options to deal it). Its tile and round read it.
  */
 export function mixUpRound(pairs: MixUp[], open: StoredCard[]) {
@@ -738,9 +739,8 @@ export function mixUpRound(pairs: MixUp[], open: StoredCard[]) {
   const partners: Record<string, string[]> = {};
   for (const { words, picks } of pairs) {
     const [a, b] = words.map((word) => byKey.get(word.key));
-    if (!a || !b || sameKey(a.back) === sameKey(b.back) || sameKey(a.front) === sameKey(b.front)) {
-      continue;
-    }
+    if (!a || !b || a.archived || b.archived) continue;
+    if (sameKey(a.back) === sameKey(b.back) || sameKey(a.front) === sameKey(b.front)) continue;
     kept.push({ words: [a, b], picks });
     (partners[a.key] ??= []).push(b.back);
     (partners[b.key] ??= []).push(a.back);
