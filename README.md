@@ -49,10 +49,12 @@ Shared components live in `src/design`. UI icons are copied from Phosphor (MIT l
 
 ## Today
 
-**First run**: the first time Ripple opens with no words, it says hello and that new words fit a
-daily goal of about 15 minutes, which Settings can change. Three short screens follow, about
-rounds, stages and "done for today", the first two with **Skip**; **Pick your words** ends on the
-empty Today, with the starter decks, Paste a list, Add a word, Restore a backup and Import cards.
+**First run**: the first time Ripple opens with no words, it says hello, then asks for a **Daily
+goal** of 10, 15 or 20 minutes (default 15). Each goal shows its estimate of new words a day and
+words in 6 months (estimates from a model learner), over **How it works**: reviews come first, and
+new words fill the time left. Settings can change the goal later. Three short screens follow:
+rounds by level, the levels' games and "done for today", the first two with **Skip**; **Pick your
+words** ends on the empty Today, with the starter decks, Paste a list, Add a word, Restore a backup and Import cards.
 It's shown only once, finished or skipped.
 
 The first time Ripple opens each day (local midnight to midnight), it fixes that day's queue:
@@ -445,8 +447,8 @@ in [docs/starter-decks.md](docs/starter-decks.md).
 
 ## Settings
 
-**Settings** on Today sets the **Daily goal** (10, 15 or 20 min, default 15, with − and +; see the
-day's queue above) and whether accents must match in typed answers (an on/off switch, default
+**Settings** on Today sets the **Daily goal** (10, 15 or 20 min, default 15, with − and +; the row
+shows the chosen goal's estimate; see the day's queue above) and whether accents must match in typed answers (an on/off switch, default
 off). **Sounds** (off
 by default) plays a short tone with each right or wrong answer and at the end of a round, and a
 sample as it's turned on; every result is still shown on screen. Tones are meant to follow the

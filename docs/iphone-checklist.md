@@ -377,15 +377,20 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 
 ## First run
 
-- [ ] Milestone 15: on a fresh install (no words), the welcome opens on "Welcome to Ripple", saying
-      new words fit a daily goal of about 15 minutes that Settings can change; each of its 4 steps
-      looks right in light and dark.
-- [ ] Milestone 15: with VoiceOver, the first step reads its heading, then "1 of 4", the intro and
-      the goal line.
+- [ ] Milestone 15: on a fresh install (no words), the welcome opens on "Welcome to Ripple"; each of
+      its 5 steps looks right in light and dark.
+- [ ] Milestone 15: with VoiceOver, the first step reads its heading, then "1 of 5", "Pip the brain,
+      happy", then the intro.
+- [ ] Milestone 15: with VoiceOver, the second step ("Your daily goal") reads each goal as a radio
+      button with its estimate, 15 minutes announced as chosen, then How it works.
+- [ ] Milestone 15: at 320 points wide (iPhone SE), the three goal cards and How it works fit with
+      no clipped text, and choosing another goal moves nothing below them.
 - [ ] Milestone 5: **Skip** (or **Pick your words**) lands on the empty Today with focus on its
       heading; after closing and reopening the app (a reload), the welcome doesn't come back.
 - [ ] Milestone 15: after the welcome, Settings shows a Daily goal of 15 minutes, and the first
       deck's day gets up to 10 new words.
+- [ ] Milestone 15: choosing 20 minutes in the welcome, then finishing, shows Daily goal 20 min in
+      Settings.
 
 ## Word list
 
@@ -591,9 +596,11 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 ## Settings
 
 - [ ] The screen titles on Settings, Import and Stats look clearly bigger than the "Ripple" bar.
-- [ ] VoiceOver reads "Daily goal, group" with its hint, "Decrease, button" and "Increase,
-      button", and "15 min"; it announces the new value after a tap. At 10 and 20 min the end
-      button reads dimmed and keeps focus.
+- [ ] VoiceOver reads "Daily goal, group" with its hint, then the goal's estimate, "Decrease,
+      button" and "Increase, button", and "15 min"; it announces the new value after a tap. At 10
+      and 20 min the end button reads dimmed and keeps focus.
+- [ ] Milestone 15: the estimate under Daily goal ("About 6 new words a day · 1,350 words in 6
+      months" at 15 min) changes with − and +.
 - [ ] Milestone 15: the Daily goal from 15 → 20 min and going Back adds new words on Today at once
       when today's reviews leave room in 20 minutes and fewer than 10 new words joined; the rows may
       regroup, and nothing answered is lost. A shorter goal keeps today's words.
