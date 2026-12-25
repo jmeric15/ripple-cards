@@ -1,6 +1,7 @@
 import { isReverseKey, openCardsOf } from '../cards/reverse';
 import { localKeyStart } from '../schedule/day';
 import { backlogged, byKey, heldBack, newInImportOrder } from '../schedule/queue';
+import type { Outcome } from '../schedule/scheduler';
 import { dayGames, learntGap, LEVEL_NAMES, type ReviewGame } from '../schedule/stage';
 import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 import {
@@ -397,7 +398,7 @@ export const catchUpLeft = (day: DayRecord, cards: StoredCard[]): number =>
  * Keep going's next words: the first `size` new cards in import order that today hasn't taken
  * (not in the queue or an extra round); none while overdue cards wait (catchUpLeft). Never a
  * reverse card: one joins only a day's queue, from the day after its word is met. The one rule
- * for the button's count, the round added and raising New per day.
+ * for the button's count, the round added, raising New per day and a known word's replacement.
  */
 export function nextExtraKeys(day: DayRecord, cards: StoredCard[], size: number): string[] {
   if (catchUpLeft(day, cards) > 0) return [];
@@ -408,15 +409,56 @@ export function nextExtraKeys(day: DayRecord, cards: StoredCard[], size: number)
     .map((card) => card.key);
 }
 
+/** Today's new words: its own and Keep going's, in that order. */
+const newWordKeys = (day: DayRecord): string[] => [
+  ...day.newCards,
+  ...(day.extraRounds ?? []).flat(),
+];
+
+/** Test it first: the day's first this many known words free their place for the next one (D3). */
+export const KNOWN_REPLACED_MAX = 10;
+
+/** Whether an answer frees its new word's place: "knew it already", from Test it first. */
+export const freesPlace = (outcome: Outcome | undefined): boolean => outcome === 'alreadyKnown';
+
+// Forward words only, as withKnownReplaced: a new reverse card skips Test it first (D3).
+const knownCount = (day: DayRecord): number =>
+  newWordKeys(day).filter((key) => !isReverseKey(key) && freesPlace(day.answered[key])).length;
+
+/** The places known words freed today: one each for the day's first KNOWN_REPLACED_MAX. */
+export const placesFreed = (day: DayRecord): number =>
+  Math.min(knownCount(day), KNOWN_REPLACED_MAX);
+
+/**
+ * Test it first: `day`, which holds the answer to `key`, after a known new word frees its place.
+ * Among the day's first KNOWN_REPLACED_MAX known words, the next new word in import order
+ * (nextExtraKeys) joins the list `key` is in: today's new words or its Keep going round. Any other
+ * answer, a review or reverse card, a later known word or no word to take the place: `day` itself.
+ */
+export function withKnownReplaced(day: DayRecord, key: string, cards: StoredCard[]): DayRecord {
+  const inNewCards = day.newCards.includes(key);
+  const round = (day.extraRounds ?? []).findIndex((keys) => keys.includes(key));
+  const frees = freesPlace(day.answered[key]) && !isReverseKey(key) && (inNewCards || round >= 0);
+  if (!frees || knownCount(day) > KNOWN_REPLACED_MAX) return day;
+  const [next] = nextExtraKeys(day, cards, 1);
+  if (next === undefined) return day;
+  if (inNewCards) return { ...day, newCards: [...day.newCards, next] };
+  const extraRounds = (day.extraRounds ?? []).map((keys, i) =>
+    i === round ? [...keys, next] : keys,
+  );
+  return { ...day, extraRounds };
+}
+
 /**
  * Today after New cards per day is raised to `newPerDay`: the next new words in import order, up
- * to the cap counting Keep going's, join today's new words, or come as one more extra round on a
- * finished day, so the day stays ticked (a day with nothing in its queue isn't finished: it
- * takes them as its New words). Lowering, a backlogged day (by its stored reviews, as
- * when it was built), overdue cards still waiting or no word left returns `day` itself.
+ * to the cap counting Keep going's (less the places known words freed), join today's new words,
+ * or come as one more extra round on a finished day, so the day stays ticked (a day with nothing
+ * in its queue isn't finished: it takes them as its New words). Lowering, a backlogged day (by its
+ * stored reviews, as when it was built), overdue cards still waiting or no word left returns `day`
+ * itself.
  */
 export function withNewCap(day: DayRecord, cards: StoredCard[], newPerDay: number): DayRecord {
-  const taken = day.newCards.length + (day.extraRounds ?? []).flat().length;
+  const taken = newWordKeys(day).length - placesFreed(day);
   if (newPerDay <= taken || backlogged(day.reviews.length, newPerDay)) return day;
   const keys = nextExtraKeys(day, cards, newPerDay - taken);
   if (keys.length === 0) return day;
@@ -441,11 +483,7 @@ export const openExtraRound = (day: DayRecord, cards: StoredCard[]): number =>
  * gap.
  */
 export const newWordsAnswered = (day: DayRecord): number =>
-  new Set(
-    [...day.newCards, ...(day.extraRounds ?? []).flat()].filter(
-      (key) => key in day.answered && !isReverseKey(key),
-    ),
-  ).size;
+  new Set(newWordKeys(day).filter((key) => key in day.answered && !isReverseKey(key))).size;
 
 /** Keep going offers something (new words or practice) only while no extra round is open. */
 export const keepGoingOpen = (day: DayRecord, cards: StoredCard[]): boolean =>

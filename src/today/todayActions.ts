@@ -31,7 +31,13 @@ import {
   type StoredCard,
   type WrongPick,
 } from '../storage/db';
-import { KEEP_GOING_SIZE, keepGoingPick, withNewCap } from './rounds';
+import {
+  freesPlace,
+  KEEP_GOING_SIZE,
+  keepGoingPick,
+  withKnownReplaced,
+  withNewCap,
+} from './rounds';
 import { currentStreak, dayComplete, idleGapDays } from './streak';
 
 export type TodayState =
@@ -152,7 +158,10 @@ export async function loadToday(
  * (studyCardOf), writes nothing. Returns the rise in best level when this save raised it (never for
  * a reverse card: levels are the word's). An answer that finishes the day's open cards (not in a
  * `paused` deck, reverses of `reverseDecks` included) stores its tick then and there. `picked`, the
- * wrong option a game offered, goes into the log entry. Never throws: failures become `{ ok: false }`.
+ * wrong option a game offered, goes into the log entry. A known word (Test it first) on today's
+ * record gives its place to the next new word (withKnownReplaced) in the same write, before the
+ * tick is worked out; on an earlier day it is only graded. Never throws: failures become
+ * `{ ok: false }`.
  */
 export async function recordAnswer(
   dayKey: string,
@@ -179,7 +188,17 @@ export async function recordAnswer(
       throw new Error(`card "${key}" isn't in the queue or an extra round for ${dayKey}`);
     }
     if (!base || !card || key in day.answered) return { ok: true, day };
-    const answered: DayRecord = { ...day, answered: { ...day.answered, [key]: outcome } };
+    const withAnswer: DayRecord = { ...day, answered: { ...day.answered, [key]: outcome } };
+    // Read in this transaction (never getAllCards, which opens its own), so the replacement is
+    // written with the answer. A screen left open past midnight saves to yesterday: no new word.
+    const answered =
+      freesPlace(outcome) && dayKey === localDayKey(now)
+        ? withKnownReplaced(
+            withAnswer,
+            key,
+            openCardsOf(await tx.objectStore('cards').getAll(), paused, reverseDecks),
+          )
+        : withAnswer;
     // Stored as soon as it's seen: past days are later judged with every card, paused or not.
     const queued = await Promise.all(queueKeys(answered).map(studyCard));
     const open = studiable(
@@ -227,7 +246,8 @@ export async function recordAnswer(
  * Takes back the answer `token` names, all or nothing: the card's schedule and best level as they
  * were (its other fields, e.g. an Edit word, stay), its log entry, the day's answer for it and the
  * day's tick as it was. Refuses, writing nothing, once the card, its day answer or log entry has
- * gone or the card has been answered since (another tab, an earlier undo). Never throws.
+ * gone or the card has been answered since (another tab, an earlier undo). A known word's
+ * replacement stays in its list (Test it first offers no Undo). Never throws.
  */
 export async function undoAnswer(token: UndoToken): Promise<AnswerResult> {
   try {
