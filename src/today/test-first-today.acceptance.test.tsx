@@ -1,6 +1,6 @@
 import { Fragment, type ComponentChildren, type VNode } from 'preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { KeyValueStore } from '../backup/lastBackup';
+import type { KeyValueStore } from '../storage/keyValue';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { stagedSession, type Stage } from './session';
 import { TestFirst } from './TestFirstScreen';

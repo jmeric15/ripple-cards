@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '../backup/lastBackup';
+import { readKey, writeKey, type KeyValueStore } from '../storage/keyValue';
 import { deckKey, isDeckName, normaliseDeckName } from '../decks/deck';
 import { NEW_PER_DAY_DEFAULT, NEW_PER_DAY_MAX } from '../schedule/queue';
 
@@ -54,9 +54,9 @@ const isIntIn = (value: unknown, min: number, max: number): value is number =>
 export function readSettings(store?: KeyValueStore): Settings {
   let stored: unknown;
   try {
-    stored = JSON.parse((store ?? localStorage).getItem(KEY) ?? 'null');
+    stored = JSON.parse(readKey(KEY, store) ?? 'null'); // unreadable storage reads as unset
   } catch {
-    return DEFAULT_SETTINGS; // unreadable storage or corrupt JSON
+    return DEFAULT_SETTINGS; // corrupt JSON
   }
   if (typeof stored !== 'object' || stored === null) return DEFAULT_SETTINGS;
   // A roundSize left from the removed Cards per round setting is dropped here and on the next save.
@@ -78,9 +78,6 @@ export function readSettings(store?: KeyValueStore): Settings {
 
 /** Stores `settings`; a storage that refuses (quota, private mode) is ignored. */
 export function saveSettings(settings: Settings, store?: KeyValueStore): void {
-  try {
-    (store ?? localStorage).setItem(KEY, JSON.stringify(settings));
-  } catch {
-    // Not saved: the rest of the app reads storage, so the choice is lost once Settings closes.
-  }
+  // If storage refuses, the choice is lost once Settings closes: the rest of the app reads storage.
+  writeKey(KEY, JSON.stringify(settings), store);
 }

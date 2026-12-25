@@ -12,7 +12,8 @@ import {
   type Backup,
   type ParsedBackup,
 } from './format';
-import { readLastBackupAt, recordBackup, type KeyValueStore } from './lastBackup';
+import type { KeyValueStore } from '../storage/keyValue';
+import { readLastBackupAt, recordBackup } from './lastBackup';
 
 /**
  * A snapshot of every card, day and review-log entry, read in one transaction so it's

@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { KeyValueStore } from '../backup/lastBackup';
+import type { KeyValueStore } from '../storage/keyValue';
 import { useFocusOnChange } from '../design/focus';
 import type { Outcome, Schedule } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';

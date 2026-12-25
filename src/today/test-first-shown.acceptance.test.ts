@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readKey, writeKey, type KeyValueStore } from '../backup/lastBackup';
+import { readKey, writeKey, type KeyValueStore } from '../storage/keyValue';
 import type { Schedule } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { extraRoundAt, roundAt } from './rounds';
