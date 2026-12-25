@@ -911,8 +911,8 @@ const keepGoingOffers = (slots: (KeepGoingOffer | false)[]): KeepGoingOffer[] =>
 
 /**
  * After Day complete: a tile per offer, each with what it does and its minutes: tomorrow's cards
- * now (they count), new words beyond the daily cap (they count), and practice over the weakest
- * words (nothing saved). The day stays done.
+ * now (they count), new words beyond the daily cap (they count), practice over the weakest words
+ * and the words you mix up (both save nothing). The day stays done.
  */
 function KeepGoing(props: {
   offers: KeepGoingOffer[];
@@ -1600,7 +1600,6 @@ export function TodayScreen() {
         stages={mixUpStages(shown.mixUps.cards)}
         pool={shown.mixUps.pool}
         fronts={shown.mixUps.fronts}
-        words={shown.mixUps.words}
         partners={shown.mixUps.partners}
         title={MIX_UPS}
         practice

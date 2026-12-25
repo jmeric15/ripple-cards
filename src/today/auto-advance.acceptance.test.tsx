@@ -369,7 +369,7 @@ describe('the "Move on after a right answer" row (plan Design)', () => {
 
 // TodayScreen only starts a round after an async load, so (as round-settings.test.ts does) this
 // reads the source. plan Design "TodayScreen passes autoAdvance={settings.autoAdvance} to both Rounds".
-describe('Today passes autoAdvance to both rounds (plan Design)', () => {
+describe('Today passes autoAdvance to every round (plan Design)', () => {
   const source = readFileSync(new URL('./TodayScreen.tsx', import.meta.url), 'utf8');
   const rounds = source
     .split('<Round\n')

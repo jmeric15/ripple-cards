@@ -324,11 +324,11 @@ answers rather than cards. The card hides only once there's no new word left and
 reviewed yet.
 
 Its last tile, **Words you mix up**, offers the pairs of words you confuse. A wrong pick in multiple
-choice or Pick the word that names another of your words links the two, and a pair shows once
-it's been picked twice or more in the last 30 days, the most picked first, up to 5 pairs, timed
-at your own pace for multiple choice. The round asks each of their words once, front to back, as
-multiple choice with its partner's meaning among the options; a word paired with more than 3
-others gets its first 3 partners' meanings. Pairs sharing a meaning or a word aren't offered, nor
+choice, Pick the word or Matching pairs that names another of your words links the two, and a pair
+shows once it's been picked twice or more in the last 30 days, the most picked first, up to 5
+pairs, timed at your own pace for multiple choice. The round asks each of their words front to
+back as multiple choice with its partner's meaning among the options, and a miss once more at the
+end; a word paired with more than 3 others gets its first 3 partners' meanings. Pairs sharing a meaning or a word aren't offered, nor
 are pairs with a word archived, deleted or in a paused deck, and with fewer than 4 different
 meanings among your words the round plays Flip cards, as all multiple choice does. Nothing is
 saved, as in practice: Round done counts answers and nothing celebrates. A reload or a round's

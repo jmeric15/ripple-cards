@@ -409,8 +409,8 @@ describe('newWordsWhy (15.7 plan v2 Step 1)', () => {
   });
 });
 
-// 16.6a code review c1-F1: pairs read before a word was archived are held until the next read
-// lands (or for good if it fails); open cards still include archived words.
+// 16.6a code review c1-F1: Today keeps the pairs it read until a re-read lands, and open cards
+// still include archived words, so a word archived since the read is still in a held pair.
 describe('mixUpRound and archived words', () => {
   const word = (key: string, back: string, archived = false): StoredCard => ({
     ...{ key, front: key, back, tags: [], archived, createdAt: 1 },
