@@ -215,7 +215,8 @@ describe('docs (6.6a: README Today section + checklist band lines, R1-9, R2-1)',
     const band = (l: string) => /\bband\b/i.test(l) && /\bdate\b|streak|\bToday\b/.test(l);
     expect(checks(/\bdark\b/).filter(band)).not.toEqual([]);
     expect(checks(/\bband\b[^]*320|320[^]*\bband\b/i)).not.toEqual([]);
-    expect(checks(/120 of 150/)).not.toEqual([]);
+    // M14 14.4a: the Today line's "120 cards left".
+    expect(checks(/120 cards left/)).not.toEqual([]);
     expect(checks(/VoiceOver[^\n]*\bonce\b/)).not.toEqual([]);
   });
 });
