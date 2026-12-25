@@ -1,8 +1,14 @@
-import { useState } from 'preact/hooks';
+import type { Ref } from 'preact';
+import { useRef, useState } from 'preact/hooks';
 import { shareFile } from '../backup/shareFile';
+import { commonWordsDeck, nextCommonWords } from '../decks/commonWords';
 import { DECK_SHARE_WORDS, deckCsv } from '../decks/deckCsv';
+import { useFocusOnChange } from '../design/focus';
 import { Icon } from '../design/Icon';
+import { describeError } from '../import/importActions';
 import { plural } from '../import/ImportScreen';
+import { addDeckCards } from '../storage/cards';
+import { getDb } from '../storage/connection';
 import type { StoredCard } from '../storage/db';
 import { backToFrontWords, openDecks, outLine } from './moreWordsRules';
 
@@ -19,12 +25,19 @@ export const AI_REQUEST =
 
 const COPY_FAILED = "Couldn't copy. Select the text instead.";
 const AI_STEPS_ID = 'more-words-ai';
+/** When added words arrive: after Add with AI's import, and after Next 50 common words. */
+const ADDED_WORDS_JOIN =
+  "Added words join tomorrow's new words, or Keep going's Learn more once a day with rounds is done.";
+/** Next 50 common words' status when every word it offered was stored meanwhile (another tab). */
+const HAD_ALL = 'You have these words already.';
 
-/** One way to add words: a button read as "name, line". */
+/** One way to add words: a button read as "name, tag, line" (the tag, a pill, only when given). */
 function Way(props: {
   name: string;
   line: string;
   onClick: () => void;
+  tag?: string;
+  disabled?: boolean;
   expanded?: boolean;
   controls?: string;
 }) {
@@ -32,13 +45,22 @@ function Way(props: {
     <button
       type="button"
       class="more-words__way"
+      disabled={props.disabled}
       aria-expanded={props.expanded}
       aria-controls={props.controls}
       onClick={props.onClick}
     >
       <span class="more-words__way-text">
-        <span class="more-words__way-name">{props.name}</span>
-        <span class="visually-hidden">, </span>
+        <span class="more-words__way-head">
+          <span class="more-words__way-name">{props.name}</span>
+          <span class="visually-hidden">, </span>
+          {props.tag && (
+            <>
+              <span class="more-words__tag">{props.tag}</span>
+              <span class="visually-hidden">, </span>
+            </>
+          )}
+        </span>
         <span class="more-words__way-line">{props.line}</span>
       </span>
       <span class="more-words__chevron" aria-hidden="true">
@@ -96,10 +118,7 @@ function AiSteps(props: {
             '“кот – cat” (no examples), and paste them at Import or paste a list, choosing ' +
             `${deck} in its Deck field.`}
         </p>
-        <p class="muted">
-          Added words join tomorrow&apos;s new words, or Keep going&apos;s Learn more once a day
-          with rounds is done.
-        </p>
+        <p class="muted">{ADDED_WORDS_JOIN}</p>
       </li>
     </ol>
   );
@@ -107,8 +126,14 @@ function AiSteps(props: {
 
 /** The Add words screen for a given state; `MoreWordsScreen` holds the state and actions. */
 export function MoreWordsView(props: {
-  /** Which decks are out (outLine). */
+  /** The line of the notice it was opened from: the decks run low, or which are out (outLine). */
   line: string;
+  /** What Next 50 common words added; it takes the line's place. */
+  status?: string;
+  /** Next 50 common words: how many it adds and into which deck; undefined hides its row. */
+  common?: { count: number; deck: string; busy: boolean };
+  /** The section, for moving focus to the title after an add. */
+  focusRoot?: Ref<HTMLElement>;
   /** The open decks with words, each with its Share button. */
   decks: string[];
   /** Words Back to front would add a card for; 0 hides its row. */
@@ -123,10 +148,11 @@ export function MoreWordsView(props: {
   onToggleAi: () => void;
   onCopy: () => void;
   onShare: (deck: string) => void;
+  onCommon?: () => void;
 }) {
-  const { backToFront, aiOpen } = props;
+  const { backToFront, aiOpen, common } = props;
   return (
-    <section class="more-words" aria-labelledby="more-words-title">
+    <section class="more-words" aria-labelledby="more-words-title" ref={props.focusRoot}>
       <button type="button" class="btn btn--ghost btn--block" onClick={props.onBack}>
         <Icon name="arrow-left" />
         Back
@@ -134,13 +160,28 @@ export function MoreWordsView(props: {
       <h2 id="more-words-title" class="screen-title" data-focus="screen" tabIndex={-1}>
         Add words
       </h2>
-      <p class="muted">{`${props.line} Your reviews carry on either way.`}</p>
+      {/* One flex item, so the status paragraph, empty until an add, adds no gap. */}
+      <div>
+        {!props.status && <p class="muted">{`${props.line} Your reviews carry on either way.`}</p>}
+        <p class="muted" role="status">
+          {props.status ?? ''}
+        </p>
+      </div>
       {props.error && (
         <p class="inline-alert" role="alert">
           {props.error}
         </p>
       )}
       <div class="card more-words__ways">
+        {common && (
+          <Way
+            name={`Next ${plural(common.count, 'common word')}`}
+            tag="Best next step"
+            line={`The most-used Russian words you don't have yet, from a list built into the app. They go into ${common.deck}.`}
+            disabled={common.busy}
+            onClick={props.onCommon ?? (() => {})}
+          />
+        )}
         {backToFront > 0 && (
           <Way
             name="Back to front"
@@ -184,9 +225,10 @@ export function MoreWordsView(props: {
 }
 
 /**
- * Add words, for when the open decks have no new words left: Back to front (the Decks screen), the
- * Import screen (a file, a pasted list, starter decks) and Add with AI (copy a request, share a
- * deck as CSV, import the reply).
+ * Add words, from Today's notice when the open decks run low or out: Next 50 common words (added
+ * here, into the user's Russian deck), Back to front (the Decks screen), the Import screen (a file,
+ * a pasted list, starter decks) and Add with AI (copy a request, share a deck as CSV, import the
+ * reply).
  */
 export function MoreWordsScreen(props: {
   cards: StoredCard[];
@@ -194,7 +236,10 @@ export function MoreWordsScreen(props: {
   line?: string;
   paused: string[];
   reverseDecks: string[];
+  /** Back with nothing added: Today as it was. */
   onBack: () => void;
+  /** Back after Next 50 common words added words: Today reloads. */
+  onDone?: () => void;
   onDecks: () => void;
   onImport: () => void;
 }) {
@@ -202,7 +247,15 @@ export function MoreWordsScreen(props: {
   const [aiOpen, setAiOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  // Set once words were added; the row then goes for this visit, so a second tap can't add 50 more.
+  const [status, setStatus] = useState<string>();
+  const root = useRef<HTMLElement>(null);
+  // After an add the row is gone: focus goes to the title, so VoiceOver reads on into the status.
+  useFocusOnChange(root, status ? 'added' : 'open', '[data-focus="screen"]');
   const decks = openDecks(cards, paused);
+  const commonDeck = commonWordsDeck(cards, paused);
+  const commonRows = commonDeck && !status ? nextCommonWords(cards) : [];
   // Each tap starts afresh, so an old "Copied" or alert never stands beside a new result.
   const clear = () => {
     setCopied(false);
@@ -227,15 +280,37 @@ export function MoreWordsScreen(props: {
       setError(COPY_FAILED);
     }
   };
+  const addCommon = async (deck: string) => {
+    clear();
+    setBusy(true);
+    try {
+      const rows = commonRows.map(([front, back], i) => ({ front, back, tags: [], line: i + 1 }));
+      const { added } = await addDeckCards(await getDb(), rows, Date.now(), deck);
+      setStatus(
+        added > 0 ? `Added ${plural(added, 'word')} to ${deck}. ${ADDED_WORDS_JOIN}` : HAD_ALL,
+      );
+    } catch (failure) {
+      setError(describeError('add the words', failure));
+    }
+    setBusy(false);
+  };
   return (
     <MoreWordsView
       line={props.line ?? outLine(decks)}
+      status={status}
+      common={
+        commonDeck && commonRows.length > 0
+          ? { count: commonRows.length, deck: commonDeck, busy }
+          : undefined
+      }
+      focusRoot={root}
+      onCommon={() => commonDeck && void addCommon(commonDeck)}
       decks={decks}
       backToFront={backToFrontWords(cards, paused, props.reverseDecks)}
       aiOpen={aiOpen}
       copied={copied}
       error={error}
-      onBack={props.onBack}
+      onBack={status ? (props.onDone ?? props.onBack) : props.onBack}
       onDecks={props.onDecks}
       onImport={props.onImport}
       onToggleAi={() => setAiOpen((open) => !open)}

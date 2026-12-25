@@ -1317,6 +1317,24 @@ textarea.field-input {
   font-weight: 700;
 }
 
+/* The name, then any tag beside it; at 320 px the tag wraps under the name. */
+.more-words__way-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+/* Next 50 common words' "Best next step": white small text on the edge teal (4.5:1, as Stop reached). */
+.more-words__tag {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-secondary-edge);
+  color: var(--color-on-secondary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
 .more-words__way-line,
 .more-words__chevron {
   color: var(--color-text-muted);

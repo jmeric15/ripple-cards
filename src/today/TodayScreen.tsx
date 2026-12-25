@@ -1706,6 +1706,7 @@ export function TodayScreen() {
         reverseDecks={shown.reverseDecks}
         line={shown.line}
         onBack={() => setMode({ screen: 'today' })}
+        onDone={backToToday}
         onDecks={() => setMode({ screen: 'words', decks: true })}
         onImport={() => setMode({ screen: 'import' })}
       />
