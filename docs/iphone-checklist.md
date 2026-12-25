@@ -257,6 +257,27 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 13: Stop in the middle of the swipe stage, then Continue: each word not yet saved is
       asked again (both its questions), then a missed word that was waiting to be asked again.
 
+## Test it first
+
+- [ ] Milestone 15: tapping New words opens **Test it first** in light and dark: the heading, "Know
+      it? Type its meaning.", the word, the box, Check and **Show me, it's new**; at 320 pt and with
+      large text nothing is cut off.
+- [ ] The keyboard in its box: no capitals at the start, no autocorrect or suggestions, and a Done
+      key that checks the answer.
+- [ ] A meaning typed right says "Correct!" with the level chip (Meet → Recall); Next asks the next
+      word, and when a known word frees a place a new word is asked after the rest.
+- [ ] A slip says "Almost"; a miss shows the meaning and offers **I was right**, which says "Marked
+      right"; Show me moves straight on. Then the round shows only the words not known.
+- [ ] Reload (or close and reopen the app) mid-test: words already shown or answered aren't asked
+      again; tapping New words carries on with the rest.
+- [ ] Keep going's **Learn N new words** starts with Test it first too; every word known goes back
+      to Today.
+- [ ] VoiceOver: the screen opens on "Test it first"; the box reads "Answer for …"; after Check
+      focus is on Next with the result read once; after I was right, Next again; each new word's
+      front is read as it comes.
+- [ ] With Sound on, Check plays the right or wrong tone; with Auto-advance on, a right answer moves
+      on by itself.
+
 ## Typing
 
 - [ ] The keyboard doesn't capitalise or autocorrect.
