@@ -57,8 +57,9 @@ describe('the score: "R / N right first time" (request.md:138)', () => {
 });
 
 describe('the heading: "ROUND N DONE" (request.md:137)', () => {
-  it('a round of the day named "Round 2" reads "Round 2 done"', () => {
-    expect(heading(render(6, 1, { title: 'Round 2' }))).toMatch(/^round 2 done$/i);
+  // M14 14.3a-3: a round of the day is named for its level now
+  it('a round of the day named "Recognise" reads "Recognise done"', () => {
+    expect(heading(render(6, 1, { title: 'Recognise' }))).toMatch(/^recognise done$/i);
   });
 
   it('a round without a name (extra, practice) reads "Round done"', () => {

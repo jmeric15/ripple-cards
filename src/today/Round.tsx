@@ -337,7 +337,7 @@ interface RoundViewProps {
   started: { at: number; cards: number; steps?: number; newWords?: number };
   /** When Round done appeared (Round's stageShownAt), for its elapsed time. */
   doneAt?: number;
-  /** A round of the day's name ("Round 2") for Round done; none for extras and practice. */
+  /** A day round's name ("Recognise"), for its line and Round done; none for extras and practice. */
   title?: string;
   /** The words this round's saved answers levelled up. */
   rises?: Rise[];
@@ -467,7 +467,7 @@ export function RoundDone({
   rises?: Rise[];
   /** Steps when the round began: with the rises, they say which stop the round reached; none, no moment. */
   stepsAtStart?: number;
-  /** A round of the day's name ("Round 2"); none says "Round done". */
+  /** A round of the day's name ("Recognise"); none says "Round done". */
   title?: string;
   /** New words the round met. */
   newWords?: number;
@@ -671,7 +671,7 @@ export function RoundView({
         </p>
       )}
       <p class="muted" data-focus={practice ? undefined : 'screen'} tabIndex={-1}>
-        {session.pending.length} left
+        {title ? `${title} · ${session.pending.length} left` : `${session.pending.length} left`}
       </p>
       <RoundError error={error} />
       {/* Keyed per question, so each one slides in; a matched pair keeps the board in place. */}
@@ -868,7 +868,7 @@ export function Round(
     reasks?: string[];
     /** The deck's steps as the round opens; kept from the first render. */
     steps?: number;
-    /** A round of the day's name ("Round 2"), for its result; none for extras and practice. */
+    /** A day round's name ("Recognise"), for its line and result; none for extras and practice. */
     title?: string;
     /** The decks there are, for Edit word's Deck field. */
     decks?: string[];
