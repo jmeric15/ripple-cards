@@ -65,6 +65,9 @@ import { streakFreeze, type StreakFreeze } from './streak';
 import {
   GAME_SHORT_NAMES,
   KIND_NAMES,
+  AHEAD_SIZE,
+  aheadCards,
+  aheadRound,
   aheadRoundAt,
   extraRoundAt,
   keepGoingRounds,
@@ -124,6 +127,8 @@ interface TodayViewProps {
   onLearnMore?: () => void;
   /** Keep going's practice round, over up to PRACTICE_SIZE weak words. */
   onPractise?: () => void;
+  /** Keep going's Review ahead: opens its round over the keys its tile picked. */
+  onReviewAhead?: (keys: string[]) => void;
   /** Why the last "Learn N more words" failed, shown in the Keep going card. */
   learnError?: string;
   /** Opens the card form to add one word. */
@@ -247,6 +252,7 @@ function ReadyDay(props: ReadyDayProps) {
   const prompt = props.backupPrompt ?? [];
   const { goal = DEFAULT_GOAL } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
+  const { onReviewAhead = () => {} } = props;
   const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
   const { onWords = () => {}, onJourney = () => {}, onDecks = () => {} } = props;
   const { chosenDeck, onChooseDeck = () => {} } = props;
@@ -271,6 +277,7 @@ function ReadyDay(props: ReadyDayProps) {
           onStartExtra={onStartExtra}
           onLearnMore={onLearnMore}
           onPractise={onPractise}
+          onReviewAhead={onReviewAhead}
           onImport={onImport}
           onAddDeck={onAddDeck}
           deckBusy={deckBusy}
@@ -413,6 +420,7 @@ interface TodayBodyProps {
   onStartExtra: (index: number) => void;
   onLearnMore: () => void;
   onPractise: () => void;
+  onReviewAhead: (keys: string[]) => void;
   onImport: () => void;
   onAddDeck: (deck: StarterDeck) => void;
   deckBusy: boolean | undefined;
@@ -433,7 +441,7 @@ function TodayBody(props: TodayBodyProps) {
   const reverseDecks = props.reverseDecks ?? [];
   const open = openCardsOf(cards, props.paused ?? [], reverseDecks);
   const streakCards = withReverses(cards, reverseDecks);
-  const { onStartExtra, onLearnMore, onPractise, onImport, learnError } = props;
+  const { onStartExtra, onLearnMore, onPractise, onReviewAhead, onImport, learnError } = props;
   const shortcuts = (page: boolean) => (
     <Shortcuts
       page={page}
@@ -502,6 +510,13 @@ function TodayBody(props: TodayBodyProps) {
   const why = day ? newWordsWhy(day, open, goal, pace) : undefined;
   const going = complete && keepGoingOpen(day, open);
   const weak = going ? weakCards(open, PRACTICE_SIZE) : [];
+  // Review ahead's pick: the cards its tile counts and times, and its tap opens (in memory).
+  const ahead = going
+    ? aheadCards(day, open)
+        .slice(0, AHEAD_SIZE)
+        .map((card) => card.key)
+    : [];
+  const aheadMinutes = going ? roundMinutes(aheadRound(day, open, ahead, pace)) : 0;
   // The round to do now (its circle ringed coral); a Keep going one only once the day is done.
   const nowAt = nowRound(rounds);
   const extraNowAt = nowRound(extras);
@@ -570,10 +585,14 @@ function TodayBody(props: TodayBodyProps) {
         </div>
       </TodaySection>
       <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
-      {(more.length > 0 ||
+      {(ahead.length > 0 ||
+        more.length > 0 ||
         weak.length > 0 ||
         (complete && catchUp > 0 && keepGoingOpen(day, open))) && (
         <KeepGoing
+          ahead={ahead.length}
+          aheadMinutes={aheadMinutes}
+          onReviewAhead={() => onReviewAhead(ahead)}
           words={more.length}
           weak={weak.length}
           // A new word's guess, as the New words rows (own pace never times intros; Test it first
@@ -838,11 +857,14 @@ function roundRow(props: {
 }
 
 /**
- * After Day complete: a tile per offer, each with what it does and its minutes: new words beyond
- * the daily cap (they count), and practice over the weakest words (nothing saved). The day stays
- * done.
+ * After Day complete: a tile per offer, each with what it does and its minutes: tomorrow's cards
+ * now (they count), new words beyond the daily cap (they count), and practice over the weakest
+ * words (nothing saved). The day stays done.
  */
 function KeepGoing(props: {
+  ahead: number;
+  aheadMinutes: number;
+  onReviewAhead: () => void;
   words: number;
   weak: number;
   learnMinutes: number;
@@ -853,7 +875,7 @@ function KeepGoing(props: {
   /** Overdue cards still wait for a catch-up share, so no new words are offered. */
   catchingUp: boolean;
 }) {
-  const { words, weak, error, catchingUp } = props;
+  const { ahead, words, weak, error, catchingUp } = props;
   return (
     <section class="card keep-going" aria-labelledby="keep-going-title">
       <h3 id="keep-going-title" class="keep-going__title">
@@ -866,6 +888,15 @@ function KeepGoing(props: {
         <p class="inline-alert" role="alert">
           {error}
         </p>
+      )}
+      {ahead > 0 && (
+        <KeepGoingTile
+          icon="list-checks"
+          name={`Review ${plural(ahead, 'card')} ahead`}
+          what="Tomorrow's cards now; tomorrow has fewer reviews"
+          minutes={props.aheadMinutes}
+          onClick={props.onReviewAhead}
+        />
       )}
       {words > 0 && (
         <KeepGoingTile
@@ -1279,7 +1310,7 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   }
   if (mode.screen === 'ahead') {
     const running = aheadRoundAt(state, mode.keys);
-    if (running) return { name: 'ahead', running } as const;
+    if (running) return { name: 'ahead', running, save: recordAheadAnswer } as const;
   }
   if (mode.screen === 'practice') {
     const practice = practiceAt(state, PRACTICE_SIZE);
@@ -1493,7 +1524,7 @@ export function TodayScreen() {
         reasks={kept.day === running.day.day ? kept.keys : []}
         title={running.title}
         steps={state?.status === 'ready' ? stepsOf(state.cards) : undefined}
-        save={mode.screen === 'ahead' ? recordAheadAnswer : undefined}
+        save={'save' in shown ? shown.save : undefined}
         onExit={exitRound}
         onEdited={editedInRound}
         decks={decks}
@@ -1592,6 +1623,7 @@ export function TodayScreen() {
         onStartExtra={(index) => setMode(throughTest(state, { screen: 'extra', index }))}
         onLearnMore={() => day && void learnMore(day)}
         onPractise={() => setMode({ screen: 'practice' })}
+        onReviewAhead={(keys) => setMode({ screen: 'ahead', keys })}
         learnError={learnError}
         onAddDeck={(deck) => void addDeck(deck)}
         onAddWord={() => setMode({ screen: 'add' })}

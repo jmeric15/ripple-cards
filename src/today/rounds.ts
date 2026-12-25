@@ -638,7 +638,7 @@ const poolsOf = (state: Extract<TodayState, { status: 'ready' }>) => ({
   words: openWords(openCards(state)),
 });
 
-/** A round Today runs, with its day and pools; `title` names a round of the day ("Recognise"). */
+/** A round Today runs, with its day and pools; `title` names it ("Recognise", "Review ahead"). */
 export type RunningRound = { day: DayRecord; round: TodayRound; title?: string } & ReturnType<
   typeof poolsOf
 >;
