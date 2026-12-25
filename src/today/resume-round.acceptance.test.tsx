@@ -292,13 +292,13 @@ describe('Today rows: Start, Continue or done (plan step 1, D1)', () => {
   const MC = 'Choice';
   it.each([
     // D1 "a round with done 0 keeps 'N left' and Start"
-    ['a queue round not begun', ready(deck(4)), `Round 1 — ${MC} , 4 cards`, 'Start round 1'],
-    // D1 "${total − done} of ${total} left · Game"; "Continue round N"
+    ['a queue round not begun', ready(deck(4)), `Recognise — ${MC} , 4 cards`, 'Start Recognise'],
+    // D1 "${total − done} of ${total} left · Game"; "Continue round N" (M14 14.3a-2: the level, "Continue Recognise")
     [
       'a part-done queue round',
       ready(deck(4), ['k1']),
-      `Round 1 — ${MC} , 3 of 4 left`,
-      'Continue round 1',
+      `Recognise — ${MC} , 3 of 4 left`,
+      'Continue Recognise',
     ],
     [
       'an extra round not begun',
@@ -322,7 +322,7 @@ describe('Today rows: Start, Continue or done (plan step 1, D1)', () => {
   // D1 "complete unchanged"
   it('a complete round has no button', () => {
     const markup = html(ready(deck(4), ['k0', 'k1', 'k2', 'k3']));
-    expect(shown(markup)).toContain(`Round 1 — ${MC} , done,`);
+    expect(shown(markup)).toContain(`Recognise — ${MC} , done,`);
     expect(rowButtons(markup)).toEqual([]);
   });
 });
@@ -372,10 +372,10 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
   };
   const ariaIs = (label: string) => (b: ButtonNode) => b.props['aria-label' as never] === label;
   const reasksOf = (view: Shown) => (view.props.reasks as string[] | undefined) ?? [];
-  /** Opens round 1, then leaves it with `reasks` once `after` is what loads. */
+  /** Opens the Recognise round, then leaves it with `reasks` once `after` is what loads. */
   const stopRound = async (reasks: string[], after: TodayState) => {
     loaded = today([]);
-    click((await settle()).screen, ariaIs('Start round 1'));
+    click((await settle()).screen, ariaIs('Start Recognise'));
     const round = await settle();
     expect(round.key).toBe('round-0');
     loaded = after;
@@ -396,13 +396,26 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
     vi.unstubAllGlobals();
   });
 
+  // M14 14.3a-2 (from mixed-rows): a row opens its own round, with its stages, named by its level
+  it('Start Recognise opens Round with its stages, titled "Recognise"', async () => {
+    loaded = today([]);
+    click((await settle()).screen, ariaIs('Start Recognise'));
+    const { key, screen } = render();
+    expect(key).toBe('round-0');
+    const stages = screen.props.stages as { game: string; cards: { key: string }[] }[];
+    expect(stages.map((s) => `${s.game}: ${s.cards.map((c) => c.key).join(' ')}`)).toEqual([
+      'choice: k0 k1 k2 k3',
+    ]);
+    expect(screen.props.title).toBe('Recognise');
+  });
+
   // request.md "re-asks pending at exit are kept for the day (in memory) so Continue asks them";
   // D1 row; D2 "Round gets reasks = kept keys when kept.day is that day"
   it('Continue reopens the round with the re-asks kept at Stop', async () => {
     const back = await stopRound(['k0'], today(['k0', 'k3']));
     expect(back.key).toBe('today');
-    expect(shown(todayHtml(back.screen))).toContain('Round 1 — Choice , 2 of 4 left');
-    click(back.screen, ariaIs('Continue round 1'));
+    expect(shown(todayHtml(back.screen))).toContain('Recognise — Choice , 2 of 4 left');
+    click(back.screen, ariaIs('Continue Recognise'));
     const again = render();
     expect(again.key).toBe('round-0');
     expect(again.screen.props.reasks).toEqual(['k0']);
@@ -411,7 +424,7 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
   // D2 "a different day starts empty"
   it('a new day drops the kept re-asks', async () => {
     const back = await stopRound(['k0'], today(['k0', 'k3'], '2026-03-11'));
-    click(back.screen, ariaIs('Continue round 1'));
+    click(back.screen, ariaIs('Continue Recognise'));
     const again = render();
     expect(again.key).toBe('round-0');
     expect(reasksOf(again.screen)).toEqual([]);
@@ -421,7 +434,7 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
   it('a round with every card answered is done, with no Continue, despite kept re-asks', async () => {
     const back = await stopRound(['k0'], today(['k0', 'k1', 'k2', 'k3']));
     const markup = todayHtml(back.screen);
-    expect(shown(markup)).toContain('Round 1 — Choice , done,');
+    expect(shown(markup)).toContain('Recognise — Choice , done,');
     expect(rowButtons(markup)).toEqual([]);
   });
 
@@ -433,11 +446,11 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
     const first = await settle();
     expect(first.key).toBe('practice');
     expect(reasksOf(first.screen)).toEqual([]);
-    // Back on a day where round 1 is part-done (k0 answered): had practice kept k0, Continue
+    // Back on a day where Recognise is part-done (k0 answered): had practice kept k0, Continue
     // would ask it again.
     loaded = today(['k0']);
     (first.screen.props.onExit as (r: string[]) => void)(['k0']);
-    click((await settle()).screen, ariaIs('Continue round 1'));
+    click((await settle()).screen, ariaIs('Continue Recognise'));
     const next = await settle();
     expect(next.key).toBe('round-0');
     expect(reasksOf(next.screen)).toEqual([]);

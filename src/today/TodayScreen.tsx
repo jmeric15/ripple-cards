@@ -72,12 +72,12 @@ import {
   practiceAt,
   weakCards,
   roundAt,
-  roundName,
+  ROUND_NAMES,
+  type LevelRound,
   roundsComplete,
   KEEP_GOING_SIZE,
   ESTIMATE_MIN_SECONDS,
-  stageShortName,
-  todayRounds,
+  levelRounds,
   heroRound,
   minutesLeft,
   type Game,
@@ -451,7 +451,7 @@ function TodayBody(props: TodayBodyProps) {
   const now = Date.now();
   // The loaded day, as the pill's streak is: after midnight both wait for the reload.
   const freeze = streakFreeze(days, streakCards, day?.day ?? localDayKey(now));
-  const rounds = day ? todayRounds(day, open) : [];
+  const rounds = day ? levelRounds(day, open) : [];
   if (rounds.length === 0) {
     return (
       <>
@@ -544,7 +544,7 @@ function TodayBody(props: TodayBodyProps) {
             class="btn btn--block today-start"
             onClick={() => onStart(hero.index)}
           >
-            {`${hero.action} ${roundName(hero.index + 1)}`}
+            {`${hero.action} ${ROUND_NAMES[rounds[hero.index].level]}`}
           </button>
         )}
         {shortcuts(false)}
@@ -662,7 +662,7 @@ interface RowLook {
   /** An extra round's game, which colours its node; none for a round of the day. */
   game?: Game;
   mark: ComponentChildren;
-  /** Its games' short names: "Choice · Typing · New". */
+  /** Its games' short names: "Choice · Pick · Swipe". */
   games: string;
   /** What's left while open ("11 cards", "3 of 8 left"); shown on the right. */
   left: string;
@@ -674,16 +674,17 @@ function roundLeft(round: TodayRound, fresh: string): string {
   return round.done > 0 ? `${left} of ${round.total} left` : fresh;
 }
 
-/** A round of the day: "Round 2", its games, "14 cards" and a time on a heavy day. */
-function todayRow(round: TodayRound, n: number): RowLook {
+/** A round of the day: its level ("Recognise"), its games, "14 cards" and a time on a heavy day. */
+function todayRow(round: LevelRound, n: number): RowLook {
+  const name = ROUND_NAMES[round.level];
   const cards = `${round.total} ${round.total === 1 ? 'card' : 'cards'}`;
   const heavy = round.estimate >= ESTIMATE_MIN_SECONDS;
   const time = heavy ? ` · about ${Math.round(round.estimate / 60)} min` : '';
   return {
-    name: roundName(n),
-    which: `round ${n}`,
+    name,
+    which: name,
     mark: n,
-    games: round.stages.map(stageShortName).join(' · '),
+    games: round.stages.map((stage) => GAME_SHORT_NAMES[stage.game]).join(' · '),
     left: roundLeft(round, cards) + time,
   };
 }
@@ -735,7 +736,7 @@ function roundRow(props: {
           </span>
         </button>
       )}
-      {/* The hidden dash and comma keep "Round 1 — Choice · Typing, 11 cards" one phrase
+      {/* The hidden dash and comma keep "Recognise — Choice · Pick, 11 cards" one phrase
           for VoiceOver. */}
       <span class="round-row__text">
         <span class="round-row__name">{row.name}</span>
@@ -1293,7 +1294,7 @@ export function TodayScreen() {
         fronts={running.fronts}
         words={running.words}
         reasks={kept.day === running.day.day ? kept.keys : []}
-        title={mode.screen === 'round' ? roundName(mode.index + 1) : undefined}
+        title={running.title}
         steps={state?.status === 'ready' ? stepsOf(state.cards) : undefined}
         onExit={exitRound}
         onEdited={editedInRound}

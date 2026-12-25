@@ -74,7 +74,8 @@ answers, mastered words and the best streak), and, once two full weeks have pass
 the words met by the end of each week (VoiceOver reads it as one sentence, "Words met by week since
 13 December: 4 in week 1, 30 in week 3"). Then the **Today's job** card holds the day: its count, "14 of 30 cards · about 12 min
 left", the rounds' rows, and at its foot one big button that opens the round to do next:
-**Continue Round 2** for a round already begun, else **Start Round N** for the first not done. On
+**Continue Recognise** for a round already begun, else Start and the first round not done, such as
+**Start New words**. On
 Day complete the count reads "30 of 30 cards" and the button goes. Under Start, three shortcuts
 open Words (the Word list), Add (a word) and Stats; on a day with nothing due they sit under the
 band. Once a right answer starts a run, the job card says **Best run so far: N** under the rows:
@@ -92,12 +93,13 @@ there are no shortcuts; the tiles are Add a word, Word list (with archived words
 Import cards and Settings, and the short last row is centred.
 
 The checklist is a learning path: the game depends on how well each card is known. Today's cards
-are shared over up to three mixed rounds of about 10 cards or more (under 20 cards make one round,
-30 or more make three), started in any order. Inside a round each game is a stage: multiple
-choice, then Pick the word, then Swipe true or false, then Spell the word, then Sentence builder, then typing with a hint, then Fill the gap, then typing, then new words, and a card such as
-**Next: Spell the word**, **Next: Typing** or **Next: New words** marks each change. New words go to the last
-rounds in groups of at least 4, enough for a matching board, so on a day of 30 cards 10 new words
-make 5 + 5 in the last two rounds; the reviews then even out the rounds' sizes.
+make a round for each level, in this order: New words, Recognise, Sort, Build, Recall and Master,
+started in any order. Sort holds the Recognise words that swipe, split off when Recognise has over
+15 cards and each part at least 4; a level with nothing due has no round, and a round of under 4
+reviews joins the review round before it (never Sort), or, if it comes first, the next one, whose
+name it takes. Inside a round each game is a stage: multiple
+choice, then Pick the word, then Swipe true or false, then Spell the word, then Sentence builder, then typing with a hint, then Fill the gap, then typing, and a card such as
+**Next: Spell the word** or **Next: Typing** marks each change.
 Every card that falls due today stays in the day; after time away, at most 50 overdue cards join
 each day, most overdue first, and the rest wait for the days after by the same rule. While any
 wait, no new words come: not in the day's queue, not by raising New per day, and not as extra
@@ -123,17 +125,18 @@ says how it's going:
   the last. The intro isn't scored. A round reopened after Stop introduces only the words not yet
   answered.
 
-Each card's game is fixed when the day's queue is built, and the rounds come from that queue, so
-answering a card never moves it to another row that day (raising New cards per day can regroup them;
-nothing answered is lost). Each row starts with its mark, then **Round 2** over its games in play
-order, in short words ("Choice · Typing · New"; a More new words round names its one game), and on
+Each card's game is fixed when the day's queue is built, so answering a card never moves it to
+another row that day. Between rounds the rows can regroup (an edit, raising New cards per day,
+archiving or pausing, Back to front, a re-key); nothing answered is lost. Each row starts with its
+mark, then the round's name, **Recognise**, over its games in play order, in short words ("Choice ·
+Pick · Swipe"; a New words or More new words round names its one game, such as "Matching"), and on
 the right what's left: "14 cards", with a guess at its time on a heavy day ("about 6 min", from 5
 minutes up). A finished round's mark is a green ✓ and its right side says how many cards were right
 first time, like "9 of 11 right"; the round of the day to do now has a coral ring and the rest a
 grey one, each with its number (a More new words round shows its game's icon on its game colour).
 Tap a mark to start or continue its round.
 
-A round with some cards answered says "3 of 8 left", and its mark is **Continue** (VoiceOver: "Continue round 2"). Continue asks the cards
+A round with some cards answered says "3 of 8 left", and its mark is **Continue** (VoiceOver: "Continue Recognise"). Continue asks the cards
 you haven't answered, then the ones you missed that were still waiting to be asked again when you
 pressed Stop; those are kept for today only, and only while the app stays open. Asking a miss again
 never changes its schedule, so once every card in a round is answered the row is done and any miss
@@ -240,7 +243,7 @@ count and the third is missed. One missed day in any 7 doesn't break the streak:
 adds nothing, and a line under the streak says so ("1 missed day forgiven", or "Finish today and
 yesterday's miss is forgiven" while that still depends on today). Two missed days in a row end it.
 
-Every round ends with its result (the round summary): "ROUND 2 DONE" (a round of the day's name;
+Every round ends with its result (the round summary): "RECOGNISE DONE" (a round of the day's name;
 extras and practice say "Round done"), the score in large coral type, **9 / 11** right first time
 (practice counts answers), and how long it took. Up to three tiles follow, each only when it
 happened: **6 right in a row** (the round's longest run of right first answers, coral), **2 new

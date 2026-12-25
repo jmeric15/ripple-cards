@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { deck, elements, keys, props, ready, shown } from './fixtures';
-import { todayRounds } from './rounds';
+import { levelRounds } from './rounds';
 import { buttons, byClass, classes, type ButtonNode } from './testVnodes';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
@@ -62,7 +62,7 @@ const FRESH_11 = ready(ELEVEN);
 // One round of 8; 5 answered → "3 of 8 left", 3 × 8 s → "about 1 min".
 const PART_8 = ready(deck(8), keys(5));
 
-// Three rounds over 32 cards (as round-rows.test.tsx): 11, 11 and 10 cards.
+// Three rounds over 32 cards (M14 14.3a-2: by level): New words 8, Recognise 16 and Master 8.
 const THREE = deck(32);
 const slice = (from: number, n = 8) => THREE.slice(from, from + n).map((c) => c.key);
 const GROUPS = { typing: slice(16), newCards: slice(24) };
@@ -71,14 +71,14 @@ const threeDay = (answered: Record<string, Outcome>): TodayState => {
   return { ...state, day: { ...state.day!, answered } };
 };
 const roundKeys = (i: number) =>
-  todayRounds((threeDay({}) as { day: DayRecord }).day, THREE)[i].cards.map((c) => c.key);
+  levelRounds((threeDay({}) as { day: DayRecord }).day, THREE)[i].cards.map((c) => c.key);
 const R1 = roundKeys(0);
 const R2 = roundKeys(1);
-// Round 1 done with 2 wrong; 3 of round 2 answered.
+// New words done with 2 wrong; 6 of Recognise answered (14 in all).
 const OPEN_THREE = threeDay({
   ...all(R1, 'right'),
   ...all(R1.slice(0, 2), 'wrong'),
-  ...all(R2.slice(0, 3), 'right'),
+  ...all(R2.slice(0, 6), 'right'),
 });
 
 // Complete days, one round of 11, each answered.
@@ -147,9 +147,9 @@ describe("the Today's job card (plan Step 2)", () => {
   });
 
   it.each([
-    ['fresh', FRESH_11, 'Start Round 1'],
-    ['part-done round 1', PART_8, 'Continue Round 1'],
-    ['round 1 done, round 2 begun', OPEN_THREE, 'Continue Round 2'],
+    ['fresh', FRESH_11, 'Start Recognise'],
+    ['part-done Recognise', PART_8, 'Continue Recognise'],
+    ['New words done, Recognise begun', OPEN_THREE, 'Continue Recognise'],
   ])(
     "%s: Start ends the card's day, then the shortcuts, with its label unchanged",
     (_, state, label) => {
@@ -167,7 +167,7 @@ describe("the Today's job card (plan Step 2)", () => {
 
   it.each([
     ['fresh', FRESH_11, 0],
-    ['round 2 begun', OPEN_THREE, 1],
+    ['Recognise (round 2) begun', OPEN_THREE, 1],
   ])("%s: Start's onClick still starts the hero round", (_, state, index) => {
     const onStart = vi.fn();
     const root = TodayView({ ...props(state), onStart });

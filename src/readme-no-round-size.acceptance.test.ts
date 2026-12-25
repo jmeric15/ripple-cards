@@ -19,10 +19,11 @@ describe('README (plan step 4)', () => {
     expect(readme).not.toMatch(/Cards per round/i);
   });
 
-  // M6 PR 6.1: the floor of about 10 a round, as the code cuts it (rounds.ts ROUND_MIN)
-  it('says rounds hold about 10 cards or more: under 20 one round, 30 or more three', () => {
-    expect(readme).toMatch(/up to three mixed rounds of about 10 cards or more/);
-    expect(readme).toMatch(/under 20 cards make one round, 30 or more make three/);
+  // M14 14.3a-2: rounds follow the levels (levelRounds), not a size
+  it('says the day makes a round for each level', () => {
+    expect(readme).toMatch(
+      /a round for each level, in this order: New words, Recognise, Sort, Build, Recall and Master/,
+    );
   });
 
   // M6 PR 6.1: Keep going holds up to 10

@@ -68,7 +68,7 @@ const M = ['m0', 'm1'].map(card);
 const T = ['t0', 't1'].map(card);
 const N = ['n0', 'n1', 'n2', 'n3'].map(card);
 const POOL = [...M, ...T, ...N].map((c) => c.back);
-/** A daily round as todayRounds gives it: 2 multiple choice, 2 typed, 4 new words. */
+/** A round of 2 multiple choice, 2 typed and 4 new words (Round plays whatever stages it gets). */
 const THREE: Stage[] = [
   { game: 'choice', cards: M },
   { game: 'typing', cards: T },

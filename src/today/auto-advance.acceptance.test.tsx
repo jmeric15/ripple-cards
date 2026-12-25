@@ -377,11 +377,9 @@ describe('Today passes autoAdvance to both rounds (plan Design)', () => {
     for (const round of rounds) expect(round).toContain('autoAdvance={settings.autoAdvance}');
   });
 
-  // M7 T2.3a: only a round of the day is named on its result ("Round 2 done"), by roundName.
-  it('names the day round by roundName and leaves practice unnamed', () => {
-    expect(rounds[0]).toContain(
-      "title={mode.screen === 'round' ? roundName(mode.index + 1) : undefined}",
-    );
+  // M7 T2.3a: only a round of the day is named on its result. M14 14.3a-2: the name comes with the
+  // round (roundAt's title; level-rows.acceptance), so practice still passes none.
+  it('leaves practice unnamed', () => {
     expect(rounds[1]).not.toContain('title=');
   });
 });

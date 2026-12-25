@@ -109,16 +109,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Today rows follow the floor whatever is stored (plan steps 1–2, M6)', () => {
-  // M6: rows follow the floor of about 10 a round, never the stored size of 12
-  it('20 reviews make two rows of 10 (not 12 + 8)', async () => {
+describe('Today rows follow the levels whatever is stored (plan steps 1–2, M6)', () => {
+  // M6: rows never follow the stored size of 12. M14 14.3a-2: a row per level, so 20 Recognise
+  // reviews are a Recognise row and a Sort row (the words that swipe).
+  it('20 reviews make a Recognise row of 15 and a Sort row of 5 (not 12 + 8)', async () => {
     loaded = ready(deck(20));
-    expect(await lefts()).toEqual(['10 cards', '10 cards']);
+    expect(await lefts()).toEqual(['15 cards', '5 cards']);
   });
 
-  it('30 new words make three rows of 10 (not 12 + 12 + 6)', async () => {
+  it('30 new words make one New words row of 30 (not 12 + 12 + 6)', async () => {
     loaded = ready(deck(30), [], { newCards: keys(30) });
-    expect(await lefts()).toEqual(['10 cards', '10 cards', '10 cards']);
+    expect(await lefts()).toEqual(['30 cards']);
   });
 });
 

@@ -9,7 +9,7 @@ import { TodayView } from './TodayScreen';
 // answer "go with your recommendations, remove the path" (request.md:104-105, Q-A: remove); design
 // note "No river stops" (request.md:86). Rounds stay as plain rows in ul.round-list (plan Goal).
 
-// 20 reviews make two rounds of the day (10 cards each, as main renders them).
+// 20 reviews make two rounds of the day (M14 14.3a-2: Recognise 15, and Sort 5 holding k0).
 const CARDS = deck(20);
 const OPEN = ready(CARDS, ['k0']);
 const COMPLETE = ready(CARDS, keys(20));
@@ -59,7 +59,7 @@ describe('no path on Today (plan Step 2)', () => {
 // class="round-list"> of roundRows directly (no heading); the nothing-due branch renders no list".
 describe('rows stay, plain, in one list (plan Step 2)', () => {
   it.each([
-    ['open', OPEN, ['Continue round 1', 'Start round 2']],
+    ['open', OPEN, ['Start Recognise', 'Continue Sort']],
     ['extra round open', EXTRA_OPEN, ['Start extra round 1']],
   ])('%s day: the rows’ buttons, in order, inside ul.round-list (guard)', (_, state, want) => {
     const [list] = elements(html(state), 'round-list');
@@ -79,10 +79,10 @@ describe('rows stay, plain, in one list (plan Step 2)', () => {
     expect(labels(list).filter((l) => !ROW_ACTION.test(l))).toEqual([]);
   });
 
-  it('complete day: the rows read Round 1, Round 2, each done, and nothing after', () => {
+  it('complete day: the rows read Recognise, Sort, each done, and nothing after', () => {
     const [list] = elements(html(COMPLETE), 'round-list');
     expect(elements(list, 'round-row--done')).toHaveLength(2);
-    expect(shown(list)).toMatch(/^✓ Round 1 — .*, done, .*✓ Round 2 — .*, done, [^—]*$/);
+    expect(shown(list)).toMatch(/^✓ Recognise — .*, done, .*✓ Sort — .*, done, [^—]*$/);
   });
 
   it('nothing-due day: no round list', () => {

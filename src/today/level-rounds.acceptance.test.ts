@@ -221,6 +221,8 @@ describe('levelRounds: small rounds merge (design.md:27-28)', () => {
     // a lone review round of 3 stays, beside New words or alone
     [3, 0, 0, 0, 10, 'new[matching 10] | recognise[choice 3]'],
     [0, 0, 0, 3, 0, 'master[typing 3]'],
+    // 14.3a-2 (from mixed-rounds): a deck of 3 distinct backs flips, reviews and new words alike
+    [2, 0, 0, 0, 1, 'new[flip 1] | recognise[flip 2]'],
   ])('%i R + %i B + %i C + %i M + %i new → "%s"', (r, b, c, m, fresh, want) => {
     expect(summary(play({ r, b, c, m, fresh }))).toBe(want);
   });

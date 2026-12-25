@@ -156,7 +156,7 @@ describe('extra rows (D6)', () => {
     const markup = html(state);
     const [list] = elements(markup, 'round-list');
     expect(shown(list)).toMatch(
-      /Round 1 — Choice , done, .*More new words — Matching , done, .*More new words — Choice , 2 left ?$/,
+      /Recognise — Choice , done, .*More new words — Matching , done, .*More new words — Choice , 2 left ?$/,
     );
     expect(markup.match(/aria-label="Start[^"]*"/g)).toEqual(['aria-label="Start extra round 2"']);
     expect(shown(markup)).toContain('Day complete!');
