@@ -16,8 +16,9 @@ import { TodayView } from './TodayScreen';
 const html = (state: TodayState) => renderToString(<TodayView {...props(state)} />);
 const OPEN = ready(deck(9));
 const COMPLETE = ready(deck(9), keys(9));
+// 30 unseen words: more than 3 days of new words, so no running-low notice sits in between (16.8).
 const NOTHING_DUE: TodayState = {
-  ...{ status: 'ready', cards: deck(3), streak: 0 },
+  ...{ status: 'ready', cards: deck(30), streak: 0 },
   day: { day: '2026-03-10', reviews: [], newCards: [], answered: {} },
 };
 const row = (markup: string) => {

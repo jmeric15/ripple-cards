@@ -279,9 +279,9 @@ describe('Swipe on Today and in Round (plan step 1)', () => {
     const html = renderToString(<TodayView {...todayProps(stateOf(MAIN))} />);
     const rows = markupOf(html, 'round-row__meta').map(shownText);
     // M14 14.3a-2: стол, the one new word, is its own row (Multiple choice, under 4 words)
-    // 15.7: the New words row says why ("Fits your 15-min goal") in its games' place
+    // 15.7: the New words row's line in its games' place; 16.8: what's left while the deck runs low
     expect(rows).toEqual([
-      'Fits your 15-min goal',
+      '7 left in Russian',
       'Choice · Pick the word · Swipe · Spell · Hint · Typing',
     ]);
   });

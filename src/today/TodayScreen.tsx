@@ -58,7 +58,7 @@ import { DeckChips, deckShown } from '../decks/DeckChips';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { MoreWordsScreen } from './MoreWords';
-import { newWordsOut, openDecks, outLine } from './moreWordsRules';
+import { deckLow, leftLine, lowLine, newWordsOut, openDecks, outLine } from './moreWordsRules';
 import { Round } from './Round';
 import { TestFirst } from './TestFirstScreen';
 import { readShown, testWords } from './testFirst';
@@ -145,8 +145,8 @@ interface TodayViewProps {
   mixUps?: MixUp[];
   /** Keep going's Words you mix up: opens its round over the pairs as read. */
   onMixUps?: (pairs: MixUp[]) => void;
-  /** The out-of-new-words notice's Add words: opens the Add words screen. */
-  onMoreWords?: () => void;
+  /** The running-low or out notice's Add words: opens the Add words screen with the notice's line. */
+  onMoreWords?: (line: string) => void;
   /** Why the last "Learn N more words" failed, shown in the Keep going card. */
   learnError?: string;
   /** Opens the card form to add one word. */
@@ -444,7 +444,7 @@ interface TodayBodyProps {
   onReviewAhead: (keys: string[]) => void;
   mixUps: MixUp[];
   onMixUps: (pairs: MixUp[]) => void;
-  onMoreWords: () => void;
+  onMoreWords: (line: string) => void;
   onImport: () => void;
   onAddDeck: (deck: StarterDeck) => void;
   deckBusy: boolean | undefined;
@@ -505,12 +505,14 @@ function TodayBody(props: TodayBodyProps) {
   // The loaded day, as the pill's streak is: after midnight both wait for the reload.
   const freeze = streakFreeze(days, streakCards, day?.day ?? localDayKey(now));
   const rounds = day ? levelRounds(day, open, pace) : [];
-  const outNote = newWordsOut(day, open, reverseDecks) && (
-    <MoreWordsNote
-      line={outLine(openDecks(cards, props.paused ?? []))}
-      onMoreWords={props.onMoreWords}
-    />
-  );
+  // No running low while catching up: no new words come then, so "in 2 days" wouldn't hold.
+  const low =
+    day && catchUpLeft(day, open) === 0 ? deckLow(day, open, reverseDecks, goal) : undefined;
+  const outText = newWordsOut(day, open, reverseDecks)
+    ? outLine(openDecks(cards, props.paused ?? []))
+    : undefined;
+  const noteLine = low ? lowLine(low) : outText && { text: outText };
+  const moreWordsNote = noteLine && <MoreWordsNote {...noteLine} onMoreWords={props.onMoreWords} />;
   if (rounds.length === 0) {
     return (
       <>
@@ -524,7 +526,7 @@ function TodayBody(props: TodayBodyProps) {
             </div>
           </div>
         </TodaySection>
-        {outNote}
+        {moreWordsNote}
         <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
         <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
         {shortcuts(true)}
@@ -540,6 +542,12 @@ function TodayBody(props: TodayBodyProps) {
   const more = complete ? keepGoingPick(day, open, LEARN_MORE_SIZE) : [];
   const catchUp = day ? catchUpLeft(day, open) : 0;
   const why = day ? newWordsWhy(day, open, goal, pace) : undefined;
+  // The New words row's line: what's left while the decks run low, else why the words fit.
+  const newWordsReason = low
+    ? leftLine(low)
+    : why === 'fits'
+      ? `Fits your ${goal.minutes}-min goal`
+      : undefined;
   const going = complete && keepGoingOpen(day, open);
   const weak = going ? weakCards(open, PRACTICE_SIZE) : [];
   // Review ahead's pick: the cards its tile counts and times, and its tap opens (in memory).
@@ -633,10 +641,7 @@ function TodayBody(props: TodayBodyProps) {
               roundRow({
                 key: `round-${index}`,
                 round,
-                row: todayRow(
-                  round,
-                  why === 'fits' ? `Fits your ${goal.minutes}-min goal` : undefined,
-                ),
+                row: todayRow(round, newWordsReason),
                 onStart: () => onStart(index),
                 now: index === nowAt,
               }),
@@ -655,7 +660,7 @@ function TodayBody(props: TodayBodyProps) {
           {shortcuts(false)}
         </div>
       </TodaySection>
-      {outNote}
+      {moreWordsNote}
       <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
       {(offers.length > 0 || (complete && catchUp > 0 && keepGoingOpen(day, open))) && (
         <KeepGoing offers={offers} catchingUp={catchUp > 0} error={learnError} />
@@ -977,12 +982,33 @@ function KeepGoingTile(props: {
   );
 }
 
-/** The open decks have no new words left: says which, and opens Add words. */
-function MoreWordsNote(props: { line: string; onMoreWords: () => void }) {
+/**
+ * The open decks run low or have no new words left: says which (`deck`, the start of `text`, in
+ * bold), and opens Add words with the line.
+ */
+function MoreWordsNote(props: {
+  text: string;
+  deck?: string;
+  onMoreWords: (line: string) => void;
+}) {
+  const { text, deck } = props;
   return (
     <div class="card more-words-note" role="note">
-      <p>{props.line}</p>
-      <button type="button" class="btn btn--ghost btn--block" onClick={props.onMoreWords}>
+      <p>
+        {deck ? (
+          <>
+            <strong>{deck}</strong>
+            {text.slice(deck.length)}
+          </>
+        ) : (
+          text
+        )}
+      </p>
+      <button
+        type="button"
+        class="btn btn--ghost btn--block"
+        onClick={() => props.onMoreWords(text)}
+      >
         Add words
       </button>
     </div>
@@ -1306,8 +1332,8 @@ type Mode =
   | { screen: 'ahead'; keys: string[] }
   // Keep going's Words you mix up, over the pairs its tile was given (in memory, as Review ahead).
   | { screen: 'mixUps'; pairs: MixUp[] }
-  // Add words, from the notice when the open decks have no new words left.
-  | { screen: 'moreWords' };
+  // Add words, from the notice when the open decks run low or out; `line` is the notice's.
+  | { screen: 'moreWords'; line?: string };
 
 type RoundMode =
   | { screen: 'round'; index: number }
@@ -1346,7 +1372,7 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   if (mode.screen === 'backup' && state?.status === 'ready') return { name: 'backup' } as const;
   if (mode.screen === 'moreWords' && state?.status === 'ready') {
     const { cards, reverseDecks = [], paused = [] } = state;
-    return { name: 'moreWords', cards, paused, reverseDecks } as const;
+    return { name: 'moreWords', cards, paused, reverseDecks, line: mode.line } as const;
   }
   if (mode.screen === 'journey' && state?.status === 'ready') {
     return { name: 'journey', cards: state.cards, day: state.day } as const;
@@ -1678,6 +1704,7 @@ export function TodayScreen() {
         cards={shown.cards}
         paused={shown.paused}
         reverseDecks={shown.reverseDecks}
+        line={shown.line}
         onBack={() => setMode({ screen: 'today' })}
         onDecks={() => setMode({ screen: 'words', decks: true })}
         onImport={() => setMode({ screen: 'import' })}
@@ -1729,7 +1756,7 @@ export function TodayScreen() {
         onReviewAhead={(keys) => setMode({ screen: 'ahead', keys })}
         mixUps={mixUps}
         onMixUps={(pairs) => setMode({ screen: 'mixUps', pairs })}
-        onMoreWords={() => setMode({ screen: 'moreWords' })}
+        onMoreWords={(line) => setMode({ screen: 'moreWords', line })}
         learnError={learnError}
         onAddDeck={(deck) => void addDeck(deck)}
         onAddWord={() => setMode({ screen: 'add' })}

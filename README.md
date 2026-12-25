@@ -339,7 +339,12 @@ When the open decks have no new words left, Today says so in a note after its ro
 Nothing due today), with an **Add words** button: "You have no new words left." for My words,
 "Spanish has no new words left." for one other deck, or "Your decks have no new words left.".
 Paused decks aren't counted, and a deck with Back to front on isn't out while a back-to-front
-card waits, or while a word not yet met will bring one. **Add words** says which decks are out and
+card waits, or while a word not yet met will bring one. Three days before they run out (when the
+new cards still to come would last 3 days or fewer at your goal's typical day: about 4, 6 or 9 new
+words for a 10, 15 or 20-minute goal), the note says "Spanish basics runs out of new words in 2
+days." instead, with the deck in bold. The New words row then says "8 left in Spanish basics" in
+place of why its words fit; while overdue cards wait for a catch-up share there's no such warning.
+**Add words** says which decks are out and
 offers four rows: Back to front opens Decks to ask your met words the other way round (shown while
 some open deck with met words has it off), Import or paste a list and Starter decks open Import,
 and Add with AI shows its steps. New words still come 5 at a time, inside your daily goal, and
@@ -351,7 +356,7 @@ as written. A **Share … as CSV** button per open deck sends the chat that deck
 the file** opens Import for the file the chat sends back. At Add to a deck, choose the deck you
 shared: the request asks the chat to keep the header row and every word's id, so the import updates
 your words by id, keeping their progress, and offers none for archiving. A word the chat repeats is
-added as a second card, but in a deck imported without ids the chat's version replaces yours (the
+added as a second card, but for a word imported without ids the chat's version replaces yours (the
 import lists it under Repeated cards), so check the import's count. If the chat can't send a file,
 ask it for just the new words, one per line like "кот – cat", and paste them at Import or paste a
 list, choosing the deck. Added words join tomorrow's new words, or come today through Keep going's

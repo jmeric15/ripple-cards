@@ -190,6 +190,8 @@ export function MoreWordsView(props: {
  */
 export function MoreWordsScreen(props: {
   cards: StoredCard[];
+  /** The notice's line it was opened from; default: which open decks have no new words left. */
+  line?: string;
   paused: string[];
   reverseDecks: string[];
   onBack: () => void;
@@ -227,7 +229,7 @@ export function MoreWordsScreen(props: {
   };
   return (
     <MoreWordsView
-      line={outLine(decks)}
+      line={props.line ?? outLine(decks)}
       decks={decks}
       backToFront={backToFrontWords(cards, paused, props.reverseDecks)}
       aiOpen={aiOpen}

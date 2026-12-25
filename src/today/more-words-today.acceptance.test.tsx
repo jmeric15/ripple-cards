@@ -299,6 +299,11 @@ describe('out: the notice shows, naming the open decks (plan v1 Step 1, v3 N4 "o
   });
 });
 
+/** Whether Today says the decks have no new words left (16.7's line, not 16.8's running low). */
+const saysOut = (today: ComponentChildren) => flat(text(today)).includes('no new words left');
+
+// 16.8: a word or two waiting beyond today now shows the running-low notice, so "not out" here means
+// no "no new words left" line rather than no notice at all.
 describe('not out: no notice while a new card waits beyond today (plan v3 N4 "not out")', () => {
   // plan.md:180-181 (v3 N4) "a new forward word waits; a new reverse card waits (Back to front on,
   // word met, reverse unseen)"; :45-47 "a deck with Back to front on and unmet reverses isn't out".
@@ -316,7 +321,7 @@ describe('not out: no notice while a new card waits beyond today (plan v3 N4 "no
   ])('when %s', async (_, cards, day, more) => {
     settings = { ...settings, ...more };
     await seed(cards, day);
-    expect(noticeOf(await openToday())).toBeUndefined();
+    expect(saysOut(await openToday())).toBe(false);
   });
 
   // plan.md:181 (v3 N4) "words imported after the day was built (they wait beyond today's lists)";
@@ -325,14 +330,14 @@ describe('not out: no notice while a new card waits beyond today (plan v3 N4 "no
   it('drops the notice once words imported after the day was built wait for tomorrow', async () => {
     await seed([R, A, B], dayOf());
     const before = await openToday();
-    expect(noticeOf(before), 'the notice before the import').toBeDefined();
+    expect(saysOut(before), 'the notice before the import').toBe(true);
     await (await getDb()).put('cards', { ...N1, createdAt: Date.now() });
     (before.props.onRetry as () => void)();
     const after = await openToday();
     const state = after.props.state as Ready;
     expect(state.cards.map((c) => c.key)).toContain(N1.key);
     expect([state.day?.reviews, state.day?.newCards]).toEqual([[R.key], []]);
-    expect(noticeOf(after)).toBeUndefined();
+    expect(saysOut(after)).toBe(false);
   });
 
   // plan.md:181 (v3 N4) "catch-up with words waiting" is not out; :44-45 the rule counts every new

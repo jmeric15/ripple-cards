@@ -221,6 +221,12 @@ mode (Settings → Display & Brightness).
       chat with the copied request, download the CSV it sends, then Import the file into the same
       deck at Add to a deck. The import counts the new words, nothing is offered for archiving,
       the old words keep their next reviews, and the new words' examples hold the word.
+- [ ] Milestone 16: with few new words left in one deck (in a test install, paste 18 words into a
+      new deck Spanish basics on the 15-min goal: the first day takes 10), the New words row says "8 left in Spanish basics" over the notice "Spanish
+      basics runs out of new words in 2 days." with Add words, at 320 and 390 pt, in light and
+      dark; Add words shows the same line.
+- [ ] Milestone 16: VoiceOver reads that notice's line, its bold deck name included, as one phrase
+      ("Spanish basics runs out of new words in 2 days."), then the Add words button.
 - [ ] Milestone 16: Add with AI's paste route: lines like "кот – cat" pasted at Import or paste a
       list, choosing the deck in its Deck field, join that deck as new words.
 
