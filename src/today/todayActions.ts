@@ -116,7 +116,7 @@ export async function loadToday(
     // Any active card, paused or not: an all-paused day gets an empty, complete record.
     if (!stored && cards.some((card) => !card.archived)) {
       writes.push(...(await idleGapDays(days, dayKey, open)));
-      const queue = queueFor(open, now, goal);
+      const queue = queueFor(open, now, goal, {});
       day = { day: dayKey, ...queue, answered: {}, stepsAtStart: stepsOf(cards) };
     }
     // Built before stages: frozen from today's schedules once (cards answered today may move row).
@@ -337,7 +337,7 @@ export async function addNewToday(
       tx.objectStore('cards').getAll(),
     ]);
     const next =
-      day && withNewCap(day, openCardsOf(cards, paused, reverseDecks), goalCap(day, goal));
+      day && withNewCap(day, openCardsOf(cards, paused, reverseDecks), goalCap(day, goal, {}));
     await commitWrites(tx, next && next !== day ? [() => days.put(next)] : []);
     return { ok: true };
   } catch (error) {
@@ -400,7 +400,7 @@ function withPauseChange(
   const overdue = fresh.filter((key) => (dueAt.get(key) ?? 0) < dayStart).slice(0, room);
   const added = fresh.filter((key) => dueToday.includes(key) || overdue.includes(key));
   // New words only: withNewCap's own rules keep a tick the user earned.
-  if (added.length === 0) return ticked(withNewCap(day, open, goalCap(day, goal)), open);
+  if (added.length === 0) return ticked(withNewCap(day, open, goalCap(day, goal, {})), open);
   const reviewed: DayRecord = {
     ...day,
     reviews: [...day.reviews, ...added],
@@ -408,5 +408,5 @@ function withPauseChange(
   };
   // New reviews reopen the day: without the tick, withNewCap puts new words in the day too.
   delete reviewed.complete;
-  return ticked(withNewCap(reviewed, open, goalCap(reviewed, goal)), open);
+  return ticked(withNewCap(reviewed, open, goalCap(reviewed, goal, {})), open);
 }

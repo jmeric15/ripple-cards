@@ -488,7 +488,7 @@ function TodayBody(props: TodayBodyProps) {
   // Offered once the day is done and no extra round is open; the same pick the button adds.
   const more = complete ? keepGoingPick(day, open, KEEP_GOING_SIZE) : [];
   const catchUp = day ? catchUpLeft(day, open) : 0;
-  const why = day ? newWordsWhy(day, open, goal) : undefined;
+  const why = day ? newWordsWhy(day, open, goal, {}) : undefined;
   const going = complete && keepGoingOpen(day, open);
   const weak = going ? weakCards(open, KEEP_GOING_SIZE).length : 0;
   // The round to do now (its circle ringed coral); a Keep going one only once the day is done.
@@ -572,7 +572,7 @@ function TodayBody(props: TodayBodyProps) {
       <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
       {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} run={run} />}
       {day && <ThisWeek days={days} todayKey={day.day} />}
-      {complete && <Tomorrow count={tomorrowCount(open, now, goal)} />}
+      {complete && <Tomorrow count={tomorrowCount(open, now, goal, {})} />}
     </>
   );
 }
@@ -1093,7 +1093,7 @@ function nothingDueNote(cards: StoredCard[], now: number, goal: Goal): string {
   // Cards there are, but none open: they're archived or in a paused deck.
   if (active.length === 0) return 'Nothing to study while your decks are paused.';
   // Tomorrow's reviews can fill the goal (or be a catch-up), leaving new cards waiting longer.
-  if (queueFor(active, nextLocalMidnight(now), goal).newCards.length > 0) {
+  if (queueFor(active, nextLocalMidnight(now), goal, {}).newCards.length > 0) {
     return "New cards join tomorrow's queue.";
   }
   const due = Math.min(...active.map((card) => card.schedule?.due ?? Infinity));

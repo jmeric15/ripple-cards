@@ -97,6 +97,8 @@ describe('buildDailyQueue caps overdue cards (plan Step 1)', () => {
   });
 
   // request.md:75 "the rest roll forward": tomorrow takes the next 50, plus what falls due then.
+  // 15.8 pass-only (plan v2 Step 2, plan.md:45-48: `pace` is required on tomorrowCount): `{}`, the
+  // defaults
   it('tomorrowCount after a capped day: the next 50 overdue plus those due tomorrow, no new', () => {
     const tomorrow = DAY_START + 86_400_000 + 3_600_000;
     const cards = [
@@ -104,7 +106,7 @@ describe('buildDailyQueue caps overdue cards (plan Step 1)', () => {
       ...[review('d1', tomorrow), review('d2', tomorrow), review('d3', tomorrow)],
       ...news(2),
     ];
-    expect(tomorrowCount(cards, NOW, { minutes: 15 })).toBe(53);
+    expect(tomorrowCount(cards, NOW, { minutes: 15 }, {})).toBe(53);
   });
 });
 
