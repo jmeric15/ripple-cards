@@ -39,7 +39,7 @@ describe('the hint stage (plan step 2)', () => {
     expect([GAME_NAMES.hint, GAME_SHORT_NAMES.hint]).toEqual(['Typing with a hint', 'Hint']);
   });
 
-  it('plays between choice and typing, then new words', () => {
+  it('plays between choice and typing', () => {
     const games = { a: 'typing', b: 'hint', c: 'choice', d: 'hint' } as const;
     const [round] = levelRounds(day({ games }), DECK);
     const order = round.stages.map((s) => [s.game, s.cards.map((c) => c.key).sort()]);

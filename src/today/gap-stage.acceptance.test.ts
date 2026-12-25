@@ -61,12 +61,17 @@ describe('the gap game (plan step 2)', () => {
   // plan v2 F2: a card's round comes from its stored game, so an example edit never moves it
   it('keeps every card in the same round whether or not its example fits', () => {
     const keys = Array.from({ length: 20 }, (_, i) => `k${i}`);
-    const stored = day({ reviews: keys, games: Object.fromEntries(keys.map((k) => [k, 'hint'])) });
+    // 14.3a-1: Recall (even keys) and Master (odd) halves make two rounds.
+    const stored = day({
+      reviews: keys,
+      games: Object.fromEntries(keys.map((k, i) => [k, i % 2 ? 'typing' : 'hint'])),
+    });
     const sets = (deck: StoredCard[]) =>
       levelRounds(stored, deck).map((r) => r.cards.map((c) => c.key).sort());
-    // Reviews are dealt to the rounds in turn, so each round gets fitting and other cards.
+    // Every other Recall card has an example holding its word, so its round has both kinds.
     const mixed = keys.map((k, i) => (i % 4 < 2 ? fits(k) : card(k)));
     const rounds = levelRounds(stored, mixed);
+    expect(rounds).toHaveLength(2);
     expect(rounds[0].stages.map((s) => s.game)).toEqual(['hint', 'gap']);
     expect(sets(mixed)).toEqual(sets(keys.map((k) => card(k))));
   });

@@ -106,8 +106,8 @@ describe('addStarterDeck', () => {
 });
 
 // plan.md testing strategy: "an empty DB, then addStarterDeck(spanish), then loadToday gives 10
-// newCards"; plan.md goal "tap one starter deck and have a round ready" (M6: 10 cards make one
-// round, the floor being about 10 a round)
+// newCards"; plan.md goal "tap one starter deck and have a round ready" (14.3a: a day's new words
+// are one round)
 it('gives an empty day its new cards in one round', async () => {
   await add();
   const today = await loadToday(NOW, 10);
