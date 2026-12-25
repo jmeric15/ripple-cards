@@ -194,29 +194,29 @@ describe('hero CSS (plan Decisions "Band", R1-4, R1-5, R2-1)', () => {
 });
 
 describe('docs (6.6a: README Today section + checklist band lines, R1-9, R2-1)', () => {
-  it("the README Today section describes the band and a row's Continue Recognise", () => {
+  // M14 14.4b: Today opens with Words mastered; no band, no date line.
+  it("the README Today section opens with Words mastered and a row's Continue Recognise", () => {
     const readme = doc('../../README.md');
     const today = readme.slice(
       readme.indexOf('## Today'),
       readme.indexOf('\n## ', readme.indexOf('## Today') + 1),
     );
-    // Round done's "teal band" is already described there, so the band must come with the date.
-    expect(today).toMatch(/\bband\b[^.]*\bdate\b|\bdate\b[^.]*\bband\b/i);
+    expect(today).toMatch(/Today opens with \*\*Words mastered\*\*/);
+    expect(today).not.toMatch(/\bband\b[^.]*\bdate\b|\bdate\b[^.]*\bband\b/i);
     expect(today).toMatch(/Continue Recognise/); // M14 14.3b-2: a begun row's mark
   });
 
-  it('the iPhone checklist covers the band: light/dark, 320pt, a 3-digit count, VoiceOver once', () => {
+  // M14 14.4b: the band went; its checks became the Today line's.
+  it('the iPhone checklist covers the Today line: light/dark, 320pt, a 3-digit count, VoiceOver once', () => {
     // Each check with its wrapped continuation lines joined, so a wrapped item reads as one.
     const items = doc('../../docs/iphone-checklist.md')
       .split(/\n(?=\s*- \[ \]|\S)/)
       .filter((item) => /^\s*- \[ \]/.test(item))
       .map((item) => item.replace(/\s+/g, ' '));
     const checks = (re: RegExp) => items.filter((item) => re.test(item));
-    // Today's band, not Round done's (already checked in light and dark): the light/dark check
-    // names the date, the streak or Today.
-    const band = (l: string) => /\bband\b/i.test(l) && /\bdate\b|streak|\bToday\b/.test(l);
-    expect(checks(/\bdark\b/).filter(band)).not.toEqual([]);
-    expect(checks(/\bband\b[^]*320|320[^]*\bband\b/i)).not.toEqual([]);
+    const line = (l: string) => /Today line/.test(l) && /streak/.test(l);
+    expect(checks(/\bdark\b/).filter(line)).not.toEqual([]);
+    expect(checks(/Today line[^]*320|320[^]*Today line/)).not.toEqual([]);
     // M14 14.4a: the Today line's "120 cards left".
     expect(checks(/120 cards left/)).not.toEqual([]);
     expect(checks(/VoiceOver[^\n]*\bonce\b/)).not.toEqual([]);
