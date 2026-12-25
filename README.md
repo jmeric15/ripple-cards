@@ -58,9 +58,14 @@ rough guide. Three short screens follow, about rounds, stages and "done for toda
 word, Restore a backup and Import cards. It's shown only once, finished or skipped.
 
 The first time Ripple opens each day (local midnight to midnight), it fixes that day's queue:
-every card due today (after time away, at most 50 of the overdue ones), then up to the day's
-number of new cards (10 unless changed in Settings) in import order (none on a day with a big
-review backlog, or while overdue cards wait). Cards imported later that day wait
+every card due today (after time away, at most 50 of the overdue ones), then new words in import
+order that fit a daily time goal. Reviews come first, each timed by its game (8 to 15 seconds);
+new words fill the minutes they leave, 5 at a time (one Matching board, about 20 seconds a word),
+at most 10 a day, and none when the reviews fill the goal or while overdue cards wait. Until
+Settings shows the goal itself, New cards per day picks it: 0–4 a 10-min goal, 5–10 (the
+default 10) a 15-min goal, 11 or more a 20-min goal. A stored 0 now gets new words too, so with
+words left to learn a day away counts as missed for the streak, as at any other setting. Cards
+imported later that day wait
 until tomorrow, so a finished checklist stays finished; the one exception is a first import into
 an empty app, which gets today's new cards.
 
@@ -103,7 +108,7 @@ choice, then Pick the word, then Swipe true or false, then Spell the word, then 
 **Next: Spell the word** or **Next: Typing** marks each change.
 Every card that falls due today stays in the day; after time away, at most 50 overdue cards join
 each day, most overdue first, and the rest wait for the days after by the same rule. While any
-wait, no new words come: not in the day's queue, not by raising New per day, and not as extra
+wait, no new words come: not in the day's queue, not by raising New cards per day, and not as extra
 words once the day is done (that card says "New words wait until you've caught up."). The Today card
 says how it's going:
 "Catching up: 50 today, the rest over the next 3 days".
@@ -409,7 +414,8 @@ up as reviews or new words, and today's job leaves them out at once. **Study onl
 pauses every other deck, and **Study all decks** brings them all back. Pausing never costs your
 streak: a day whose open words are done counts, and a day with every deck paused counts too.
 Switching a deck back on adds its words due today to today (its overdue ones within the day's
-catch-up), and its new words up to New cards per day. Today shows "2 decks paused" (or "All
+catch-up), and the new words the day's goal leaves room for once those reviews are in. Today
+shows "2 decks paused" (or "All
 your decks are paused"), which opens Decks; the Word list says "Paused" for those words.
 Paused decks are this phone's choice, like Settings: a restore keeps them as they are.
 
@@ -442,18 +448,20 @@ in [docs/starter-decks.md](docs/starter-decks.md).
 
 ## Settings
 
-**Settings** on Today sets how many new cards join each day's queue (0–50, default 10, with − and
-+) and whether accents must match in typed answers (an on/off switch, default off). **Sounds** (off
+**Settings** on Today sets New cards per day (0–50, default 10, with − and +), which for now picks
+the day's time goal (see the day's queue above), and whether accents must match in typed answers
+(an on/off switch, default off). **Sounds** (off
 by default) plays a short tone with each right or wrong answer and at the end of a round, and a
 sample as it's turned on; every result is still shown on screen. Tones are meant to follow the
 iPhone's silent switch on iOS 17 and later. **Move on after a right answer** (on by default) lets a
 right answer move on by itself after a pause; turn it off to wait for Next every time. A web page
 can't tell that VoiceOver is on, so with VoiceOver, turn it off so each result is read in full
-before the next card. Each change is saved as it's made. Raising the new-cards
-count adds the extra new words to today straight away, up to the new count (Keep going's words
-count towards it): they join today's new words and the rounds regroup (a day with nothing due gets
-them as its round), or come as a **More new words** row once the day is done, so the day
-stays ticked. Lowering it keeps today's new words; the lower count applies from the next day.
+before the next card. Each change is saved as it's made. Raising it into a higher band (4 → 5 or
+10 → 11) moves to a longer goal and adds to today straight away the new words that goal leaves room
+for (Keep going's words count towards it): they join today's new words and the rounds regroup (a
+day with nothing due gets them as its round), or come as a **More new words** row once the day is
+done, so the day stays ticked. A raise within a band changes nothing today. Lowering it keeps
+today's new words; the shorter goal applies from the next day.
 Cards imported later in the day still wait for the next day. Settings are kept on this phone only: a
 backup doesn't include them, and a restore keeps the phone's own.
 
