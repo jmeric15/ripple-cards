@@ -76,6 +76,7 @@ import {
   weakCards,
   roundAt,
   NEW_WORDS_WAIT,
+  newWordsWhy,
   ROUND_NAMES,
   type LevelRound,
   roundsComplete,
@@ -487,6 +488,7 @@ function TodayBody(props: TodayBodyProps) {
   // Offered once the day is done and no extra round is open; the same pick the button adds.
   const more = complete ? keepGoingPick(day, open, KEEP_GOING_SIZE) : [];
   const catchUp = day ? catchUpLeft(day, open) : 0;
+  const why = day ? newWordsWhy(day, open, goal) : undefined;
   const going = complete && keepGoingOpen(day, open);
   const weak = going ? weakCards(open, KEEP_GOING_SIZE).length : 0;
   // The round to do now (its circle ringed coral); a Keep going one only once the day is done.
@@ -528,11 +530,16 @@ function TodayBody(props: TodayBodyProps) {
           )}
           {/* Keyed by index: names repeat. */}
           <ul class="round-list">
+            {why === 'reviewsFill' && whyRow(`Reviews fill your ${goal.minutes}-min goal`)}
+            {why === 'catchingUp' && whyRow(NEW_WORDS_WAIT)}
             {rounds.map((round, index) =>
               roundRow({
                 key: `round-${index}`,
                 round,
-                row: todayRow(round),
+                row: todayRow(
+                  round,
+                  why === 'fits' ? `Fits your ${goal.minutes}-min goal` : undefined,
+                ),
                 onStart: () => onStart(index),
                 now: index === nowAt,
               }),
@@ -686,9 +693,13 @@ function roundLeft(round: TodayRound, fresh: ComponentChildren): ComponentChildr
   return round.done > 0 ? `${left} of ${round.total} left` : fresh;
 }
 
-/** A round of the day: its level ("Recognise"), its games, and "10 · 2 min" or "3 of 8 left · 1 min". */
-function todayRow(round: LevelRound): RowLook {
-  const name = ROUND_NAMES[round.level];
+/**
+ * A round of the day: its level ("Recognise"), its games, and "10 · 2 min" or "3 of 8 left · 1 min".
+ * New words is named by its count ("5 new words"), and its `why`, when given, takes its games' place.
+ */
+function todayRow(round: LevelRound, why?: string): RowLook {
+  const isNew = round.level === 'new';
+  const name = isNew ? plural(round.total, 'new word') : ROUND_NAMES[round.level];
   // The eye reads "10 · 2 min"; VoiceOver, with the hidden word, "10 cards · 2 min".
   const cards = (
     <>
@@ -700,7 +711,7 @@ function todayRow(round: LevelRound): RowLook {
     name,
     level: round.level,
     mark: LEVEL_MARKS[round.level],
-    games: round.stages.map((stage) => GAME_SHORT_NAMES[stage.game]).join(' · '),
+    games: (isNew && why) || round.stages.map((stage) => GAME_SHORT_NAMES[stage.game]).join(' · '),
     left: (
       <>
         {roundLeft(round, cards)}
@@ -709,6 +720,25 @@ function todayRow(round: LevelRound): RowLook {
       </>
     ),
   };
+}
+
+/**
+ * The inactive first row when words wait to be learnt but the day has none: "No new words today"
+ * over `reason`. Not a round: not a button, not counted, never the one to do now.
+ */
+function whyRow(reason: string) {
+  return (
+    <li key="why" class="round-row round-row--off">
+      <span class="round-row__circle" aria-hidden="true">
+        {LEVEL_MARKS.new}
+      </span>
+      <span class="round-row__text">
+        <span class="round-row__name">No new words today</span>
+        <span class="visually-hidden"> — </span>
+        <span class="round-row__meta">{reason}</span>
+      </span>
+    </li>
+  );
 }
 
 /** A Keep going round: "More new words", its game's icon and name, "5 left". */

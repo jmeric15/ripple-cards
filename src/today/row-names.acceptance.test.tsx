@@ -39,7 +39,12 @@ const metas = (state: TodayState) =>
 describe("Today's rows show their games in words (Step 1)", () => {
   // request.md:152 design rows; M14 14.3a-2: a row per level, New words showing its game
   it('a round per level: "Matching", "Choice · Swipe", then "Typing"', () => {
-    expect(metas(OPEN_THREE).map(shown)).toEqual(['Matching', 'Choice · Swipe', 'Typing']);
+    // 15.7: the New words row says why ("Fits your 15-min goal") in its games' place
+    expect(metas(OPEN_THREE).map(shown)).toEqual([
+      'Fits your 15-min goal',
+      'Choice · Swipe',
+      'Typing',
+    ]);
   });
 
   // request.md:138 a round of reviews shows its games' short names (M13 13.7c-2: about half the

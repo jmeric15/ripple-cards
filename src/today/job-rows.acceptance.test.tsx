@@ -185,7 +185,8 @@ describe('rows: mark, text, status (plan Step 2)', () => {
 describe('VoiceOver reads each row as one phrase (plan Step 2)', () => {
   it('today rows: level, games then status, a done row says "done, 6 of 8 right"', () => {
     expect(rowsOf(html(OPEN_THREE)).map(voice)).toEqual([
-      'New words — Matching, done, 6 of 8 right',
+      // 15.7: New words is named by its count and says why (it fits the default 15-min goal)
+      '8 new words — Fits your 15-min goal, done, 6 of 8 right',
       'Continue Recognise — Choice · Swipe, 13 of 16 left · 2 min, up next',
       'Start Master — Typing, 8 cards · 2 min',
     ]);
