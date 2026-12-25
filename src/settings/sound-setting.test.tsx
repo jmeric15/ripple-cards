@@ -96,8 +96,10 @@ describe('Settings.sound (plan step 2)', () => {
     };
     saveSettings(settings, store);
     expect(readSettings(store)).toEqual(settings);
-    // 15.5b: an old count that gives the same goal rides along for an older build
-    expect(JSON.parse(store.map.get(KEY) ?? '')).toEqual({ ...settings, newPerDay: 10 });
+    // 15.8 changed (plan v2 Step 5: "saveSettings writes the settings only: no newPerDay"; milestone
+    // plan :151 "The old `newPerDay` key is dropped here"): the settings alone (was: 15.5b's old
+    // count 10 riding along for an older build)
+    expect(JSON.parse(store.map.get(KEY) ?? '')).toEqual(settings);
   });
 });
 

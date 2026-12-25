@@ -64,8 +64,9 @@ describe('settings', () => {
   );
 
   // plan.md:14–15, 62: round trip, one JSON object under ripple.settings
-  // 15.5b: the stored object also carries the old count for an older build (plan.md:30-33): a
-  // fresh store's save at 10 minutes writes 4.
+  // 15.8 changed (plan v2 Step 5: "saveSettings writes the settings only: no newPerDay"; milestone
+  // plan :151 "The old `newPerDay` key is dropped here"): the stored object is the settings alone
+  // (was: 15.5b's old count for an older build, 4 at 10 minutes).
   it('reads back what it saved, stored as JSON under ripple.settings', () => {
     const store = fakeStore();
     const settings: Settings = {
@@ -79,7 +80,7 @@ describe('settings', () => {
     };
     saveSettings(settings, store);
     expect(readSettings(store)).toEqual(settings);
-    expect(JSON.parse(store.map.get(KEY) ?? '')).toEqual({ ...settings, newPerDay: 4 });
+    expect(JSON.parse(store.map.get(KEY) ?? '')).toEqual(settings);
   });
 
   // plan.md:16–17, 62–63: unreadable → defaults; a refused write is ignored
@@ -172,7 +173,12 @@ describe('readSettings: a stored dailyGoal, else the old count, else 15 minutes 
 });
 
 // Acceptance, 15.5b plan Step 1
-describe('saveSettings carries an old count that gives the same goal (15.5b plan Step 1)', () => {
+// 15.8 changed, the whole describe (plan v2 Step 5, plan.md:82-88: "saveSettings writes the settings
+// only: no newPerDay (it goes from storage on the next save)"; "Tests that assert the written
+// newPerDay (settings.test.ts:82, 204-260 …) assert its absence"; milestone plan :151 "The old
+// `newPerDay` key is dropped here", :138 the old key "kept until M15 ends"). Each 15.5b case below
+// keeps its stored values and now asserts the count's absence (was: kept, or the goal's own count).
+describe('saveSettings drops the old count (15.5b plan Step 1; 15.8 plan v2 Step 5)', () => {
   const withGoal = (minutes: Goal['minutes']): Settings => ({
     ...DEFAULTS,
     dailyGoal: { minutes },
@@ -183,14 +189,9 @@ describe('saveSettings carries an old count that gives the same goal (15.5b plan
     saveSettings(withGoal(minutes), store);
     return JSON.parse(store.map.get(KEY) ?? 'null') as Record<string, unknown>;
   };
-  // What an older build (before 15.5b) does with a stored count: request.md:49-51.
-  const olderBuildMinutes = (newPerDay: number) => {
-    if (newPerDay <= 4) return 10;
-    return newPerDay <= 10 ? 15 : 20;
-  };
 
-  // Acceptance, 15.5b plan Step 1: plan.md:31-32 "the stored count … when it is valid and gives the
-  // same goal"; plan.md:42-43 "a stored 7 is kept at 15 min". A stale roundSize still goes.
+  // Acceptance, 15.5b plan Step 1: a stored count that gives the saved goal; a stale roundSize goes.
+  // 15.8 changed (plan v2 Step 5): the count goes too (was: kept).
   it.each<[number, Goal['minutes']]>([
     [7, 15],
     [5, 15],
@@ -199,49 +200,58 @@ describe('saveSettings carries an old count that gives the same goal (15.5b plan
     [3, 10],
     [11, 20],
     [50, 20],
-  ])('a stored %i that gives the saved %i-minute goal is kept', (count, minutes) => {
+  ])('a stored %i that gives the saved %i-minute goal goes on the save', (count, minutes) => {
     const before = JSON.stringify({ newPerDay: count, roundSize: 8 });
-    expect(savedAfter(before, minutes)).toEqual({ ...withGoal(minutes), newPerDay: count });
+    expect(savedAfter(before, minutes)).toEqual(withGoal(minutes));
   });
 
-  // Acceptance, 15.5b plan Step 1: plan.md:32 "else the goal's own count"; plan.md:24 the old
-  // count that gives each goal, 10 → 4, 15 → 10, 20 → 11; plan.md:43 "a stored 7 becomes 11 when
-  // the goal is 20, 4 when 10"
-  it.each<[number, Goal['minutes'], number]>([
-    [7, 20, 11],
-    [7, 10, 4],
-    [0, 15, 10],
-    [0, 20, 11],
-    [50, 10, 4],
-    [50, 15, 10],
-  ])('a stored %i at a %i-minute goal is replaced by %i', (count, minutes, want) => {
-    expect(savedAfter(JSON.stringify({ newPerDay: count }), minutes).newPerDay).toBe(want);
+  // Acceptance, 15.5b plan Step 1: a stored count that gives another goal.
+  // 15.8 changed (plan v2 Step 5): it goes (was: replaced by the goal's own count, 10 → 4, 15 → 10,
+  // 20 → 11).
+  it.each<[number, Goal['minutes']]>([
+    [7, 20],
+    [7, 10],
+    [0, 15],
+    [0, 20],
+    [50, 10],
+    [50, 15],
+  ])('a stored %i at a %i-minute goal goes on the save', (count, minutes) => {
+    expect(savedAfter(JSON.stringify({ newPerDay: count }), minutes)).not.toHaveProperty(
+      'newPerDay',
+    );
   });
 
-  // Acceptance, 15.5b plan Step 1: plan.md:44 "an invalid stored count is replaced by the goal's count"
-  it.each<[unknown, Goal['minutes'], number]>([
-    [51, 15, 10],
-    [-1, 10, 4],
-    [2.5, 20, 11],
-    ['7', 15, 10],
-    [null, 20, 11],
-  ])('an invalid stored count %j at a %i-minute goal is replaced by %i', (count, minutes, want) => {
-    expect(savedAfter(JSON.stringify({ newPerDay: count }), minutes).newPerDay).toBe(want);
+  // Acceptance, 15.5b plan Step 1: an invalid stored count.
+  // 15.8 changed (plan v2 Step 5): it goes (was: replaced by the goal's own count).
+  it.each<[unknown, Goal['minutes']]>([
+    [51, 15],
+    [-1, 10],
+    [2.5, 20],
+    ['7', 15],
+    [null, 20],
+  ])('an invalid stored count %j at a %i-minute goal goes on the save', (count, minutes) => {
+    expect(savedAfter(JSON.stringify({ newPerDay: count }), minutes)).not.toHaveProperty(
+      'newPerDay',
+    );
   });
 
-  // Acceptance, 15.5b plan Step 1: plan.md:33 "A fresh install's first save writes 10 at the
-  // default 15 min"; unreadable stored JSON has no valid count either (plan.md:32 "else")
-  it.each<[string | undefined, Goal['minutes'], number]>([
-    [undefined, 10, 4],
-    [undefined, 15, 10],
-    [undefined, 20, 11],
-    ['{"newPerDay":', 15, 10],
-  ])('a store holding %j saved at %i minutes gets the count %i', (before, minutes, want) => {
-    expect(savedAfter(before, minutes)).toEqual({ ...withGoal(minutes), newPerDay: want });
+  // Acceptance, 15.5b plan Step 1: a fresh install's first save, and unreadable stored JSON.
+  // 15.8 changed (plan v2 Step 5 "writes the settings only"): no count (was: the goal's own count).
+  it.each<[string | undefined, Goal['minutes']]>([
+    [undefined, 10],
+    [undefined, 15],
+    [undefined, 20],
+    ['{"newPerDay":', 15],
+  ])('a store holding %j saved at %i minutes stores the settings only', (before, minutes) => {
+    expect(savedAfter(before, minutes)).toEqual(withGoal(minutes));
   });
 
-  // Acceptance, 15.5b plan Step 1: plan.md:44-45 "an older build's read of what was saved … equals
-  // the saved goal for each goal"; milestone plan :138 "a revert then loses nothing"
+  // Acceptance, 15.5b plan Step 1: what an older build reads after a save.
+  // 15.8 changed (plan v2 Step 5, plan.md:86-87 "An older build after this reads no count and uses
+  // its default (10 a day, the 15-min goal): dailyGoal stays stored, so updating again restores the
+  // choice"): no count is stored, so an older build falls back to its default whatever was saved,
+  // and dailyGoal keeps the choice (was: an older build read the saved goal from the count,
+  // milestone plan :138 "a revert then loses nothing", which held until M15 ended).
   it.each(
     [
       undefined,
@@ -251,13 +261,11 @@ describe('saveSettings carries an old count that gives the same goal (15.5b plan
       '{"newPerDay":51}',
     ].flatMap((before) => GOALS.map((minutes) => [before, minutes] as const)),
   )(
-    'after a store holding %j, an older build reads the saved %i-minute goal',
+    'after a store holding %j saved at %i minutes, no count is left for an older build, and dailyGoal keeps the choice',
     (before, minutes) => {
-      const { newPerDay } = savedAfter(before, minutes);
-      expect(Number.isInteger(newPerDay), `stored newPerDay ${String(newPerDay)}`).toBe(true);
-      expect(newPerDay as number).toBeGreaterThanOrEqual(0);
-      expect(newPerDay as number).toBeLessThanOrEqual(50);
-      expect(olderBuildMinutes(newPerDay as number)).toBe(minutes);
+      const saved = savedAfter(before, minutes);
+      expect(saved).not.toHaveProperty('newPerDay');
+      expect(saved.dailyGoal).toEqual({ minutes });
     },
   );
 });

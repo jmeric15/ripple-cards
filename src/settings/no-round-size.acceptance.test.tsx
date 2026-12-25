@@ -53,8 +53,10 @@ describe('Settings without roundSize (plan step 2)', () => {
   it('the next save drops the stored roundSize', () => {
     const store = fakeStore(OLD);
     saveSettings(readSettings(store), store);
-    // 15.5b: the stored 7 rides along (it gives the same goal) so an older build keeps it.
-    expect(JSON.parse(store.map.get(KEY)!)).toEqual({ ...KEPT, newPerDay: 7 });
+    // 15.8 changed (plan v2 Step 5: "saveSettings writes the settings only: no newPerDay (it goes
+    // from storage on the next save)"; milestone plan :151): the stored 7 goes with the roundSize
+    // (was: 15.5b kept the 7, which gives the same goal, for an older build).
+    expect(JSON.parse(store.map.get(KEY)!)).toEqual(KEPT);
   });
 });
 
