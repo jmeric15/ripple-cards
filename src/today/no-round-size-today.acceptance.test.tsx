@@ -3,7 +3,7 @@ import { renderToString } from 'preact-render-to-string';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoredCard } from '../storage/db';
 import { deck, elements, keys, ready, shown } from './fixtures';
-import { buttons, text } from './testVnodes';
+import { buttons, byClass, text } from './testVnodes';
 import type { TodayState } from './todayActions';
 import { TodayScreen, TodayView } from './TodayScreen';
 
@@ -145,10 +145,14 @@ describe('Practise offers up to 10 weak words whatever is stored (plan step 2, M
   it('12 reviewed words: the button says "Practise 10 weak words" and the round has 10', async () => {
     loaded = { status: 'ready', day, cards: deck(12).map(reviewed), streak: 3 };
     const view = (await settle()).screen;
+    // M16 16.2 plan "Size": the Practise tile found by its name (`.keep-going__tile-name`), not the
+    // whole button text (the tile also holds its line and minutes)
+    const name = (b: Parameters<typeof text>[0]) =>
+      text(byClass(b, 'keep-going__tile-name')).trim();
     const practise = buttons(TodayView(view.props as never)).find((b) =>
-      /^\s*Practise \d+ weak words?\s*$/.test(text(b)),
+      /^Practise \d+ weak words?$/.test(name(b)),
     );
-    expect(text(practise).trim()).toBe('Practise 10 weak words');
+    expect(name(practise)).toBe('Practise 10 weak words');
     practise!.props.onClick?.();
     const round = render();
     expect(round.key).toBe('practice');

@@ -31,7 +31,7 @@ import { Round } from './Round';
 import {
   GAME_NAMES,
   GAME_SHORT_NAMES,
-  KEEP_GOING_SIZE,
+  PRACTICE_SIZE, // M16 16.2 plan Step 1: KEEP_GOING_SIZE splits; practice reads PRACTICE_SIZE (10)
   STAGE_LINES,
   extraRoundAt,
   openCards,
@@ -562,7 +562,7 @@ describe('Practice and new words keep Multiple choice (plan.md step 1)', () => {
   // all of those keep Multiple choice"; README Keep going "Each is asked as multiple choice, then …
   // Typing"
   it("Keep going's practice asks suiting words as Multiple choice, with no blank", async () => {
-    const practice = practiceAt(stateOf(MIXED), KEEP_GOING_SIZE);
+    const practice = practiceAt(stateOf(MIXED), PRACTICE_SIZE);
     if (!practice) throw new Error('no practice round');
     const render = mountRound({
       ...{ day: practice.day, live: practice.cards, pool: practice.pool, fronts: practice.fronts },

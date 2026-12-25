@@ -5,7 +5,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { stagedSession, type Stage } from './session';
 import { TestFirst } from './TestFirstScreen';
 import { markShown } from './testFirst';
-import { buttons, text, type ButtonNode } from './testVnodes';
+import { buttons, byClass, text, type ButtonNode } from './testVnodes';
 import { addExtraRound, undoAnswer, type TodayState } from './todayActions';
 import { screenFor, throughTest, TodayScreen, TodayView } from './TodayScreen';
 import { trackWeekMastered } from '../stats/statsActions';
@@ -261,14 +261,16 @@ describe('starting a round goes through Test it first (plan Step 3)', () => {
 });
 
 describe('Keep going goes through Test it first (plan Step 3, D3)', () => {
-  // D3 (:260) "Keep going's new words are tested too"
-  it('"Learn N new words" lands in Test it first over the words it added', async () => {
+  // D3 (:260) "Keep going's new words are tested too". M16 16.2 plan Step 1: the tile is "Learn N
+  // more words", found by its name (`.keep-going__tile-name`, plan "Size").
+  it('"Learn N more words" lands in Test it first over the words it added', async () => {
     loaded = stateOf(DONE_DAY, deckOf(8));
     vi.mocked(addExtraRound).mockResolvedValue({
       ok: true,
       day: { ...DONE_DAY, extraRounds: [['k4', 'k5', 'k6', 'k7']] },
     });
-    click((await settle()).screen, (b) => text(b).trim() === 'Learn 4 new words');
+    const name = (b: ButtonNode) => text(byClass(b, 'keep-going__tile-name')).trim();
+    click((await settle()).screen, (b) => name(b) === 'Learn 4 more words');
     const landed = await settle();
     expect(landed.key).toBe('test');
     expect(testedKeys()).toEqual(['k4', 'k5', 'k6', 'k7']);

@@ -55,10 +55,11 @@ afterEach(async () => {
 });
 
 describe('addExtraRound(dayKey, now) (plan step 1)', () => {
-  // M6 PR 6.1: Keep going holds up to 10
-  it('adds 10 of 13 new words, whatever roundSize is stored', async () => {
+  // M6 PR 6.1: Keep going holds up to 10. M16 16.2 plan Step 1 / milestone plan :160 "new-word
+  // block 10 → 5": Learn's block is 5
+  it('adds 5 of 13 new words, whatever roundSize is stored', async () => {
     await seed(W(13));
-    expect(await add(TODAY, NOW)).toEqual({ ok: true, day: { ...DONE, extraRounds: [W(10)] } });
+    expect(await add(TODAY, NOW)).toEqual({ ok: true, day: { ...DONE, extraRounds: [W(5)] } });
   });
 
   it('adds all 3 when only 3 new words are left', async () => {

@@ -6,7 +6,7 @@ import type { Schedule } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { deck, elements, shown } from './fixtures';
 import * as roundsModule from './rounds';
-import { buttons, classes, text, type ButtonNode } from './testVnodes';
+import { buttons, byClass, classes, text, type ButtonNode } from './testVnodes';
 import { addExtraRound, type TodayState } from './todayActions';
 import { screenFor, TodayScreen, TodayView } from './TodayScreen';
 
@@ -18,6 +18,9 @@ import { screenFor, TodayScreen, TodayView } from './TodayScreen';
 // No DOM: TodayScreen is called as a function under a stand-in for preact/hooks that keeps its
 // state and runs its effects (deps-aware) between renders (pattern from
 // keep-going-today.acceptance.test.tsx).
+// M16 16.2 (plan v3 Step 2; design :73-75 "Tiles, each with what it does and how long"): Learn and
+// Practise become tiles under "Today stays done."; their what-lines replace the note's sentences.
+// Tiles are found by `.keep-going__tile-name` (plan "Size"), not the whole button text.
 const hooks = vi.hoisted(() => ({
   slots: [] as { v: unknown }[],
   i: 0,
@@ -133,21 +136,29 @@ const html = (state: TodayState, extra: Partial<Props> = {}) =>
   renderToString(<TodayView {...props(state, extra)} />);
 const card = (state: TodayState, extra: Partial<Props> = {}) =>
   shown(elements(html(state, extra), 'keep-going')[0] ?? '');
-const LEARN = /^\s*Learn \d+ new words?\s*$/;
-const PRACTISE = /^\s*Practise \d+ weak words?\s*$/;
+// 16.2 plan Step 1: "Learn 5 more words" (was "Learn N new words"); "Practise N weak words" stays.
+const LEARN = /^Learn \d+ more words?$/;
+const PRACTISE = /^Practise \d+ weak words?$/;
+// 16.2 plan "Size": a tile by its name (`.keep-going__tile-name`), not the whole button text.
+const tileName = (b: ButtonNode | undefined) =>
+  byClass(b, 'keep-going__tile-name')
+    .map((el) => text(el))
+    .join('')
+    .trim();
 const findButton = (tree: ComponentChildren, label: RegExp) =>
-  buttons(tree).find((b) => label.test(text(b)));
+  buttons(tree).find((b) => label.test(tileName(b)));
 const learnButton = (state: TodayState, extra: Partial<Props> = {}) =>
   findButton(TodayView(props(state, extra)), LEARN);
 const practiseButton = (state: TodayState, extra: Partial<Props> = {}) =>
   findButton(TodayView(props(state, extra)), PRACTISE);
 
-// D2 lines
-const LEARN_LINE = (n: number) =>
-  `Today stays done. Learn ${n} more new word${n === 1 ? '' : 's'}, scheduled like any others.`;
-const PRACTISE_ONLY_LINE =
-  'Today stays done. Practise the words you find hardest; nothing is saved.';
-const OR_PRACTISE = ' Or practise the words you find hardest; nothing is saved.';
+// D2 lines. 16.2 plan Step 2: the note is "Today stays done." alone whichever tiles show ("The old
+// note sentences (learnNote, PRACTISE_NOTE) go; the what-lines carry them").
+const NOTE = 'Today stays done.';
+const noteOf = (state: TodayState) =>
+  elements(elements(html(state), 'keep-going')[0] ?? '', 'keep-going__note').map(shown);
+const tileNames = (state: TodayState) =>
+  elements(elements(html(state), 'keep-going')[0] ?? '', 'keep-going__tile-name').map(shown);
 
 beforeEach(() => {
   vi.stubGlobal('localStorage', undefined); // default settings
@@ -273,16 +284,23 @@ describe('Keep going card with Practise (plan step 2, D2)', () => {
   // is saved.'"; plan step 2 "a case with scheduled cards showing Practise only (r1 a-N)"
   it('shows Practise only when no new word is left but reviewed words are', () => {
     const state = today(0, REVIEWED);
-    expect(card(state)).toBe(`Keep going ${PRACTISE_ONLY_LINE} Practise 2 weak words`);
+    // 16.2 plan Step 2: title, "Today stays done.", one tile (was the D2 Practise-only sentence)
+    expect(card(state)).toMatch(/^Keep going /);
+    expect(noteOf(state)).toEqual([NOTE]);
+    expect(tileNames(state)).toEqual(['Practise 2 weak words']);
     expect(learnButton(state)).toBeUndefined();
-    expect(text(practiseButton(state)).trim()).toBe('Practise 2 weak words');
+    expect(tileName(practiseButton(state))).toBe('Practise 2 weak words');
   });
 
   // D2 "Each button only when its list is non-empty. Line under the title: as now when Learn
   // shows" (only Learn: no reviewed word)
   it('shows Learn only, with the PR 5 line, when no word has been reviewed', () => {
     const state = today(4);
-    expect(card(state)).toBe(`Keep going ${LEARN_LINE(4)} Learn 4 new words`);
+    // 16.2 plan Steps 1–2: "Today stays done." and one tile, "Learn 4 more words" (was the PR 5
+    // line and "Learn 4 new words")
+    expect(card(state)).toMatch(/^Keep going /);
+    expect(noteOf(state)).toEqual([NOTE]);
+    expect(tileNames(state)).toEqual(['Learn 4 more words']);
     expect(practiseButton(state)).toBeUndefined();
   });
 
@@ -290,23 +308,25 @@ describe('Keep going card with Practise (plan step 2, D2)', () => {
   // saved.' Practise is btn btn--secondary btn--block (teal), under Learn."
   it('shows both, Learn then Practise, with both lines', () => {
     const state = today(4, REVIEWED);
-    expect(card(state)).toBe(
-      `Keep going ${LEARN_LINE(4)}${OR_PRACTISE} Learn 4 new words Practise 2 weak words`,
-    );
+    // 16.2 plan Step 2 "a KeepGoingTile per offer (Learn when words > 0, then Practise when weak >
+    // 0)" under "Today stays done." (was the PR 5 line plus " Or practise …")
+    expect(noteOf(state)).toEqual([NOTE]);
+    expect(tileNames(state)).toEqual(['Learn 4 more words', 'Practise 2 weak words']);
     const all = buttons(TodayView(props(state)));
-    const learn = all.findIndex((b) => LEARN.test(text(b)));
-    const practise = all.findIndex((b) => PRACTISE.test(text(b)));
+    const learn = all.findIndex((b) => LEARN.test(tileName(b)));
+    const practise = all.findIndex((b) => PRACTISE.test(tileName(b)));
     expect(learn).toBeGreaterThanOrEqual(0);
     expect(practise).toBeGreaterThan(learn);
   });
 
-  // M7 T1.2: outlined (ghost), not teal: teal is for progress.
-  it('styles Practise as a ghost full-width button', () => {
+  // M7 T1.2: outlined (ghost), not teal: teal is for progress. 16.2 plan Step 2 (r1 F3): the guard
+  // retires to a tile check: "The tile isn't a `.btn` … it keeps the outlined look with its 2px
+  // border" (keep-going-tiles.acceptance checks that border).
+  it('styles Practise as a Keep going tile, not a .btn', () => {
     const button = practiseButton(today(4, REVIEWED)) as unknown as VNode<{ class?: string }>;
     expect(button, 'the Practise button').toBeDefined();
-    expect(classes(button as never)).toEqual(
-      expect.arrayContaining(['btn', 'btn--ghost', 'btn--block']),
-    );
+    expect(classes(button as never)).toContain('keep-going__tile');
+    expect(classes(button as never)).not.toContain('btn');
   });
 
   // request.md:30–31 "a practice round of the weakest reviewed words"; D1 "at most 8 (was Cards per
@@ -321,7 +341,8 @@ describe('Keep going card with Practise (plan step 2, D2)', () => {
         ? Object.fromEntries(deck(12).map((c, i) => [c.key, [i + 1] as [number]]))
         : (reviewed as Record<string, [number]>);
     const state = today(10, schedules);
-    expect(text(practiseButton(state)).trim()).toBe(want);
+    // 16.2 plan "Size": the tile's name, not the whole button text
+    expect(tileName(practiseButton(state))).toBe(want);
   });
 
   // D2 "the Keep going card shows on a complete day when no extra round is open and EITHER ..."
@@ -381,7 +402,7 @@ describe('TodayScreen Practise flow (plan step 2, D3, r1 c-C2)', () => {
   // game 'choice' to Round"; D4 "No intro"; request.md:32–33 nothing stored (no extra round added)
   it('opens a practice round of the weak words at once, adding nothing', async () => {
     loaded = today(0, REVIEWED);
-    click((await settle()).screen, (b) => PRACTISE.test(text(b)));
+    click((await settle()).screen, (b) => PRACTISE.test(tileName(b)));
     const round = render();
     expect(round.key).toBe('practice');
     const p = round.screen.props;
@@ -396,7 +417,7 @@ describe('TodayScreen Practise flow (plan step 2, D3, r1 c-C2)', () => {
   // "leaving it doesn't celebrate"
   it('leaving it goes back to Today without celebrating', async () => {
     loaded = today(0, REVIEWED);
-    click((await settle()).screen, (b) => PRACTISE.test(text(b)));
+    click((await settle()).screen, (b) => PRACTISE.test(tileName(b)));
     const round = await settle();
     expect(round.key).toBe('practice');
     (round.screen.props.onExit as () => void)();

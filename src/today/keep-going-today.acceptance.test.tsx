@@ -5,7 +5,7 @@ import { celebrateHaptic } from '../design/haptics';
 import type { DayRecord } from '../storage/db';
 import type { Stage } from './session';
 import { deck, elements, keys, shown, stripAriaHidden } from './fixtures';
-import { buttons, spoken, text, type ButtonNode } from './testVnodes';
+import { buttons, byClass, spoken, text, type ButtonNode } from './testVnodes';
 import { addExtraRound, type TodayState } from './todayActions';
 import { learnMoreMode, screenFor, TodayScreen, TodayView, withDay } from './TodayScreen';
 
@@ -13,6 +13,10 @@ import { learnMoreMode, screenFor, TodayScreen, TodayView, withDay } from './Tod
 // going" after Day complete, never unticking the day: learn new cards; request.md:31–34 a button
 // on a complete Today starts a round of new words, shown as extra rows, while the ring, streak and
 // "Day complete!" stay unchanged.
+// M16 16.2 (plan v3 Steps 1–2; design :73-75 "Tiles, each with what it does and how long: … Learn 5
+// more words"; milestone plan :160 "new-word block 10 → 5"): the button is a tile named "Learn N
+// more words", up to 5; the note is "Today stays done." alone. Tiles are found by
+// `.keep-going__tile-name` (plan "Size"), not the whole button text.
 //
 // No DOM: TodayScreen is called as a function under a stand-in for preact/hooks that keeps its
 // state and runs its effects (deps-aware) between renders; other components get throwaway state.
@@ -86,8 +90,14 @@ const props = (state: TodayState, extra: Partial<Props> = {}): Props => ({
 });
 const html = (state: TodayState, extra: Partial<Props> = {}) =>
   renderToString(<TodayView {...props(state, extra)} />);
+// 16.2 plan "Size": a tile by its name (`.keep-going__tile-name`), not the whole button text.
+const tileName = (b: ButtonNode) =>
+  byClass(b, 'keep-going__tile-name')
+    .map((el) => text(el))
+    .join('')
+    .trim();
 const learnButton = (tree: ComponentChildren) =>
-  buttons(tree).find((b) => /^\s*Learn \d+ new words?\s*$/.test(text(b)));
+  buttons(tree).find((b) => /^Learn \d+ more words?$/.test(tileName(b)));
 
 beforeEach(() => {
   vi.stubGlobal('localStorage', undefined); // default settings
@@ -105,26 +115,29 @@ afterEach(() => {
 });
 
 describe('Keep going card (D3, C2)', () => {
+  // 16.2 plan Step 1 "Learn takes up to 5 new words (was 10); 'Learn 1 more word' for one"
   it.each([
-    ['4 words left', today(4), 'Learn 4 new words'],
-    ['12 left (capped at 10)', today(12), 'Learn 10 new words'],
-    ['3 left', today(3), 'Learn 3 new words'],
-    ['1 left (singular)', today(1), 'Learn 1 new word'],
-    ['an extra row finished and 2 left', today(3, dayOf([['k2']], ['k2'])), 'Learn 2 new words'],
+    ['4 words left', today(4), 'Learn 4 more words'],
+    ['12 left (capped at 5)', today(12), 'Learn 5 more words'],
+    ['3 left', today(3), 'Learn 3 more words'],
+    ['1 left (singular)', today(1), 'Learn 1 more word'],
+    ['an extra row finished and 2 left', today(3, dayOf([['k2']], ['k2'])), 'Learn 2 more words'],
   ])('shows on a complete day with %s', (_, state, button) => {
     const tree = TodayView(props(state));
-    expect(text(learnButton(tree)).trim()).toBe(button);
+    expect(tileName(learnButton(tree)!)).toBe(button);
     expect(shown(html(state))).toContain('Keep going');
   });
 
-  // Gate 1 answer 2: singular in the line as well as the button
+  // Gate 1 answer 2: singular in the line as well as the button. 16.2 plan Step 2: the note is
+  // "Today stays done." alone ("The old note sentences (learnNote, PRACTISE_NOTE) go"); the count,
+  // singular for one, is the tile's name.
   it.each([
-    [5, 'Learn 5 more new words,'],
-    [1, 'Learn 1 more new word,'],
+    [5, 'Learn 5 more words'],
+    [1, 'Learn 1 more word'],
   ])('says the day stays done and how many words it adds (%i left)', (left, words) => {
-    expect(shown(html(today(left)))).toContain(
-      `Keep going Today stays done. ${words} scheduled like any others.`,
-    );
+    const [card] = elements(html(today(left)), 'keep-going');
+    expect(elements(card, 'keep-going__note').map(shown)).toEqual(['Today stays done.']);
+    expect(elements(card, 'keep-going__tile-name').map(shown)).toEqual([words]);
   });
 
   it.each([
@@ -143,7 +156,8 @@ describe('Keep going card (D3, C2)', () => {
     expect(onLearnMore).toHaveBeenCalledOnce();
     const markup = html(today(4), { learnError: "Couldn't add words: disk full" });
     expect(markup).toMatch(/role="alert"[^>]*>[^<]*Couldn't add words: disk full/);
-    expect(shown(markup)).toContain('Learn 4 new words');
+    // 16.2 plan Step 1: the tile's name says "Learn 4 more words" (was "Learn 4 new words")
+    expect(elements(markup, 'keep-going__tile-name').map(shown)).toContain('Learn 4 more words');
   });
 });
 
@@ -232,7 +246,8 @@ describe('TodayScreen Keep going flow (B1, C3, D7)', () => {
     const added = dayOf([keys(6).slice(2)]);
     loaded = today(4);
     vi.mocked(addExtraRound).mockResolvedValue({ ok: true, day: added });
-    click((await settle()).screen, (b) => text(b).trim() === 'Learn 4 new words');
+    // 16.2 plan Step 1 / "Size": the tile named "Learn 4 more words"
+    click((await settle()).screen, (b) => tileName(b) === 'Learn 4 more words');
     const round = await settle();
     expect(addExtraRound).toHaveBeenCalledWith('2026-03-10', expect.any(Number));
     expect(round.key).toBe('extra-0');
@@ -258,7 +273,8 @@ describe('TodayScreen Keep going flow (B1, C3, D7)', () => {
   it('keeps Today and shows the message when adding words fails', async () => {
     loaded = today(4);
     vi.mocked(addExtraRound).mockResolvedValue({ ok: false, message: "Couldn't add: boom" });
-    click((await settle()).screen, (b) => text(b).trim() === 'Learn 4 new words');
+    // 16.2 plan Step 1 / "Size": the tile named "Learn 4 more words"
+    click((await settle()).screen, (b) => tileName(b) === 'Learn 4 more words');
     const after = await settle();
     expect([after.key, after.screen.props.learnError]).toEqual(['today', "Couldn't add: boom"]);
     // Code review r1: leaving Today (Stats, then Back) drops the error, so it isn't announced again

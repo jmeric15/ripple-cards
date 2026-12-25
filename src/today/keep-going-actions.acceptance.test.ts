@@ -83,12 +83,13 @@ describe('addExtraRound', () => {
     ...[card('gamma', 5), card('beta', 4), card('zeta', 3), card('alpha', 4)],
     ...W.map((key) => card(key, 6)),
   ];
-  it('appends the next 10 new cards in import order as one list', async () => {
+  // M16 16.2 plan Step 1 / milestone plan :160 "new-word block 10 → 5": the next 5, not 10
+  it('appends the next 5 new cards in import order as one list', async () => {
     const record = withExtra([['e']], ['e']);
     await seed(DECK, [record]);
     const day = {
       ...record,
-      extraRounds: [['e'], ['zeta', 'alpha', 'beta', 'gamma', ...W.slice(0, 6)]],
+      extraRounds: [['e'], ['zeta', 'alpha', 'beta', 'gamma', 'w00']],
     };
     expect(await addExtraRound(TODAY, NOW)).toEqual({ ok: true, day });
     expect((await stored()).days).toEqual([day]);

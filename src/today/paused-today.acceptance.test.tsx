@@ -85,7 +85,9 @@ describe('Today with a paused deck (plan step 3)', () => {
     const s = state(dayOf(['s0', 'f0'], { answered: { s0: 'right' } }), cards, [FR]);
     const markup = html(s);
     expect(elements(markup, 'today-complete')).toHaveLength(1);
-    expect(text(markup, 'keep-going__note')[0]).toContain('Learn 1 more new word,');
+    // M16 16.2 plan Steps 1–2: the count moves from the note to the Learn tile's name, "Learn 1
+    // more word" (the note is "Today stays done." alone)
+    expect(text(markup, 'keep-going__tile-name')[0]).toBe('Learn 1 more word');
     expect(shown(markup)).toMatch(/About 1 card(?!s)/);
     expect(screenFor({ screen: 'today', celebrate: true }, s).celebrate).toBe(true);
   });

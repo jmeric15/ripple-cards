@@ -36,7 +36,7 @@ import {
 import {
   freesPlace,
   goalCap,
-  KEEP_GOING_SIZE,
+  LEARN_MORE_SIZE,
   keepGoingPick,
   withKnownReplaced,
   withNewCap,
@@ -325,7 +325,7 @@ export async function undoAnswer(token: UndoToken): Promise<AnswerResult> {
 }
 
 /**
- * Keep going: adds an extra round of up to KEEP_GOING_SIZE new words (nextExtraKeys) to today's record, or
+ * Keep going: adds an extra round of up to LEARN_MORE_SIZE new words (nextExtraKeys) to today's record, or
  * leaves it as it is while an extra round is still open (a double tap or a second tab can't stack
  * a second one) or when no new word is left. Refuses a day that isn't today (a tab left open past
  * midnight) and a day with no record. Never throws.
@@ -342,7 +342,7 @@ export async function addExtraRound(
     const days = tx.objectStore('days');
     const [day, cards] = await Promise.all([days.get(dayKey), tx.objectStore('cards').getAll()]);
     if (!day) throw new Error(`there's no record for ${dayKey}`);
-    const keys = keepGoingPick(day, openCardsOf(cards, paused, reverseDecks), KEEP_GOING_SIZE);
+    const keys = keepGoingPick(day, openCardsOf(cards, paused, reverseDecks), LEARN_MORE_SIZE);
     if (keys.length === 0) {
       await commitWrites(tx, []);
       return { ok: true, day };

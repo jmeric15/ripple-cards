@@ -48,7 +48,7 @@ import {
 import { stepsToday } from '../progress/journey';
 import { StatTile } from '../design/StatTile';
 import { DEFAULT_GOAL, queueFor, tomorrowCount, type Goal } from '../schedule/goal';
-import type { OwnPace } from '../schedule/pace';
+import { SECONDS, type OwnPace } from '../schedule/pace';
 import { CATCH_UP_PER_DAY } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readGoal, readSettings, saveSettings } from '../settings/settings';
@@ -81,7 +81,10 @@ import {
   ROUND_NAMES,
   type LevelRound,
   roundsComplete,
-  KEEP_GOING_SIZE,
+  LEARN_MORE_SIZE,
+  PRACTICE_SIZE,
+  practiceSeconds,
+  estimateMinutes,
   levelRounds,
   nowRound,
   minutesLeft,
@@ -116,11 +119,11 @@ interface TodayViewProps {
   goal?: Goal;
   /** Called with the index of the Keep going round to start. */
   onStartExtra?: (index: number) => void;
-  /** Keep going's "Learn N new words": adds a round of new words and opens it. */
+  /** Keep going's "Learn N more words": adds a round of new words and opens it. */
   onLearnMore?: () => void;
-  /** Keep going's practice round, over up to KEEP_GOING_SIZE weak words. */
+  /** Keep going's practice round, over up to PRACTICE_SIZE weak words. */
   onPractise?: () => void;
-  /** Why the last "Learn N new words" failed, shown in the Keep going card. */
+  /** Why the last "Learn N more words" failed, shown in the Keep going card. */
   learnError?: string;
   /** Opens the card form to add one word. */
   onAddWord?: () => void;
@@ -493,11 +496,11 @@ function TodayBody(props: TodayBodyProps) {
   const extras = day ? keepGoingRounds(day, open) : [];
   const metToday = day ? newWordsAnswered(day) : 0;
   // Offered once the day is done and no extra round is open; the same pick the button adds.
-  const more = complete ? keepGoingPick(day, open, KEEP_GOING_SIZE) : [];
+  const more = complete ? keepGoingPick(day, open, LEARN_MORE_SIZE) : [];
   const catchUp = day ? catchUpLeft(day, open) : 0;
   const why = day ? newWordsWhy(day, open, goal, pace) : undefined;
   const going = complete && keepGoingOpen(day, open);
-  const weak = going ? weakCards(open, KEEP_GOING_SIZE).length : 0;
+  const weak = going ? weakCards(open, PRACTICE_SIZE) : [];
   // The round to do now (its circle ringed coral); a Keep going one only once the day is done.
   const nowAt = nowRound(rounds);
   const extraNowAt = nowRound(extras);
@@ -566,10 +569,15 @@ function TodayBody(props: TodayBodyProps) {
         </div>
       </TodaySection>
       <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
-      {(more.length > 0 || weak > 0 || (complete && catchUp > 0 && keepGoingOpen(day, open))) && (
+      {(more.length > 0 ||
+        weak.length > 0 ||
+        (complete && catchUp > 0 && keepGoingOpen(day, open))) && (
         <KeepGoing
           words={more.length}
-          weak={weak}
+          weak={weak.length}
+          // A new word's guess, as the New words rows (its intro isn't timed).
+          learnMinutes={estimateMinutes(more.length * SECONDS.new)}
+          practiseMinutes={estimateMinutes(practiceSeconds(weak, pace))}
           catchingUp={catchUp > 0}
           error={learnError}
           onLearnMore={onLearnMore}
@@ -827,53 +835,77 @@ function roundRow(props: {
   );
 }
 
-const PRACTISE_NOTE = 'the words you find hardest; nothing is saved.';
-
 /**
- * After Day complete: a round of new words beyond the daily cap, and a practice round of the
- * weakest words, each offered when it has words; the day stays done.
+ * After Day complete: a tile per offer, each with what it does and its minutes: new words beyond
+ * the daily cap (they count), and practice over the weakest words (nothing saved). The day stays
+ * done.
  */
 function KeepGoing(props: {
   words: number;
   weak: number;
+  learnMinutes: number;
+  practiseMinutes: number;
   error: string | undefined;
   onLearnMore: () => void;
   onPractise: () => void;
   /** Overdue cards still wait for a catch-up share, so no new words are offered. */
   catchingUp: boolean;
 }) {
-  const { words, weak, error, onLearnMore, onPractise, catchingUp } = props;
-  const noun = words === 1 ? 'word' : 'words';
-  const learnNote = `Learn ${words} more new ${noun}, scheduled like any others.`;
-  let note = `Practise ${PRACTISE_NOTE}`;
-  if (words > 0) note = weak > 0 ? `${learnNote} Or practise ${PRACTISE_NOTE}` : learnNote;
-  if (catchingUp) {
-    note = `${NEW_WORDS_WAIT}.${weak > 0 ? ` Practise ${PRACTISE_NOTE}` : ''}`;
-  }
+  const { words, weak, error, catchingUp } = props;
   return (
     <section class="card keep-going" aria-labelledby="keep-going-title">
       <h3 id="keep-going-title" class="keep-going__title">
         Keep going
       </h3>
-      <p class="keep-going__note">{`Today stays done. ${note}`}</p>
+      <p class="keep-going__note">
+        {catchingUp ? `Today stays done. ${NEW_WORDS_WAIT}.` : 'Today stays done.'}
+      </p>
       {error && (
         <p class="inline-alert" role="alert">
           {error}
         </p>
       )}
       {words > 0 && (
-        <button type="button" class="btn btn--block" onClick={onLearnMore}>
-          <Icon name="plus" />
-          {`Learn ${words} new ${noun}`}
-        </button>
+        <KeepGoingTile
+          icon="plus"
+          name={`Learn ${plural(words, 'more word')}`}
+          what="Saved and scheduled like any new words"
+          minutes={props.learnMinutes}
+          onClick={props.onLearnMore}
+        />
       )}
       {weak > 0 && (
-        <button type="button" class="btn btn--ghost btn--block" onClick={onPractise}>
-          <Icon name="cards" />
-          {`Practise ${weak} weak ${weak === 1 ? 'word' : 'words'}`}
-        </button>
+        <KeepGoingTile
+          icon="cards"
+          name={`Practise ${plural(weak, 'weak word')}`}
+          what="Your hardest words; nothing is saved"
+          minutes={props.practiseMinutes}
+          onClick={props.onPractise}
+        />
       )}
     </section>
+  );
+}
+
+/** One Keep going offer as a button VoiceOver reads as one phrase: "name — what it does, N min". */
+function KeepGoingTile(props: {
+  icon: IconName;
+  name: string;
+  what: string;
+  minutes: number;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" class="keep-going__tile" onClick={props.onClick}>
+      <Icon name={props.icon} />
+      <span class="keep-going__tile-text">
+        <span class="keep-going__tile-name">{props.name}</span>
+        <span class="visually-hidden"> — </span>
+        <span class="keep-going__tile-what">{props.what}</span>
+        <span class="visually-hidden">,</span>
+      </span>
+      <span class="keep-going__tile-time">{`${props.minutes} min`}</span>
+    </button>
   );
 }
 
@@ -1241,7 +1273,7 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
     if (running) return { name: `${mode.screen}-${mode.index}`, running } as const;
   }
   if (mode.screen === 'practice') {
-    const practice = practiceAt(state, KEEP_GOING_SIZE);
+    const practice = practiceAt(state, PRACTICE_SIZE);
     if (practice) return { name: 'practice', practice } as const;
   }
   const celebrate =
