@@ -62,3 +62,32 @@ above for every deck:
 
 Changing a front later adds a new card the next time someone adds the deck, because a deck matches
 cards by front. So get fronts right first time.
+
+## Common Russian words
+
+`src/decks/commonWords.ts` holds a second built-in list: 250 common Russian words with English
+meanings, for Add words' **Next 50 common words**. It isn't a deck: each tap adds to your Russian
+deck the next 50 words on the list that you don't have yet.
+
+- **Source:** written for Ripple in December 2026, in an approximate order of use, most-used first.
+  The order wasn't computed from a corpus, and the list wasn't copied from a published frequency
+  list or course. As with the starter decks, no third-party licence applies and no credit is owed.
+- **Forms:** dictionary forms (verbs in the infinitive, adjectives masculine singular, nouns
+  nominative singular), with ё written where the word has it.
+- **Left out:** particles with no plain English meaning (же, бы, ли, ну, вот), prepositions with no
+  one main meaning (по, к, у, от, за), and the second verb of an aspect pair: one card per pair.
+- **Meanings:** one plain dictionary meaning each, with the starter decks' answer convention.
+  Where two words share a plain meaning, the back says the difference in plain words: вы is
+  "you plural", сейчас is "right now".
+- **No stress marks.** A stressed front wouldn't fit a plain example sentence, so it would lose Fill
+  the gap and Pick the word, and with **Accents must match** on a typed word without the mark
+  would count as a typo. The cost: with no audio, the list gives no stress. Add it to a word in
+  **Edit word** if you want it.
+- **Words you have:** a word counts as yours when any card, in any deck and archived ones too, has
+  the same front as typing compares words: case, spacing, punctuation and stress marks don't
+  matter, and ё reads as е. So your own "все" also stands for the list's "всё".
+
+`src/decks/commonWords.acceptance.test.ts` checks the list: 250 rows; unique fronts (as compared
+above) and unique backs; fronts only in Russian letters, spaces and hyphens; backs in English, with
+no comma, slash, brackets, article or "to". Like a starter deck's, a front changed later is offered
+again as a new word, so get fronts right first time.
