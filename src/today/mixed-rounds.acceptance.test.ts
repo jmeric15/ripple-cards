@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { keepGoingRounds, roundAt, todayRounds, withNewCap } from './rounds';
+import { keepGoingRounds, todayRounds, withNewCap } from './rounds';
 import type { Stage } from './session';
 
 // Acceptance, plan.md "The split rule", step 1 and the "Amendments after plan review r1" (C1
@@ -218,18 +218,7 @@ describe('TodayRound.estimate (amendment C1)', () => {
   });
 });
 
-describe('roundAt, keepGoingRounds and a Settings raise (plan step 1)', () => {
-  const state = (day: DayRecord) =>
-    ({ status: 'ready', day, cards: cardsOf(day), streak: 0 }) as const;
-
-  // plan step 1 "roundAt(state, index) loses size"
-  it('roundAt(state, index) runs the round at that index, or nothing past the last', () => {
-    const found = roundAt(state(SEED), 1);
-    expect(found && detail([found.round])).toEqual([SEED_DETAIL[1]]);
-    expect(found?.day).toBe(SEED);
-    expect(roundAt(state(SEED), 3)).toBeUndefined();
-  });
-
+describe('keepGoingRounds and a Settings raise (plan step 1)', () => {
   // plan step 1 "keepGoingRounds returns one-stage rounds [{ game: matching|choice, cards, intro:
   // true }]"; request.md:26 Keep going keeps working
   it('keepGoingRounds gives one New words stage per extra round', () => {

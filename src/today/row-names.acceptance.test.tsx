@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { DayRecord } from '../storage/db';
 import { deck, elements, keys, props, ready, shown } from './fixtures';
 import * as rounds from './rounds';
-import type { Stage } from './session';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -11,22 +10,10 @@ import { TodayView } from './TodayScreen';
 // "Choice · Typing · New" — short names as one map beside GAME_NAMES / KIND_NAMES in rounds.ts
 // ..., replacing the icon strip and its hidden names"; request.md:152 design rows "Choice · Typing"
 // and "Choice · Typing · New". Read through the module object so a missing export fails its own test.
-const mod = rounds as unknown as {
-  GAME_SHORT_NAMES: Record<string, string>;
-  stageShortName: (stage: Stage) => string;
-};
+// M14 14.3a-2: stageShortName went; new words are their own row, which shows their game.
+const mod = rounds as unknown as { GAME_SHORT_NAMES: Record<string, string> };
 
 describe('short names (Step 1)', () => {
-  // request.md:138 "Choice · Typing · New"
-  it.each([
-    ['a choice stage', { game: 'choice', cards: [] }, 'Choice'],
-    ['a typing stage', { game: 'typing', cards: [] }, 'Typing'],
-    ['new words introduced (matching)', { game: 'matching', cards: [], intro: true }, 'New'],
-    ['new words introduced (choice)', { game: 'choice', cards: [], intro: true }, 'New'],
-  ] as const)('stageShortName: %s', (_, stage, expected) => {
-    expect(mod.stageShortName(stage as unknown as Stage)).toBe(expected);
-  });
-
   // request.md:138-139 "one map beside GAME_NAMES"
   // request.md:160 Gate 1: flip "Flip", matching "Matching"
   it('GAME_SHORT_NAMES: Choice, Flip, Typing, Matching', () => {
@@ -42,7 +29,7 @@ describe('short names (Step 1)', () => {
   });
 });
 
-// Three rounds over 32 cards (as job-rows.acceptance): rounds 2 and 3 hold new words.
+// 32 cards: 16 choice and 8 typed reviews, 8 new words (M14 14.3a-2: a round per level).
 const THREE = deck(32);
 const slice = (from: number) => THREE.slice(from, from + 8).map((c) => c.key);
 const OPEN_THREE = ready(THREE, [], { typing: slice(16), newCards: slice(24) });
@@ -50,13 +37,9 @@ const metas = (state: TodayState) =>
   elements(renderToString(<TodayView {...props(state)} />), 'round-row__meta');
 
 describe("Today's rows show their games in words (Step 1)", () => {
-  // request.md:152 design rows "Choice · Typing" and "Choice · Typing · New"
-  it('three rounds: "Choice · Typing", then "Choice · Typing · New" twice', () => {
-    expect(metas(OPEN_THREE).map(shown)).toEqual([
-      'Choice · Typing',
-      'Choice · Typing · New',
-      'Choice · Typing · New',
-    ]);
+  // request.md:152 design rows; M14 14.3a-2: a row per level, New words showing its game
+  it('a round per level: "Matching", "Choice · Swipe", then "Typing"', () => {
+    expect(metas(OPEN_THREE).map(shown)).toEqual(['Matching', 'Choice · Swipe', 'Typing']);
   });
 
   // request.md:138 a round of reviews shows its games' short names (M13 13.7c-2: about half the

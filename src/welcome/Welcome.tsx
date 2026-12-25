@@ -13,7 +13,7 @@ const STEPS: Step[] = ['goal', 'rounds', 'stages', 'done'];
 const WALKTHROUGH: Record<Exclude<Step, 'goal'>, { title: string; text: string }> = {
   rounds: {
     title: 'Your day in rounds',
-    text: 'Each day Ripple puts the words due today, and a few new ones, into up to three rounds. Start them in any order; Stop keeps your place.',
+    text: 'Each day Ripple puts the words due today, and a few new ones, into a round for each level, from New words to Master. Start them in any order; Stop keeps your place.',
   },
   stages: {
     title: 'Words grow in stages',

@@ -166,9 +166,14 @@ const mountRound = (roundProps: Record<string, unknown>) => {
   };
 };
 type Render = ReturnType<typeof mountRound>;
-/** Today's first round for `day`, opened as TodayScreen opens it (roundAt). */
+/**
+ * Today's first round of reviews for `day`, opened as TodayScreen opens it (roundAt). M14 14.3a-2:
+ * new words are their own round, first.
+ */
 const todayRound = (day: DayRecord) => {
-  const running = roundAt(stateOf(day), 0);
+  const state = stateOf(day);
+  const index = levelRounds(day, openCards(state)).findIndex((round) => round.level !== 'new');
+  const running = roundAt(state, index);
   if (!running) throw new Error('no round to run');
   const { round, pool, fronts, words } = running;
   const render = mountRound({ day: running.day, stages: round.stages, pool, fronts, words });
@@ -343,8 +348,7 @@ describe('Today\'s round: the stage matches the question (plan.md step 1; plan "
       // M13 13.7c-2: Q6 swipes about half the forward Recognise words (seeded by day and word)
       // before Pick the word takes the rest; on this day собака and дом swipe.
       ['swipe', false, [SOBAKA, DOM].map((card) => card.key).sort()],
-      ['choice', true, [STOL.key]],
-    ]);
+    ]); // M14 14.3a-2: стол, a new word, is in the New words round
   });
 
   // plan "Tests" "the gap is shown exactly when the card is in the Pick the word stage"; design
@@ -367,7 +371,6 @@ describe('Today\'s round: the stage matches the question (plan.md step 1; plan "
       [LUNA.key]: { sentence: undefined, group: 'luna' },
       [REV_DOM.key]: { sentence: undefined, group: 'house' },
       [YA.key]: { sentence: undefined, group: 'я' },
-      [STOL.key]: { sentence: undefined, group: 'стол' },
     });
     // "4 words from the same deck": the word and three of its deck's other words.
     for (const card of [KNIGA]) {
@@ -421,11 +424,13 @@ describe('names (plan.md step 1)', () => {
 
   // plan step 1 names; README "Each row … its games in play order, in short words ("Choice ·
   // Typing · New")"
-  it('Today\'s row lists the round\'s games as "Choice · Pick · Swipe · New"', () => {
+  it('Today\'s rows list the games: "Choice" for New words, then "Choice · Pick · Swipe"', () => {
     const html = renderToString(<TodayView {...todayProps(stateOf(MIXED))} />);
-    // M13 13.7c-2: собака and дом swipe on this day (see above).
+    // M13 13.7c-2: собака and дом swipe on this day (see above). M14 14.3a-2: стол, the one new
+    // word, is its own row, played as Multiple choice (under 4 words).
     expect(markupOf(html, 'round-row__meta').map(shownText)).toEqual([
-      'Choice · Pick · Swipe · New',
+      'Choice',
+      'Choice · Pick · Swipe',
     ]);
   });
 });

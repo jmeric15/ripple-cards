@@ -134,9 +134,9 @@ describe('roundAt pool and Round', () => {
     const active = 'abcdefghijklmnopqrstuv';
     const cards = [...deck(active), card('w', true)];
     const found = roundAt(ready(active.slice(0, 20), cards), 1);
-    // M4: reviews dealt in turn (M13 13.7c-2: sorted, as a Swipe stage plays some after the rest)
+    // M14 14.3a-2: round 2 is Sort, the 9 of 20 Recognise words that swipe today (by day and word)
     const dealt = found?.round.cards.map((c) => c.key).sort();
-    expect(dealt?.join('')).toBe('bdfhjlnprt');
+    expect(dealt?.join('')).toBe('dfghjlmps');
     expect([...(found?.pool ?? [])].sort()).toEqual(active.split('').map((k) => `back-${k}`));
   });
 

@@ -1,7 +1,7 @@
 import { isReverseKey, openCardsOf } from '../cards/reverse';
 import { localKeyStart } from '../schedule/day';
 import { backlogged, byKey, heldBack, newInImportOrder } from '../schedule/queue';
-import { dayGames, learntGap, type ReviewGame } from '../schedule/stage';
+import { dayGames, learntGap, LEVEL_NAMES, type ReviewGame } from '../schedule/stage';
 import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 import {
   backPool,
@@ -108,10 +108,6 @@ export const GAME_SHORT_NAMES: Record<Game, string> = {
   typing: 'Typing',
   matching: 'Matching',
 };
-
-/** A stage's short name on a round row: its game's, or New for new words shown before their game. */
-export const stageShortName = (stage: Stage): string =>
-  stage.intro ? 'New' : GAME_SHORT_NAMES[stage.game];
 
 /** A stage's name: its game's, or New words for new words shown before their game. */
 export const stageName = (stage: Stage): string =>
@@ -360,6 +356,17 @@ export interface LevelRound extends TodayRound {
   level: RoundLevel;
 }
 
+const [, RECOGNISE, BUILD, RECALL, MASTER] = LEVEL_NAMES;
+/** Each level's round name, on its row, its node, the Start button and Round's result. */
+export const ROUND_NAMES: Record<RoundLevel, string> = {
+  new: KIND_NAMES.new,
+  recognise: RECOGNISE,
+  sort: 'Sort',
+  build: BUILD,
+  recall: RECALL,
+  master: MASTER,
+};
+
 /** The round each stored game's reviews are dealt to: a review's stored game is its level. */
 const GAME_LEVELS: Record<ReviewGame, RoundLevel> = {
   choice: 'recognise',
@@ -571,15 +578,20 @@ const poolsOf = (state: Extract<TodayState, { status: 'ready' }>) => ({
   words: openWords(openCards(state)),
 });
 
+/** A round Today runs, with its day and pools; `title` names a round of the day ("Recognise"). */
+export type RunningRound = { day: DayRecord; round: TodayRound; title?: string } & ReturnType<
+  typeof poolsOf
+>;
+
 /**
  * The round to run, its day and the deck's distinct backs (the whole active deck, not the round,
  * so a short round still has distractors), or undefined when the state isn't ready, has no day, or `index`
  * is out of range (a reload landing just after Start can leave fewer rounds).
  */
-export function roundAt(state: TodayState | undefined, index: number) {
+export function roundAt(state: TodayState | undefined, index: number): RunningRound | undefined {
   if (state?.status !== 'ready' || !state.day) return undefined;
-  const round = todayRounds(state.day, openCards(state))[index];
-  return round && { day: state.day, round, ...poolsOf(state) };
+  const round = levelRounds(state.day, openCards(state))[index];
+  return round && { day: state.day, round, title: ROUND_NAMES[round.level], ...poolsOf(state) };
 }
 
 /** Misses after a word's first answer (schedule.lapses) that make it slipping. */
@@ -635,7 +647,10 @@ export function practiceAt(state: TodayState | undefined, size: number) {
 }
 
 /** An extra round to run, as roundAt gives a day's round, or undefined (see roundAt). */
-export function extraRoundAt(state: TodayState | undefined, index: number) {
+export function extraRoundAt(
+  state: TodayState | undefined,
+  index: number,
+): RunningRound | undefined {
   if (state?.status !== 'ready' || !state.day) return undefined;
   const round = keepGoingRounds(state.day, openCards(state))[index];
   return round && { day: state.day, round, ...poolsOf(state) };

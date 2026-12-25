@@ -6,7 +6,7 @@ import { palette } from '../design/tokens';
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { deck, elements, keys, props, ready, shown, stylesheets } from './fixtures';
-import { todayRounds } from './rounds';
+import { levelRounds } from './rounds';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -81,7 +81,7 @@ const FRESH_11 = ready(ELEVEN);
 // One round of 8; 5 answered → "3 of 8 left", 3 × 8 s → "about 1 min".
 const PART_8 = ready(deck(8), keys(5));
 
-// Three rounds over 32 cards (as round-rows.test.tsx): 11, 11 and 10 cards.
+// Three rounds over 32 cards (M14 14.3a-2: by level): New words 8, Recognise 16 and Master 8.
 const THREE = deck(32);
 const slice = (from: number, n = 8) => THREE.slice(from, from + n).map((c) => c.key);
 const GROUPS = { typing: slice(16), newCards: slice(24) };
@@ -90,10 +90,10 @@ const threeDay = (answered: Record<string, Outcome>): TodayState => {
   return { ...state, day: { ...state.day!, answered } };
 };
 const roundKeys = (i: number) =>
-  todayRounds((threeDay({}) as { day: DayRecord }).day, THREE)[i].cards.map((c) => c.key);
+  levelRounds((threeDay({}) as { day: DayRecord }).day, THREE)[i].cards.map((c) => c.key);
 const R1 = roundKeys(0);
 const R2 = roundKeys(1);
-// Round 1 done with 2 wrong; 3 of round 2 answered.
+// New words done with 2 wrong; 3 of Recognise answered.
 const OPEN_THREE = threeDay({
   ...all(R1, 'right'),
   ...all(R1.slice(0, 2), 'wrong'),
@@ -154,17 +154,19 @@ describe('rows: mark, text, status (plan Step 2)', () => {
     expect(seenStatus(row)).toBe(expected);
   });
 
-  it('three rounds: "9 of 11 right", "8 of 11 left", "10 cards"', () => {
+  it('three rounds: "6 of 8 right", "13 of 16 left", "8 cards"', () => {
     expect(rowsOf(html(OPEN_THREE)).map(seenStatus)).toEqual([
-      '9 of 11 right',
-      '8 of 11 left',
-      '10 cards',
+      '6 of 8 right',
+      '13 of 16 left',
+      '8 cards',
     ]);
   });
 
   it.each([
     ['fresh round of 11', FRESH_11, '11 cards'],
     ['5 of 8 answered', PART_8, '3 of 8 left'],
+    // M14 14.3a-2 (from mixed-rows): 20 typed reviews × 15 s = 300 s, a heavy round, shows its time
+    ['a heavy Master round', ready(deck(20), [], { typing: keys(20) }), '20 cards · about 5 min'],
   ])('an open row, %s: what roundLeft gave', (_, state, expected) => {
     expect(seenStatus(rowsOf(html(state))[0])).toBe(expected);
   });
@@ -181,17 +183,17 @@ describe('rows: mark, text, status (plan Step 2)', () => {
 });
 
 describe('VoiceOver reads each row as one phrase (plan Step 2)', () => {
-  it('today rows: games then status, a done row says "done, 9 of 11 right"', () => {
+  it('today rows: level, games then status, a done row says "done, 6 of 8 right"', () => {
     expect(rowsOf(html(OPEN_THREE)).map(voice)).toEqual([
-      'Round 1 — Choice · Typing, done, 9 of 11 right',
-      'Round 2 — Choice · Typing · New, 8 of 11 left',
-      'Round 3 — Choice · Typing · New, 10 cards',
+      'New words — Matching, done, 6 of 8 right',
+      'Recognise — Choice · Swipe, 13 of 16 left',
+      'Master — Typing, 8 cards',
     ]);
   });
 
   // M13 13.7c-2: about half the Recognise words swipe (seeded), so the row names Swipe too.
-  it('a fresh single round: "Round 1 — Choice · Swipe, 11 cards"', () => {
-    expect(voice(rowsOf(html(FRESH_11))[0])).toBe('Round 1 — Choice · Swipe, 11 cards');
+  it('a fresh single round: "Recognise — Choice · Swipe, 11 cards"', () => {
+    expect(voice(rowsOf(html(FRESH_11))[0])).toBe('Recognise — Choice · Swipe, 11 cards');
   });
 
   it.each([
@@ -213,19 +215,19 @@ describe('VoiceOver reads each row as one phrase (plan Step 2)', () => {
   });
 });
 
-describe('node labels are unchanged (plan Step 2)', () => {
+describe('node labels name the level (plan Step 2; M14 14.3a-2)', () => {
   const labels = (markup: string) =>
     [...markup.matchAll(/<button\b[^>]*class="round-row__node[^"]*"[^>]*>/g)].map(
       (m) => /aria-label="([^"]*)"/.exec(m[0])?.[1],
     );
 
-  it('"Continue round 2", "Start round 3" (round 1 done: no button)', () => {
-    expect(labels(html(OPEN_THREE))).toEqual(['Continue round 2', 'Start round 3']);
+  it('"Continue Recognise", "Start Master" (New words done: no button)', () => {
+    expect(labels(html(OPEN_THREE))).toEqual(['Continue Recognise', 'Start Master']);
   });
 
-  it('"Start round 1" fresh, "Continue round 1" part-done', () => {
-    expect(labels(html(FRESH_11))).toEqual(['Start round 1']);
-    expect(labels(html(PART_8))).toEqual(['Continue round 1']);
+  it('"Start Recognise" fresh, "Continue Recognise" part-done', () => {
+    expect(labels(html(FRESH_11))).toEqual(['Start Recognise']);
+    expect(labels(html(PART_8))).toEqual(['Continue Recognise']);
   });
 
   it('an open extra round: "Start extra round 1"', () => {
@@ -291,6 +293,47 @@ describe('row CSS (plan Step 2)', () => {
     );
     expect(cancel.map(([, v]) => v)).toContain('none');
   });
+
+  // From round-nodes and round-rows, deleted with their three-round fixtures (M14 14.3a-2).
+  it('a done node is success with onSuccess, at least 3:1 in both themes', () => {
+    expect(values(rules, '.round-row__node--done', 'background').join()).toContain(
+      'var(--color-success)',
+    );
+    expect(values(rules, '.round-row__node--done', 'color')).toContain('var(--color-on-success)');
+    for (const p of [palette.light, palette.dark]) {
+      expect(contrast(p.onSuccess, p.success)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('the node joins the :focus-visible list', () => {
+    const focus = rules.find((r) => r.selectors.includes('.btn:focus-visible'));
+    expect(focus?.selectors).toContain('.round-row__node:focus-visible');
+  });
+
+  it.each(['choice', 'typing', 'matching', 'flip'])(
+    'a Keep going %s disc: its game colour',
+    (game) => {
+      const sel = `.round-row__node--${game} .round-row__disc`;
+      const bg = [...values(rules, sel, 'background'), ...values(rules, sel, 'background-color')];
+      expect(bg.join(' ')).toContain(`var(--color-game-${game})`);
+    },
+  );
+});
+
+// Rules that tie on specificity are decided by order, so read the files as main.tsx loads them.
+const { readFileSync } = (await import('node:fs' as string)) as {
+  readFileSync: (path: URL, encoding: 'utf8') => string;
+};
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+it('Reduce Motion cancels the node press after the press is set, in load order', () => {
+  const css = read('../design/base.css') + read('../app.css');
+  // The last press set, so one re-added in app.css (after base.css's Reduce Motion block) fails.
+  const press = css.lastIndexOf(
+    css.match(/\.round-row__node:active\s*\{\s*transform:\s*translateY/g)?.at(-1) ?? '\0',
+  );
+  const cancel = css.search(/\.round-row__node:active\s*\{[^}]*transform:\s*none/);
+  expect(press).toBeGreaterThan(-1);
+  expect(cancel).toBeGreaterThan(press);
 });
 
 // The coral ring and the outlined ring are graphics: WCAG 1.4.11 asks 3:1 on the card surface.

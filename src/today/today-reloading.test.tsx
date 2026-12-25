@@ -11,7 +11,7 @@ import { TodayView } from './TodayScreen';
 // Fixtures are local: TodayScreen.test.tsx exports none, and importing it would re-run its tests.
 type ReadyState = Extract<TodayState, { status: 'ready' }>;
 
-const KEYS = 'a b c d e f g h i j k l m n o p q r s t'.split(' '); // 20 cards → 2 rounds
+const KEYS = 'a b c d e f g h i j k l m n o p q r s t'.split(' '); // 20 cards → Recognise, Sort
 const stored: StoredCard[] = KEYS.map((key) => ({
   ...{ key, front: key, back: `${key}-back`, tags: [], archived: false, createdAt: 1 },
 }));
@@ -54,7 +54,7 @@ const wrapper = (markup: string): { tag: string; start: number; inner: string } 
   throw new Error('div.today-body is never closed');
 };
 const count = (markup: string, pattern: RegExp) => markup.match(pattern)?.length ?? 0;
-const START = /<button\b[^>]*aria-label="Start round \d+"/g;
+const START = /<button\b[^>]*aria-label="Start (?:Recognise|Sort)"/g;
 const INERT = /\sinert(?:=""|="true")?(?=[\s>])/;
 const BUSY = /\saria-busy="true"/;
 const HIDDEN_TODAY = /^<h1 class="visually-hidden"[^>]*>\s*Today\s*<\/h1>/;
@@ -68,7 +68,7 @@ describe('TodayView reloading with the previous day (plan Step 1)', () => {
     expect(body?.tag).toMatch(INERT);
     expect(body?.tag).toMatch(BUSY);
     const text = (body?.inner ?? '').replace(/<[^>]+>/g, '');
-    expect(text.match(/Round \d —/g)).toHaveLength(2); // M4: rows are Round 1, Round 2
+    expect(text.match(/(?:Recognise|Sort) —/g)).toHaveLength(2); // M14 14.3a-2: rows by level
   });
 
   it('puts every Start button inside the inert wrapper', () => {

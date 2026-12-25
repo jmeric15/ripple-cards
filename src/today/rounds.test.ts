@@ -96,10 +96,11 @@ describe('roundAt', () => {
   const TWENTY = day(letters(20));
   const READY: TodayState = { status: 'ready', day: TWENTY, cards: cards(letters(20)), streak: 0 };
 
+  // M14 14.3a-2: one Recognise round (was two rounds of 10); level-rows.acceptance pins the rest
   it('returns the day and the round at the index', () => {
-    const found = roundAt(READY, 1);
+    const found = roundAt(READY, 0);
     expect(found?.day).toEqual(TWENTY);
-    expect(found && keys(found.round.cards)).toBe('b d f h j l n p r t');
+    expect(found && keys(found.round.cards)).toBe(letters(20));
   });
 
   // undefined when the state isn't ready, has no day, or the index is out of range
@@ -107,7 +108,7 @@ describe('roundAt', () => {
     ['still loading', undefined, 0],
     ['an error', { status: 'error', message: 'boom' } as TodayState, 0],
     ['ready with no day', { ...READY, day: undefined }, 0],
-    ['past the last round', READY, 2],
+    ['past the last round', READY, 1],
     ['a negative index', READY, -1],
   ])('%s → undefined', (_, state, index) => {
     expect(roundAt(state, index)).toBeUndefined();

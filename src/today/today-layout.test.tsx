@@ -52,7 +52,7 @@ describe('secondary tiles (plan.md Step 3)', () => {
 
   it('Start buttons come before the tiles (focus order)', () => {
     const page = html(ready(deck(9)));
-    const lastStart = page.lastIndexOf('aria-label="Start round');
+    const lastStart = page.lastIndexOf('aria-label="Start Recognise');
     expect(lastStart).toBeGreaterThan(-1);
     expect(page.indexOf('class="today-nav')).toBeGreaterThan(lastStart);
   });

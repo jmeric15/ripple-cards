@@ -4,7 +4,7 @@ import { decls, parse, values } from '../design/testReading';
 import type { Level } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { deck, elements, keys, props, shown, stylesheets } from './fixtures';
-import { todayRounds } from './rounds';
+import { levelRounds } from './rounds';
 import { buttons, classes } from './testVnodes';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
@@ -49,16 +49,16 @@ const state = (
   return { status: 'ready', day, cards, streak };
 };
 
-/** The card keys of each of the day's rounds (30 cards → three rounds of 10). */
-const roundKeys = (s: Ready) => todayRounds(s.day!, s.cards).map((r) => r.cards.map((c) => c.key));
+/** The card keys of each of the day's rounds (30 reviews → Recognise 13, Sort 17; M14 14.3a-2). */
+const roundKeys = (s: Ready) => levelRounds(s.day!, s.cards).map((r) => r.cards.map((c) => c.key));
 
 const CARDS_30 = cardsWithSteps(30, 14);
 const R = roundKeys(state(CARDS_30, []));
-/** Round 1 done and 4 of Round 2: 14 of 30, 16 reviews left (16 × 8 s = 128 s → about 3 min). */
-const MID = state(CARDS_30, [...R[0], ...R[1].slice(0, 4)], { stepsAtStart: 0 });
+/** Recognise done and 1 of Sort: 14 of 30, 16 reviews left (16 × 8 s = 128 s → about 3 min). */
+const MID = state(CARDS_30, [...R[0], ...R[1].slice(0, 1)], { stepsAtStart: 0 });
 const FRESH = state(CARDS_30, [], { stepsAtStart: 14 });
-const ONLY_ROUND_2 = state(CARDS_30, R[1].slice(0, 4), { stepsAtStart: 0 });
-const ROUND_1_DONE = state(CARDS_30, R[0], { stepsAtStart: 0 });
+const ONLY_SORT = state(CARDS_30, R[1].slice(0, 4), { stepsAtStart: 0 });
+const RECOGNISE_DONE = state(CARDS_30, R[0], { stepsAtStart: 0 });
 const COMPLETE = state(CARDS_30, keys(30), { stepsAtStart: 0 });
 // Every card already scheduled-free and no queue: Nothing due today.
 const NOTHING_DUE: Ready = {
@@ -130,10 +130,10 @@ describe('the day\'s count (plan Decisions "Ring card", R1-10; M7 T1.5a-1, T1.5b
 
 describe('the primary button (plan Decisions "Primary button", R1-10)', () => {
   it.each([
-    ['nothing answered', 'Start Round 1', 0, FRESH],
-    ['Round 1 done, Round 2 part-done', 'Continue Round 2', 1, MID],
-    ['Round 2 part-done, Round 1 untouched', 'Continue Round 2', 1, ONLY_ROUND_2],
-    ['Round 1 done, the rest untouched', 'Start Round 2', 1, ROUND_1_DONE],
+    ['nothing answered', 'Start Recognise', 0, FRESH],
+    ['Recognise done, Sort part-done', 'Continue Sort', 1, MID],
+    ['Sort part-done, Recognise untouched', 'Continue Sort', 1, ONLY_SORT],
+    ['Recognise done, the rest untouched', 'Start Sort', 1, RECOGNISE_DONE],
   ])('%s: "%s" opens round index %i', (_, label, index, s) => {
     const onStart = vi.fn();
     const button = heroButton(s, onStart);

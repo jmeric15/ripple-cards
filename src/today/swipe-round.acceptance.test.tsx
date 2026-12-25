@@ -14,7 +14,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { askedCard } from './choice';
 import { elements as markupOf, props as todayProps, shown as shownText } from './fixtures';
 import { Round } from './Round';
-import { roundAt, levelRounds } from './rounds';
+import { openCards, roundAt, levelRounds } from './rounds';
 import type { Stage } from './session';
 import { buttons, byClass, text } from './testVnodes';
 import { recordAnswer, type TodayState } from './todayActions';
@@ -117,9 +117,15 @@ const stagesOf = (stages: Stage[]) =>
     const words = s.cards.map((c) => c.key.replace(/^(rev:)?id:[^-]+-/, '$1')).sort();
     return `${s.game}${s.intro ? '+new' : ''}: ${words.join(' ')}`;
   });
-/** Today's first round's stages, staged as TodayScreen opens it (roundAt over openCards). */
-const stagesAt = (day: DayRecord, cards = CARDS, more: Partial<Ready> = {}) =>
-  stagesOf(roundAt(stateOf(day, cards, more), 0)!.round.stages);
+/**
+ * Today's first round of reviews' stages, staged as TodayScreen opens it (roundAt over openCards).
+ * M14 14.3a-2: new words are their own round, first.
+ */
+const stagesAt = (day: DayRecord, cards = CARDS, more: Partial<Ready> = {}) => {
+  const state = stateOf(day, cards, more);
+  const index = levelRounds(day, openCards(state)).findIndex((round) => round.level !== 'new');
+  return stagesOf(roundAt(state, index)!.round.stages);
+};
 const RECOGNISE_MAIN = games('choice', KOT, KNIGA, SOBAKA, DOM, REV_KNIGA);
 const LATER = { ...games('unscramble', MOLOKO), ...games('hint', LES), ...games('typing', SAD) };
 const MAIN = dayOf({ ...RECOGNISE_MAIN, ...LATER }, [STOL.key]); // Build, Recall, Master; new
@@ -187,8 +193,8 @@ describe('which Recognise words swipe (plan step 1)', () => {
   it('1. drawn forward Recognise words form a Swipe stage after Pick the word, before Spell the word', () => {
     expect(stagesAt(MAIN)).toEqual([
       ...['choice: rev:книга кот', 'pick: книга', 'swipe: дом собака', 'unscramble: молоко'],
-      ...['hint: лес', 'typing: сад', 'choice+new: стол'],
-    ]);
+      ...['hint: лес', 'typing: сад'],
+    ]); // M14 14.3a-2: one each of Build, Recall and Master join Recognise; стол is New words
   });
 
   it('2. back-to-front cards stored choice never swipe, though their keys draw', () => {
@@ -272,7 +278,8 @@ describe('Swipe on Today and in Round (plan step 1)', () => {
   it("8. Today's row names Swipe among the round's games", () => {
     const html = renderToString(<TodayView {...todayProps(stateOf(MAIN))} />);
     const rows = markupOf(html, 'round-row__meta').map(shownText);
-    expect(rows).toEqual(['Choice · Pick · Swipe · Spell · Hint · Typing · New']);
+    // M14 14.3a-2: стол, the one new word, is its own row (Multiple choice, under 4 words)
+    expect(rows).toEqual(['Choice', 'Choice · Pick · Swipe · Spell · Hint · Typing']);
   });
 
   it('9. "Next: Swipe true or false", then each word true and false; both right saves it once, recognised', async () => {

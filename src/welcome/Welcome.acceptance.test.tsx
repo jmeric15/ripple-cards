@@ -118,8 +118,9 @@ describe('step 1, the daily goal (plan step 3)', () => {
 describe('the walkthrough, steps 2-4 (plan step 3)', () => {
   // request.md:60 "a short walkthrough of rounds, stages and "done for today""; the stage names
   // are the README's (## Today: "multiple choice, then typing, then new words")
-  it('step 2 is about rounds', () => {
-    expect(page({ step: 'rounds' })).toMatch(/round/i);
+  // M14 14.3a-2: a round for each level, no longer "up to three rounds"
+  it('step 2 is about rounds, one for each level', () => {
+    expect(page({ step: 'rounds' })).toMatch(/a round for each level/i);
   });
 
   it('step 3 is about the stages: multiple choice, then typing', () => {
