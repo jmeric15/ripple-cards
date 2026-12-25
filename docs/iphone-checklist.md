@@ -227,6 +227,15 @@ mode (Settings → Display & Brightness).
       dark; Add words shows the same line.
 - [ ] Milestone 16: VoiceOver reads that notice's line, its bold deck name included, as one phrase
       ("Spanish basics runs out of new words in 2 days."), then the Add words button.
+- [ ] Milestone 16: on Add words with a Russian deck open, Next 50 common words comes first with its
+      teal Best next step pill beside the name, at 320 and 390 pt, in light and dark: at 320 the
+      pill wraps under the name, clear of the chevron.
+- [ ] Milestone 16: tap Next 50 common words: the status "Added 50 words to <deck>. …" takes the top
+      line's place and the row goes; Back shows Today without the notice. The words come in
+      tomorrow's New words, or today through Keep going's Learn 5 more words once the day is done.
+- [ ] Milestone 16: VoiceOver reads the row as one phrase ("Next 50 common words, Best next step,
+      The most-used Russian words …"); after the tap it lands on the Add words title, then reads the
+      status.
 - [ ] Milestone 16: Add with AI's paste route: lines like "кот – cat" pasted at Import or paste a
       list, choosing the deck in its Deck field, join that deck as new words.
 
