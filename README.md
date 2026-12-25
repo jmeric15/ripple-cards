@@ -129,14 +129,16 @@ Each card's game is fixed when the day's queue is built, so answering a card nev
 another row that day. Between rounds the rows can regroup (an edit, raising New cards per day,
 archiving or pausing, Back to front, a re-key); nothing answered is lost. Each row starts with its
 mark, then the round's name, **Recognise**, over its games in play order, in short words ("Choice ·
-Pick · Swipe"; a New words or More new words round names its one game, such as "Matching"), and on
-the right what's left: "14 cards", with a guess at its time on a heavy day ("about 6 min", from 5
-minutes up). A finished round's mark is a green ✓ and its right side says how many cards were right
+Pick the word · Swipe"; a New words or More new words round names its one game, such as "Matching"),
+and on the right its cards and a guess at their time in whole minutes, rounded up: "10 · 2 min"
+(VoiceOver: "10 cards · 2 min"). The job card's "about N min left" adds up the rows' minutes, so the
+two agree. A finished round's mark is a green ✓ and its right side says how many cards were right
 first time, like "9 of 11 right"; the round of the day to do now has a coral ring and the rest a
 grey one, each with its number (a More new words round shows its game's icon on its game colour).
 Tap a mark to start or continue its round.
 
-A round with some cards answered says "3 of 8 left", and its mark is **Continue** (VoiceOver: "Continue Recognise"). Continue asks the cards
+A round with some cards answered says "3 of 8 left · 1 min", and its mark is **Continue** (VoiceOver:
+"Continue Recognise"); inside, its line reads "Recognise · 3 left". Continue asks the cards
 you haven't answered, then the ones you missed that were still waiting to be asked again when you
 pressed Stop; those are kept for today only, and only while the app stays open. Asking a miss again
 never changes its schedule, so once every card in a round is answered the row is done and any miss
