@@ -1254,7 +1254,9 @@ textarea.field-input {
 .more-words-note {
   display: flex;
   flex-direction: column;
+  align-self: stretch;
   gap: var(--space-3);
+  text-align: left;
 }
 
 .more-words-note p {
