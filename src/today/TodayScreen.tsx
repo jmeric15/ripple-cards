@@ -56,6 +56,8 @@ import { DeckChips, deckShown } from '../decks/DeckChips';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { Round } from './Round';
+import { TestFirst } from './TestFirstScreen';
+import { readShown, testWords } from './testFirst';
 import { keepReasks, liveCards, rekeyKept, type KeptReasks } from './session';
 import { streakFreeze, type StreakFreeze } from './streak';
 import {
@@ -1147,11 +1149,37 @@ type Mode =
   | { screen: 'journey' }
   | { screen: 'backup' }
   | { screen: 'settings' }
-  | { screen: 'round'; index: number }
-  // A Keep going round, by its place among the extra rounds (their own index space).
-  | { screen: 'extra'; index: number }
+  | RoundMode
+  // Test it first, before the New words or Keep going round `then`.
+  | { screen: 'test'; then: RoundMode }
   // Keep going's practice, over the weakest words.
   | { screen: 'practice' };
+
+type RoundMode =
+  | { screen: 'round'; index: number }
+  // A Keep going round, by its place among the extra rounds (their own index space).
+  | { screen: 'extra'; index: number };
+
+/** The round a round mode opens, from the day as it is now. */
+const runningAt = (state: TodayState | undefined, mode: RoundMode) =>
+  mode.screen === 'round' ? roundAt(state, mode.index) : extraRoundAt(state, mode.index);
+
+/** The words Test it first would ask before `mode`'s round; undefined when storage can't be read. */
+function wordsToTest(state: TodayState | undefined, mode: RoundMode) {
+  const running = runningAt(state, mode);
+  const shown = running && readShown(running.day.day);
+  return running && shown && testWords(running.round, running.day, shown);
+}
+
+/**
+ * A round's start, through Test it first when the round has new words to ask. Storage that can't
+ * be read opens the round as before: a reload couldn't tell which words were shown, and would test
+ * a just-seen word. Any other mode is returned as it is.
+ */
+export function throughTest(state: TodayState | undefined, mode: Mode): Mode {
+  if (mode.screen !== 'round' && mode.screen !== 'extra') return mode;
+  return wordsToTest(state, mode)?.length ? { screen: 'test', then: mode } : mode;
+}
 
 /**
  * What to show for `mode`. A round that no longer exists (a reload landed in the same render as
@@ -1173,9 +1201,12 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
     const { cards, day } = state;
     return { name: 'words', cards, day, ...(mode.decks && { decks: true as const }) } as const;
   }
+  if (mode.screen === 'test') {
+    const test = runningAt(state, mode.then);
+    if (test) return { name: 'test', test } as const;
+  }
   if (mode.screen === 'round' || mode.screen === 'extra') {
-    const running =
-      mode.screen === 'round' ? roundAt(state, mode.index) : extraRoundAt(state, mode.index);
+    const running = runningAt(state, mode);
     if (running) return { name: `${mode.screen}-${mode.index}`, running } as const;
   }
   if (mode.screen === 'practice') {
@@ -1259,6 +1290,10 @@ export function TodayScreen() {
   const lastReady = useRef<ReadyToday | undefined>(undefined);
   if (state) lastReady.current = state.status === 'ready' ? state : undefined;
   const onScreen = state ?? lastReady.current;
+  // Test it first's last Next passes its saved day and leaves in one tap, before a render: its
+  // exit reads the day from here.
+  const latest = useRef(state);
+  latest.current = state;
   const running = 'running' in shown ? shown.running : undefined;
   // Drop a round, Stats or Backup request that fell back to the checklist, so a later reload can't open
   // it unasked.
@@ -1271,14 +1306,13 @@ export function TodayScreen() {
     [shown.name, attempt],
   );
   // After Today shows: the log for "+N this week", re-read on each reload; the last number stays meanwhile.
+  // Keyed on the cards and the day, not the state: each Test it first answer changes the state.
+  const readyCards = state?.status === 'ready' ? state.cards : undefined;
+  const readyDay = state?.status === 'ready' ? state.day?.day : undefined;
   useEffect(() => {
-    if (state?.status !== 'ready') return undefined;
-    return trackWeekMastered(
-      state.cards,
-      state.day?.day ?? localDayKey(Date.now()),
-      setWeekMastered,
-    );
-  }, [state]);
+    if (!readyCards) return undefined;
+    return trackWeekMastered(readyCards, readyDay ?? localDayKey(Date.now()), setWeekMastered);
+  }, [readyCards, readyDay]);
   // Cleared so a Start tapped before the reload lands can't reuse answers from before the round.
   const backToToday = () => {
     setState(undefined);
@@ -1297,9 +1331,30 @@ export function TodayScreen() {
       const roundKeys = running.round.cards.map((card) => card.key);
       setKept((current) => keepReasks(current, running.day.day, roundKeys, reasks));
     }
-    if (mode.screen === 'extra' || mode.screen === 'practice') return backToToday();
+    leaveRound(mode.screen);
+  };
+  // A day round comes back with the celebrate flag; Keep going's rounds and practice without.
+  const leaveRound = (screen: Mode['screen']) => {
+    if (screen !== 'round') return backToToday();
     setState(undefined);
     setMode({ screen: 'today', celebrate: true });
+  };
+  // Test it first's day after each save, so the next word (a replacement too) comes from it.
+  const testedDay = (day: DayRecord) => {
+    latest.current = withDay(latest.current, day);
+    setState(latest.current);
+  };
+  // Stop with words still to ask goes back to Today (the round's intro would show words never
+  // kept as shown); else the round opens over the words left, or with none left, leaves as it would.
+  // A finished test is taken at its word: storage refusing writes never holds the shown words.
+  const leaveTest = (then: RoundMode, finished: boolean) => {
+    const now = latest.current;
+    if (!finished && wordsToTest(now, then)?.length) return backToToday();
+    const running = runningAt(now, then);
+    if (running?.round.cards.some((card) => !(card.key in running.day.answered))) {
+      return setMode(then);
+    }
+    leaveRound(then.screen);
   };
   // An error is about the tap that caused it: leaving Today (Stats, a round) drops it.
   useEffect(() => {
@@ -1316,7 +1371,7 @@ export function TodayScreen() {
     if (!result.ok) return setLearnError(result.message);
     const index = openExtraRound(result.day, state?.status === 'ready' ? openCards(state) : []);
     setState((current) => withDay(current, result.day));
-    setMode((current) => learnMoreMode(current, index));
+    setMode((current) => throughTest(withDay(state, result.day), learnMoreMode(current, index)));
     if (index < 0) setFocusHeading((n) => n + 1);
   };
   // A starter deck on an empty Today, then a reload as Retry does, so its first round shows. The
@@ -1344,7 +1399,21 @@ export function TodayScreen() {
   // For the Deck fields (Add, Edit word in a round, Paste): the last loaded day's decks.
   const decks = onScreen?.status === 'ready' ? deckNames(onScreen.cards) : [];
   let screen;
-  if (running) {
+  if (shown.name === 'test' && mode.screen === 'test') {
+    const settings = readSettings();
+    const { then } = mode;
+    screen = (
+      <TestFirst
+        round={shown.test.round}
+        day={shown.test.day}
+        accentsMustMatch={settings.accentsMustMatch}
+        sound={settings.sound}
+        autoAdvance={settings.autoAdvance}
+        onDay={testedDay}
+        onExit={(finished) => leaveTest(then, finished)}
+      />
+    );
+  } else if (running) {
     const settings = readSettings();
     screen = (
       <Round
@@ -1450,8 +1519,8 @@ export function TodayScreen() {
         weekMastered={weekMastered}
         celebrate={celebrate}
         newPerDay={readSettings().newPerDay}
-        onStart={(index) => setMode({ screen: 'round', index })}
-        onStartExtra={(index) => setMode({ screen: 'extra', index })}
+        onStart={(index) => setMode(throughTest(state, { screen: 'round', index }))}
+        onStartExtra={(index) => setMode(throughTest(state, { screen: 'extra', index }))}
         onLearnMore={() => day && void learnMore(day)}
         onPractise={() => setMode({ screen: 'practice' })}
         learnError={learnError}
