@@ -111,25 +111,15 @@ describe('what comes next with back-to-front cards', () => {
     expect(page(only(cards, LISTED))).toContain("New words wait until you've caught up.");
   });
 
-  describe('with New cards per day at 0', () => {
+  // 15.5a Gate 1 item 8: every goal has room for new words on a day with nothing due.
+  it("says a new reverse card alone on a nothing-due day joins tomorrow's queue", () => {
     const nothingDue = day({ answered: [] });
-    const markup = (cards: StoredCard[]) =>
-      shown(
-        renderToString(
-          <TodayView {...props({ ...state(nothingDue, LISTED), cards })} newPerDay={0} />,
-        ),
-      );
-
-    it('shows the next review for a new reverse card alone: it joins no day', () => {
-      const text = markup([card('k0')]);
-      expect(text).toContain('Next review:');
-      expect(text).not.toContain('New cards per day is 0');
-    });
-
-    it('offers raising it while a word waits, beside a new reverse card', () => {
-      expect(markup([card('k0'), card('k1', false)])).toContain(
-        'New cards per day is 0. Change it in Settings. Raising it adds new words today.',
-      );
-    });
+    const text = shown(
+      renderToString(
+        <TodayView {...props({ ...state(nothingDue, LISTED), cards: [card('k0')] })} />,
+      ),
+    );
+    expect(text).toContain("New cards join tomorrow's queue.");
+    expect(text).not.toContain('Next review:');
   });
 });

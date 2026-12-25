@@ -7,7 +7,7 @@ import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { TopBar } from '../design/TopBar';
 import { CardFormScreen } from '../cards/CardForm';
-import { isReverseKey, openCardsOf, reverseKey, withReverses } from '../cards/reverse';
+import { openCardsOf, reverseKey, withReverses } from '../cards/reverse';
 import { deckNames, isListedDeck } from '../decks/deck';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
@@ -47,10 +47,10 @@ import {
 } from '../progress/history';
 import { stepsToday } from '../progress/journey';
 import { StatTile } from '../design/StatTile';
-import { goalFromNewPerDay, tomorrowCount } from '../schedule/goal';
+import { goalFromNewPerDay, queueFor, tomorrowCount, type Goal } from '../schedule/goal';
 import { CATCH_UP_PER_DAY, NEW_PER_DAY_DEFAULT } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
-import { readSettings, saveSettings } from '../settings/settings';
+import { readGoal, readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
 import { levelCounts, wordsMastered, wordsMet } from '../stats/stats';
 import { DeckChips, deckShown } from '../decks/DeckChips';
@@ -109,8 +109,8 @@ interface TodayViewProps {
   lastBackupAt?: number;
   onBackup: () => void;
   onSettings: () => void;
-  /** The new-cards-per-day setting, for the empty-day note. */
-  newPerDay?: number;
+  /** The daily goal, for Tomorrow's count; default the goal of the default New cards per day. */
+  goal?: Goal;
   /** Called with the index of the Keep going round to start. */
   onStartExtra?: (index: number) => void;
   /** Keep going's "Learn N new words": adds a round of new words and opens it. */
@@ -235,10 +235,13 @@ function BackupPrompt(props: {
   );
 }
 
+/** Tomorrow's goal when none is passed: the one the default New cards per day gives (15 min). */
+const DEFAULT_GOAL = goalFromNewPerDay(NEW_PER_DAY_DEFAULT);
+
 function ReadyDay(props: ReadyDayProps) {
   const { state, onStart, onImport, onStats, backupDue, onBackup, onSettings, reloading } = props;
   const prompt = props.backupPrompt ?? [];
-  const { newPerDay = NEW_PER_DAY_DEFAULT } = props;
+  const { goal = DEFAULT_GOAL } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
   const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
   const { onWords = () => {}, onJourney = () => {}, onDecks = () => {} } = props;
@@ -257,7 +260,7 @@ function ReadyDay(props: ReadyDayProps) {
           active={active}
           streak={state.streak}
           days={state.days ?? []}
-          newPerDay={newPerDay}
+          goal={goal}
           celebrate={props.celebrate === true}
           onStart={onStart}
           onStartExtra={onStartExtra}
@@ -394,7 +397,7 @@ interface TodayBodyProps {
   streak: number;
   /** Every day record up to today, oldest first: the streak, Since you started and This week. */
   days: DayRecord[];
-  newPerDay: number;
+  goal: Goal;
   celebrate: boolean;
   onStart: (index: number) => void;
   onStartExtra: (index: number) => void;
@@ -414,7 +417,7 @@ interface TodayBodyProps {
 
 // Checked in order, so the count only ever sees a day with at least one live card.
 function TodayBody(props: TodayBodyProps) {
-  const { day, cards, active, streak, days, newPerDay, celebrate, onStart } = props;
+  const { day, cards, active, streak, days, goal, celebrate, onStart } = props;
   // The open day reads unpaused cards with their reverses; the streak every card with its reverses;
   // steps, words met and Your words the stored words.
   const reverseDecks = props.reverseDecks ?? [];
@@ -468,7 +471,7 @@ function TodayBody(props: TodayBodyProps) {
             <Pip pose="sleepy" size={96} />
             <div class="today-hero__text">
               <p class="today-hero__title">Nothing due today</p>
-              <p class="muted">{nothingDueNote(open, newPerDay, now)}</p>
+              <p class="muted">{nothingDueNote(open, now, goal)}</p>
             </div>
           </div>
         </TodaySection>
@@ -564,7 +567,7 @@ function TodayBody(props: TodayBodyProps) {
       <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
       {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} run={run} />}
       {day && <ThisWeek days={days} todayKey={day.day} />}
-      {complete && <Tomorrow count={tomorrowCount(open, now, goalFromNewPerDay(newPerDay))} />}
+      {complete && <Tomorrow count={tomorrowCount(open, now, goal)} />}
     </>
   );
 }
@@ -1052,22 +1055,16 @@ function TodaySection(props: {
 }
 
 /**
- * When cards come next on a day with none, from the open cards: new cards waiting, the next
- * review's date, or none open at all.
+ * When cards come next on a day with none, from the open cards and the daily goal: new cards in
+ * tomorrow's queue, the next review's date, or none open at all.
  */
-function nothingDueNote(cards: StoredCard[], newPerDay: number, now: number): string {
+function nothingDueNote(cards: StoredCard[], now: number, goal: Goal): string {
   const active = cards.filter((card) => !card.archived);
   // Cards there are, but none open: they're archived or in a paused deck.
   if (active.length === 0) return 'Nothing to study while your decks are paused.';
-  // At 0 a new reverse card joins no day (and raising it adds only words today): the next review
-  // date says when to come back.
-  const waiting = active.filter(
-    (card) => !card.schedule && (newPerDay > 0 || !isReverseKey(card.key)),
-  );
-  if (waiting.length > 0) {
-    return newPerDay === 0
-      ? 'New cards per day is 0. Change it in Settings. Raising it adds new words today.'
-      : "New cards join tomorrow's queue.";
+  // Tomorrow's reviews can fill the goal (or be a catch-up), leaving new cards waiting longer.
+  if (queueFor(active, nextLocalMidnight(now), goal).newCards.length > 0) {
+    return "New cards join tomorrow's queue.";
   }
   const due = Math.min(...active.map((card) => card.schedule?.due ?? Infinity));
   // A card due today but not in today's queue (fixed at the day's first open) only joins tomorrow's.
@@ -1511,7 +1508,7 @@ export function TodayScreen() {
         state={state}
         weekMastered={weekMastered}
         celebrate={celebrate}
-        newPerDay={readSettings().newPerDay}
+        goal={readGoal()}
         onStart={(index) => setMode(throughTest(state, { screen: 'round', index }))}
         onStartExtra={(index) => setMode(throughTest(state, { screen: 'extra', index }))}
         onLearnMore={() => day && void learnMore(day)}

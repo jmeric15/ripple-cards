@@ -99,8 +99,8 @@ export function SettingsView({ settings, onChange, onBack, addError }: SettingsV
 }
 
 /**
- * The Settings screen, saving each change as it's made. A raised New cards per day also adds its
- * words to today (`addNew`). Back doesn't wait for that write: Today's reload opens its
+ * The Settings screen, saving each change as it's made. A New cards per day raised into a longer
+ * goal also adds that goal's words to today (`addNew`). Back doesn't wait for that write: Today's reload opens its
  * transaction later, and IndexedDB runs them in order.
  */
 export function SettingsScreen({
@@ -115,8 +115,10 @@ export function SettingsScreen({
   const change = (next: Settings) => {
     // A sample as Sounds turns on; playing inside the tap also lets iOS start audio for rounds.
     if (next.sound && !settings.sound) playCue('right', appAudio());
-    if (next.newPerDay > settings.newPerDay) {
-      void addNew(goalFromNewPerDay(next.newPerDay), Date.now()).then((result) =>
+    const goal = goalFromNewPerDay(next.newPerDay);
+    // A raise that keeps the goal leaves today as it was built: only a longer goal has more room.
+    if (goal.minutes > goalFromNewPerDay(settings.newPerDay).minutes) {
+      void addNew(goal, Date.now()).then((result) =>
         setAddError(result.ok ? undefined : result.message),
       );
     }
