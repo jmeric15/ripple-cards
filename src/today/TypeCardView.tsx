@@ -25,8 +25,12 @@ interface TypeCardViewProps {
   /** Stops the pause before a right answer moves on by itself. */
   onHold?: () => void;
   onEdit?: () => void;
-  /** "I was right": re-marks a typed miss as known but hard; given only where that may happen. */
+  /** "I was right": re-marks a typed miss as right; given only where that may happen. */
   onOverrule?: () => void;
+  /** The re-marked miss's line, by how it's graded there (Round: known but hard). */
+  overruledStatus?: string;
+  /** Test it first's "Show me, it's new", under Check until an answer is given. */
+  onShowMe?: () => void;
 }
 
 /**
@@ -47,10 +51,8 @@ const STATUS = {
   wrong: (back: string) => `Not quite — the answer is ${back}`,
 };
 
-const statusOf = (typed: TypedAnswer, answer: string) =>
-  typed.overruled
-    ? `Marked right (known but hard) — the answer is ${answer}`
-    : STATUS[typed.result](answer);
+const statusOf = (typed: TypedAnswer, answer: string, overruled: string) =>
+  typed.overruled ? `${overruled} — the answer is ${answer}` : STATUS[typed.result](answer);
 
 /** A type-the-answer card: the front and a text box, then the result panel with Next. */
 export function TypeCardView({
@@ -66,6 +68,8 @@ export function TypeCardView({
   onHold,
   onEdit,
   onOverrule,
+  overruledStatus = 'Marked right (known but hard)',
+  onShowMe,
 }: TypeCardViewProps) {
   // A blank submit is a skip, not an answer that could have been right.
   const canOverrule = onOverrule && typed?.result === 'wrong' && typed.text.trim() !== '';
@@ -107,13 +111,18 @@ export function TypeCardView({
             </button>
           )}
         </form>
+        {!typed && onShowMe && (
+          <button type="button" class="btn btn--ghost btn--block" onClick={onShowMe}>
+            Show me, it's new
+          </button>
+        )}
       </div>
       <AnswerPanel
         result={
           typed && {
             // A typo is accepted, so it reads as right: "Almost — the answer is …".
             tone: typed.result === 'wrong' ? 'wrong' : 'right',
-            status: statusOf(typed, answer),
+            status: statusOf(typed, answer, overruledStatus),
           }
         }
         levelUp={levelUp}

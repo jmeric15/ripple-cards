@@ -775,12 +775,22 @@ export function RoundView({
 }
 
 /** A failed answer save, above the question or the card form. */
-function RoundError({ error }: { error?: string }) {
+export function RoundError({ error }: { error?: string }) {
   return error ? (
     <div class="card" role="alert">
       <p>{error}</p>
     </div>
   ) : null;
+}
+
+/** The round's close button: leaves without saving anything more. */
+export function StopButton({ onExit }: { onExit: () => void }) {
+  return (
+    <button type="button" class="btn--close" onClick={onExit}>
+      <Icon name="x" />
+      <span class="visually-hidden">Stop</span>
+    </button>
+  );
 }
 
 /** The close button and a bar of the round's cards done, in its game's level colour. */
@@ -795,10 +805,7 @@ function RoundHead({
   const done = total - new Set(session.pending.map((item) => `${item.card.key}|${item.game}`)).size;
   return (
     <div class="round-head">
-      <button type="button" class="btn--close" onClick={onExit}>
-        <Icon name="x" />
-        <span class="visually-hidden">Stop</span>
-      </button>
+      <StopButton onExit={onExit} />
       <div
         class="round-progress"
         role="progressbar"
