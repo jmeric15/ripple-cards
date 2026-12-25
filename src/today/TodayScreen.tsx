@@ -75,6 +75,7 @@ import {
   practiceAt,
   weakCards,
   roundAt,
+  NEW_WORDS_WAIT,
   ROUND_NAMES,
   type LevelRound,
   roundsComplete,
@@ -808,7 +809,7 @@ function KeepGoing(props: {
   let note = `Practise ${PRACTISE_NOTE}`;
   if (words > 0) note = weak > 0 ? `${learnNote} Or practise ${PRACTISE_NOTE}` : learnNote;
   if (catchingUp) {
-    note = `New words wait until you've caught up.${weak > 0 ? ` Practise ${PRACTISE_NOTE}` : ''}`;
+    note = `${NEW_WORDS_WAIT}.${weak > 0 ? ` Practise ${PRACTISE_NOTE}` : ''}`;
   }
   return (
     <section class="card keep-going" aria-labelledby="keep-going-title">

@@ -10,13 +10,12 @@ import {
 import { describeError } from '../import/importActions';
 import { studiable } from '../decks/deck';
 import { localDayKey, localDayStart } from '../schedule/day';
-import { newCapFor, queueFor, type Goal } from '../schedule/goal';
+import { queueFor, type Goal } from '../schedule/goal';
 import { buildDailyQueue, CATCH_UP_PER_DAY } from '../schedule/queue';
 import {
   bestFrom,
   bestLevel,
   stepsOf,
-  dayGames,
   reviewGames,
   type Level,
   type LevelRise,
@@ -35,6 +34,7 @@ import {
 } from '../storage/db';
 import {
   freesPlace,
+  goalCap,
   KEEP_GOING_SIZE,
   keepGoingPick,
   withKnownReplaced,
@@ -317,9 +317,6 @@ export async function addExtraRound(
     return { ok: false, message: describeError('add more new words', error) };
   }
 }
-
-/** The new words `goal` leaves room for after a stored day's reviews, timed by their games. */
-const goalCap = (day: DayRecord, goal: Goal): number => newCapFor(day.reviews, dayGames(day), goal);
 
 /**
  * The goal raised to `goal`: today's record gets the extra new words it leaves room for
