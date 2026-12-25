@@ -51,7 +51,7 @@ Shared components live in `src/design`. UI icons are copied from Phosphor (MIT l
 
 **First run**: the first time Ripple opens with no words, it says hello, then asks for a **Daily
 goal** of 10, 15 or 20 minutes (default 15). Each goal shows its estimate of new words a day and
-words in 6 months (estimates from a model learner), over **How it works**: reviews come first, and
+words in 6 months (estimates from a model learner; the app learns your own pace as you go), over **How it works**: reviews come first, and
 new words fill the time left. Settings can change the goal later. Three short screens follow:
 rounds by level, the levels' games and "done for today", the first two with **Skip**; **Pick your
 words** ends on the empty Today, with the starter decks, Paste a list, Add a word, Restore a backup and Import cards.
@@ -59,14 +59,23 @@ It's shown only once, finished or skipped.
 
 The first time Ripple opens each day (local midnight to midnight), it fixes that day's queue:
 every card due today (after time away, at most 50 of the overdue ones), then new words in import
-order that fit a daily time goal. Reviews come first, each timed by its game (8 to 15 seconds);
-new words fill the minutes they leave, 5 at a time (one Matching board, about 20 seconds a word),
+order that fit a daily time goal. Reviews come first, each timed at your own pace for its game
+(below), else a guess by game (8 to 15 seconds); new words fill the minutes they leave, 5 at a time (one Matching board, about 20 seconds a word),
 at most 10 a day, and none when the reviews fill the goal or while overdue cards wait. The goal is
 set in Settings (10, 15 or 20 minutes, default 15); an earlier New cards per day carries over as
-its goal (0–4 → 10 min, 5–10 → 15, 11 or more → 20). With words left to learn, a day away counts
+its goal (0–4 → 10 min, 5–10 → 15, 11 or more → 20), and is no longer kept once Settings saves
+anything. With words left to learn, a day away counts
 as missed for the streak. Cards imported later that day wait until tomorrow, so a finished
 checklist stays finished; the one exception is a first import into an empty app, which gets
 today's new cards.
+
+**Your own pace**: the times come from your own answers. For each level's game (multiple choice,
+Spell the word, typing with a hint, typing), Ripple takes the median time from one answer to the
+next over the last 14 days, today left out; a pause of over a minute is a break and doesn't count.
+Once a game has 20 timed answers that way (21 answers in one sitting, since a sitting's first answer
+has nothing before it), its pace replaces the guess; until then the guess stands. New words always
+count at the guessed 20 seconds a word, since their introductions aren't timed. The daily goal and
+the rows read the same pace, so it doesn't change during the day.
 
 Today has no app bar, so its content starts at the top of the screen; the other screens keep the
 "Ripple" bar, which slides in and out with them. Today opens with **Words mastered**, which shows how many of your words (every deck; archived ones left out)
@@ -141,7 +150,7 @@ another row that day. Between rounds the rows can regroup (an edit, a longer dai
 archiving or pausing, Back to front, a re-key); nothing answered is lost. Each row starts with a
 circle in its level's colour holding its mark (1, 2, ⇄ for Sort, 3, 4, 5), then the round's name, **Recognise**, over its games in play order, in short words ("Choice ·
 Pick the word · Swipe"; a More new words round names its one game, such as "Matching"), and on the
-right its cards and a guess at their time in whole minutes, rounded up: "10 · 2 min"
+right its cards and their time at your own pace (above) in whole minutes, rounded up: "10 · 2 min"
 (VoiceOver: "10 cards · 2 min"). The Today line's minutes add up the rows' minutes, so the
 two agree. A finished round's circle is a green ✓ and its right side says, in green, how many cards
 were right first time, like "9 of 11 right"; the round to do now has a coral ring and **Start ›** in

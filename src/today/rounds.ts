@@ -436,7 +436,7 @@ export function newWordsWhy(
 ): NewWordsWhy | undefined {
   if (day.newCards.length > 0) {
     const cap = goalCap(day, goal, pace);
-    return cap > 0 && goalWords(day) <= cap ? 'fits' : undefined;
+    return cap > 0 && goalWords(day, cards) <= cap ? 'fits' : undefined;
   }
   const keepGoing = (day.extraRounds ?? []).some((keys) => liveCards(keys, cards).length > 0);
   if (keepGoing || waitingNew(day, cards).length === 0) return undefined;
@@ -467,9 +467,14 @@ const knownCount = (day: DayRecord, keys = newWordKeys(day)): number =>
 export const placesFreed = (day: DayRecord): number =>
   Math.min(knownCount(day), KNOWN_REPLACED_MAX);
 
-/** Today's own new words its goal took: its list less the places its known words freed. */
-const goalWords = (day: DayRecord): number =>
-  day.newCards.length - Math.min(knownCount(day, day.newCards), KNOWN_REPLACED_MAX);
+/**
+ * Today's own new words its goal took: its live words (archived and paused ones are gone) less the
+ * places the known words among them freed.
+ */
+const goalWords = (day: DayRecord, cards: StoredCard[]): number => {
+  const live = liveCards(day.newCards, cards).map((card) => card.key);
+  return live.length - Math.min(knownCount(day, live), KNOWN_REPLACED_MAX);
+};
 
 /**
  * Test it first: `day`, which holds the answer to `key`, after a known new word frees its place.

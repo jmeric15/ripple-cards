@@ -97,6 +97,8 @@ const HOW_IT_WORKS = [
   "Words you already know in Test it first don't take a place. A word you keep missing comes back sooner, so it takes time before new words do.",
 ];
 const SUBTITLE = "How long you'd like to practise each day.";
+// 15.8 plan v2 Step 6: the mock-up Goal's sentence, added once own pace lands (15.6 handoff)
+const OWN_PACE = 'The app learns your own pace as you go.';
 // plan Step 2: the rounds and stages steps' texts, verbatim
 const ROUNDS_TEXT = words(
   `Each day Ripple puts the words due today, and a few new ones, into a round for each level: New
@@ -328,15 +330,22 @@ describe('step 2, the daily goal (15.6 plan Step 1)', () => {
 
   // plan Step 1 'then "These are estimates."'; milestone A12 (plan :223) "shown as estimates";
   // plan "Not in this part": the mock-up's "The app learns your own pace as you go." waits for 15.8
-  it('says "These are estimates." and not yet that the app learns your own pace', () => {
+  // 15.8 changed (feat/own-pace plan v2 Step 6, plan.md:101-102: 'Welcome goal step: "The app learns
+  // your own pace as you go." after "These are estimates." (15.6 handoff; mock-up Goal;
+  // Welcome.acceptance:331 asserts its absence today, so that case flips)'; milestone plan :148-149
+  // 15.8 measures the user's own pace): the sentence is there, after the estimates note.
+  it('says "These are estimates." then "The app learns your own pace as you go."', () => {
     const shown = words(page({ step: 'goal' }));
-    expect(shown).toContain('These are estimates.');
-    expect(shown).not.toMatch(/learns your own pace/i);
+    const estimates = shown.indexOf('These are estimates.');
+    expect(estimates, 'These are estimates.').toBeGreaterThan(-1);
+    expect(shown.indexOf(OWN_PACE)).toBeGreaterThan(estimates);
   });
 
   // plan Step 1's order (the mock-up's): title, subtitle, the choices, How it works, the
   // estimates note, then Next
-  it('reads the title, subtitle, choices, How it works, "These are estimates.", then Next', () => {
+  // 15.8 changed (plan v2 Step 6): the own-pace sentence comes after the estimates note and before
+  // Next (the same element as the note, or one after it)
+  it('reads the title, subtitle, choices, How it works, "These are estimates.", the own pace, then Next', () => {
     const els = goalStep();
     const order = [
       els.findIndex((el) => el.type === 'h1'),
@@ -344,11 +353,12 @@ describe('step 2, the daily goal (15.6 plan Step 1)', () => {
       els.findIndex((el) => el.type === 'fieldset'),
       lastAt(els, (el) => flat(text(el)) === 'How it works'),
       lastAt(els, (el) => words(text(el)).includes('These are estimates.')),
+      lastAt(els, (el) => words(text(el)).includes(OWN_PACE)),
       els.findIndex((el) => el.type === 'button' && text(el).trim() === 'Next'),
     ];
     expect(
       order.every((at) => at > -1),
-      `all six found: ${order.join(', ')}`,
+      `all seven found: ${order.join(', ')}`,
     ).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });

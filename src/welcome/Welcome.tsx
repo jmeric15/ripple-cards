@@ -74,7 +74,7 @@ function GoalChoice({ minutes, onGoal }: Pick<WelcomeViewProps, 'minutes' | 'onG
           back sooner, so it takes time before new words do.
         </p>
       </div>
-      <p class="muted">These are estimates.</p>
+      <p class="muted">These are estimates. The app learns your own pace as you go.</p>
     </>
   );
 }
