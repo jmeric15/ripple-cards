@@ -1317,6 +1317,11 @@ textarea.field-input {
   font-weight: 700;
 }
 
+/* Next 50 common words while its words are written. */
+.more-words__way:disabled {
+  opacity: 0.45;
+}
+
 /* The name, then any tag beside it; at 320 px the tag wraps under the name. */
 .more-words__way-head {
   display: flex;

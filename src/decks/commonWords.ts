@@ -43,7 +43,7 @@ export function commonWordsDeck(cards: StoredCard[], paused: string[]): string |
 
 // Written for Ripple in December 2026, in approximate order of use (docs/starter-decks.md): not
 // computed from a corpus or copied from a published list. Dictionary forms, no stress marks; one
-// plain English meaning each, every one different, with no comma, slash, brackets, article or "to".
+// plain English meaning each, every one different, with no comma, slash, brackets, article or leading "to".
 export const COMMON_RUSSIAN: readonly (readonly [front: string, back: string])[] = [
   ['и', 'and'],
   ['в', 'in'],

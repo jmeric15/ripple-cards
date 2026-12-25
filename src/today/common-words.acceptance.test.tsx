@@ -365,6 +365,23 @@ describe('MoreWordsScreen: which deck, how many, the tap (D3-D6; v2 Step 2)', ()
   });
 
   // plan.md:180 (v2 D6) "status "Added 1 word to …"".
+  // Added after code review r1 (Gate 1 answer 3): every offered word stored after the screen's
+  // cards were read (another tab): nothing is added, and the status says so instead of "Added 0".
+  it('says "You have these words already." when every offered word was stored meanwhile', async () => {
+    await seed([...RUSSIAN, ...SPANISH]);
+    const screen = mountScreen();
+    const { render } = screen;
+    await seed(listed(50, { deck: 'Spanish' }));
+    tapCommon(render);
+    await until(() => roleText(render(), 'status').some((s) => s !== ''));
+    const tree = render();
+    expect(roleText(tree, 'status')).toEqual(['You have these words already.']);
+    expect(await stored()).toHaveLength(53);
+    expect(commonRow(tree)).toBeUndefined();
+    tapButton(tree, 'Back');
+    expect(backs(screen)).toEqual([0, 1]);
+  });
+
   it('says "Added 1 word" when one word was left', async () => {
     const cards = [...RUSSIAN, ...listed(249, { archived: true })];
     await seed(cards);
@@ -452,6 +469,35 @@ describe('Today after an add (v1 Step 2 "onDone={backToToday}"; v2 D5)', () => {
     const reloaded = await openToday();
     expect((reloaded.props.state as Ready).cards).toHaveLength(52);
     expect(notice(reloaded)).toBeUndefined();
+  });
+});
+
+describe('Add words after an add (added after code review r1)', () => {
+  // Back to front, Share and the Decks screen read Today's cards: after an add they must hold the
+  // new words, or a shared CSV leaves them out and the AI is asked for them again.
+  it('reloads its cards in place, so Back to front opens Decks with the new words', async () => {
+    const review = word('r0', 'слово 0', { deck: 'Russian', schedule: sched(TODAY_DUE) });
+    await seed([review, RUSSIAN[0]], {
+      day: DAY,
+      reviews: [review.key],
+      newCards: [],
+      answered: {},
+    });
+    const today = await openToday();
+    tapButton(notice(today), 'Add words');
+    const open = renderScreen();
+    const render = mount(open.screen.type, open.screen.props);
+    tapCommon(render);
+    await added(render);
+    const cardsShown = () => (renderScreen().screen.props.cards as unknown[]).length;
+    await until(() => cardsShown() === 52);
+    const after = renderScreen();
+    expect(after.key).toBe('moreWords');
+    expect(after.screen.props.cards).toHaveLength(52);
+    (after.screen.props.onDecks as () => void)();
+    const decks = renderScreen();
+    expect(decks.key).toBe('words');
+    expect(decks.screen.props.cards).toHaveLength(52);
   });
 });
 

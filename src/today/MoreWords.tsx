@@ -140,7 +140,7 @@ export function MoreWordsView(props: {
   backToFront: number;
   aiOpen: boolean;
   copied?: boolean;
-  /** A failed copy or share. */
+  /** A failed copy, share or add. */
   error?: string;
   onBack: () => void;
   onDecks: () => void;
@@ -236,10 +236,12 @@ export function MoreWordsScreen(props: {
   line?: string;
   paused: string[];
   reverseDecks: string[];
-  /** Back with nothing added: Today as it was. */
+  /** Back: Today, which reloads as it shows. */
   onBack: () => void;
-  /** Back after Next 50 common words added words: Today reloads. */
+  /** Back after an add: Today cleared first, so its old notice isn't shown while it reloads. */
   onDone?: () => void;
+  /** After an add: Today reloads its cards in place, so Back to front, Share and Decks hold them. */
+  onAdded?: () => void;
   onDecks: () => void;
   onImport: () => void;
 }) {
@@ -248,7 +250,7 @@ export function MoreWordsScreen(props: {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
-  // Set once words were added; the row then goes for this visit, so a second tap can't add 50 more.
+  // The add's outcome, in the top line's place. The row then goes for this visit: one batch a visit.
   const [status, setStatus] = useState<string>();
   const root = useRef<HTMLElement>(null);
   // Set on the tap itself: a double tap lands before the disabled row renders.
@@ -293,6 +295,7 @@ export function MoreWordsScreen(props: {
       setStatus(
         added > 0 ? `Added ${plural(added, 'word')} to ${deck}. ${ADDED_WORDS_JOIN}` : HAD_ALL,
       );
+      props.onAdded?.();
     } catch (failure) {
       setError(describeError('add the words', failure));
     }

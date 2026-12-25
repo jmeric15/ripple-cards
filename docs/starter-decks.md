@@ -33,7 +33,7 @@ the code, all rights are reserved by default.
 A word that's well known is typed in full. Typing accepts alternatives ("dog, hound"), but each
 starter card keeps one plain answer, so multiple choice never shows a list. So:
 
-- English backs have no article and no "to": "eat", "house", "thank you".
+- English backs have no article and no leading "to": "eat", "house", "thank you".
 - Fronts keep their article ("el perro", "la maison"), so gender is learnt with the word.
 - A back is the plainest single answer, with no comma, slash or brackets. Capitals are written as
   commonly named in English: "Washington", "Mexico City", "Reykjavik".
@@ -95,5 +95,5 @@ deck the next 50 words on the list that you don't have yet.
 
 `src/decks/commonWords.acceptance.test.ts` checks the list: 250 rows; unique fronts (as compared
 above) and unique backs; fronts only in Russian letters, spaces and hyphens; backs in English, with
-no comma, slash, brackets, article or "to". Like a starter deck's, a front changed later is offered
+no comma, slash, brackets, article or leading "to". Like a starter deck's, a front changed later is offered
 again as a new word, so get fronts right first time.
