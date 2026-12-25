@@ -247,7 +247,8 @@ describe('the New words row: its count and "Fits your N-min goal" (15.7 plan v2 
   // every new card in the round, Test it first's replacements included (withKnownReplaced appends
   // to day.newCards); 15.2b handoff "the row's count can grow by the replacements during a day".
   it('after Test it first frees a place, 5 new words become "6 new words"', () => {
-    const start = withWaiting(today({ n: 5, r: 10 }), 3);
+    // 20 waiting: more than 3 days of new words, so the row keeps its why (16.8: low → what's left).
+    const start = withWaiting(today({ n: 5, r: 10 }), 20);
     const known: DayRecord = { ...start.day!, answered: { n0: 'alreadyKnown' } };
     const replaced = withKnownReplaced(known, 'n0', start.cards);
     expect(replaced.newCards).toHaveLength(6); // fixture guard: w0 took n0's place
