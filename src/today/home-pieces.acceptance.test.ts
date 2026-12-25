@@ -66,9 +66,10 @@ describe('minutesLeft: whole minutes, rounded up, of the open rounds (plan R1-7)
     expect(minutesLeft([round(0, 10, seconds)])).toBe(minutes);
   });
 
-  // 30 + 30 s = 60 s = 1 min; rounding each round up first would give 2.
-  it('sums the rounds before rounding up', () => {
-    expect(minutesLeft([round(9, 10, 30), round(9, 10, 30)])).toBe(1);
+  // M14 14.3a-3 (Gate 1: the count is the sum of the rows): 30 s and 30 s rows read 1 min each, so
+  // the count reads 2, not 1 (60 s rounded once).
+  it('rounds each round up, then sums, so the count matches the rows', () => {
+    expect(minutesLeft([round(9, 10, 30), round(9, 10, 30)])).toBe(2);
   });
 
   it('no rounds → 0', () => {

@@ -38,8 +38,8 @@ mode (Settings → Display & Brightness).
 ## Today
 
 - [ ] Today looks right in light and dark: the band, the streak, and the Today's job card with its
-      round rows, their game colours and their games in words ("Choice · Pick · Swipe"); the card
-      is as wide as the band.
+      round rows, their game colours and their games in words ("Choice · Pick the word · Swipe"); the
+      card is as wide as the band.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
 - [ ] Today's band (date, "Today", the streak pill on the card colour) sits plain on the light grey
       page, with no fill, in light and dark; on a day still open it holds only those, and on Day
@@ -72,7 +72,8 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 7: other screens' cards stand off the light grey page (Round, Stats, Import,
       Backup, Settings, Word list, Journey).
 - [ ] Milestone 7: the **Today's job** card under the band looks right in light and dark: its
-      title, "N of M cards · about N min left", the rows, and the big button at its foot.
+      title, "N of M cards · about N min left" (Milestone 14: the rows' minutes added up), the rows,
+      and the big button at its foot.
 - [ ] That button reads "Start New words" on a fresh day with new words, "Continue Recognise"
       part-way through Recognise, and opens that round; on Day complete there's no button and the
       confetti bursts from the middle of the band's card without being cut off at its edge.
@@ -94,31 +95,31 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads only the label of each shortcut ("Stats, button"), not its icon.
 - [ ] Milestone 7: Today's rounds are rows on the Today's job card in light and dark, each starting
       with its mark: done green with a ✓, the round to do now in a coral ring, the rest in a grey
-      ring; the right side says "11 cards", "3 of 8 left" or, once done, "9 of 11 right".
+      ring; the right side says "11 · 2 min", "3 of 8 left · 1 min" or, once done, "9 of 11 right";
+      on a 320 pt phone or at large text, "· 2 min" never sits alone on a line.
 - [ ] Tapping a mark starts or continues its round; each mark is easy to tap.
 - [ ] Milestone 7: on a 320pt-wide phone (and at large text) a row's status on the right and a long
       "More new words" name both fit, wrapping onto more lines without truncating.
 - [ ] VoiceOver reads each round's mark as "Start Recognise" (or "Continue Recognise"), then its line:
-      "Recognise — Choice · Pick, done, 9 of 11 right" for a finished one, the games as separate
+      "Recognise — Choice · Pick the word, done, 9 of 11 right" for a finished one, the games as separate
       words with a pause between them (not run together, and no "dot" read out).
 - [ ] With Keep going's extra rounds, their rows follow the day's, with nodes in their game colours.
 - [ ] On a 320pt-wide phone and at large text, each row's words wrap and its mark stays in place.
 - [ ] VoiceOver reads "Today's job", then the day's count, "14 of 30 cards", once, and doesn't read
       the visible "Today" in the band.
 - [ ] Milestone 14: a row per level with cards today, in order **New words**, **Recognise**, **Sort**,
-      **Build**, **Recall**, **Master**, each with its number in its node, "14 cards" and its games in
+      **Build**, **Recall**, **Master**, each with its number in its node, "14 · 3 min" and its games in
       words (New words shows its game, "Matching"), in light and dark.
-- [ ] Milestone 14: VoiceOver reads a row as one phrase ("Recognise — Choice · Pick, 6 cards"),
-      then "Start Recognise".
-- [ ] Milestone 4: on a heavy day a row adds "about N min"; it goes once the round is done.
+- [ ] Milestone 14: VoiceOver reads a row as one phrase ("Recognise — Choice · Pick the word, 6 cards
+      · 1 min"), then "Start Recognise".
 - [ ] Milestone 14: raising New cards per day, archiving, pausing a deck or Back to front can regroup
       the rows between rounds (or reopen a finished one); nothing answered is lost.
 - [ ] Milestone 14: Sort (the Recognise words that swipe) is its own row only when Recognise has over
       15 cards; a level with under 4 reviews joins the review row before it, never Sort (the first one
       joins the next and takes its name). On the day the update arrives, a day already started
       regroups its rows; nothing answered is lost.
-- [ ] Stop a round part-way after missing a card: its row says "N of M left" and **Continue** (in
-      light and dark); VoiceOver reads "Continue Recognise". Continue asks the cards left, then the
+- [ ] Stop a round part-way after missing a card: its row says "N of M left · N min" and **Continue**
+      (in light and dark); VoiceOver reads "Continue Recognise". Continue asks the cards left, then the
       missed one again, and Round done counts only the cards answered this time.
 - [ ] After answering a review, it stays in its row (that row's count goes down; no card moves to
       Typing the same day).
@@ -172,7 +173,8 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads "Round progress, 1 of 6 done" and "Stop, button".
 - [ ] The page doesn't scroll during a round, and nothing sits under the notch or Home indicator.
 - [ ] Each question slides in.
-- [ ] VoiceOver announces the screen heading, "N left" and the card's front.
+- [ ] VoiceOver announces the screen heading, "Recognise · N left" (in Keep going and Practise, "N
+      left") and the card's front.
 - [ ] Milestone 4: in Practise, after the last multiple-choice word, a **Next: Typing** card shows
       ("Type the answer for each word." and how many words) with Start, in light and dark; a missed
       word comes back before it, not after the typed words.

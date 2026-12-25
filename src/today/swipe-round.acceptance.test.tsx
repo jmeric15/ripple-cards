@@ -279,7 +279,7 @@ describe('Swipe on Today and in Round (plan step 1)', () => {
     const html = renderToString(<TodayView {...todayProps(stateOf(MAIN))} />);
     const rows = markupOf(html, 'round-row__meta').map(shownText);
     // M14 14.3a-2: стол, the one new word, is its own row (Multiple choice, under 4 words)
-    expect(rows).toEqual(['Choice', 'Choice · Pick · Swipe · Spell · Hint · Typing']);
+    expect(rows).toEqual(['Choice', 'Choice · Pick the word · Swipe · Spell · Hint · Typing']);
   });
 
   it('9. "Next: Swipe true or false", then each word true and false; both right saves it once, recognised', async () => {
