@@ -40,7 +40,11 @@ describe('Settings.pausedDecks (plan step 1)', () => {
 
   it('reads back what it saved, the other settings untouched', () => {
     const store = fakeStore();
-    const settings = { ...DEFAULT_SETTINGS, newPerDay: 7, pausedDecks: ['Spanish', 'My words'] };
+    const settings = {
+      ...DEFAULT_SETTINGS,
+      dailyGoal: { minutes: 20 } as const,
+      pausedDecks: ['Spanish', 'My words'],
+    };
     saveSettings(settings, store);
     expect(readSettings(store)).toEqual(settings);
   });

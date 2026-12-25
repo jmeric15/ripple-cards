@@ -1,12 +1,12 @@
 import { readKey, writeKey, type KeyValueStore } from '../storage/keyValue';
 import { deckKey, isDeckName, normaliseDeckName } from '../decks/deck';
-import { goalFromNewPerDay, type Goal } from '../schedule/goal';
-import { NEW_PER_DAY_DEFAULT, NEW_PER_DAY_MAX } from '../schedule/queue';
+import { DEFAULT_GOAL, goalFromNewPerDay, isGoal, newPerDayFor, type Goal } from '../schedule/goal';
+import { NEW_PER_DAY_MAX } from '../schedule/queue';
 
 /** This phone's preferences. Kept out of the backup file: a restore keeps the phone's own. */
 export interface Settings {
-  /** New cards added to each day's queue, 0…NEW_PER_DAY_MAX. */
-  newPerDay: number;
+  /** How long a day of Ripple should take: new words fill what reviews leave of it. */
+  dailyGoal: Goal;
   /** When true, a missing or extra accent in a typed answer counts as a slip, not a match. */
   accentsMustMatch: boolean;
   /** When true, short tones play with each answer's result; off by default. */
@@ -22,7 +22,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  newPerDay: NEW_PER_DAY_DEFAULT,
+  dailyGoal: DEFAULT_GOAL,
   accentsMustMatch: false,
   sound: false,
   autoAdvance: true,
@@ -48,24 +48,38 @@ function deckListFrom(stored: unknown): string[] {
   return names;
 }
 
-const isIntIn = (value: unknown, min: number, max: number): value is number =>
-  Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
+// The old New cards per day: a whole number 0…NEW_PER_DAY_MAX (goalFromNewPerDay throws outside).
+const isNewPerDay = (value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) >= 0 && (value as number) <= NEW_PER_DAY_MAX;
 
-/** The stored settings; a missing, unreadable or invalid field reads as its default. */
-export function readSettings(store?: KeyValueStore): Settings {
+/** The stored settings object; undefined when unset, unreadable, corrupt or not an object. */
+function storedFields(store?: KeyValueStore): Record<string, unknown> | undefined {
   let stored: unknown;
   try {
     stored = JSON.parse(readKey(KEY, store) ?? 'null'); // unreadable storage reads as unset
   } catch {
-    return DEFAULT_SETTINGS; // corrupt JSON
+    return undefined; // corrupt JSON
   }
-  if (typeof stored !== 'object' || stored === null) return DEFAULT_SETTINGS;
+  return typeof stored === 'object' && stored !== null && !Array.isArray(stored)
+    ? (stored as Record<string, unknown>)
+    : undefined;
+}
+
+/** The stored goal: a valid dailyGoal, else the goal an old New cards per day gives, else 15 min. */
+function goalFrom(dailyGoal: unknown, newPerDay: unknown): Goal {
+  if (isGoal(dailyGoal)) return { minutes: dailyGoal.minutes };
+  return isNewPerDay(newPerDay) ? goalFromNewPerDay(newPerDay) : DEFAULT_GOAL;
+}
+
+/** The stored settings; a missing, unreadable or invalid field reads as its default. */
+export function readSettings(store?: KeyValueStore): Settings {
+  const stored = storedFields(store);
+  if (!stored) return DEFAULT_SETTINGS;
   // A roundSize left from the removed Cards per round setting is dropped here and on the next save.
-  const { newPerDay, accentsMustMatch, sound, autoAdvance, welcomed, pausedDecks, reverseDecks } =
-    stored as Record<string, unknown>;
+  const { dailyGoal, newPerDay, accentsMustMatch, sound, autoAdvance, welcomed } = stored;
+  const { pausedDecks, reverseDecks } = stored;
   return {
-    // buildDailyQueue throws outside this range, so a bad stored value must not reach it.
-    newPerDay: isIntIn(newPerDay, 0, NEW_PER_DAY_MAX) ? newPerDay : DEFAULT_SETTINGS.newPerDay,
+    dailyGoal: goalFrom(dailyGoal, newPerDay),
     accentsMustMatch:
       typeof accentsMustMatch === 'boolean' ? accentsMustMatch : DEFAULT_SETTINGS.accentsMustMatch,
     sound: typeof sound === 'boolean' ? sound : DEFAULT_SETTINGS.sound,
@@ -77,15 +91,19 @@ export function readSettings(store?: KeyValueStore): Settings {
   };
 }
 
-/**
- * The daily goal in force, read in this one place: until the Daily goal setting, the goal the stored
- * New cards per day maps to.
- */
-export const readGoal = (store?: KeyValueStore): Goal =>
-  goalFromNewPerDay(readSettings(store).newPerDay);
+/** The daily goal in force, read in this one place. */
+export const readGoal = (store?: KeyValueStore): Goal => readSettings(store).dailyGoal;
 
-/** Stores `settings`; a storage that refuses (quota, private mode) is ignored. */
+/**
+ * Stores `settings`, with an old New cards per day that gives the same goal: the stored one if it
+ * does, else the goal's own (newPerDayFor). An older build reads only that count, so going back to it
+ * keeps the goal (kept until M15 ends). A storage that refuses (quota, private mode) is ignored.
+ */
 export function saveSettings(settings: Settings, store?: KeyValueStore): void {
+  const kept = storedFields(store)?.newPerDay;
+  const sameGoal =
+    isNewPerDay(kept) && goalFromNewPerDay(kept).minutes === settings.dailyGoal.minutes;
+  const newPerDay = sameGoal ? kept : newPerDayFor(settings.dailyGoal);
   // If storage refuses, the choice is lost once Settings closes: the rest of the app reads storage.
-  writeKey(KEY, JSON.stringify(settings), store);
+  writeKey(KEY, JSON.stringify({ ...settings, newPerDay }), store);
 }

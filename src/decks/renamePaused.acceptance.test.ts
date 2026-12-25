@@ -37,7 +37,9 @@ afterEach(async () => {
 describe('rename keeps a pause (plan step 4)', () => {
   it('a renamed paused deck stays paused under its new name', async () => {
     expect((await renameDeckAction('Spanish', 'Castellano')).ok).toBe(true);
-    expect(readSettings()).toMatchObject({ newPerDay: 7, pausedDecks: ['Castellano', 'French'] });
+    // 15.5b: the stored old count 7 reads as the 15-minute goal (plan-gate answer 3: 5–10 → 15)
+    const want = { dailyGoal: { minutes: 15 }, pausedDecks: ['Castellano', 'French'] };
+    expect(readSettings()).toMatchObject(want);
   });
 
   it('a refused rename leaves the paused decks as they were', async () => {

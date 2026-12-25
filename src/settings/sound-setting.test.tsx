@@ -68,7 +68,7 @@ describe('Settings.sound (plan step 2)', () => {
   it('reads settings saved before this PR as off, keeping their other fields', () => {
     const old = readSettings(fakeStore('{"newPerDay":3,"accentsMustMatch":true}'));
     expect(old).toEqual({
-      newPerDay: 3,
+      dailyGoal: { minutes: 10 }, // 15.5b: the old count 3 reads as the 10-minute goal (answer 3)
       accentsMustMatch: true,
       sound: false,
       autoAdvance: true,
@@ -86,7 +86,7 @@ describe('Settings.sound (plan step 2)', () => {
   it.each([true, false])('reads back a saved sound of %s', (sound) => {
     const store = fakeStore();
     const settings: Settings = {
-      newPerDay: 7,
+      dailyGoal: { minutes: 15 },
       accentsMustMatch: false,
       sound,
       autoAdvance: true,
@@ -96,7 +96,8 @@ describe('Settings.sound (plan step 2)', () => {
     };
     saveSettings(settings, store);
     expect(readSettings(store)).toEqual(settings);
-    expect(JSON.parse(store.map.get(KEY) ?? '')).toEqual(settings);
+    // 15.5b: an old count that gives the same goal rides along for an older build
+    expect(JSON.parse(store.map.get(KEY) ?? '')).toEqual({ ...settings, newPerDay: 10 });
   });
 });
 
@@ -140,7 +141,7 @@ describe('the Sounds row (plan step 2)', () => {
   // plan step 2: the switch is "bound to settings.sound"; onChange sets only `sound`
   it.each([false, true])('a tap from %s flips only sound', (sound) => {
     const settings: Settings = {
-      newPerDay: 12,
+      dailyGoal: { minutes: 20 },
       accentsMustMatch: true,
       sound,
       autoAdvance: true,
@@ -212,7 +213,7 @@ describe("SettingsScreen's sample tone (plan step 2)", () => {
   // plan step 2: "nothing … for the other settings", with Sounds off or on
   it.each([false, true])('plays nothing for other settings with Sounds %s', (sound) => {
     const { settings, onChange } = screen({ sound });
-    onChange({ ...settings, newPerDay: settings.newPerDay + 1 });
+    onChange({ ...settings, dailyGoal: { minutes: 20 } });
     onChange({ ...settings, accentsMustMatch: !settings.accentsMustMatch });
     expect(played).toEqual([]);
   });

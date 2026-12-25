@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ParsedCard } from '../cards/parseCards';
 import type { StoredCard } from '../storage/db';
 import { mergeImport } from '../storage/merge';
-import { buildDailyQueue, NEW_PER_DAY_DEFAULT, NEW_PER_DAY_MAX } from './queue';
+import { buildDailyQueue, NEW_PER_DAY_MAX } from './queue';
 
 // Sources: project-plan "Decisions › New cards per day" (default 10, 0–50; reviews first and
 // uncapped; no new cards when due reviews exceed 10 × the cap) and "Day boundary" ("due today"
@@ -39,9 +39,9 @@ const news = (count: number) =>
   Array.from({ length: count }, (_, i) => fresh(`n${String(i).padStart(2, '0')}`));
 
 describe('buildDailyQueue', () => {
-  // project-plan: "default 10 (0–50)"
-  it('exports the default and maximum new cards per day', () => {
-    expect([NEW_PER_DAY_DEFAULT, NEW_PER_DAY_MAX]).toEqual([10, 50]);
+  // project-plan: "(0–50)"; 15.5b: the default 10 went with the setting (the goal's default is 15 min)
+  it('exports the maximum new cards per day', () => {
+    expect(NEW_PER_DAY_MAX).toBe(50);
   });
 
   // plan Step 3 test: "empty input"

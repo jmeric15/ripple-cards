@@ -4,8 +4,10 @@ import { SECONDS } from './pace';
 import { assertNewPerDay, buildDailyQueue, type DailyQueue } from './queue';
 import { storedGame, type ReviewGame } from './stage';
 
-/** The daily time goal, in minutes. */
-type GoalMinutes = 10 | 15 | 20;
+/** The daily goals Ripple offers, in minutes, shortest first. */
+export const GOAL_MINUTES = [10, 15, 20] as const;
+/** A daily goal's minutes: one of GOAL_MINUTES. */
+export type GoalMinutes = (typeof GOAL_MINUTES)[number];
 
 /**
  * How long a day of Ripple should take. A record, not a number, so a caller still passing New
@@ -14,6 +16,15 @@ type GoalMinutes = 10 | 15 | 20;
 export interface Goal {
   readonly minutes: GoalMinutes;
 }
+
+/** The goal before one is chosen: the one the old default of 10 new cards a day gave. */
+export const DEFAULT_GOAL: Goal = { minutes: 15 };
+
+/** Whether `value` is a goal: an object whose `minutes` is one of GOAL_MINUTES (stored data). */
+export const isGoal = (value: unknown): value is Goal =>
+  typeof value === 'object' &&
+  value !== null &&
+  (GOAL_MINUTES as readonly unknown[]).includes((value as { minutes?: unknown }).minutes);
 
 /** New words come in batches of one Matching board: BOARD_MAX in today/matching.ts reads this. */
 export const NEW_WORDS_BATCH = 5;
@@ -46,7 +57,13 @@ export function newWordsFor(reviewSeconds: number, goal: Goal): number {
 export function goalFromNewPerDay(newPerDay: number): Goal {
   assertNewPerDay(newPerDay);
   if (newPerDay <= SHORT_GOAL_UP_TO) return { minutes: 10 };
-  return newPerDay <= DEFAULT_GOAL_UP_TO ? { minutes: 15 } : { minutes: 20 };
+  return newPerDay <= DEFAULT_GOAL_UP_TO ? DEFAULT_GOAL : { minutes: 20 };
+}
+
+/** An old New cards per day that gives `goal` (10 → 4, 15 → 10, 20 → 11): goalFromNewPerDay undone. */
+export function newPerDayFor(goal: Goal): number {
+  if (goal.minutes === 10) return SHORT_GOAL_UP_TO;
+  return goal.minutes === 15 ? DEFAULT_GOAL_UP_TO : DEFAULT_GOAL_UP_TO + 1;
 }
 
 /**

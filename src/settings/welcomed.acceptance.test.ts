@@ -25,7 +25,8 @@ describe('Settings.welcomed (plan step 2)', () => {
     const stored = { newPerDay: 15, accentsMustMatch: true, sound: false };
     const settings = readSettings(fakeStore(stored));
     expect(settings.welcomed).toBe(false);
-    expect(settings.newPerDay).toBe(15);
+    // 15.5b: the old count 15 reads as the 20-minute goal (plan-gate answer 3: 11+ → 20)
+    expect(settings.dailyGoal).toEqual({ minutes: 20 });
   });
 
   it.each([['yes'], [1], [0], [null], ['true'], [{}]])('reads welcomed %j as false', (value) => {
@@ -34,20 +35,21 @@ describe('Settings.welcomed (plan step 2)', () => {
 
   it.each([true, false])('round-trips welcomed: %s', (welcomed) => {
     const store = fakeStore();
-    saveSettings({ ...DEFAULT_SETTINGS, newPerDay: 15, welcomed }, store);
-    expect(readSettings(store)).toEqual({ ...DEFAULT_SETTINGS, newPerDay: 15, welcomed });
+    const settings = { ...DEFAULT_SETTINGS, dailyGoal: { minutes: 20 } as const, welcomed };
+    saveSettings(settings, store);
+    expect(readSettings(store)).toEqual(settings);
   });
 
   // plan A1: a Settings edit saves what it read, so welcomed survives a later change of goal
-  it('survives a later change to New cards per day', () => {
+  it('survives a later change to the daily goal', () => {
     const store = fakeStore({
       newPerDay: 10,
       accentsMustMatch: false,
       sound: false,
       welcomed: true,
     });
-    saveSettings({ ...readSettings(store), newPerDay: 20 }, store);
-    expect(readSettings(store)).toMatchObject({ newPerDay: 20, welcomed: true });
+    saveSettings({ ...readSettings(store), dailyGoal: { minutes: 20 } }, store);
+    expect(readSettings(store)).toMatchObject({ dailyGoal: { minutes: 20 }, welcomed: true });
   });
 
   // plan step 2: a refused save leaves welcomed unsaved (the welcome comes back), without a crash

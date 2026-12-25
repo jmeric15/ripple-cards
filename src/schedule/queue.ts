@@ -3,7 +3,6 @@ import type { StoredCard } from '../storage/db';
 import { assertTime, localDayStart, nextLocalMidnight } from './day';
 import { reviewGames, type ReviewGame } from './stage';
 
-export const NEW_PER_DAY_DEFAULT = 10;
 export const NEW_PER_DAY_MAX = 50;
 /** After time away, at most this many overdue cards (due before the day's start) join a day. */
 export const CATCH_UP_PER_DAY = 50;

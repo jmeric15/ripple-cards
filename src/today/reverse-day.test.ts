@@ -15,8 +15,7 @@ const NOW = Date.UTC(2026, 11, 24, 12);
 const TODAY = localDayKey(NOW);
 const YESTERDAY = addDays(TODAY, -1);
 const LISTED = ['Spanish'];
-const NEW_PER_DAY = 10;
-const GOAL = { minutes: 15 } as const; // the goal New cards per day 10 maps to
+const GOAL = { minutes: 15 } as const;
 // A card's level, so its game, follows its gap: 4 days plays unscramble, 30 is learnt (typing).
 const schedule = (due: number, gapDays: number): Schedule => ({
   ...{
@@ -79,7 +78,7 @@ describe('loadToday with back-to-front decks', () => {
     const map = new Map([['ripple.settings', JSON.stringify({ ...DEFAULT_SETTINGS })]]);
     const getItem = (key: string) => map.get(key) ?? null;
     vi.stubGlobal('localStorage', { getItem, setItem: (k: string, v: string) => map.set(k, v) });
-    saveSettings({ ...readSettings(), newPerDay: NEW_PER_DAY, reverseDecks: LISTED });
+    saveSettings({ ...readSettings(), dailyGoal: GOAL, reverseDecks: LISTED });
     await seed([REV_DUE, REV_NEW, FRESH]);
     const state = await loadToday(NOW);
     if (state.status !== 'ready') throw new Error(state.message);
