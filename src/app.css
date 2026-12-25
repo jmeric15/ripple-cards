@@ -1249,6 +1249,25 @@ textarea.field-input {
   }
 }
 
+/* Today's notice when the open decks have no new words left: the mock-up's outlined coral Add words
+   (coral ink: 4.5:1 on the card in both themes). */
+.more-words-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.more-words-note p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.more-words-note .btn--ghost {
+  border-color: var(--color-primary-ink);
+  color: var(--color-primary-ink);
+  --btn-edge: var(--color-primary-ink);
+}
+
 /* Add words: its ways to add words as rows of one card, each a name over a muted line. */
 /* A deck name can be one long word (russian_core_vocabulary): it breaks rather than spills. */
 .more-words p,

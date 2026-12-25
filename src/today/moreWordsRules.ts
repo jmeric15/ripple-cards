@@ -1,7 +1,19 @@
-// The words behind Add words: what its line says and what Back to front can offer. Not named
-// moreWords.ts: on a case-insensitive disk that clashes with MoreWords.tsx.
+// The words behind Add words: when the open decks are out, what its line says and what Back to
+// front can offer. Not named moreWords.ts: on a case-insensitive disk that clashes with MoreWords.tsx.
+import { isReverseKey } from '../cards/reverse';
 import { DEFAULT_DECK, deckKey, deckOf, isListedDeck, studiable } from '../decks/deck';
-import type { StoredCard } from '../storage/db';
+import type { DayRecord, StoredCard } from '../storage/db';
+import { waitingNew } from './rounds';
+
+/**
+ * Whether the open decks have no new words left: the open cards (`open`, reverses included) hold an
+ * active word, and no new card in either direction waits beyond the day's lists. Today's own new
+ * words, still unanswered, don't count: once they're met nothing is left. No day, no notice.
+ */
+export const newWordsOut = (day: DayRecord | undefined, open: StoredCard[]): boolean =>
+  day !== undefined &&
+  open.some((card) => !card.archived && !isReverseKey(card.key)) &&
+  waitingNew(day, open).length === 0;
 
 /**
  * Add words' line for the open `decks` with words: My words alone (or none) "You have no new words
