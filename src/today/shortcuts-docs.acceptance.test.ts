@@ -19,8 +19,9 @@ const items = checklist.split(/\n- \[ \] /).map((item) => item.replace(/\s+/g, '
 const anyItem = (...patterns: RegExp[]) => items.some((i) => patterns.every((p) => p.test(i)));
 
 describe('README (plan.md Step 4)', () => {
-  it('Today names Words, Add and Stats under Start, and Backup\'s "saved N days ago"', () => {
-    expect(/Start[^]*Words[^.]*Add[^.]*Stats/.test(todayReadme)).toBe(true);
+  // M14 14.3b-2: the Start button went; the shortcuts sit under the rows
+  it('Today names Words, Add and Stats under the rows, and Backup\'s "saved N days ago"', () => {
+    expect(/under the rows[^.]*Words[^.]*Add[^.]*Stats/i.test(todayReadme)).toBe(true);
     expect(/Backup[^.]*saved N days ago/.test(todayReadme)).toBe(true);
   });
 

@@ -73,12 +73,9 @@ day record: "SINCE YOU STARTED · 13 DEC") shows the words met in large type, th
 answers, mastered words and the best streak), and, once two full weeks have passed, a growth line of
 the words met by the end of each week (VoiceOver reads it as one sentence, "Words met by week since
 13 December: 4 in week 1, 30 in week 3"). Then the **Today's job** card holds the day: its count, "14 of 30 cards · about 12 min
-left", the rounds' rows, and at its foot one big button that opens the round to do next:
-**Continue Recognise** for a round already begun, else Start and the first round not done, such as
-**Start New words**. On
-Day complete the count reads "30 of 30 cards" and the button goes. Under Start, three shortcuts
-open Words (the Word list), Add (a word) and Stats; on a day with nothing due they sit under the
-band. Once a right answer starts a run, the job card says **Best run so far: N** under the rows:
+left" ("30 of 30 cards" on Day complete), and the rounds' rows (below). Under the rows, three
+shortcuts open Words (the Word list), Add (a word) and Stats; on a day with nothing due they sit
+under the band. Once a right answer starts a run, the job card says **Best run so far: N** under the rows:
 the longest run of right first answers today, in the order given. Under the job, once the day has
 an answer, **Today so far** shows the cards answered today, the right answers, the steps today
 (Journey's "+N today") and the best run (in coral). Then **This week** draws a bar for
