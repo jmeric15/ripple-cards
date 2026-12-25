@@ -350,6 +350,20 @@ describe('MoreWordsScreen: which deck, how many, the tap (D3-D6; v2 Step 2)', ()
     );
   });
 
+  // Added after Gate 1 (Chrome check 5): a double tap lands before the disabled row renders; the
+  // second tap must not write again and replace "Added 50 words" with "You have these words already."
+  it('a second tap before the row re-renders adds nothing and keeps the status', async () => {
+    await seed([...RUSSIAN, ...SPANISH]);
+    const { render } = mountScreen();
+    const row = commonRow(render());
+    row!.props.onClick?.();
+    row!.props.onClick?.();
+    await added(render);
+    for (let n = 0; n < 5; n += 1) await tick();
+    expect(await stored()).toHaveLength(53);
+    expect(roleText(render(), 'status')).toEqual([`Added 50 words to Russian. ${JOIN}`]);
+  });
+
   // plan.md:180 (v2 D6) "status "Added 1 word to …"".
   it('says "Added 1 word" when one word was left', async () => {
     const cards = [...RUSSIAN, ...listed(249, { archived: true })];

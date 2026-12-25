@@ -251,6 +251,8 @@ export function MoreWordsScreen(props: {
   // Set once words were added; the row then goes for this visit, so a second tap can't add 50 more.
   const [status, setStatus] = useState<string>();
   const root = useRef<HTMLElement>(null);
+  // Set on the tap itself: a double tap lands before the disabled row renders.
+  const writing = useRef(false);
   // After an add the row is gone: focus goes to the title, so VoiceOver reads on into the status.
   useFocusOnChange(root, status ? 'added' : 'open', '[data-focus="screen"]');
   const decks = openDecks(cards, paused);
@@ -281,6 +283,8 @@ export function MoreWordsScreen(props: {
     }
   };
   const addCommon = async (deck: string) => {
+    if (writing.current) return;
+    writing.current = true;
     clear();
     setBusy(true);
     try {
@@ -292,6 +296,7 @@ export function MoreWordsScreen(props: {
     } catch (failure) {
       setError(describeError('add the words', failure));
     }
+    writing.current = false;
     setBusy(false);
   };
   return (
