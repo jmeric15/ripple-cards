@@ -68,15 +68,19 @@ Today has no app bar, so its content starts at the top of the screen; the other 
 "Ripple" bar, which slides in and out with them. Today opens with its band, plain on the page: the date, "Today" and
 the streak. The date line also counts the days since the first stored day record (the first day Today
 was opened with cards, or the earliest day a restored backup holds), that day being day 1: "Wednesday 23 December · day 82". On Day complete a card in the band says **Day complete!** and confetti bursts from it.
-Under the band, once a word has been met, **Since you started** (a teal card, dated from the first
+Under the band, **Words mastered** shows how many of your words (every deck; archived ones left out)
+are at Master, "412 of 590 words", over a gold bar, and, once the review log is read just after Today
+shows, "+21 this week": the words that reached Master since Monday and are still there, the same
+number Stats' Your week calls learnt (none shown when it's 0). Then the **Today's job** card holds the day: its count, "14 of 30 cards · about 12 min
+left" ("30 of 30 cards" on Day complete), and the rounds' rows (below). Under the rows, three
+shortcuts open Words (the Word list), Add (a word) and Stats; on a day with nothing due they sit
+higher, under Words mastered (and Since you started, once a word has been met). Once a right answer starts a run, the job card says **Best run so far: N** under the rows:
+the longest run of right first answers today, in the order given. Lower down, once a word has been
+met, **Since you started** (a teal card, dated from the first
 day record: "SINCE YOU STARTED · 13 DEC") shows the words met in large type, three tiles (right
 answers, mastered words and the best streak), and, once two full weeks have passed, a growth line of
 the words met by the end of each week (VoiceOver reads it as one sentence, "Words met by week since
-13 December: 4 in week 1, 30 in week 3"). Then the **Today's job** card holds the day: its count, "14 of 30 cards · about 12 min
-left" ("30 of 30 cards" on Day complete), and the rounds' rows (below). Under the rows, three
-shortcuts open Words (the Word list), Add (a word) and Stats; on a day with nothing due they sit
-under the band. Once a right answer starts a run, the job card says **Best run so far: N** under the rows:
-the longest run of right first answers today, in the order given. Under the job, once the day has
+13 December: 4 in week 1, 30 in week 3"). Then, once the day has
 an answer, **Today so far** shows the cards answered today, the right answers, the steps today
 (Journey's "+N today") and the best run (in coral). Then **This week** draws a bar for
 each of the last 7 days, today's in coral, with "N cards in the last 7 days" (VoiceOver reads one
