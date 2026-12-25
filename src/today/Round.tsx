@@ -360,6 +360,8 @@ interface RoundViewProps {
   game: Game;
   /** A practice round: says that nothing is saved, and Round done counts answers, not cards. */
   practice?: boolean;
+  /** Words you mix up: each word's partners' meanings, by card key, dealt among its options. */
+  partners?: Record<string, string[]>;
   step: Step;
   error?: string;
   onReveal: () => void;
@@ -598,6 +600,7 @@ export function RoundView({
   fronts = {},
   game: roundGame,
   practice = false,
+  partners,
   step,
   error,
   onReveal,
@@ -661,7 +664,8 @@ export function RoundView({
     if (pickWord) return { kind: 'choice', ...pickWord } as const;
     // Choice or flip by the words' backs, for both directions, as the round's game was picked.
     if (gameFor(pool) === 'flip') return { kind: 'flip' } as const;
-    return questionFor(asked, optionPool(head.card, pool, fronts), seed, head.reask);
+    const include = partners?.[head.card.key];
+    return questionFor(asked, optionPool(head.card, pool, fronts), seed, head.reask, include);
   })();
   const cardOf = (key: string) => matching?.cards.find((card) => card.key === key);
   const { pick, typed } = step;
@@ -878,6 +882,8 @@ export function Round(
     autoAdvance?: boolean;
     /** Keep going's practice: each card as multiple choice then typed, and nothing is saved. */
     practice?: boolean;
+    /** Words you mix up: each word's partners' meanings, by card key, dealt among its options. */
+    partners?: Record<string, string[]>;
     /** How the round's answers are saved: recordAnswer, or Review ahead's recordAheadAnswer. */
     save?: typeof recordAnswer;
     /** Misses kept from an earlier visit today, asked again at the end (keys outside the round are ignored). */
@@ -1188,6 +1194,7 @@ export function Round(
       fronts={fronts}
       game={game}
       practice={practice}
+      partners={props.partners}
       step={step}
       error={error}
       onReveal={() => setStep({ ...step, revealed: true, revealedAt: Date.now() })}

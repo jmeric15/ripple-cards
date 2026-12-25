@@ -192,6 +192,18 @@ mode (Settings → Display & Brightness).
       tomorrow's end.
 - [ ] Milestone 16: Undo in Review ahead takes the answer back; finish the round and the day stays
       done, with no second celebration and the same streak.
+- [ ] Milestone 16: after two wrong picks naming the same other word on different days,
+      **Words you mix up** is Keep going's last tile, at 320 and 390 pt, in light and dark: the
+      two-arrows icon matches the other tiles' weight, and the name, "1 pair you confuse; nothing
+      is saved" and the minutes fit.
+- [ ] Milestone 16: VoiceOver reads the tile as one phrase ("Words you mix up — 1 pair you
+      confuse; nothing is saved, 1 min").
+- [ ] Milestone 16: Words you mix up's round asks each word front to back as multiple choice, and
+      each word's options include its partner's meaning; with fewer than 4 different meanings
+      among your words it plays Flip cards instead. Pairs sharing a meaning are never offered, and
+      a word paired with more than 3 others shows its first 3 partners' meanings.
+- [ ] Milestone 16: finish Words you mix up: nothing is saved (the word list's schedules and
+      Today's counts are as before), Round done counts answers and nothing celebrates.
 
 ## Journey
 

@@ -92,6 +92,12 @@ describe("Keep going's tiles are keyed by their offer (plan v2 F10)", () => {
   it.each<[string, TodayState, MixUp[], [string, string][]]>([
     ['the first three, in design order', done(AHEAD, NEW), [], AHEAD_LEARN_PRACTISE],
     [
+      'and Words you mix up last (plan v1 Step 3)',
+      done(AHEAD, NEW),
+      [{ words: [AHEAD, R], picks: 2 }],
+      [...AHEAD_LEARN_PRACTISE, ['mixUps', 'Words you mix up']],
+    ],
+    [
       'no card ahead: Learn and Practise keep theirs',
       done(NEW),
       [],

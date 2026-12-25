@@ -93,11 +93,21 @@ import {
   minutesLeft,
   roundMinutes,
   stageSeconds,
+  mixUpRound,
+  mixUpsAt,
+  mixUpStages,
   type Game,
   type RoundLevel,
   type TodayRound,
 } from './rounds';
-import { addExtraRound, loadToday, recordAheadAnswer, type TodayState } from './todayActions';
+import type { MixUp } from './mixUps';
+import {
+  addExtraRound,
+  loadToday,
+  readMixUps,
+  recordAheadAnswer,
+  type TodayState,
+} from './todayActions';
 
 interface TodayViewProps {
   /** Undefined while loading. */
@@ -129,6 +139,10 @@ interface TodayViewProps {
   onPractise?: () => void;
   /** Keep going's Review ahead: opens its round over the keys its tile picked. */
   onReviewAhead?: (keys: string[]) => void;
+  /** The pairs of words the user mixes up (readMixUps), once read: Keep going's last tile. */
+  mixUps?: MixUp[];
+  /** Keep going's Words you mix up: opens its round over the pairs as read. */
+  onMixUps?: (pairs: MixUp[]) => void;
   /** Why the last "Learn N more words" failed, shown in the Keep going card. */
   learnError?: string;
   /** Opens the card form to add one word. */
@@ -252,7 +266,7 @@ function ReadyDay(props: ReadyDayProps) {
   const prompt = props.backupPrompt ?? [];
   const { goal = DEFAULT_GOAL } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
-  const { onReviewAhead = () => {} } = props;
+  const { onReviewAhead = () => {}, onMixUps = () => {} } = props;
   const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
   const { onWords = () => {}, onJourney = () => {}, onDecks = () => {} } = props;
   const { chosenDeck, onChooseDeck = () => {} } = props;
@@ -278,6 +292,8 @@ function ReadyDay(props: ReadyDayProps) {
           onLearnMore={onLearnMore}
           onPractise={onPractise}
           onReviewAhead={onReviewAhead}
+          mixUps={props.mixUps ?? []}
+          onMixUps={onMixUps}
           onImport={onImport}
           onAddDeck={onAddDeck}
           deckBusy={deckBusy}
@@ -421,6 +437,8 @@ interface TodayBodyProps {
   onLearnMore: () => void;
   onPractise: () => void;
   onReviewAhead: (keys: string[]) => void;
+  mixUps: MixUp[];
+  onMixUps: (pairs: MixUp[]) => void;
   onImport: () => void;
   onAddDeck: (deck: StarterDeck) => void;
   deckBusy: boolean | undefined;
@@ -442,6 +460,7 @@ function TodayBody(props: TodayBodyProps) {
   const open = openCardsOf(cards, props.paused ?? [], reverseDecks);
   const streakCards = withReverses(cards, reverseDecks);
   const { onStartExtra, onLearnMore, onPractise, onReviewAhead, onImport, learnError } = props;
+  const { mixUps, onMixUps } = props;
   const shortcuts = (page: boolean) => (
     <Shortcuts
       page={page}
@@ -516,6 +535,8 @@ function TodayBody(props: TodayBodyProps) {
         .slice(0, AHEAD_SIZE)
         .map((card) => card.key)
     : [];
+  // Words you mix up's words, as its tap would ask them (only pairs it can ask count).
+  const mixed = going ? mixUpRound(mixUps, open) : undefined;
   const offers = keepGoingOffers([
     going &&
       ahead.length > 0 && {
@@ -544,6 +565,15 @@ function TodayBody(props: TodayBodyProps) {
       minutes: estimateMinutes(stageSeconds(practiceStages(weak), pace)),
       onClick: onPractise,
     },
+    mixed !== undefined &&
+      mixed.pairs.length > 0 && {
+        key: 'mixUps',
+        icon: 'two-arrows',
+        name: MIX_UPS,
+        what: `${plural(mixed.pairs.length, 'pair')} you confuse; nothing is saved`,
+        minutes: estimateMinutes(stageSeconds(mixUpStages(mixed.cards), pace)),
+        onClick: () => onMixUps(mixUps),
+      },
   ]);
   // The round to do now (its circle ringed coral); a Keep going one only once the day is done.
   const nowAt = nowRound(rounds);
@@ -866,6 +896,9 @@ function roundRow(props: {
     </li>
   );
 }
+
+/** Keep going's last tile, and the round it opens (its line and Round done). */
+const MIX_UPS = 'Words you mix up';
 
 /** One Keep going tile: its key stays with the offer, so a tile going never moves focus to another. */
 type KeepGoingOffer = Parameters<typeof KeepGoingTile>[0] & {
@@ -1244,7 +1277,9 @@ type Mode =
   | { screen: 'practice' }
   // Keep going's Review ahead, over the cards its tile picked (in memory, so Stop or a reload
   // leaves it).
-  | { screen: 'ahead'; keys: string[] };
+  | { screen: 'ahead'; keys: string[] }
+  // Keep going's Words you mix up, over the pairs its tile was given (in memory, as Review ahead).
+  | { screen: 'mixUps'; pairs: MixUp[] };
 
 type RoundMode =
   | { screen: 'round'; index: number }
@@ -1303,6 +1338,10 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   if (mode.screen === 'practice') {
     const practice = practiceAt(state, PRACTICE_SIZE);
     if (practice) return { name: 'practice', practice } as const;
+  }
+  if (mode.screen === 'mixUps') {
+    const mixUps = mixUpsAt(state, mode.pairs);
+    if (mixUps) return { name: 'mixUps', mixUps } as const;
   }
   const celebrate =
     mode.screen === 'today' &&
@@ -1375,6 +1414,7 @@ export function TodayScreen() {
   // Your words' deck chip: kept while Today stays mounted, so a trip to Stats or a round keeps it.
   const [progressDeck, setProgressDeck] = useState<string>();
   const [weekMastered, setWeekMastered] = useState<number>();
+  const [mixUps, setMixUps] = useState<MixUp[]>();
   const shown = screenFor(mode, state);
   // Display only: decisions below still read `state`, which is cleared on every return so a Start
   // can't act on the day from before a round. An error clears it, so Retry shows no old day.
@@ -1403,6 +1443,19 @@ export function TodayScreen() {
   useEffect(() => {
     if (!readyCards) return undefined;
     return trackWeekMastered(readyCards, readyDay ?? localDayKey(Date.now()), setWeekMastered);
+  }, [readyCards, readyDay]);
+  // The pairs for Words you mix up, read the same way: a round's end reloads, so its picks count on
+  // return. A read landing after a later reload is dropped; a failed one leaves no tile.
+  useEffect(() => {
+    if (state?.status !== 'ready' || !readyDay) return undefined;
+    let current = true;
+    void readMixUps(readyDay, openCards(state)).then(
+      (pairs) => current && setMixUps(pairs),
+      () => current && setMixUps(undefined),
+    );
+    return () => {
+      current = false;
+    };
   }, [readyCards, readyDay]);
   // Cleared so a Start tapped before the reload lands can't reuse answers from before the round.
   const backToToday = () => {
@@ -1539,6 +1592,26 @@ export function TodayScreen() {
         autoAdvance={settings.autoAdvance}
       />
     );
+  } else if (shown.name === 'mixUps') {
+    const settings = readSettings();
+    screen = (
+      <Round
+        day={shown.mixUps.day}
+        stages={mixUpStages(shown.mixUps.cards)}
+        pool={shown.mixUps.pool}
+        fronts={shown.mixUps.fronts}
+        words={shown.mixUps.words}
+        partners={shown.mixUps.partners}
+        title={MIX_UPS}
+        practice
+        onExit={exitRound}
+        onEdited={editedInRound}
+        decks={decks}
+        accentsMustMatch={settings.accentsMustMatch}
+        sound={settings.sound}
+        autoAdvance={settings.autoAdvance}
+      />
+    );
   } else if (shown.name === 'words') {
     screen = (
       <WordListScreen
@@ -1612,6 +1685,8 @@ export function TodayScreen() {
         onLearnMore={() => day && void learnMore(day)}
         onPractise={() => setMode({ screen: 'practice' })}
         onReviewAhead={(keys) => setMode({ screen: 'ahead', keys })}
+        mixUps={mixUps}
+        onMixUps={(pairs) => setMode({ screen: 'mixUps', pairs })}
         learnError={learnError}
         onAddDeck={(deck) => void addDeck(deck)}
         onAddWord={() => setMode({ screen: 'add' })}
