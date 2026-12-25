@@ -1,5 +1,6 @@
 import { isReverseKey, openCardsOf } from '../cards/reverse';
 import { localKeyStart } from '../schedule/day';
+import { SECONDS } from '../schedule/pace';
 import { backlogged, byKey, heldBack, newInImportOrder } from '../schedule/queue';
 import type { Outcome } from '../schedule/scheduler';
 import { dayGames, learntGap, LEVEL_NAMES, type ReviewGame } from '../schedule/stage';
@@ -22,17 +23,6 @@ import type { TodayState } from './todayActions';
 
 /** Words in a Keep going round: Learn new words, and Practise weak words. */
 export const KEEP_GOING_SIZE = 10;
-/** A cheap guess at a card's seconds, by stage: rows show it in whole minutes, rounded up. */
-const SECONDS = {
-  review: 8,
-  unscramble: 12,
-  sentence: 15,
-  hint: 12,
-  gap: 15,
-  typing: 15,
-  new: 20,
-} as const;
-
 export type Game =
   | 'choice'
   | 'pick'
