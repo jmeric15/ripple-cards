@@ -377,14 +377,15 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 
 ## First run
 
-- [ ] Milestone 5: on a fresh install (no words), the welcome opens on "Welcome to Ripple" with
-      **New cards per day**; each of its 4 steps looks right in light and dark.
-- [ ] Milestone 5: with VoiceOver, the goal's − and + read the new number once per tap, and the
-      forecast line is read as the goal's description.
+- [ ] Milestone 15: on a fresh install (no words), the welcome opens on "Welcome to Ripple", saying
+      new words fit a daily goal of about 15 minutes that Settings can change; each of its 4 steps
+      looks right in light and dark.
+- [ ] Milestone 15: with VoiceOver, the first step reads its heading, then "1 of 4", the intro and
+      the goal line.
 - [ ] Milestone 5: **Skip** (or **Pick your words**) lands on the empty Today with focus on its
       heading; after closing and reopening the app (a reload), the welcome doesn't come back.
-- [ ] Milestone 5: the goal chosen in the welcome shows in Settings, and the first deck's day
-      uses it.
+- [ ] Milestone 15: after the welcome, Settings shows New cards per day at 10 (the 15-minute goal),
+      and the first deck's day gets up to 10 new words.
 
 ## Word list
 

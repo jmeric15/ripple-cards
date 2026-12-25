@@ -1963,10 +1963,6 @@ textarea.field-input {
   margin: 0;
 }
 
-.welcome .settings-row {
-  align-self: stretch;
-}
-
 /* The Journey screen: steps and the bar to the next stop, the levels, then every stop to the next. */
 .journey-steps {
   display: flex;

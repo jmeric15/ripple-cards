@@ -1,10 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import { useFocusOnChange } from '../design/focus';
 import { Pip } from '../design/Pip';
-import { Stepper } from '../design/Stepper';
-import { NEW_PER_DAY_MAX } from '../schedule/queue';
-import { readSettings, saveSettings } from '../settings/settings';
-import { forecastLine } from './forecast';
 
 type Step = 'goal' | 'rounds' | 'stages' | 'done';
 const STEPS: Step[] = ['goal', 'rounds', 'stages', 'done'];
@@ -27,14 +23,12 @@ const WALKTHROUGH: Record<Exclude<Step, 'goal'>, { title: string; text: string }
 
 interface WelcomeViewProps {
   step: Step;
-  newPerDay: number;
-  onGoal: (newPerDay: number) => void;
   onNext: () => void;
   onSkip: () => void;
 }
 
-/** One step of the first run: the daily goal, then three walkthrough cards. No hooks. */
-export function WelcomeView({ step, newPerDay, onGoal, onNext, onSkip }: WelcomeViewProps) {
+/** One step of the first run: a welcome with the daily goal, then three walkthrough cards. No hooks. */
+export function WelcomeView({ step, onNext, onSkip }: WelcomeViewProps) {
   const place = `${STEPS.indexOf(step) + 1} of ${STEPS.length}`;
   const title = step === 'goal' ? 'Welcome to Ripple' : WALKTHROUGH[step].title;
   return (
@@ -51,20 +45,9 @@ export function WelcomeView({ step, newPerDay, onGoal, onNext, onSkip }: Welcome
             A few minutes a day, a round at a time. It works offline, and your words stay on this
             phone.
           </p>
-          <div class="settings-row">
-            <span id="welcome-goal-label">New cards per day</span>
-            <Stepper
-              labelledBy="welcome-goal-label"
-              describedBy="welcome-forecast"
-              value={newPerDay}
-              min={0}
-              max={NEW_PER_DAY_MAX}
-              onChange={onGoal}
-            />
-          </div>
-          {/* Not live: the Stepper's value already announces each tap; this is read on focus. */}
-          <p id="welcome-forecast" class="muted">
-            {forecastLine(newPerDay)}
+          {/* The default New cards per day (10) gives the 15-minute goal. */}
+          <p class="muted">
+            New words fit a daily goal of about 15 minutes. You can change it in Settings.
           </p>
         </>
       ) : (
@@ -82,10 +65,9 @@ export function WelcomeView({ step, newPerDay, onGoal, onNext, onSkip }: Welcome
   );
 }
 
-/** The first run: holds the step and saves the goal to Settings on each tap. */
+/** The first run: holds the step; finishing or skipping calls `onDone`. */
 export function WelcomeScreen({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState<Step>('goal');
-  const [newPerDay, setNewPerDay] = useState(() => readSettings().newPerDay);
   const root = useRef<HTMLDivElement>(null);
   useFocusOnChange(root, step, '[data-focus="screen"]');
   const next = () => {
@@ -95,16 +77,7 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
   };
   return (
     <div ref={root}>
-      <WelcomeView
-        step={step}
-        newPerDay={newPerDay}
-        onGoal={(goal) => {
-          setNewPerDay(goal);
-          saveSettings({ ...readSettings(), newPerDay: goal });
-        }}
-        onNext={next}
-        onSkip={onDone}
-      />
+      <WelcomeView step={step} onNext={next} onSkip={onDone} />
     </div>
   );
 }

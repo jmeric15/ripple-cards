@@ -1,18 +1,23 @@
 import { renderToString } from 'preact-render-to-string';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buttons, classes, elements, text, type ElementNode } from '../today/testVnodes';
+import { buttons, classes, elements, text } from '../today/testVnodes';
 import { WelcomeScreen, WelcomeView } from './Welcome';
 
-// Acceptance, plan step 3 ("Welcome screens"). request.md:57 "A daily goal chosen up front: new
-// words a day, the same setting as Settings"; request.md:58-59 the forecast line, "described as a
-// rough guide"; request.md:60 "A short walkthrough of rounds, stages and "done for today": a few
-// screens, skippable". Step names, "N of 4", the buttons and the Stepper wiring are plan step 3's.
+// Acceptance, plan step 3 ("Welcome screens"). request.md:60 "A short walkthrough of rounds,
+// stages and "done for today": a few screens, skippable". Step names, "N of 4" and the buttons
+// are plan step 3's.
+// Acceptance, 15.5b-1 plan Step 1 (request.md below is 15.5b-1's): request.md:105-106 (Gate 1
+// (15.5b), item 1) "the first run stops asking for New cards per day and drops its forecast
+// line"; the goal it fills is request.md:49-50 (answer 3: 5–10 → 15 min; the default 10 sits
+// there) and the design's "Daily goal ... (default 15)" (ripple-m13-16-design.md:43). The goal
+// line's wording is the plan's.
 type Props = Parameters<typeof WelcomeView>[0];
 type Step = Props['step'];
 const STEPS: Step[] = ['goal', 'rounds', 'stages', 'done'];
 const noop = () => {};
+// Acceptance, 15.5b-1 plan Step 1: WelcomeView loses newPerDay and onGoal
 const props = (over: Partial<Props> = {}): Props => ({
-  ...{ step: 'goal' as Step, newPerDay: 10, onGoal: noop, onNext: noop, onSkip: noop },
+  ...{ step: 'goal' as Step, onNext: noop, onSkip: noop },
   ...over,
 });
 const all = (over: Partial<Props> = {}) => elements(WelcomeView(props(over)));
@@ -21,9 +26,9 @@ const labels = (over: Partial<Props> = {}) =>
   buttons(WelcomeView(props(over))).map((b) => text(b).trim());
 const button = (over: Partial<Props>, label: string) =>
   buttons(WelcomeView(props(over))).find((b) => text(b).trim() === label);
-const byId = (els: ElementNode[], id: unknown) => els.find((el) => el.props.id === id);
-const group = (els: ElementNode[]) => els.find((el) => el.props.role === 'group');
-const numbers = (line: string) => [...line.matchAll(/\d+/g)].map(([n]) => Number(n));
+// plan Step 1: "New words fit a daily goal of about 15 minutes. You can change it in Settings."
+const GOAL_LINE =
+  /New words fit a daily goal of about 15 minutes\. You can change it in Settings\./;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -43,69 +48,43 @@ describe('every welcome step (plan step 3)', () => {
   );
 });
 
-describe('step 1, the daily goal (plan step 3)', () => {
+describe('step 1, the welcome (plan step 3; 15.5b-1 plan Step 1)', () => {
   it('is headed "Welcome to Ripple"', () => {
     const h1 = all().find((el) => el.type === 'h1');
     expect(text(h1?.props.children).trim()).toBe('Welcome to Ripple');
   });
 
-  // request.md:57 "the same setting as Settings": Settings' label is "New cards per day"
-  it('has a Stepper named "New cards per day" showing the goal', () => {
-    const els = all({ newPerDay: 15 });
-    const stepper = group(els);
-    expect(stepper, 'a role="group" Stepper').toBeDefined();
-    const label = byId(els, stepper!.props['aria-labelledby']);
-    expect(text(label?.props.children).trim()).toBe('New cards per day');
-    const value = els.find((el) => el.type === 'output');
-    expect(text(value?.props.children).trim()).toBe('15');
+  // Acceptance, 15.5b-1 plan Step 1: request.md:105 "stops asking for New cards per day"; plan
+  // Step 1 "step 1 loses the Stepper row"
+  it('has no Stepper and no "New cards per day": its only button is Next', () => {
+    const els = all();
+    expect(els.find((el) => el.props.role === 'group')).toBeUndefined();
+    expect(els.find((el) => el.type === 'output')).toBeUndefined();
+    expect(page()).not.toMatch(/New cards per day/);
+    expect(labels()).toEqual(['Next']);
   });
 
-  // request.md:57-59: tapping + changes the goal; plan step 3 Stepper 0-50
-  it('reports a tap on + or − through onGoal', () => {
-    const onGoal = vi.fn();
-    const els = all({ newPerDay: 15, onGoal });
-    const tap = (label: string) =>
-      (els.find((el) => el.props['aria-label'] === label)?.props.onClick as () => void)();
-    tap('Increase');
-    tap('Decrease');
-    expect(onGoal.mock.calls).toEqual([[16], [14]]);
+  // Acceptance, 15.5b-1 plan Step 1: request.md:105-106 "drops its forecast line"
+  it('has no forecast line', () => {
+    const shown = page();
+    expect(shown).not.toMatch(/rough guide/i);
+    expect(shown).not.toMatch(/reviews a day/i);
+    expect(shown).not.toMatch(/No new words/);
   });
 
-  // plan step 3: "the shared Stepper 0-50"
-  it.each([
-    [0, 'Decrease'],
-    [50, 'Increase'],
-  ])('at %i, %s does nothing', (newPerDay, label) => {
-    const onGoal = vi.fn();
-    const target = all({ newPerDay, onGoal }).find((el) => el.props['aria-label'] === label);
-    expect(target?.props['aria-disabled']).toBe(true);
-    (target?.props.onClick as () => void)();
-    expect(onGoal).not.toHaveBeenCalled();
+  // Acceptance, 15.5b-1 plan Step 1: request.md:49-50 (5–10 → 15 min) and design :43 (default
+  // 15); the sentence is the plan's. After the heading, so VoiceOver reads it (plan Step 2)
+  it('says new words fit a daily goal of about 15 minutes, changed in Settings, after the heading', () => {
+    const els = all();
+    const at = els.findIndex(
+      (el) => el.type === 'p' && GOAL_LINE.test(text(el).replace(/\s+/g, ' ')),
+    );
+    expect(at, 'a <p> with the goal line').toBeGreaterThan(-1);
+    expect(at).toBeGreaterThan(els.findIndex((el) => el.type === 'h1'));
   });
 
-  // request.md:58-59 the forecast line, a rough guide; 15 → [60, 90] (plan.md Tests) and
-  // [100, 130] after three months (M13 13.1 grades Build and above Good: 145 → 115; was [130, 170])
-  it("shows the forecast for the goal as the Stepper's description, not a live region", () => {
-    const els = all({ newPerDay: 15 });
-    const forecast = byId(els, group(els)?.props['aria-describedby']);
-    expect(forecast, "an element whose id is the Stepper's aria-describedby").toBeDefined();
-    const line = text(forecast!.props.children);
-    expect(line).toMatch(/rough guide/i);
-    const [month, threeMonths] = numbers(line);
-    expect(month).toBeGreaterThanOrEqual(60);
-    expect(month).toBeLessThanOrEqual(90);
-    expect(threeMonths).toBeGreaterThanOrEqual(100);
-    expect(threeMonths).toBeLessThanOrEqual(130);
-    expect(forecast!.props['aria-live']).toBeUndefined();
-    expect(forecast!.props.role).toBeUndefined();
-  });
-
-  // plan step 1: 0 → the no-new-words line, shown on the goal step
-  it('at 0 a day, the forecast says no new words', () => {
-    expect(page({ newPerDay: 0 })).toMatch(/No new words/);
-  });
-
-  // plan step 3: "No Skip: the goal is chosen up front"; its primary is Next
+  // plan step 3: "No Skip: the goal is chosen up front" (15.5b-1: step 1 asks nothing until 15.6
+  // brings the goal choice back; Gate 1 (15.5b-1) item 2 keeps no Skip); its primary is Next
   it('offers Next and no Skip; Next calls onNext', () => {
     const onNext = vi.fn();
     expect(labels()).toContain('Next');
@@ -167,18 +146,22 @@ describe('the walkthrough, steps 2-4 (plan step 3)', () => {
   });
 });
 
-describe('WelcomeScreen (plan step 3)', () => {
-  // request.md:57 "the same setting as Settings": it opens on the stored New cards per day
-  it('opens on step 1 with the stored New cards per day', () => {
+describe('WelcomeScreen (plan step 3; 15.5b-1 plan Step 1)', () => {
+  // Acceptance, 15.5b-1 plan Step 1: request.md:105 "stops asking for New cards per day"; plan
+  // Step 1 "WelcomeScreen opens on step 1 without reading New cards per day and saves nothing on
+  // step 1" (only `welcomed` is saved, by Today)
+  it('opens on step 1 with the goal line, without reading or saving Settings', () => {
     const stored = JSON.stringify({ newPerDay: 15, accentsMustMatch: false, sound: false });
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => (key === 'ripple.settings' ? stored : null),
-      setItem: noop,
-    });
+    const getItem = vi.fn((key: string) => (key === 'ripple.settings' ? stored : null));
+    const setItem = vi.fn();
+    vi.stubGlobal('localStorage', { getItem, setItem });
     const html = renderToString(<WelcomeScreen onDone={noop} />);
     const shown = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
     expect(shown).toContain('Welcome to Ripple');
     expect(shown).toContain('1 of 4');
-    expect(html).toMatch(/<output[^>]*>\s*15\s*<\/output>/);
+    expect(shown).toMatch(GOAL_LINE);
+    expect(html).not.toMatch(/<output/);
+    expect(getItem).not.toHaveBeenCalledWith('ripple.settings');
+    expect(setItem).not.toHaveBeenCalled();
   });
 });
