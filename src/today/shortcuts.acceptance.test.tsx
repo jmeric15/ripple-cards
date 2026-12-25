@@ -25,7 +25,8 @@ const row = (markup: string) => {
   expect(found, 'one .today-shortcuts').toHaveLength(1);
   return found[0];
 };
-const lastIn = (card: string) => card.endsWith(`${row(card)}</section>`);
+// M14 14.4a: the rows' card under the Today line.
+const lastIn = (card: string) => card.endsWith(`${row(card)}</div>`);
 
 describe('shortcuts row (plan.md Change 1)', () => {
   it.each([OPEN, COMPLETE, NOTHING_DUE])('nav "Shortcuts": Words, Add, Stats with icons', (s) => {
@@ -50,14 +51,14 @@ describe('shortcuts row (plan.md Change 1)', () => {
 
   // M14 14.3b-2: the Start button went; the shortcuts follow the rows.
   it("open day: last in the Today's job card, after the rows", () => {
-    const card = elements(html(OPEN), 'today-job')[0];
+    const card = elements(html(OPEN), 'today-job__card')[0];
     expect(card.indexOf('round-list')).toBeGreaterThan(-1);
     expect(card.indexOf('round-list')).toBeLessThan(card.indexOf(row(card)));
     expect(lastIn(card)).toBe(true);
   });
 
   it("complete day: last in the Today's job card, not the page variant", () => {
-    const card = elements(html(COMPLETE), 'today-job')[0];
+    const card = elements(html(COMPLETE), 'today-job__card')[0];
     expect(lastIn(card)).toBe(true);
     expect(row(card)).not.toContain('today-shortcuts--page');
   });

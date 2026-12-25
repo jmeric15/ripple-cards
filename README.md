@@ -71,10 +71,11 @@ was opened with cards, or the earliest day a restored backup holds), that day be
 Under the band, **Words mastered** shows how many of your words (every deck; archived ones left out)
 are at Master, "412 of 590 words", over a gold bar, and, once the review log is read just after Today
 shows, "+21 this week": the words that reached Master since Monday and are still there, the same
-number Stats' Your week calls learnt (none shown when it's 0). Then the **Today's job** card holds the day: its count, "14 of 30 cards · about 12 min
-left" ("30 of 30 cards" on Day complete), and the rounds' rows (below). Under the rows, three
+number Stats' Your week calls learnt (none shown when it's 0). Then the **Today** line, "36 cards left
+· 13 min" ("30 cards done" on Day complete; VoiceOver reads it as "Today's job"), sits over the card
+of the rounds' rows (below). Under the rows, three
 shortcuts open Words (the Word list), Add (a word) and Stats; on a day with nothing due they sit
-higher, under Words mastered (and Since you started, once a word has been met). Once a right answer starts a run, the job card says **Best run so far: N** under the rows:
+higher, under Words mastered (and Since you started, once a word has been met). Once a right answer starts a run, the card says **Best run so far: N** under the rows:
 the longest run of right first answers today, in the order given. Lower down, once a word has been
 met, **Since you started** (a teal card, dated from the first
 day record: "SINCE YOU STARTED · 13 DEC") shows the words met in large type, three tiles (right
@@ -104,7 +105,7 @@ choice, then Pick the word, then Swipe true or false, then Spell the word, then 
 Every card that falls due today stays in the day; after time away, at most 50 overdue cards join
 each day, most overdue first, and the rest wait for the days after by the same rule. While any
 wait, no new words come: not in the day's queue, not by raising New per day, and not as extra
-words once the day is done (that card says "New words wait until you've caught up."). Today's job
+words once the day is done (that card says "New words wait until you've caught up."). The Today card
 says how it's going:
 "Catching up: 50 today, the rest over the next 3 days".
 
@@ -132,7 +133,7 @@ archiving or pausing, Back to front, a re-key); nothing answered is lost. Each r
 circle in its level's colour holding its mark (1, 2, ⇄ for Sort, 3, 4, 5), then the round's name, **Recognise**, over its games in play order, in short words ("Choice ·
 Pick the word · Swipe"; a New words or More new words round names its one game, such as "Matching"),
 and on the right its cards and a guess at their time in whole minutes, rounded up: "10 · 2 min"
-(VoiceOver: "10 cards · 2 min"). The job card's "about N min left" adds up the rows' minutes, so the
+(VoiceOver: "10 cards · 2 min"). The Today line's minutes add up the rows' minutes, so the
 two agree. A finished round's circle is a green ✓ and its right side says, in green, how many cards
 were right first time, like "9 of 11 right"; the round to do now has a coral ring and **Start ›** in
 place of its count (a More new words round shows its game's icon on New words' grey). Tap a row to

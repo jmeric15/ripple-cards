@@ -37,7 +37,7 @@ mode (Settings → Display & Brightness).
 
 ## Today
 
-- [ ] Today looks right in light and dark: the band, the streak, and the Today's job card with its
+- [ ] Today looks right in light and dark: the band, the streak, and the Today card with its
       round rows, their colours and their games in words ("Choice · Pick the word · Swipe"); the
       card is as wide as the band.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
@@ -57,9 +57,9 @@ mode (Settings → Display & Brightness).
       the "Since you started" heading, and the count with "words met" as one phrase ("1,206 words
       met"), not two stops. At 320 pt a 4-digit count and the line both fit (the line
       wraps below), nothing cut off.
-- [ ] Today so far appears under Today's job after the first answer of the day (not before), with
+- [ ] Today so far appears under the Today card after the first answer of the day (not before), with
       the cards answered, right answers and steps today; it matches Journey's "+N today".
-- [ ] After a round with right answers in a row, Today's job card shows the "Best run so far: N"
+- [ ] After a round with right answers in a row, the Today card shows the "Best run so far: N"
       pill under the rows (as wide as its words, in light and dark), and Today so far's third tile
       reads N "best run" in coral; both match the longest run in the rounds played today.
 - [ ] This week sits under Today so far, before Tomorrow, in light and dark: seven bars, today's
@@ -78,17 +78,17 @@ mode (Settings → Display & Brightness).
       light and dark.
 - [ ] Milestone 7: other screens' cards stand off the light grey page (Round, Stats, Import,
       Backup, Settings, Word list, Journey).
-- [ ] Milestone 7: the **Today's job** card under the band looks right in light and dark: its
-      title, "N of M cards · about N min left" (Milestone 14: the rows' minutes added up), the rows,
-      then the shortcuts: no big Start button (Milestone 14).
+- [ ] Milestone 7: the Today card looks right in light and dark: the large **Today** with "N cards left
+      · N min" (Milestone 14: over the card, outside it; the rows' minutes added up; "N cards done"
+      once the day is done), then the card of rows and the shortcuts: no big Start button.
 - [ ] The coral ring and "Start ›" are on New words on a fresh day with new words, "Continue ›" on
       Recognise part-way through it (Milestone 14); on Day complete the confetti bursts from the
       middle of the band's card without being cut off at its edge.
-- [ ] On a 320pt-wide phone (an SE, or Display Zoom) the band and the Today's job card read well at
+- [ ] On a 320pt-wide phone (an SE, or Display Zoom) the band and the Today card read well at
       default and large text, and nothing runs off either card.
-- [ ] Milestone 7: at large Dynamic Type the Today's job head wraps (the count under the title), the
+- [ ] Milestone 7: at large Dynamic Type the Today line wraps (the count under "Today"), the
       rows grow, and nothing truncates.
-- [ ] After a long break, a 3-digit count like "120 of 150 cards" fits the Today's job head at 375pt
+- [ ] After a long break, a 3-digit count like "120 cards left · 25 min" fits the Today line at 375pt
       and 320pt.
 - [ ] Milestone 7: under the rows, the Words, Add and Stats shortcuts sit three across in light and
       dark, each icon in its colour; on a nothing-due day they sit higher, outlined, under Words
@@ -101,7 +101,7 @@ mode (Settings → Display & Brightness).
       may be a little taller than the one above.
 - [ ] With 4 or 5 tiles (no words yet, or all archived) the short last row is centred, with no hole.
 - [ ] VoiceOver reads only the label of each shortcut ("Stats, button"), not its icon.
-- [ ] Milestone 7: Today's rounds are rows on the Today's job card in light and dark, each starting
+- [ ] Milestone 7: Today's rounds are rows on the Today card in light and dark, each starting
       with its circle: done green with a ✓, the round to do now in a coral ring, a card-coloured gap
       inside it (Milestone 14); the right side "11 · 2 min", "3 of 8 left · 1 min" or, once done,
       "9 of 11 right" in green (Milestone 14); on a 320 pt phone or at large text, "· 2 min" never
@@ -120,8 +120,9 @@ mode (Settings → Display & Brightness).
       the gap and Sentence builder teal, Typing gold, Matching grey; each is easy to see on its track.
       Your words' Meet tile and a Meet word's chip take Meet's own grey, the white count clear.
 - [ ] On a 320pt-wide phone and at large text, each row's words wrap and its circle stays in place.
-- [ ] VoiceOver reads "Today's job", then the day's count, "14 of 30 cards", once, and doesn't read
-      the visible "Today" in the band.
+- [ ] VoiceOver reads "Today's job", then the day's count, "16 cards left · 3 min", once, and reads
+      neither visible "Today" (the band's, nor the Today line's, Milestone 14) as a heading; touching
+      the large "Today" says nothing confusing.
 - [ ] Milestone 14: a row per level with cards today, in order **New words**, **Recognise**, **Sort**,
       **Build**, **Recall**, **Master**, each circle in its colour with 1, 2, ⇄, 3, 4, 5 (Master's dark,
       the rest white), "14 · 3 min" and its games (New words shows its game), in light and dark.
@@ -283,7 +284,7 @@ mode (Settings → Display & Brightness).
       after finishing, it reads "1 missed day forgiven" (fits at 320 pt, light and dark). Missing
       two days in a row ends the streak.
 - [ ] Milestone 8: with more than 50 overdue words (e.g. a restored old backup, or weeks away), the
-      day takes 50 of them plus today's; Today's job reads "Catching up: N today, the rest over the
+      day takes 50 of them plus today's; the Today card reads "Catching up: N today, the rest over the
       next D days" (fits at 320 pt, light and dark); no new words, and Keep going says they wait.
       The word list shows the rest as "Catching up". The next day takes the next 50.
 - [ ] Milestone 8: a word missed for the sixth time shows the nudge "You keep missing this word. A
@@ -457,7 +458,7 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Next day, words learnt with Keep going come back as reviews when due.
 - [ ] Day complete shows "N new words met today" under the title, and counts each Keep going
       word once it's answered.
-- [ ] Day complete shows a Tomorrow card, as wide as the job card, saying "About N cards"; the
+- [ ] Day complete shows a Tomorrow card, as wide as the Today card, saying "About N cards"; the
       next morning's Today holds about that many (more if you add words in between).
 - [ ] Practise: each weak word is asked as multiple choice, then typed (the keyboard opens for
       the typed pass); "Practice — nothing is saved" shows above the count, and Round done says
@@ -501,7 +502,7 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       buttons at 320 pt; tapping another deck and Save moves it (Decks counts change, its level
       stays); typing a new name makes a new deck.
 - [ ] Milestone 10: with Spanish paused, choosing Spanish on the card form shows "This deck is
-      paused…"; the next day, a word added there isn't in Today's job until Spanish is switched
+      paused…"; the next day, a word added there isn't in the Today card until Spanish is switched
       back on.
 - [ ] Milestone 10: Paste a list into a new deck name: the words show under that deck on Decks.
 - [ ] Milestone 10: after picking a file, the **Add to a deck** step fits at 320 pt: the Deck field,

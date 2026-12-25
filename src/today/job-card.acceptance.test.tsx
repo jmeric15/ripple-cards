@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { deck, elements, keys, props, ready, shown } from './fixtures';
+import { stripAriaHidden, stripVisuallyHidden } from './fixtures';
 import { levelRounds } from './rounds';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
@@ -105,21 +106,26 @@ const ALL_ARCHIVED: TodayState = {
 
 // --- The card -------------------------------------------------------------------------------
 describe("the Today's job card (plan Step 2)", () => {
+  // M14 14.4a: the Today line over a card of rows; "Today" is seen, "Today's job" heard.
   it.each([
     ['an open day', FRESH_11],
     ['a complete day', MIXED],
-  ])('%s: one section.card.today-job labelled by its h2 "Today\'s job"', (_, state) => {
-    const card = jobCard(html(state));
-    const open = card.slice(0, card.indexOf('>') + 1);
-    expect(open).toMatch(/^<section\b/);
-    expect(open).toMatch(/\bclass="card today-job"/);
-    expect(open).toContain('aria-labelledby="today-job-title"');
-    const h2 = /<h2\b([^>]*)>([\s\S]*?)<\/h2>/.exec(card);
-    expect(h2, 'an h2 in the card').not.toBeNull();
-    expect(h2![1]).toContain('id="today-job-title"');
-    expect(h2![1]).toContain('class="today-job__title"');
-    expect(text(h2![2])).toMatch(/^Today['’]s job$/);
-  });
+  ])(
+    '%s: one section.today-job labelled by its h2, seen "Today", heard "Today\'s job"',
+    (_, state) => {
+      const card = jobCard(html(state));
+      const open = card.slice(0, card.indexOf('>') + 1);
+      expect(open).toMatch(/^<section\b/);
+      expect(open).toMatch(/\bclass="today-job"/);
+      expect(open).toContain('aria-labelledby="today-job-title"');
+      const h2 = /<h2\b([^>]*)>([\s\S]*?)<\/h2>/.exec(card);
+      expect(h2, 'an h2 in the card').not.toBeNull();
+      expect(h2![1]).toContain('id="today-job-title"');
+      expect(h2![1]).toContain('class="today-job__title"');
+      expect(text(stripAriaHidden(h2![2]))).toMatch(/^Today['’]s job$/);
+      expect(text(stripVisuallyHidden(h2![2]))).toBe('Today');
+    },
+  );
 
   it.each([
     ['a nothing-due day', NOTHING_DUE],
@@ -130,10 +136,11 @@ describe("the Today's job card (plan Step 2)", () => {
   });
 
   it.each([
-    ['fresh, one round of 11', FRESH_11, '0 of 11 cards · about 2 min left'],
-    ['5 of 8 answered', PART_8, '5 of 8 cards · about 1 min left'],
-    ['complete, 11 cards', MIXED, '11 of 11 cards'],
-    ['complete, one of 11 archived since', ARCHIVED_AFTER, '10 of 10 cards'],
+    // M14 14.4a: "36 cards left · 13 min"; a finished day "11 cards done".
+    ['fresh, one round of 11', FRESH_11, '11 cards left · 2 min'],
+    ['5 of 8 answered', PART_8, '3 cards left · 1 min'],
+    ['complete, 11 cards', MIXED, '11 cards done'],
+    ['complete, one of 11 archived since', ARCHIVED_AFTER, '10 cards done'],
   ])('count, %s: the expected text, not aria-hidden', (_, state, expected) => {
     const markup = html(state);
     expect(countText(markup)).toBe(expected);
@@ -141,8 +148,8 @@ describe("the Today's job card (plan Step 2)", () => {
     expect(tag).not.toContain('aria-hidden');
   });
 
-  it('three rounds, 14 answered: "14 of 32 cards · about N min left"', () => {
-    expect(countText(html(OPEN_THREE))).toMatch(/^14 of 32 cards · about \d+ min left$/);
+  it('three rounds, 14 answered: "18 cards left · N min"', () => {
+    expect(countText(html(OPEN_THREE))).toMatch(/^18 cards left · \d+ min$/);
   });
 
   // M14 14.3b-2: the big Start button went (no-start-button.acceptance pins its absence); the
@@ -152,8 +159,9 @@ describe("the Today's job card (plan Step 2)", () => {
     ['part-done Recognise', PART_8],
     ['New words done, Recognise begun', OPEN_THREE],
   ])("%s: the shortcuts end the card's day", (_, state) => {
-    expect(jobCard(html(state))).toMatch(
-      /class="round-list"[^]*<nav class="today-shortcuts"[^]*<\/nav><\/section>$/,
+    // M14 14.4a: the card of rows under the Today line.
+    expect(elements(jobCard(html(state)), 'today-job__card')[0]).toMatch(
+      /class="round-list"[^]*<nav class="today-shortcuts"[^]*<\/nav><\/div>$/,
     );
   });
 

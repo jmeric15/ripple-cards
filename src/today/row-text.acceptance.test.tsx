@@ -48,8 +48,8 @@ describe("the job card's minutes are the rows' sum (request.md:86)", () => {
   // 139 s rounded up once would be 3.
   const page = html(ready(deck(13), [], { typing: keys(13).slice(8) }));
 
-  it('the count reads "about 4 min left"', () => {
-    expect(plain(elements(page, 'today-job__count')[0] ?? '')).toContain('about 4 min left');
+  it('the count reads "13 cards left · 4 min"', () => {
+    expect(plain(elements(page, 'today-job__count')[0] ?? '')).toBe('13 cards left · 4 min');
   });
 
   it('its rows read 2 min and 2 min', () => {

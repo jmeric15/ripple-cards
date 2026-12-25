@@ -67,7 +67,7 @@ describe('openCards and the round helpers (plan step 3)', () => {
 describe('Today with a paused deck (plan step 3)', () => {
   it('the job line counts only open cards; Your words counts every word', () => {
     const markup = html(state(QUEUED, CARDS, [FR]));
-    expect(text(markup, 'today-job__count')[0]).toMatch(/^1 of 2 cards/);
+    expect(text(markup, 'today-job__count')[0]).toMatch(/^1 card left/);
     expect(text(markup, 'deck-progress__total')).toEqual(['4 words']);
   });
 

@@ -1303,13 +1303,19 @@ textarea.field-input {
   font-size: var(--text-lg);
 }
 
-/* Today's job: the rounds and their count, on one card. */
+/* Today's job: the Today line (its count), over the card of rounds. */
 .today-job {
   display: flex;
   flex-direction: column;
   align-self: stretch;
-  gap: var(--space-3);
+  gap: var(--space-2);
   text-align: start;
+}
+
+.today-job__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
 /* Words mastered, at the top of Today: the count over a gold bar. */
@@ -1455,10 +1461,16 @@ textarea.field-input {
   gap: var(--space-1) var(--space-3);
 }
 
-.today-job__title,
 .card-head__title {
   margin: 0;
   font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+/* The Today line's word, large as the mock-up's. */
+.today-job__title {
+  margin: 0;
+  font-size: var(--text-2xl);
   font-weight: 800;
 }
 

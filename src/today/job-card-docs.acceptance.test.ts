@@ -39,8 +39,9 @@ describe('README Today section (plan Step 4)', () => {
     expect(PARAGRAPHS.filter((p) => re.test(p))).not.toEqual([]);
   });
 
-  it('the count reads "N of M cards"', () => {
-    expect(flat(TODAY_SECTION)).toMatch(/\d+ of \d+ cards/);
+  // M14 14.4a: the Today line's "36 cards left · 13 min".
+  it('the count reads "N cards left · N min"', () => {
+    expect(flat(TODAY_SECTION)).toMatch(/\d+ cards left · \d+ min/);
   });
 
   it("no longer puts the big Start button under the band's card", () => {
@@ -50,7 +51,11 @@ describe('README Today section (plan Step 4)', () => {
 
 describe('iPhone checklist (plan Step 4)', () => {
   it.each([
-    ['the job card in light and dark', (i: string) => JOB.test(i) && /light and dark/i.test(i)],
+    // M14 14.4a: what's seen is "the Today card"; only VoiceOver's checks say "Today's job".
+    [
+      'the job card in light and dark',
+      (i: string) => /the Today card/.test(i) && /light and dark/i.test(i),
+    ],
     [
       'at large Dynamic Type the head wraps, rows grow, nothing truncates',
       (i: string) =>
