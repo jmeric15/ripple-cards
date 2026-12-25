@@ -243,7 +243,7 @@ describe('docs (6.6a: README Today section + checklist band lines, R1-9, R2-1)',
     );
     // Round done's "teal band" is already described there, so the band must come with the date.
     expect(today).toMatch(/\bband\b[^.]*\bdate\b|\bdate\b[^.]*\bband\b/i);
-    expect(today).toMatch(/Continue Round/);
+    expect(today).toMatch(/Continue Recognise/); // M14 14.3a-2: the button names the level
   });
 
   it('the iPhone checklist covers the band: light/dark, 320pt, a 3-digit count, VoiceOver once', () => {
