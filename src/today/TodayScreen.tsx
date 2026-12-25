@@ -659,7 +659,7 @@ function Tomorrow({ count }: { count: number }) {
 interface RowLook {
   name: string;
   which: string;
-  /** An extra round's game, which colours its node; none for a round of the day. */
+  /** An extra round's game, whose icon its node shows; none for a round of the day. */
   game?: Game;
   mark: ComponentChildren;
   /** Its games' short names: "Choice · Pick the word · Swipe". */
@@ -768,7 +768,7 @@ function roundRow(props: {
   );
 }
 
-/** An open node's look: the one to do now, else waiting; an extra's disc takes its game colour. */
+/** An open node's look: the one to do now, else waiting; an extra's disc is New words' grey. */
 function nodeClass(now: boolean, game: Game | undefined): string {
   const kind = now ? 'round-row__node--now' : 'round-row__node--open';
   return ['round-row__node', kind, game && `round-row__node--${game}`].filter(Boolean).join(' ');

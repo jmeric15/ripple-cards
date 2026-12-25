@@ -8,7 +8,8 @@ const GOLD = '#ffc233';
 const WHITE = '#ffffff';
 const SLATE = '#5f6678';
 // Word levels: their tiles, Today's rounds and each game's progress bar. The same in both themes but
-// Meet, Sort and Master (below). All 3:1 or more on page, card and track; white marks 3:1 or more.
+// Meet, Sort and Master (below). All 3:1 or more on page, card and track; white marks 3:1 or more,
+// but on dark Master's gold (1.6:1), which takes ink.
 const LEVELS = {
   levelRecognise: '#2f80ed',
   levelBuild: '#8b5cf6',

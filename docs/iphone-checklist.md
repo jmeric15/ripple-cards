@@ -108,7 +108,7 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 14: a round's bar fills in its game's level colour, in light and dark: Multiple
       choice, Pick the word and Flip cards blue, Swipe magenta, Spell the word violet, the hint, Fill
       the gap and Sentence builder teal, Typing gold, Matching grey; each is easy to see on its track.
-      Your words' Meet tile and a Meet word's chip are the darker grey, the count still clear.
+      Your words' Meet tile and a Meet word's chip take Meet's own grey, the white count clear.
 - [ ] On a 320pt-wide phone and at large text, each row's words wrap and its mark stays in place.
 - [ ] VoiceOver reads "Today's job", then the day's count, "14 of 30 cards", once, and doesn't read
       the visible "Today" in the band.

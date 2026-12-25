@@ -162,7 +162,7 @@ describe('which buttons carry which icon (plan step 4)', () => {
   });
 });
 
-// The game icons Keep going rows show (from game-colours.test and unscramble-colour.test, M14 14.3b-1).
+// GAME_ICONS' icons, a Keep going row's mark (from game-colours.test and unscramble-colour.test).
 describe('game icons', () => {
   it.each(['list-checks', 'keyboard', 'link-simple', 'cards', 'tiles'] as IconName[])(
     '%s renders an svg path',
