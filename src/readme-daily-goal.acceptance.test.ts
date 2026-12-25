@@ -220,3 +220,72 @@ describe("README and checklist: Settings shows the chosen goal's estimate (15.6 
     expect(has(items('Settings'), /Daily goal/, /\bestimate/i, /−/, /\+/)).not.toEqual([]);
   });
 });
+
+// Acceptance, 15.7 plan v2 Step 3 (feat/new-words-why): the whole two describes below are new.
+// Sources: design ripple-m13-16-design.md:50-52 "The New words row always says why: "5 new words ·
+// Fits your 15-min goal", "No new words today · Reviews fill your 15-min goal", "New words wait
+// until you've caught up""; milestone plan ripple-m13-16-plan.md:145-147; the approved mock-up
+// DayFull (an inactive grey first row "No new words today" over "Reviews fill your 15-min goal").
+// plan v2 Step 3: "README Today rows paragraph (:142-151): the New words row names its count and
+// says "Fits your N-min goal"; when new words wait but the day has none, an inactive first row says
+// "No new words today" over why (reviews fill the goal, or catching up). Checklist (Today section):
+// Milestone 15 checks for the three lines and the off row in light and dark, VoiceOver reading it
+// as one phrase."
+const FITS = /Fits your (\d+|N)-min goal/;
+const REVIEWS_FILL = /Reviews fill your (\d+|N)-min goal/;
+const CAUGHT_UP = /New words wait until you(?:'|’)ve caught up/;
+
+describe('README: the New words row says why (15.7 plan v2 Step 3)', () => {
+  const rows = paragraph('Each row starts with a circle');
+
+  // plan v2 Step 3 "the New words row names its count and says "Fits your N-min goal""; design :51
+  it('the rows paragraph says the New words row names its count over "Fits your N-min goal"', () => {
+    expect(rows).not.toBe('');
+    expect(rows).toMatch(/\b(\d+|N) new words\b/);
+    expect(rows).toMatch(FITS);
+    // It no longer always names its game (plan v2 Step 2: the game only when it isn't 'fits').
+    expect(rows).not.toContain('a New words or More new words round names its one game');
+  });
+
+  // plan v2 Step 3 "when new words wait but the day has none, an inactive first row says "No new
+  // words today" over why (reviews fill the goal, or catching up)"; design :51-52; mock-up DayFull
+  it('the Today section says an inactive first row says "No new words today" over why', () => {
+    const today = readmeSection('Today');
+    expect(today).toContain('No new words today');
+    // The plan's word, or the mock-up's look (grey, not a button).
+    expect(today).toMatch(/\binactive\b|\bgrey\b|not a button/i);
+    expect(today).toMatch(REVIEWS_FILL);
+    expect(today).toMatch(CAUGHT_UP);
+  });
+});
+
+describe('iPhone checklist: the New words row says why (15.7 plan v2 Step 3)', () => {
+  // plan v2 Step 3 "Milestone 15 checks for the three lines"; design :51-52's three lines
+  it.each<[string, RegExp]>([
+    ['"N new words" over "Fits your N-min goal"', FITS],
+    ['"No new words today" over "Reviews fill your N-min goal"', REVIEWS_FILL],
+    ['"No new words today" over "New words wait until you\'ve caught up"', CAUGHT_UP],
+  ])('a Milestone 15 Today check names %s', (_, line) => {
+    expect(has(items('Today'), /Milestone 15/, line)).not.toEqual([]);
+  });
+
+  // plan v2 Step 3 "the off row in light and dark"
+  it('a Milestone 15 Today check looks at the "No new words today" row in light and dark', () => {
+    expect(has(items('Today'), /Milestone 15/, /No new words today/, /light and dark/)).not.toEqual(
+      [],
+    );
+  });
+
+  // plan v2 Step 3 "VoiceOver reading it as one phrase"; plan v2 Step 2 'VoiceOver reads "No new
+  // words today — Reviews fill your 15-min goal"'
+  it('a Milestone 15 Today check: VoiceOver reads the row as one phrase, "No new words today — …"', () => {
+    expect(has(items('Today'), /Milestone 15/, /VoiceOver/, /No new words today — /)).not.toEqual(
+      [],
+    );
+  });
+
+  // no-band-docs.acceptance's rule (15.5b plan Step 5) holds for the new checks too
+  it('none of the new checks says "band"', () => {
+    expect(has(items('Today'), /No new words today|Fits your/, BAND)).toEqual([]);
+  });
+});
