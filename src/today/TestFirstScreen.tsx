@@ -5,7 +5,7 @@ import { DEFAULT_SETTINGS } from '../settings/settings';
 import { appAudio, playCue } from '../sound/sound';
 import type { DayRecord } from '../storage/db';
 import { advanceDelay, scheduleAdvance } from './AnswerPanel';
-import { answerCue, introReady, oneAtATime, RoundError, StopButton } from './Round';
+import { answerCue, introReady, oneAtATime, RoundError, StopButton, typedFocus } from './Round';
 import type { TodayRound } from './rounds';
 import { markShown, readShown, testFirstOutcome, testWords } from './testFirst';
 import { recordAnswer } from './todayActions';
@@ -23,18 +23,6 @@ interface Asking {
   held?: boolean;
 }
 
-const target = (name: string) => `[data-focus="${name}"]`;
-
-/**
- * Where focus goes on the test, and the key that moves it there: each word's front, then Next
- * once it's answered, and Next again after "I was right" (the button that had focus goes).
- */
-export function testFocus(key: string, typed?: TypedAnswer): { key: string; selector: string } {
-  if (typed?.overruled) return { key: `${key}|overruled`, selector: target('next') };
-  if (typed) return { key: `${key}|answered`, selector: target('next') };
-  return { key, selector: target('question') };
-}
-
 interface TestFirstProps {
   /** The round the test comes before (New words, or a Keep going round), from the latest day. */
   round: TodayRound;
@@ -44,8 +32,8 @@ interface TestFirstProps {
   autoAdvance?: boolean;
   /** A save's day, with any word that took a known word's place. */
   onDay: (day: DayRecord) => void;
-  /** Stop, or no word left to ask: Today works out which from the day. */
-  onExit: () => void;
+  /** Stop (`false`), or no word left to ask (`true`): Today opens the round or goes back. */
+  onExit: (finished: boolean) => void;
 }
 
 /**
@@ -77,11 +65,19 @@ export function TestFirst({
     card && outcome && step.answeredAt !== undefined
       ? levelRise(card, outcome, step.answeredAt)
       : undefined;
+  // The screen stays up while it slides out: once left, a move-on or a save landing then does
+  // nothing more, so Stop saves nothing and Today hears of the exit once.
+  const left = useRef(false);
+  const leave = (finished: boolean) => {
+    if (left.current) return;
+    left.current = true;
+    onExit(finished);
+  };
   const done = card === undefined;
   useEffect(() => {
-    if (done) onExit();
+    if (done) leave(true);
   }, [done]);
-  const focus = testFocus(card?.key ?? 'done', step.typed);
+  const focus = typedFocus(card?.key ?? 'done', step.typed);
   useFocusOnChange(root, focus.key, focus.selector);
   const moveOn = (key: string) => {
     setAsked((keys) => [...keys, key]);
@@ -91,10 +87,10 @@ export function TestFirst({
   // A double tap mustn't check, or show, the word that just slid in under it.
   const ready = () => introReady(step.upAt, Date.now());
   const saveNext = async () => {
-    if (!card || !step.typed || saveOnce.busy()) return;
+    if (!card || !step.typed || saveOnce.busy() || left.current) return;
     if (!outcome) return moveOn(card.key); // a miss: nothing to save
     const result = await saveOnce(day.day, card.key, outcome, step.answeredAt ?? Date.now());
-    if (!result) return;
+    if (!result || left.current) return;
     if (!result.ok) return setError(result.message);
     onDay(result.day);
     moveOn(card.key);
@@ -111,7 +107,7 @@ export function TestFirst({
     <div ref={root} class="round-root">
       <section class="round">
         <div class="round-head">
-          <StopButton onExit={onExit} />
+          <StopButton onExit={() => leave(false)} />
         </div>
         <h2 data-focus="screen" tabIndex={-1}>
           Test it first

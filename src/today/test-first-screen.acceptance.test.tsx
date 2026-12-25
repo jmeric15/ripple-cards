@@ -7,6 +7,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { roundAt } from './rounds';
 import { TestFirst } from './TestFirstScreen';
 import { readShown } from './testFirst';
+import { playCue } from '../sound/sound';
 import { buttons, classes, elements, text, type ElementNode } from './testVnodes';
 import { recordAnswer, undoAnswer, type TodayState } from './todayActions';
 import { TypeCardView } from './TypeCardView';
@@ -134,7 +135,12 @@ let store: KeyValueStore = memory();
  * TestFirst over the New words round of `day`, rebuilt from the latest day on each render as Today
  * does (screenFor → roundAt), so a day passed to onDay reaches the next render.
  */
-const mount = (day: DayRecord, cards: StoredCard[] = CARDS, reverseDecks: string[] = []) => {
+const mount = (
+  day: DayRecord,
+  cards: StoredCard[] = CARDS,
+  reverseDecks: string[] = [],
+  settings: { sound?: boolean; autoAdvance?: boolean } = {},
+) => {
   hooks.slots = [];
   const world = { day };
   const onDay = vi.fn((next: DayRecord) => {
@@ -156,6 +162,7 @@ const mount = (day: DayRecord, cards: StoredCard[] = CARDS, reverseDecks: string
       tree = TestFirst({
         ...{ round: running.round, day: world.day, accentsMustMatch: false },
         ...{ sound: false, autoAdvance: false, onDay, onExit },
+        ...settings,
       });
     } finally {
       hooks.owned = false;
@@ -497,6 +504,15 @@ describe('TestFirst: VoiceOver and the iPhone keyboard (plan Step 2)', () => {
     expect(text(onNext.target?.props.children)).toBe('word k1');
   });
 
+  // Added after code review round 1: Gate 1 answer 7, focus after Show me is the next word's front.
+  it("sends focus to the next word's front after Show me", async () => {
+    const t = mount(dayOf(['k0', 'k1']));
+    const opened = focused(t.render());
+    const onShowMe = focused(await showMe(t));
+    expect(onShowMe.key).not.toBe(opened.key);
+    expect(text(onShowMe.target?.props.children)).toBe('word k1');
+  });
+
   // design :11 names the game "Test it first"; the screen's focus home (data-focus="screen", as
   // every screen has, Round.tsx:640) is read first when it opens.
   it('opens on a "Test it first" heading, the screen\'s focus home', () => {
@@ -520,4 +536,97 @@ describe('TestFirst: VoiceOver and the iPhone keyboard (plan Step 2)', () => {
       ...{ autocapitalize: 'off', autocorrect: 'off', spellcheck: false, enterkeyhint: 'done' },
     });
   });
+});
+
+// Added after code review round 1 (not the acceptance run): leaving happens once and says why, and
+// Gate 1 answers 1 and 4 (the level chip; Sound and Auto-advance), which it left to iPhone checks.
+describe('TestFirst: leaving once, the settings and the level chip (review round 1)', () => {
+  /** Fake timers for Auto-advance only: Date.now stays the test's clock. */
+  const withTimers = async (run: () => Promise<void>) => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      await run();
+    } finally {
+      vi.useRealTimers();
+    }
+  };
+
+  // Today opens the round when the test finished, without asking storage (which may refuse writes).
+  it('the last word leaves as finished', async () => {
+    const t = mount(dayOf(['k0']));
+    await showMe(t);
+    expect(t.onExit).toHaveBeenCalledWith(true);
+  });
+
+  it('Stop leaves unfinished', async () => {
+    const t = mount(dayOf(['k0', 'k1']));
+    await tap(t, 'Stop');
+    expect(t.onExit).toHaveBeenCalledWith(false);
+  });
+
+  // The screen stays up while it slides out: a move-on due then must not save, nor leave again.
+  it('after Stop, a pending Auto-advance saves nothing and leaves no second time', () =>
+    withTimers(async () => {
+      const t = mount(dayOf(['k0']), CARDS, [], { autoAdvance: true });
+      check(t, 'meaning k0');
+      await tap(t, 'Stop');
+      vi.advanceTimersByTime(5000);
+      await flush();
+      t.render();
+      expect(saved()).toEqual([]);
+      expect(t.onExit).toHaveBeenCalledOnce();
+    }));
+
+  it('a save landing after Stop leaves no second time', async () => {
+    const t = mount(dayOf(['k0']));
+    let land: (value: Awaited<ReturnType<typeof recordAnswer>>) => void = () => {};
+    vi.mocked(recordAnswer).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          land = resolve;
+        }),
+    );
+    check(t, 'meaning k0');
+    button(t.render(), 'Next')!.props.onClick?.();
+    await tap(t, 'Stop');
+    land({ ok: true, day: dayOf(['k0'], { k0: 'alreadyKnown' }) });
+    await flush();
+    t.render();
+    expect(t.onExit).toHaveBeenCalledOnce();
+    expect(t.onDay).not.toHaveBeenCalled();
+  });
+
+  // Gate 1 answer 1: a known word shows its level chip, Meet → Recall (best level 1 → 4).
+  it('a word typed right first try shows its rise, Meet → Recall', () => {
+    const t = mount(dayOf(['k0']));
+    // Read as "Meet → to Recall" here: the chip's "to" is for VoiceOver only.
+    expect(text(check(t, 'meaning k0'))).toMatch(/Meet→.*Recall/);
+  });
+
+  // Gate 1 answer 4: Sound and Auto-advance as in a round.
+  it('with Sound on, Check plays the wrong tone for a miss', () => {
+    const t = mount(dayOf(['k0', 'k1']), CARDS, [], { sound: true });
+    check(t, 'banana');
+    expect(playCue).toHaveBeenCalledWith('wrong', expect.anything());
+  });
+
+  it('with Sound off, Check plays nothing', () => {
+    const t = mount(dayOf(['k0', 'k1']));
+    check(t, 'meaning k0');
+    expect(playCue).not.toHaveBeenCalled();
+  });
+
+  it('with Auto-advance on, a right answer saves and moves on by itself; a miss waits', () =>
+    withTimers(async () => {
+      const t = mount(dayOf(['k0', 'k1', 'k2']), CARDS, [], { autoAdvance: true });
+      check(t, 'meaning k0');
+      vi.advanceTimersByTime(5000);
+      await flush();
+      expect(asked(t.render())).toBe('word k1');
+      expect(saved()).toEqual([[DAY, 'k0', 'alreadyKnown']]);
+      check(t, 'banana');
+      vi.advanceTimersByTime(5000);
+      await flush();
+      expect(asked(t.render())).toBe('word k1');
+    }));
 });

@@ -226,6 +226,16 @@ export function questionKey(
 }
 
 /**
+ * Where focus goes on a typing card whose question has `key`: its front, then Next once answered,
+ * and Next again after "I was right" (a re-mark removes the button that had focus).
+ */
+export function typedFocus(key: string, typed?: TypedAnswer): { key: string; selector: string } {
+  if (typed?.overruled) return { key: `${key}|overruled`, selector: target('next') };
+  if (typed) return { key: `${key}|answered`, selector: target('next') };
+  return { key, selector: target('question') };
+}
+
+/**
  * Where focus goes in a round, and the key that moves it there when it changes: a Next card's
  * title, each new word's front during the intro, each new question's front, its answer once
  * shown, Next once answered, a new board, a finished board's button, and Round done; while a card
@@ -251,11 +261,8 @@ export function roundFocus(
     if (boardDone(match.step)) return { key: `${key}|done`, selector: target('next') };
     return { key, selector: target('board') };
   }
-  // A re-mark removes the button that had focus: Next takes it, with the new status.
-  if (step.typed?.overruled) return { key: `${key}|overruled`, selector: target('next') };
-  if (step.typed || step.pick || step.built?.result) {
-    return { key: `${key}|answered`, selector: target('next') };
-  }
+  if (step.typed) return typedFocus(key, step.typed);
+  if (step.pick || step.built?.result) return { key: `${key}|answered`, selector: target('next') };
   // A tile placed or sent back is disabled or gone, which drops VoiceOver's focus: move it on.
   if (step.built) {
     const full = step.built.placed.length === step.built.tileCount;
