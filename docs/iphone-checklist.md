@@ -73,17 +73,17 @@ mode (Settings → Display & Brightness).
       Backup, Settings, Word list, Journey).
 - [ ] Milestone 7: the **Today's job** card under the band looks right in light and dark: its
       title, "N of M cards · about N min left" (Milestone 14: the rows' minutes added up), the rows,
-      and the big button at its foot.
-- [ ] That button reads "Start New words" on a fresh day with new words, "Continue Recognise"
-      part-way through Recognise, and opens that round; on Day complete there's no button and the
-      confetti bursts from the middle of the band's card without being cut off at its edge.
+      then the shortcuts: no big Start button (Milestone 14).
+- [ ] The coral ring is on New words on a fresh day with new words, on Recognise part-way through
+      Recognise, and tapping that mark opens that round; on Day complete the confetti bursts from
+      the middle of the band's card without being cut off at its edge.
 - [ ] On a 320pt-wide phone (an SE, or Display Zoom) the band and the Today's job card read well at
       default and large text, and nothing runs off either card.
 - [ ] Milestone 7: at large Dynamic Type the Today's job head wraps (the count under the title), the
       rows grow, and nothing truncates.
 - [ ] After a long break, a 3-digit count like "120 of 150 cards" fits the Today's job head at 375pt
       and 320pt.
-- [ ] Milestone 7: under Start, the Words, Add and Stats shortcuts sit three across in light and
+- [ ] Milestone 7: under the rows, the Words, Add and Stats shortcuts sit three across in light and
       dark, each icon in its colour; on a nothing-due day they sit under the band, outlined.
 - [ ] Milestone 7: on a 320 pt phone no shortcut label breaks mid-word, inside the card or not.
 - [ ] Milestone 7: the bottom tiles (Backup "saved N days ago", Import cards, Settings) are plain

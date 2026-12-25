@@ -77,7 +77,7 @@ import {
   roundsComplete,
   KEEP_GOING_SIZE,
   levelRounds,
-  heroRound,
+  nowRound,
   minutesLeft,
   roundMinutes,
   type Game,
@@ -480,8 +480,9 @@ function TodayBody(props: TodayBodyProps) {
   const catchUp = day ? catchUpLeft(day, open) : 0;
   const going = complete && keepGoingOpen(day, open);
   const weak = going ? weakCards(open, KEEP_GOING_SIZE).length : 0;
-  const hero = heroRound(rounds);
-  const extraNow = heroRound(extras);
+  // The round to do now (its node ringed coral); a Keep going one only once the day is done.
+  const nowAt = nowRound(rounds);
+  const extraNowAt = nowRound(extras);
   const minutes = minutesLeft(rounds);
   // Today's answers in the order given (keys are never integer-like, so the object keeps it).
   const run = day ? bestRun(Object.values(day.answered)) : 0;
@@ -524,7 +525,7 @@ function TodayBody(props: TodayBodyProps) {
               round,
               row: todayRow(round, index + 1),
               onStart: () => onStart(index),
-              now: index === hero?.index,
+              now: index === nowAt,
             }),
           )}
           {extras.map((round, index) =>
@@ -533,20 +534,11 @@ function TodayBody(props: TodayBodyProps) {
               round,
               row: extraRow(round, index + 1),
               onStart: () => onStartExtra(index),
-              now: hero === undefined && index === extraNow?.index,
+              now: nowAt === undefined && index === extraNowAt,
             }),
           )}
         </ul>
         {run > 0 && <p class="today-job__run">{`Best run so far: ${run}`}</p>}
-        {hero && (
-          <button
-            type="button"
-            class="btn btn--block today-start"
-            onClick={() => onStart(hero.index)}
-          >
-            {`${hero.action} ${ROUND_NAMES[rounds[hero.index].level]}`}
-          </button>
-        )}
         {shortcuts(false)}
       </section>
       <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
@@ -874,7 +866,7 @@ const SHORTCUTS = [
 ] as const;
 
 /**
- * Words, Add and Stats under Start. `page`: the row sits on the page rather than in the job card,
+ * Words, Add and Stats under the rows. `page`: the row sits on the page rather than in the job card,
  * so each chip takes the card colour and an edge to stand off it.
  */
 function Shortcuts(props: {

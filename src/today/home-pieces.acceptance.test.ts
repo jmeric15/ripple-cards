@@ -3,12 +3,12 @@ import { stepsToday } from '../progress/journey';
 import { todayDate } from '../schedule/day';
 import type { Level } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { heroRound, minutesLeft, type TodayRound } from './rounds';
+import { minutesLeft, type TodayRound } from './rounds';
 
-// Acceptance, plan.md Step 1 "Pure pieces" (heroRound, minutesLeft, todayDate, stepsToday) as
-// changed by plan review r1 R1-5 (todayDate pure) and R1-7 (minutesLeft cases). request.md:69
-// "primary button Start/Continue Round N (first round with answers left, else first open)";
-// request.md:68-69 "estimate + '+14 steps today'"; request.md:79 date "Tuesday 22 December".
+// Acceptance, plan.md Step 1 "Pure pieces" (minutesLeft, todayDate, stepsToday) as changed by plan
+// review r1 R1-5 (todayDate pure) and R1-7 (minutesLeft cases); heroRound's cases are nowRound's in
+// no-start-button.acceptance (M14 14.3b-2). request.md:68-69 "estimate + '+14 steps today'";
+// request.md:79 date "Tuesday 22 December".
 
 /** A round of the day with only the fields these pieces read; no cards needed. */
 const round = (done: number, total: number, estimate = 0): TodayRound => ({
@@ -19,40 +19,6 @@ const round = (done: number, total: number, estimate = 0): TodayRound => ({
   right: done,
   complete: done === total,
   estimate,
-});
-const OPEN = round(0, 10, 80);
-const PART = round(4, 10, 48);
-const DONE = round(10, 10);
-
-describe('heroRound: which round the primary button opens (plan Step 1)', () => {
-  it('none started: Start the first round', () => {
-    expect(heroRound([OPEN, OPEN, OPEN])).toEqual({ index: 0, action: 'Start' });
-  });
-
-  it('one part-done after a done round: Continue that one', () => {
-    expect(heroRound([DONE, PART, OPEN])).toEqual({ index: 1, action: 'Continue' });
-  });
-
-  // Rows open any round, so two can be part-done.
-  it('two part-done: Continue the first of them', () => {
-    expect(heroRound([PART, PART, OPEN])).toEqual({ index: 0, action: 'Continue' });
-  });
-
-  it('a part-done round wins over an untouched earlier one', () => {
-    expect(heroRound([OPEN, PART, OPEN])).toEqual({ index: 1, action: 'Continue' });
-  });
-
-  it('earlier rounds done, none part-done: Start the first open one', () => {
-    expect(heroRound([DONE, DONE, OPEN])).toEqual({ index: 2, action: 'Start' });
-  });
-
-  it('all complete: nothing to start', () => {
-    expect(heroRound([DONE, DONE])).toBeUndefined();
-  });
-
-  it('no rounds: nothing to start', () => {
-    expect(heroRound([])).toBeUndefined();
-  });
 });
 
 describe('minutesLeft: whole minutes, rounded up, of the open rounds (plan R1-7)', () => {

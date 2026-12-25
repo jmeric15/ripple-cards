@@ -264,7 +264,7 @@ export interface LevelRound extends TodayRound {
 }
 
 const [, RECOGNISE, BUILD, RECALL, MASTER] = LEVEL_NAMES;
-/** Each level's round name, on its row, its node, the Start button and Round's result. */
+/** Each level's round name, on its row, its node and Round's line and result. */
 export const ROUND_NAMES: Record<RoundLevel, string> = {
   new: KIND_NAMES.new,
   recognise: RECOGNISE,
@@ -564,16 +564,14 @@ export function extraRoundAt(
 }
 
 /**
- * The round Today's big button opens: the first one part-way through, else the first not done;
- * none once every round is done.
+ * The round to do now, its node ringed coral on Today: the first one part-way through, else the
+ * first not done; none once every round is done.
  */
-export function heroRound(
-  rounds: TodayRound[],
-): { index: number; action: 'Start' | 'Continue' } | undefined {
+export function nowRound(rounds: TodayRound[]): number | undefined {
   const started = rounds.findIndex((round) => round.done > 0 && !round.complete);
-  if (started >= 0) return { index: started, action: 'Continue' };
+  if (started >= 0) return started;
   const open = rounds.findIndex((round) => !round.complete);
-  return open >= 0 ? { index: open, action: 'Start' } : undefined;
+  return open >= 0 ? open : undefined;
 }
 
 /** Whole minutes a round's unanswered cards might take, rounded up: its row's "2 min". */

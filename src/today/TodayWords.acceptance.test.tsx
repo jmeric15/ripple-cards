@@ -30,7 +30,7 @@ const ARCHIVED = [card('perro', true), card('gato', true)];
 
 describe('the Word list tile (plan step 5)', () => {
   // "shown whenever there's any card, including when all are archived". M7 T1.3: with active
-  // cards it is the shortcut "Words" (cards icon) under Start; with every card archived, a tile.
+  // cards it is the shortcut "Words" (cards icon) under the rows; with every card archived, a tile.
   it('is the shortcut "Words", with the cards icon, with active cards, and calls onWords', () => {
     const onWords = vi.fn();
     const row = byClass(

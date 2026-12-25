@@ -29,7 +29,11 @@ describe('README Today section (plan Step 4)', () => {
   it.each([
     ['the band holds the date, "Today" and the streak', /band[^.]*date[^.]*Today[^.]*streak/],
     ['a "Today\'s job" card', JOB],
-    ['the job card holds the Start button', /Today['’]s job[\s\S]*\bStart\b/],
+    // M14 14.3b-2: the Start button went; the shortcuts follow the rows
+    [
+      'the job card holds the rows, then the shortcuts',
+      /Today['’]s job[\s\S]*\brows\b[\s\S]*shortcuts/,
+    ],
     ['rows show a name and its games', /\bRound \d\b[^.]*games|games[^.]*\bRound\b/i],
   ])('one paragraph says %s', (_, re) => {
     expect(PARAGRAPHS.filter((p) => re.test(p))).not.toEqual([]);

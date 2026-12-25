@@ -78,10 +78,9 @@ describe('open day: the count is the progress (plan Step 2)', () => {
     expect(page).not.toMatch(/aria-label="5 of 20"/);
   });
 
-  it('keeps the time left and the Start button', () => {
-    const page = html(OPEN);
-    expect(shown(one(page, 'today-job__count'))).toMatch(/about \d+ min left$/);
-    expect(page).toContain('today-start');
+  // M14 14.3b-2: the Start button went (no-start-button.acceptance).
+  it('keeps the time left', () => {
+    expect(shown(one(html(OPEN), 'today-job__count'))).toMatch(/about \d+ min left$/);
   });
 });
 

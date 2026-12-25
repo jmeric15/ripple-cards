@@ -24,7 +24,7 @@ const navButtons = (state: TodayState) => buttons(byClass(TodayView(props(state)
 
 describe('Add a word on Today', () => {
   // plan.md:53 "a tile ... first in `.today-nav`, shown with and without cards". M7 T1.3: with
-  // active cards it is the shortcut "Add" (plus icon) under Start; with none, still the first tile.
+  // active cards it is the shortcut "Add" (plus icon) under the rows; with none, still the first tile.
   it('is the first tile with no cards', () => {
     const [first] = navButtons(ready([]));
     expect(text(first).trim()).toBe('Add a word');

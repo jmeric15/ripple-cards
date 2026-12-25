@@ -1,10 +1,9 @@
 import { renderToString } from 'preact-render-to-string';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { deck, elements, keys, props, ready, shown } from './fixtures';
 import { levelRounds } from './rounds';
-import { buttons, byClass, classes, type ButtonNode } from './testVnodes';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -146,58 +145,32 @@ describe("the Today's job card (plan Step 2)", () => {
     expect(countText(html(OPEN_THREE))).toMatch(/^14 of 32 cards · about \d+ min left$/);
   });
 
+  // M14 14.3b-2: the big Start button went (no-start-button.acceptance pins its absence); the
+  // shortcuts row (Words, Add, Stats) stays the card's last element.
   it.each([
-    ['fresh', FRESH_11, 'Start Recognise'],
-    ['part-done Recognise', PART_8, 'Continue Recognise'],
-    ['New words done, Recognise begun', OPEN_THREE, 'Continue Recognise'],
-  ])(
-    "%s: Start ends the card's day, then the shortcuts, with its label unchanged",
-    (_, state, label) => {
-      const card = jobCard(html(state));
-      const starts = elements(card, 'today-start');
-      expect(starts, 'one .today-start in the card').toHaveLength(1);
-      expect(starts[0]).toMatch(/^<button\b[^>]*class="btn btn--block today-start"/);
-      expect(text(starts[0])).toBe(label);
-      // M7 T1.3: the shortcuts row (Words, Add, Stats) follows Start as the card's last element.
-      expect(card).toMatch(
-        new RegExp(`today-start"[^]*?</button><nav class="today-shortcuts"[^]*</nav></section>$`),
-      );
-    },
-  );
-
-  it.each([
-    ['fresh', FRESH_11, 0],
-    ['Recognise (round 2) begun', OPEN_THREE, 1],
-  ])("%s: Start's onClick still starts the hero round", (_, state, index) => {
-    const onStart = vi.fn();
-    const root = TodayView({ ...props(state), onStart });
-    const [card] = byClass(root, 'today-job');
-    expect(card, '.today-job').toBeDefined();
-    const start = (buttons(card) as ButtonNode[]).filter((b) =>
-      classes(b as never).includes('today-start'),
+    ['fresh', FRESH_11],
+    ['part-done Recognise', PART_8],
+    ['New words done, Recognise begun', OPEN_THREE],
+  ])("%s: the shortcuts end the card's day", (_, state) => {
+    expect(jobCard(html(state))).toMatch(
+      /class="round-list"[^]*<nav class="today-shortcuts"[^]*<\/nav><\/section>$/,
     );
-    expect(start).toHaveLength(1);
-    start[0].props.onClick!();
-    expect(onStart.mock.calls).toEqual([[index]]);
   });
 
   it.each([
     ['open', FRESH_11],
     ['part-done', OPEN_THREE],
-  ])('%s day: the band holds no Start and no hero count; the job card follows it', (_, state) => {
+  ])('%s day: the band holds no button and no hero count; the job card follows it', (_, state) => {
     const markup = html(state);
     const [band] = elements(markup, 'today-band');
     expect(band, '.today-band').toBeDefined();
-    expect(band).not.toContain('today-start');
+    expect(band).not.toMatch(/<button\b/);
     expect(band).not.toContain('today-hero__count');
-    expect(elements(markup, 'today-start')).toHaveLength(1);
     expect(markup.indexOf(jobCard(markup))).toBeGreaterThan(markup.indexOf(band));
   });
 
-  it('complete day: no Start anywhere, the band keeps "Day complete!"', () => {
-    const markup = html(MIXED);
-    expect(markup).not.toContain('today-start');
-    expect(text(elements(markup, 'today-band')[0])).toContain('Day complete!');
+  it('complete day: the band keeps "Day complete!"', () => {
+    expect(text(elements(html(MIXED), 'today-band')[0])).toContain('Day complete!');
   });
 
   it('complete day: Keep going comes after the job card', () => {

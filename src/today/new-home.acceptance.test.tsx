@@ -5,7 +5,6 @@ import type { Level } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { deck, elements, keys, props, shown, stylesheets } from './fixtures';
 import { levelRounds } from './rounds';
-import { buttons, classes } from './testVnodes';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -56,9 +55,6 @@ const CARDS_30 = cardsWithSteps(30, 14);
 const R = roundKeys(state(CARDS_30, []));
 /** Recognise done and 1 of Sort: 14 of 30, 16 reviews left (16 × 8 s = 128 s → about 3 min). */
 const MID = state(CARDS_30, [...R[0], ...R[1].slice(0, 1)], { stepsAtStart: 0 });
-const FRESH = state(CARDS_30, [], { stepsAtStart: 14 });
-const ONLY_SORT = state(CARDS_30, R[1].slice(0, 4), { stepsAtStart: 0 });
-const RECOGNISE_DONE = state(CARDS_30, R[0], { stepsAtStart: 0 });
 const COMPLETE = state(CARDS_30, keys(30), { stepsAtStart: 0 });
 // Every card already scheduled-free and no queue: Nothing due today.
 const NOTHING_DUE: Ready = {
@@ -74,14 +70,6 @@ const one = (page: string, cls: string) => {
   return found[0];
 };
 const count = (haystack: string, needle: string) => haystack.split(needle).length - 1;
-const heroButton = (s: TodayState, onStart: (index: number) => void = () => {}) => {
-  const found = buttons(TodayView({ ...props(s), onStart })).filter((b) =>
-    classes(b).includes('today-start'),
-  );
-  expect(found).toHaveLength(1);
-  return found[0];
-};
-
 describe('the band (plan Decisions "Band", R1-5)', () => {
   it('Today opens with it: date, visible Today, streak pill, before the round rows', () => {
     const page = html(MID);
@@ -102,8 +90,8 @@ describe('the band (plan Decisions "Band", R1-5)', () => {
     expect(page.match(headings)).toHaveLength(1);
   });
 
-  // M7 T1.5b-1: an open day's band holds only the date, Today and the streak; the count and the
-  // Start button are on the Today's job card after it.
+  // M7 T1.5b-1: an open day's band holds only the date, Today and the streak; the count is on the
+  // Today's job card after it (M14 14.3b-2: the Start button there went).
   it("holds no card on an open day; Today's job follows it", () => {
     const page = html(MID);
     expect(one(page, 'today-band')).not.toContain('today-hero');
@@ -128,41 +116,11 @@ describe('the day\'s count (plan Decisions "Ring card", R1-10; M7 T1.5a-1, T1.5b
   });
 });
 
-describe('the primary button (plan Decisions "Primary button", R1-10)', () => {
-  it.each([
-    ['nothing answered', 'Start Recognise', 0, FRESH],
-    ['Recognise done, Sort part-done', 'Continue Sort', 1, MID],
-    ['Sort part-done, Recognise untouched', 'Continue Sort', 1, ONLY_SORT],
-    ['Recognise done, the rest untouched', 'Start Sort', 1, RECOGNISE_DONE],
-  ])('%s: "%s" opens round index %i', (_, label, index, s) => {
-    const onStart = vi.fn();
-    const button = heroButton(s, onStart);
-    expect(classes(button)).toEqual(expect.arrayContaining(['btn', 'btn--block']));
-    button.props.onClick?.();
-    expect(onStart.mock.calls).toEqual([[index]]);
-    expect(shown(one(html(s), 'today-start'))).toBe(label);
-  });
-
-  // M7 T1.5b-1: moved from the band to the foot of the Today's job card.
-  it("is on the Today's job card, once", () => {
-    expect(one(html(MID), 'today-job')).toContain('today-start');
-    expect(one(html(MID), 'today-band')).not.toContain('today-start');
-  });
-
-  it('keeps a 44px touch target (no smaller height on .today-start)', () => {
-    const rules = parse(stylesheets());
-    for (const [p, v] of decls(rules, (s) => s.includes('.today-start'))) {
-      if (/^(min-)?height$/.test(p)) expect(Number.parseFloat(v)).toBeGreaterThanOrEqual(44);
-    }
-  });
-});
-
 describe('Day complete on the hero (plan Decisions "Ring card", request.md:69)', () => {
-  it('"Day complete!" in the card, no primary button', () => {
+  it('"Day complete!" in the card', () => {
     const page = html(COMPLETE);
     const hero = one(one(page, 'today-band'), 'today-hero');
     expect(shown(one(hero, 'today-complete'))).toBe('Day complete!');
-    expect(page).not.toContain('today-start');
   });
 
   it('with celebrate the confetti bursts in the card', () => {
@@ -171,14 +129,13 @@ describe('Day complete on the hero (plan Decisions "Ring card", request.md:69)',
 });
 
 describe('other Today states (plan Decisions "Nothing due", "Band")', () => {
-  it('nothing due: the band with sleepy Pip and "Nothing due today", no button', () => {
+  it('nothing due: the band with sleepy Pip and "Nothing due today"', () => {
     const page = html(NOTHING_DUE);
     const band = one(page, 'today-band');
     expect(shown(band)).toContain('Tuesday 22 December');
     expect(shown(band)).toContain('Nothing due today');
     expect(band).toContain('aria-label="Pip the brain, sleepy"');
     expect(one(band, 'today-streak')).toBeTruthy();
-    expect(page).not.toContain('today-start');
   });
 
   it('empty deck: no band, the welcome message as before', () => {
@@ -235,7 +192,7 @@ describe('hero CSS (plan Decisions "Band", R1-4, R1-5, R2-1)', () => {
 });
 
 describe('docs (6.6a: README Today section + checklist band lines, R1-9, R2-1)', () => {
-  it('the README Today section describes the band and the Start/Continue Round button', () => {
+  it("the README Today section describes the band and a row's Continue Recognise", () => {
     const readme = doc('../../README.md');
     const today = readme.slice(
       readme.indexOf('## Today'),
@@ -243,7 +200,7 @@ describe('docs (6.6a: README Today section + checklist band lines, R1-9, R2-1)',
     );
     // Round done's "teal band" is already described there, so the band must come with the date.
     expect(today).toMatch(/\bband\b[^.]*\bdate\b|\bdate\b[^.]*\bband\b/i);
-    expect(today).toMatch(/Continue Recognise/); // M14 14.3a-2: the button names the level
+    expect(today).toMatch(/Continue Recognise/); // M14 14.3b-2: a begun row's mark
   });
 
   it('the iPhone checklist covers the band: light/dark, 320pt, a 3-digit count, VoiceOver once', () => {

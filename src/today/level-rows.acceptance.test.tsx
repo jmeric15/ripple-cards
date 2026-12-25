@@ -80,11 +80,12 @@ describe("Today's rows are the level rounds (plan step 1)", () => {
   it.each([
     ['a fresh day with new words', 'Start New words', FULL],
     ['New words done, Recognise part-done', 'Continue Recognise', MID],
-  ])('%s: the big button and the coral-ringed node read "%s"', (_, expected, state) => {
-    const markup = html(state);
-    expect(shown(elements(markup, 'today-start')[0] ?? '')).toBe(expected);
-    expect(ringed(markup)).toEqual([expected]);
-  });
+  ])(
+    '%s: the coral-ringed node reads "%s" (M14 14.3b-2: the big button went)',
+    (_, expected, state) => {
+      expect(ringed(html(state))).toEqual([expected]);
+    },
+  );
 
   it.each([
     [4, 'Matching'],
