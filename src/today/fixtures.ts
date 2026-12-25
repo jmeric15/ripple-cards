@@ -42,6 +42,38 @@ export const shown = (markup: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** `markup` without each element whose opening tag matches `open`, contents and all. */
+const cutAll = (markup: string, open: RegExp): string => {
+  let out = markup;
+  for (let m = open.exec(out); m; m = open.exec(out)) {
+    const re = new RegExp(`<${m[1]}\\b[^>]*>|</${m[1]}>`, 'g');
+    re.lastIndex = m.index + m[0].length;
+    let depth = 1;
+    let end = re.lastIndex;
+    for (let t = re.exec(out); t && depth > 0; t = re.exec(out)) {
+      depth += t[0].startsWith('</') ? -1 : 1;
+      end = re.lastIndex;
+    }
+    out = out.slice(0, m.index) + out.slice(end);
+  }
+  return out;
+};
+
+/** Markup without its aria-hidden="true" elements: what VoiceOver reads. */
+export const stripAriaHidden = (markup: string) =>
+  cutAll(markup, /<(\w+)\b[^>]*\baria-hidden="true"[^>]*>/);
+
+/** Markup without its visually-hidden elements: what the eye reads. */
+export const stripVisuallyHidden = (markup: string) =>
+  cutAll(markup, /<(\w+)\b[^>]*\bclass="visually-hidden"[^>]*>/);
+
+/** What VoiceOver reads; shown()'s space before a comma is a tag, not speech. */
+export const voiced = (markup: string) => shown(stripAriaHidden(markup)).replace(/\s+,/g, ',');
+
+/** Each open row's button as VoiceOver leads it, the action and the level: "Start Recognise". */
+export const rowLeads = (markup: string) =>
+  elements(markup, 'round-row__button').map((button) => voiced(button).split(' — ')[0]);
+
 /** The outer HTML of every element whose class list has `cls`, balanced on its tag name. */
 export const elements = (markup: string, cls: string): string[] => {
   const open = new RegExp(`<(\\w+)\\b[^>]*\\bclass="(?:[^"]*\\s)?${cls}(?:\\s[^"]*)?"[^>]*>`, 'g');

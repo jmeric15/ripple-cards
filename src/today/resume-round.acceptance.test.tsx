@@ -3,11 +3,11 @@ import { renderToString } from 'preact-render-to-string';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Schedule } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { deck, ready, shown } from './fixtures';
+import { deck, ready, rowLeads as rowButtons, shown, stripAriaHidden } from './fixtures';
 import { Round } from './Round';
 import * as sessionModule from './session';
 import { liveCards, type Session } from './session';
-import { buttons, classes, elements, text, type ButtonNode } from './testVnodes';
+import { buttons, classes, elements, spoken, text, type ButtonNode } from './testVnodes';
 import { recordAnswer, type TodayState } from './todayActions';
 import { TodayScreen, TodayView } from './TodayScreen';
 
@@ -280,7 +280,8 @@ const props = (state: TodayState): Props => ({
   ...{ backupDue: false, onBackup: () => {}, onSettings: () => {}, onLearnMore: () => {} },
 });
 const html = (state: TodayState) => renderToString(<TodayView {...props(state)} />);
-const rowButtons = (markup: string) => markup.match(/aria-label="(Start|Continue)[^"]*"/g) ?? [];
+/** What VoiceOver reads. M14 14.3b-3: a row is one button, its spoken name led by "Start <name>". */
+const heard = (markup: string) => shown(stripAriaHidden(markup));
 /** k0–k3 reviewed and done; k4, k5 new, in one Keep going round with `answered` of them done. */
 const withExtra = (answered: string[]): TodayState => {
   const base = ready(deck(6), ['k0', 'k1', 'k2', 'k3', ...answered]) as Ready;
@@ -304,19 +305,19 @@ describe('Today rows: Start, Continue or done (plan step 1, D1)', () => {
       'an extra round not begun',
       withExtra([]),
       `More new words — ${MC} , 2 left`,
-      'Start extra round 1',
+      'Start More new words',
     ],
     // D1 "Continue extra round N"
     [
       'a part-done extra round',
       withExtra(['k4']),
       `More new words — ${MC} , 1 of 2 left`,
-      'Continue extra round 1',
+      'Continue More new words',
     ],
   ])('%s', (_, state, row, label) => {
     const markup = html(state);
-    expect(shown(markup)).toContain(row);
-    expect(rowButtons(markup)).toEqual([`aria-label="${label}"`]);
+    expect(heard(markup)).toContain(row);
+    expect(rowButtons(markup)).toEqual([label]);
   });
 
   // D1 "complete unchanged"
@@ -370,7 +371,8 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
     if (!found) throw new Error('no such button');
     found.props.onClick?.();
   };
-  const ariaIs = (label: string) => (b: ButtonNode) => b.props['aria-label' as never] === label;
+  // M14 14.3b-3: a row's button is named by its content ("Start Recognise — …").
+  const ariaIs = (label: string) => (b: ButtonNode) => spoken(b).startsWith(`${label} — `);
   const reasksOf = (view: Shown) => (view.props.reasks as string[] | undefined) ?? [];
   /** Opens the Recognise round, then leaves it with `reasks` once `after` is what loads. */
   const stopRound = async (reasks: string[], after: TodayState) => {
@@ -414,7 +416,7 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
   it('Continue reopens the round with the re-asks kept at Stop', async () => {
     const back = await stopRound(['k0'], today(['k0', 'k3']));
     expect(back.key).toBe('today');
-    expect(shown(todayHtml(back.screen))).toContain('Recognise — Choice , 2 of 4 left');
+    expect(heard(todayHtml(back.screen))).toContain('Recognise — Choice , 2 of 4 left');
     click(back.screen, ariaIs('Continue Recognise'));
     const again = render();
     expect(again.key).toBe('round-0');

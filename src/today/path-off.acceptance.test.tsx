@@ -1,7 +1,7 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import type { DayRecord } from '../storage/db';
-import { deck, elements, keys, props, ready, shown } from './fixtures';
+import { deck, elements, keys, props, ready, rowLeads, shown } from './fixtures';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -60,11 +60,11 @@ describe('no path on Today (plan Step 2)', () => {
 describe('rows stay, plain, in one list (plan Step 2)', () => {
   it.each([
     ['open', OPEN, ['Start Recognise', 'Continue Sort']],
-    ['extra round open', EXTRA_OPEN, ['Start extra round 1']],
+    ['extra round open', EXTRA_OPEN, ['Start More new words']],
   ])('%s day: the rows’ buttons, in order, inside ul.round-list (guard)', (_, state, want) => {
     const [list] = elements(html(state), 'round-list');
     expect(list).toMatch(/^<ul\b/);
-    expect(labels(list).filter((l) => ROW_ACTION.test(l))).toEqual(want);
+    expect(rowLeads(list).filter((l) => ROW_ACTION.test(l))).toEqual(want);
   });
 
   it.each([

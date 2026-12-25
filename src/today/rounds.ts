@@ -264,7 +264,7 @@ export interface LevelRound extends TodayRound {
 }
 
 const [, RECOGNISE, BUILD, RECALL, MASTER] = LEVEL_NAMES;
-/** Each level's round name, on its row, its node and Round's line and result. */
+/** Each level's round name, on its row and Round's line and result. */
 export const ROUND_NAMES: Record<RoundLevel, string> = {
   new: KIND_NAMES.new,
   recognise: RECOGNISE,
@@ -564,7 +564,7 @@ export function extraRoundAt(
 }
 
 /**
- * The round to do now, its node ringed coral on Today: the first one part-way through, else the
+ * The round to do now, its circle ringed coral on Today: the first one part-way through, else the
  * first not done; none once every round is done.
  */
 export function nowRound(rounds: TodayRound[]): number | undefined {

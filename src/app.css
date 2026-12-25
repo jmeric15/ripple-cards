@@ -1497,7 +1497,7 @@ textarea.field-input {
   font-weight: 700;
 }
 
-/* Today's rounds: one row each, its node, its name over its games, then its status. */
+/* Today's rounds: one row each, its circle, its name over its games, then its status. */
 .round-list {
   list-style: none;
   padding: 0;
@@ -1525,62 +1525,84 @@ textarea.field-input {
   text-align: start;
 }
 
-/* A node: a 44 px button (reset here) round a 32 px disc for a round still to play. */
-.round-row__node {
+/* An open round's row is one button (reset here): its circle, its name over its games, its status. */
+.round-row__button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* A 44 px circle in its level's colour, its mark white and 20 px bold: large text, so 3:1. */
+.round-row__circle {
   flex: none;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-text);
-  font: inherit;
+  border-radius: 50%;
+  color: var(--color-on-tile);
+  font-size: var(--text-lg);
   font-weight: 800;
-  cursor: pointer;
 }
 
-/* Outlined with its number in ink; the round to do now has a coral ring (a graphic, 3:1). */
-.round-row__disc {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 32px;
-  height: 32px;
-  border: 3px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-surface);
+.round-row__circle--new {
+  background: var(--color-level-meet);
 }
 
-.round-row__node--now .round-row__disc {
-  border: 3px solid var(--color-primary);
+.round-row__circle--recognise {
+  background: var(--color-level-recognise);
 }
 
-/* Done: a 32 px green disc with its ✓, centred in the node's 44 px column. */
-.round-row__node--done {
-  width: 32px;
-  height: 32px;
-  margin-inline: 6px;
-  border-radius: 50%;
+.round-row__circle--sort {
+  background: var(--color-level-sort);
+}
+
+.round-row__circle--build {
+  background: var(--color-level-build);
+}
+
+.round-row__circle--recall {
+  background: var(--color-level-recall);
+}
+
+/* Ink, as Master's level tile: white on dark mode's gold is 1.6:1. */
+.round-row__circle--master {
+  background: var(--color-level-master);
+  color: var(--color-on-accent);
+}
+
+.round-row__circle--done {
   background: var(--color-success);
   color: var(--color-on-success);
-  cursor: default;
 }
 
-/* A Keep going round is new words (Matching, or Multiple choice or Flip cards when small): New
-   words' colour, its game's icon white. */
-.round-row__node--matching .round-row__disc,
-.round-row__node--choice .round-row__disc,
-.round-row__node--flip .round-row__disc {
-  border: 0;
-  background: var(--color-level-meet);
-  color: var(--color-on-tile);
+.round-row__circle .icon {
+  width: 20px;
+  height: 20px;
 }
 
-.round-row__disc .icon {
-  width: 18px;
-  height: 18px;
+/* The round to do now: a 3 px coral ring (3:1 on the card) outside a 2 px gap of card, since coral
+   beside the level colours is 1.0–1.4:1. */
+.round-row__button--now .round-row__circle {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 5px var(--color-primary);
+}
+
+/* "Start ›": 14 px bold, so 4.5:1 on the card. */
+.round-row__button--now .round-row__status {
+  color: var(--color-primary-ink);
+  font-weight: 800;
 }
 
 .round-row__name {
@@ -1590,6 +1612,7 @@ textarea.field-input {
 
 .round-row__meta {
   color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 /* What's left or how many were right: on the right, wrapping (never more than 45% of the row) at
@@ -1598,7 +1621,13 @@ textarea.field-input {
   flex: 0 1 auto;
   max-width: 45%;
   color: var(--color-text-muted);
+  font-size: var(--text-sm);
   text-align: end;
+}
+
+.round-row__status--done {
+  color: var(--color-success);
+  font-weight: 800;
 }
 
 /* Stats: tiles, the 7-day forecast and the 12-week heatmap, on card surfaces. */

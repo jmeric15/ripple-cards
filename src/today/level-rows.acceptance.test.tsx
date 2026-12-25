@@ -2,9 +2,9 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
 import type { ReviewGame } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { elements, props, shown } from './fixtures';
+import { elements, props, rowLeads, shown } from './fixtures';
 import { extraRoundAt, levelRounds, openCards, ROUND_NAMES, roundAt } from './rounds';
-import { buttons } from './testVnodes';
+import { buttons, spoken } from './testVnodes';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -44,25 +44,23 @@ const html = (state: TodayState) => renderToString(<TodayView {...props(state)} 
 const rowsOf = (state: TodayState) =>
   elements(html(state), 'round-row').filter((row) => row.startsWith('<li'));
 const part = (cls: string) => (row: string) => shown(elements(row, cls)[0] ?? '');
-const labels = (markup: string) =>
-  [...markup.matchAll(/<button\b[^>]*class="round-row__node[^"]*"[^>]*>/g)].map(
-    (m) => /aria-label="([^"]*)"/.exec(m[0])?.[1],
-  );
-const ringed = (markup: string) =>
-  labels(markup.replace(/<button\b(?![^>]*round-row__node--now)[^>]*>/g, ''));
+// M14 14.3b-3: a row is one button named by its content, led by "Start <level> — ".
+const labels = rowLeads;
+const ringed = (markup: string) => rowLeads(elements(markup, 'round-row__button--now').join(''));
 
 describe("Today's rows are the level rounds (plan step 1)", () => {
-  it('names each row by its level, easiest first, with its number in the disc', () => {
+  it("names each row by its level, easiest first, with its level's mark in its circle", () => {
     const rows = rowsOf(FULL);
     expect(rows.map(part('round-row__name'))).toEqual(FIVE);
-    expect(rows.map(part('round-row__disc'))).toEqual(['1', '2', '3', '4', '5']);
+    expect(rows.map(part('round-row__circle'))).toEqual(['1', '2', '3', '4', '5']);
   });
 
-  it('a level whose cards are all archived has no row, and the rows after it renumber', () => {
+  // M14 14.3b-3: a mark is its level's, not the row's place, so the rows after a gap keep theirs.
+  it("a level whose cards are all archived has no row, and the rows after it keep their level's mark", () => {
     const cards = FULL.cards.map((card) => ({ ...card, archived: card.key.startsWith('b') }));
     const rows = rowsOf({ ...FULL, cards });
     expect(rows.map(part('round-row__name'))).toEqual(FIVE.filter((name) => name !== 'Build'));
-    expect(rows.map(part('round-row__disc'))).toEqual(['1', '2', '3', '4']);
+    expect(rows.map(part('round-row__circle'))).toEqual(['1', '2', '4', '5']);
   });
 
   it('ROUND_NAMES gives each level its name', () => {
@@ -72,7 +70,7 @@ describe("Today's rows are the level rounds (plan step 1)", () => {
     });
   });
 
-  it('node buttons read "Start <level>", "Continue <level>" part-done, none once done', () => {
+  it('row buttons lead "Start <level>", "Continue <level>" part-done, none once done', () => {
     expect(labels(html(FULL))).toEqual(FIVE.map((name) => `Start ${name}`));
     expect(labels(html(MID))).toEqual(['Continue Recognise', 'Start Build']);
   });
@@ -81,7 +79,7 @@ describe("Today's rows are the level rounds (plan step 1)", () => {
     ['a fresh day with new words', 'Start New words', FULL],
     ['New words done, Recognise part-done', 'Continue Recognise', MID],
   ])(
-    '%s: the coral-ringed node reads "%s" (M14 14.3b-2: the big button went)',
+    '%s: the coral-ringed row leads "%s" (M14 14.3b-2: the big button went)',
     (_, expected, state) => {
       expect(ringed(html(state))).toEqual([expected]);
     },
@@ -98,10 +96,10 @@ describe("Today's rows are the level rounds (plan step 1)", () => {
     ]);
   });
 
-  it("tapping a row's node starts that row's round: Build is index 2", () => {
+  it("tapping a row starts that row's round: Build is index 2", () => {
     const onStart = vi.fn();
-    const found = buttons(TodayView({ ...props(FULL), onStart })).filter(
-      (button) => button.props['aria-label' as never] === 'Start Build',
+    const found = buttons(TodayView({ ...props(FULL), onStart })).filter((button) =>
+      spoken(button).startsWith('Start Build — '),
     );
     expect(found).toHaveLength(1);
     found[0].props.onClick?.();

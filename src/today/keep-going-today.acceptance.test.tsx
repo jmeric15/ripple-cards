@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { celebrateHaptic } from '../design/haptics';
 import type { DayRecord } from '../storage/db';
 import type { Stage } from './session';
-import { deck, elements, keys, shown } from './fixtures';
-import { buttons, text, type ButtonNode } from './testVnodes';
+import { deck, elements, keys, shown, stripAriaHidden } from './fixtures';
+import { buttons, spoken, text, type ButtonNode } from './testVnodes';
 import { addExtraRound, type TodayState } from './todayActions';
 import { learnMoreMode, screenFor, TodayScreen, TodayView, withDay } from './TodayScreen';
 
@@ -155,10 +155,11 @@ describe('extra rows (D6)', () => {
   it('follow the day rows in the same list, named More new words, heading unchanged', () => {
     const markup = html(state);
     const [list] = elements(markup, 'round-list');
-    expect(shown(list)).toMatch(
-      /Recognise — Choice , done, .*More new words — Matching , done, .*More new words — Choice , 2 left ?$/,
+    // M14 14.3b-3: as VoiceOver reads it; the open extra is the round to do now, one button.
+    expect(shown(stripAriaHidden(list))).toMatch(
+      /Recognise — Choice , done, .*More new words — Matching , done, .*Start More new words — Choice , 2 left, up next$/,
     );
-    expect(markup.match(/aria-label="Start[^"]*"/g)).toEqual(['aria-label="Start extra round 2"']);
+    expect(elements(markup, 'round-row__button')).toHaveLength(1);
     expect(shown(markup)).toContain('Day complete!');
   });
 });
@@ -248,7 +249,7 @@ describe('TodayScreen Keep going flow (B1, C3, D7)', () => {
 
   it('starts an unfinished extra round from its row', async () => {
     loaded = today(4, dayOf([['k2', 'k3']]));
-    click((await settle()).screen, (b) => b.props['aria-label' as never] === 'Start extra round 1');
+    click((await settle()).screen, (b) => spoken(b).startsWith('Start More new words — '));
     const round = render();
     expect(round.key).toBe('extra-0');
     expect((round.screen.props.stages as Stage[])[0].cards.map((c) => c.key)).toEqual(['k2', 'k3']);

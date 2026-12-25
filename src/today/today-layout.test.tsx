@@ -52,7 +52,8 @@ describe('secondary tiles (plan.md Step 3)', () => {
 
   it('Start buttons come before the tiles (focus order)', () => {
     const page = html(ready(deck(9)));
-    const lastStart = page.lastIndexOf('aria-label="Start Recognise');
+    // M14 14.3b-3: each open round's row is a button.
+    const lastStart = page.lastIndexOf('class="round-row__button');
     expect(lastStart).toBeGreaterThan(-1);
     expect(page.indexOf('class="today-nav')).toBeGreaterThan(lastStart);
   });
