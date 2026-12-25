@@ -31,8 +31,6 @@ interface DecksViewProps {
   onPause: (deck: string) => void;
   /** The decks asked back to front too (Settings.reverseDecks). */
   reverse: string[];
-  /** New cards per day: at 0 no new back-to-front card joins, and the note says so. */
-  newPerDay: number;
   /** The deck whose Back to front switch changed last, for the status line. */
   lastReverse?: string;
   onReverse: (deck: string) => void;
@@ -53,18 +51,14 @@ function pauseLine(action: PauseAction, isPaused: (deck: string) => boolean): st
   return isPaused(action.deck) ? `Paused ${action.deck}.` : `${action.deck} is back in your days.`;
 }
 
-/** At 0 new cards a day no new back-to-front card joins, so the line doesn't promise more reviews. */
-function reverseLine(deck: string, on: boolean, newPerDay: number): string {
-  if (!on) return `Back to front off for ${deck}.`;
-  const cost = newPerDay === 0 ? '' : ' In time, about doubles its reviews.';
-  return `Back to front on for ${deck}.${cost}`;
-}
+const reverseLine = (deck: string, on: boolean) =>
+  on
+    ? `Back to front on for ${deck}. In time, about doubles its reviews.`
+    : `Back to front off for ${deck}.`;
 
 /** What a deck asked back to front does, under its row. */
-const reverseNote = (newPerDay: number) =>
-  newPerDay === 0
-    ? 'New cards per day is 0, so no new back-to-front cards join.'
-    : "Words you've met here also come back to front, new ones once every word not yet met, in all your decks, has come up. In time, about doubles this deck's reviews.";
+const REVERSE_NOTE =
+  "Words you've met here also come back to front, new ones once every word not yet met, in all your decks, has come up. In time, about doubles this deck's reviews.";
 
 /** Every deck with its word count and a Rename button; the Word list screen holds the state. */
 export function DecksView(props: DecksViewProps) {
@@ -74,8 +68,7 @@ export function DecksView(props: DecksViewProps) {
   const isReverse = (deck: string) => isListedDeck(props.reverse, deck);
   // The newest action speaks: each clears the others, and a share or rename outranks a switch.
   let status = lastPause && pauseLine(lastPause, isPaused);
-  if (props.lastReverse)
-    status = reverseLine(props.lastReverse, isReverse(props.lastReverse), props.newPerDay);
+  if (props.lastReverse) status = reverseLine(props.lastReverse, isReverse(props.lastReverse));
   if (renamed) status = `Renamed ${renamed.from} to ${renamed.to}.`;
   if (shared) status = sharedLine(shared);
   return (
@@ -167,7 +160,7 @@ export function DecksView(props: DecksViewProps) {
               {editing === deck && <RenameForm {...props} />}
               {reverse && (
                 <p class="deck-row__note muted" id={noteId}>
-                  {reverseNote(props.newPerDay)}
+                  {REVERSE_NOTE}
                 </p>
               )}
             </li>
