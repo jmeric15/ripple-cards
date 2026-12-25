@@ -53,7 +53,7 @@ describe('COMMON_RUSSIAN: the data rules (plan v2 "Data rules")', () => {
 
   // plan.md:195-196 "backs with no Cyrillic letter, no comma/slash/brackets, no leading "the/a/an/to
   // " (as starterDecks.acceptance), none empty"; milestone plan :182 "English meanings".
-  it('gives each an English back: no Cyrillic, comma, slash or bracket, article or "to"', () => {
+  it('gives each an English back: no Cyrillic, comma, slash or bracket, article or leading "to"', () => {
     const bad = COMMON_RUSSIAN.filter(
       ([, b]) =>
         b.trim() === '' ||

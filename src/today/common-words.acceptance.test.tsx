@@ -486,6 +486,10 @@ describe('Add words after an add (added after code review r1)', () => {
     const today = await openToday();
     tapButton(notice(today), 'Add words');
     const open = renderScreen();
+    // Add words' own load on opening lands first, as when the user reads the screen before tapping:
+    // only the reload after the add can then bring the new words.
+    for (let n = 0; n < 20; n += 1) await tick();
+    renderScreen();
     const render = mount(open.screen.type, open.screen.props);
     tapCommon(render);
     await added(render);
