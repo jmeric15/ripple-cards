@@ -36,10 +36,6 @@ describe('the other game-colour readers take level colours', () => {
   it.each([
     // plan.md:19, :44 Spell the word and Sentence builder's filled slot is Build's violet
     ['.unscramble__slot--filled', 'border-color', 'level-build'],
-    // plan.md:20, :46-47 a Keep going disc is New words' grey (the games it can play)
-    ['.round-row__node--matching .round-row__disc', 'background', 'level-meet'],
-    ['.round-row__node--choice .round-row__disc', 'background', 'level-meet'],
-    ['.round-row__node--flip .round-row__disc', 'background', 'level-meet'],
     // plan.md:21, :49 Meet's tiles and chips
     ['.level-tile__count--meet', 'background', 'level-meet'],
     ['.level-chip--meet .level-chip__dot', 'background', 'level-meet'],

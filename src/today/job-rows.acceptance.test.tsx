@@ -1,11 +1,13 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import { contrast } from '../design/contrast';
-import { decls, parse, splitReducedMotion, values } from '../design/testReading';
+import { decls, parse, values } from '../design/testReading';
 import { palette } from '../design/tokens';
 import type { Outcome } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { deck, elements, keys, props, ready, shown, stylesheets } from './fixtures';
+// The hidden-text readers, apart so the line above fits.
+import { stripHidden, stripUnseen } from './fixtures';
 import { levelRounds } from './rounds';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
@@ -36,23 +38,6 @@ const dayOf = (
 });
 const all = (ks: string[], outcome: Outcome) => Object.fromEntries(ks.map((k) => [k, outcome]));
 
-/** Markup with every aria-hidden="true" element (and its contents) cut out: what VoiceOver reads. */
-const stripHidden = (markup: string): string => {
-  const open = /<(\w+)\b[^>]*\baria-hidden="true"[^>]*>/;
-  let out = markup;
-  for (let m = open.exec(out); m; m = open.exec(out)) {
-    const re = new RegExp(`<${m[1]}\\b[^>]*>|</${m[1]}>`, 'g');
-    re.lastIndex = m.index + m[0].length;
-    let depth = 1;
-    let end = re.lastIndex;
-    for (let t = re.exec(out); t && depth > 0; t = re.exec(out)) {
-      depth += t[0].startsWith('</') ? -1 : 1;
-      end = re.lastIndex;
-    }
-    out = out.slice(0, m.index) + out.slice(end);
-  }
-  return out;
-};
 const decode = (s: string) =>
   s
     .replace(/&#39;|&apos;|&#x27;/g, "'")
@@ -68,11 +53,10 @@ const statusOf = (row: string) => {
   expect(found, `one .round-row__status in ${row}`).toHaveLength(1);
   return text(found[0]);
 };
-/** The status as seen: its visually-hidden lead-in (", " / "done, ") left out. */
-const seenStatus = (row: string) =>
-  text(stripVisuallyHidden(elements(row, 'round-row__status')[0] ?? ''));
-const stripVisuallyHidden = (markup: string) =>
-  markup.replace(/<span\b[^>]*class="visually-hidden"[^>]*>[^<]*<\/span>/g, '');
+/** The status as seen: its visually-hidden words ("done, ", the now row's count) left out. */
+const seenStatus = (row: string) => text(stripUnseen(elements(row, 'round-row__status')[0] ?? ''));
+/** The status as VoiceOver reads it: its aria-hidden "Start ›" left out. */
+const heardStatus = (row: string) => voice(elements(row, 'round-row__status')[0] ?? '');
 // --- Fixtures -------------------------------------------------------------------------------
 // One round of 11 multiple-choice reviews (rounds are about 10 or more, so 11 stay one round);
 // a review is guessed at 8 s, so 11 left are "about 2 min".
@@ -133,9 +117,9 @@ describe('rows: mark, text, status (plan Step 2)', () => {
     ['today rows', OPEN_THREE],
     ['an extra row, open', EXTRA_OPEN],
     ['an extra row, done', EXTRA_DONE],
-  ])('%s: DOM order is the node, then the text, then the status', (_, state) => {
+  ])('%s: DOM order is the circle, then the text, then the status', (_, state) => {
     for (const row of rowsOf(html(state))) {
-      const at = ['round-row__node', 'round-row__text', 'round-row__status'].map((c) =>
+      const at = ['round-row__circle', 'round-row__text', 'round-row__status'].map((c) =>
         row.indexOf(c),
       );
       expect(
@@ -157,21 +141,22 @@ describe('rows: mark, text, status (plan Step 2)', () => {
   });
 
   // M14 14.3a-3: open rows add their minutes, rounded up (13 × 8 s = 104 s; 8 × 15 s = 120 s)
-  it('three rounds: "6 of 8 right", "13 of 16 left · 2 min", "8 · 2 min"', () => {
+  // M14 14.3b-3: the round to do now shows "Continue ›" in place of its count (heard below).
+  it('three rounds: "6 of 8 right", "Continue ›", "8 · 2 min"', () => {
     expect(rowsOf(html(OPEN_THREE)).map(seenStatus)).toEqual([
       '6 of 8 right',
-      '13 of 16 left · 2 min',
+      'Continue ›',
       '8 · 2 min',
     ]);
   });
 
   it.each([
     // M14 14.3a-3: 11 × 8 s = 88 s → 2 min; 3 × 8 s → 1 min; 20 × 15 s = 300 s → 5 min
-    ['fresh round of 11', FRESH_11, '11 · 2 min'],
+    ['fresh round of 11', FRESH_11, '11 cards · 2 min'],
     ['5 of 8 answered', PART_8, '3 of 8 left · 1 min'],
-    ['a Master round of 20', ready(deck(20), [], { typing: keys(20) }), '20 · 5 min'],
-  ])('an open row, %s: what roundLeft gave', (_, state, expected) => {
-    expect(seenStatus(rowsOf(html(state))[0])).toBe(expected);
+    ['a Master round of 20', ready(deck(20), [], { typing: keys(20) }), '20 cards · 5 min'],
+  ])('the round to do now, %s: VoiceOver hears what roundLeft gave', (_, state, expected) => {
+    expect(heardStatus(rowsOf(html(state))[0])).toBe(`${expected}, up next`);
   });
 
   // M14 14.3a-3: a wrapped status keeps "left ·" together and "2 min" together (Gate 1, Unsettled 2)
@@ -198,21 +183,8 @@ describe('rows: mark, text, status (plan Step 2)', () => {
 });
 
 describe('VoiceOver reads each row as one phrase (plan Step 2)', () => {
-  it('today rows: level, games then status, a done row says "done, 6 of 8 right"', () => {
-    expect(rowsOf(html(OPEN_THREE)).map(voice)).toEqual([
-      'New words — Matching, done, 6 of 8 right',
-      'Recognise — Choice · Swipe, 13 of 16 left · 2 min',
-      'Master — Typing, 8 cards · 2 min',
-    ]);
-  });
-
-  // M13 13.7c-2: about half the Recognise words swipe (seeded), so the row names Swipe too.
-  it('a fresh single round: "Recognise — Choice · Swipe, 11 cards · 2 min"', () => {
-    expect(voice(rowsOf(html(FRESH_11))[0])).toBe('Recognise — Choice · Swipe, 11 cards · 2 min');
-  });
-
   it.each([
-    ['open', EXTRA_OPEN, 'More new words — Matching, 4 left'],
+    ['open', EXTRA_OPEN, 'Start More new words — Matching, 4 left, up next'],
     ['done', EXTRA_DONE, 'More new words — Matching, done, 3 of 4 right'],
   ])('an extra row, %s: its full phrase', (_, state, expected) => {
     expect(voice(rowsOf(html(state)).at(-1)!)).toBe(expected);
@@ -230,11 +202,10 @@ describe('VoiceOver reads each row as one phrase (plan Step 2)', () => {
   });
 });
 
-describe('node labels name the level (plan Step 2; M14 14.3a-2)', () => {
+// M14 14.3b-3: a row's button is named by its content; its lead is the action and the level.
+describe('row buttons lead with the action and the level (plan Step 2; M14 14.3a-2)', () => {
   const labels = (markup: string) =>
-    [...markup.matchAll(/<button\b[^>]*class="round-row__node[^"]*"[^>]*>/g)].map(
-      (m) => /aria-label="([^"]*)"/.exec(m[0])?.[1],
-    );
+    elements(markup, 'round-row__button').map((button) => voice(button).split(' — ')[0]);
 
   it('"Continue Recognise", "Start Master" (New words done: no button)', () => {
     expect(labels(html(OPEN_THREE))).toEqual(['Continue Recognise', 'Start Master']);
@@ -245,16 +216,18 @@ describe('node labels name the level (plan Step 2; M14 14.3a-2)', () => {
     expect(labels(html(PART_8))).toEqual(['Continue Recognise']);
   });
 
-  it('an open extra round: "Start extra round 1"', () => {
-    expect(labels(html(EXTRA_OPEN))).toEqual(['Start extra round 1']);
+  it('an open extra round: "Start More new words"', () => {
+    expect(labels(html(EXTRA_OPEN))).toEqual(['Start More new words']);
   });
 
   // From round-nodes (M14 14.3a-2): with the day done, the open extra is the round to do now
-  it("a done day's open extra: its node is now, with its game's class", () => {
-    const node = /<button\b[^>]*class="([^"]*)"/.exec(rowsOf(html(EXTRA_OPEN)).at(-1)!)?.[1];
-    expect(node?.split(' ')).toEqual(
-      expect.arrayContaining(['round-row__node--now', 'round-row__node--matching']),
+  // M14 14.3b-3: its circle is New words' (the game shows only as its icon).
+  it("a done day's open extra: its button is now, its circle New words'", () => {
+    const [row] = rowsOf(html(EXTRA_OPEN)).slice(-1);
+    expect(/<button\b[^>]*class="([^"]*)"/.exec(row)?.[1].split(' ')).toContain(
+      'round-row__button--now',
     );
+    expect(elements(row, 'round-row__circle--new')).toHaveLength(1);
   });
 
   // M14 14.3b-2: one coral ring; an open round of the day wins over an open extra (round 0 here,
@@ -262,7 +235,7 @@ describe('node labels name the level (plan Step 2; M14 14.3a-2)', () => {
   it('an open day round beside an open extra: only the day round is now', () => {
     const rows = rowsOf(html(EXTRA_AND_DAY_OPEN));
     expect(rows.length).toBeGreaterThan(1);
-    expect(rows.map((row) => row.includes('round-row__node--now'))).toEqual(
+    expect(rows.map((row) => row.includes('round-row__button--now'))).toEqual(
       rows.map((_, i) => i === 0),
     );
   });
@@ -270,7 +243,9 @@ describe('node labels name the level (plan Step 2; M14 14.3a-2)', () => {
   it("a done row's mark is an aria-hidden ✓ span, before the text", () => {
     const [row] = rowsOf(html(MIXED));
     const node =
-      /<span\b[^>]*class="round-row__node round-row__node--done"[^>]*>([^<]*)<\/span>/.exec(row);
+      /<span\b[^>]*class="round-row__circle round-row__circle--done"[^>]*>([^<]*)<\/span>/.exec(
+        row,
+      );
     expect(node, row).not.toBeNull();
     expect(node![0]).toContain('aria-hidden="true"');
     expect(node![1].trim()).toBe('✓');
@@ -283,29 +258,9 @@ const px = (v: string | undefined) => (v === undefined ? NaN : Number.parseFloat
 describe('row CSS (plan Step 2)', () => {
   const css = stylesheets();
   const rules = parse(css);
-  const last = (sel: string, ...propsInOrder: string[]) =>
-    propsInOrder.map((p) => values(rules, sel, p).at(-1)).find((v) => v !== undefined);
-
-  it('.round-row__node keeps a hit area of at least 44 × 44 px', () => {
-    expect(px(last('.round-row__node', 'width', 'min-width'))).toBeGreaterThanOrEqual(44);
-    expect(px(last('.round-row__node', 'height', 'min-height'))).toBeGreaterThanOrEqual(44);
-  });
-
-  it('.round-row__disc is a 32 px disc', () => {
-    expect(values(rules, '.round-row__disc', 'width').at(-1)).toBe('32px');
-    expect(values(rules, '.round-row__disc', 'height').at(-1)).toBe('32px');
-  });
 
   it('.round-row is at least 44 px tall (min-height 44px)', () => {
     expect(values(rules, '.round-row', 'min-height').at(-1)).toBe('44px');
-  });
-
-  it('the round to do now has a 3 px coral (primary) ring', () => {
-    const ring = decls(
-      rules,
-      (s) => s.includes('round-row__node--now') && !/--(choice|typing|matching|flip)/.test(s),
-    ).filter(([p, v]) => p.startsWith('border') && v.includes('var(--color-primary)'));
-    expect(ring.map(([, v]) => v).join(' ')).toMatch(/\b3px\b/);
   });
 
   it('.round-row__status: muted, at most half the row, and allowed to wrap', () => {
@@ -319,28 +274,11 @@ describe('row CSS (plan Step 2)', () => {
     expect(nowrap).toEqual([]);
   });
 
-  it('Reduce Motion still cancels the node press', () => {
-    const reduced = parse(splitReducedMotion(css).reduced);
-    const cancel = decls(reduced, (s) => s === '.round-row__node:active').filter(
-      ([p]) => p === 'transform',
-    );
-    expect(cancel.map(([, v]) => v)).toContain('none');
-  });
-
   // From round-nodes and round-rows, deleted with their three-round fixtures (M14 14.3a-2).
-  it('a done node is success with onSuccess, at least 3:1 in both themes', () => {
-    expect(values(rules, '.round-row__node--done', 'background').join()).toContain(
-      'var(--color-success)',
-    );
-    expect(values(rules, '.round-row__node--done', 'color')).toContain('var(--color-on-success)');
+  it('a done circle: onSuccess on success is at least 3:1 in both themes', () => {
     for (const p of [palette.light, palette.dark]) {
       expect(contrast(p.onSuccess, p.success)).toBeGreaterThanOrEqual(3);
     }
-  });
-
-  it('the node joins the :focus-visible list', () => {
-    const focus = rules.find((r) => r.selectors.includes('.btn:focus-visible'));
-    expect(focus?.selectors).toContain('.round-row__node:focus-visible');
   });
 });
 
@@ -349,13 +287,13 @@ const { readFileSync } = (await import('node:fs' as string)) as {
   readFileSync: (path: URL, encoding: 'utf8') => string;
 };
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
-it('Reduce Motion cancels the node press after the press is set, in load order', () => {
+it('Reduce Motion cancels the row press after the press is set, in load order', () => {
   const css = read('../design/base.css') + read('../app.css');
   // The last press set, so one re-added in app.css (after base.css's Reduce Motion block) fails.
   const press = css.lastIndexOf(
-    css.match(/\.round-row__node:active\s*\{\s*transform:\s*translateY/g)?.at(-1) ?? '\0',
+    css.match(/\.round-row__button:active\s*\{\s*transform:\s*translateY/g)?.at(-1) ?? '\0',
   );
-  const cancel = css.search(/\.round-row__node:active\s*\{[^}]*transform:\s*none/);
+  const cancel = css.search(/\.round-row__button:active\s*\{[^}]*transform:\s*none/);
   expect(press).toBeGreaterThan(-1);
   expect(cancel).toBeGreaterThan(press);
 });

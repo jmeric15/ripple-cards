@@ -1,6 +1,6 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import { deck, elements, keys, props, ready, shown } from './fixtures';
+import { deck, elements, keys, props, ready, shown, stripHidden, stripUnseen } from './fixtures';
 import { GAME_SHORT_NAMES } from './rounds';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
@@ -13,13 +13,14 @@ const html = (state: TodayState) => renderToString(<TodayView {...props(state)} 
 const rowsOf = (markup: string) => elements(markup, 'round-row').filter((r) => r.startsWith('<li'));
 const plain = (markup: string) => shown(markup.replace(/&nbsp;|&#160;|&#xa0;/gi, ' '));
 const status = (row: string) => elements(row, 'round-row__status')[0] ?? '';
-const cut = (cls: string) => new RegExp(`<span\\b[^>]*${cls}[^>]*>[^<]*</span>`, 'g');
 /** What the eye reads: visually-hidden words left out. */
-const seen = (row: string) => plain(status(row).replace(cut('class="visually-hidden"'), ''));
+const seen = (row: string) => plain(stripUnseen(status(row)));
 /** What VoiceOver reads: aria-hidden words left out. */
-const heard = (row: string) => plain(status(row).replace(cut('aria-hidden="true"'), ''));
+const heard = (row: string) => plain(stripHidden(status(row)));
 const minutes = (text: string) => Number(/(\d+) min\b/.exec(text)?.[1]);
 
+// M14 14.3b-3: each case's row is the round to do now, which shows "Start ›" ("Continue ›") in place
+// of its count, so the count and minutes are read as VoiceOver hears them, then ", up next".
 describe('an open row: count, then its minutes rounded up (design:33, request.md:86)', () => {
   it.each([
     // 10 × 8 s = 80 s → 2 min (design:33's own example; rounding to nearest would say 1)
@@ -32,8 +33,8 @@ describe('an open row: count, then its minutes rounded up (design:33, request.md
     ['4 typed, 60 s', ready(deck(4), [], { typing: keys(4) }), '4 · 1 min', '4 cards · 1 min'],
   ])('%s', (_, state, eye, voice) => {
     const [row] = rowsOf(html(state));
-    expect(seen(row)).toBe(eye);
-    expect(heard(row)).toBe(voice ?? eye);
+    expect(seen(row)).toBe(eye.includes(' of ') ? 'Continue ›' : 'Start ›');
+    expect(heard(row)).toBe(`${voice ?? eye}, up next`);
   });
 });
 
@@ -47,7 +48,7 @@ describe("the job card's minutes are the rows' sum (request.md:86)", () => {
   });
 
   it('its rows read 2 min and 2 min', () => {
-    expect(rowsOf(page).map((row) => minutes(seen(row)))).toEqual([2, 2]);
+    expect(rowsOf(page).map((row) => minutes(heard(row)))).toEqual([2, 2]);
   });
 });
 
@@ -62,8 +63,9 @@ describe('done and Keep going rows: no minutes (design:34; plan "Keep going … 
     ...{ cards: deck(6), streak: 1 },
   };
 
+  // M14 14.3b-3: the open Keep going row is the round to do now, so its "4 left" is heard.
   it('a done row "2 of 2 right", a Keep going row "4 left"', () => {
-    expect(rowsOf(html(state)).map(seen)).toEqual(['2 of 2 right', '4 left']);
+    expect(rowsOf(html(state)).map(heard)).toEqual(['done, 2 of 2 right', '4 left, up next']);
   });
 });
 

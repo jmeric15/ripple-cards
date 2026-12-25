@@ -81,6 +81,7 @@ import {
   minutesLeft,
   roundMinutes,
   type Game,
+  type RoundLevel,
   type TodayRound,
 } from './rounds';
 import { addExtraRound, loadToday, type TodayState } from './todayActions';
@@ -523,7 +524,7 @@ function TodayBody(props: TodayBodyProps) {
             roundRow({
               key: `round-${index}`,
               round,
-              row: todayRow(round, index + 1),
+              row: todayRow(round),
               onStart: () => onStart(index),
               now: index === nowAt,
             }),
@@ -532,7 +533,7 @@ function TodayBody(props: TodayBodyProps) {
             roundRow({
               key: `extra-${index}`,
               round,
-              row: extraRow(round, index + 1),
+              row: extraRow(round),
               onStart: () => onStartExtra(index),
               now: nowAt === undefined && index === extraNowAt,
             }),
@@ -647,12 +648,21 @@ function Tomorrow({ count }: { count: number }) {
   );
 }
 
-/** What a row shows: its name, what its node's button says it opens, its games, and its status. */
+/** Each level's mark in its circle: its place on the learning path, Sort's ⇄. */
+const LEVEL_MARKS: Record<RoundLevel, string> = {
+  new: '1',
+  recognise: '2',
+  sort: '⇄',
+  build: '3',
+  recall: '4',
+  master: '5',
+};
+
+/** What a row shows: its name, its circle's level colour and mark, its games, and its status. */
 interface RowLook {
   name: string;
-  which: string;
-  /** An extra round's game; its class greys the node's disc. None for a round of the day. */
-  game?: Game;
+  /** Whose colour fills its circle: a Keep going round is new words, so New words'. */
+  level: RoundLevel;
   mark: ComponentChildren;
   /** Its games' short names: "Choice · Pick the word · Swipe". */
   games: string;
@@ -667,7 +677,7 @@ function roundLeft(round: TodayRound, fresh: ComponentChildren): ComponentChildr
 }
 
 /** A round of the day: its level ("Recognise"), its games, and "10 · 2 min" or "3 of 8 left · 1 min". */
-function todayRow(round: LevelRound, n: number): RowLook {
+function todayRow(round: LevelRound): RowLook {
   const name = ROUND_NAMES[round.level];
   // The eye reads "10 · 2 min"; VoiceOver, with the hidden word, "10 cards · 2 min".
   const cards = (
@@ -678,8 +688,8 @@ function todayRow(round: LevelRound, n: number): RowLook {
   );
   return {
     name,
-    which: name,
-    mark: n,
+    level: round.level,
+    mark: LEVEL_MARKS[round.level],
     games: round.stages.map((stage) => GAME_SHORT_NAMES[stage.game]).join(' · '),
     left: (
       <>
@@ -691,13 +701,12 @@ function todayRow(round: LevelRound, n: number): RowLook {
   };
 }
 
-/** A Keep going round: "More new words", its game's badge and name, "5 left". */
-function extraRow(round: TodayRound, n: number): RowLook {
+/** A Keep going round: "More new words", its game's icon and name, "5 left". */
+function extraRow(round: TodayRound): RowLook {
   const { game } = round.stages[0];
   return {
     name: KIND_NAMES.extra,
-    which: `extra round ${n}`,
-    game,
+    level: 'new',
     mark: <Icon name={GAME_ICONS[game]} />,
     games: GAME_SHORT_NAMES[game],
     left: roundLeft(round, `${round.total} left`),
@@ -705,65 +714,68 @@ function extraRow(round: TodayRound, n: number): RowLook {
 }
 
 /**
- * A round's row: its node (the button that opens the round; a ✓ once done), its name over its
- * games, then its status: what's left, or "9 of 11 right" once done. A plain function, not a
- * component, so the list holds its keyed <li> directly.
+ * A round's row: one button that opens it, holding its circle, its name over its games, and what's
+ * left ("Start ›" on the round to do now); once done, a green ✓ and "9 of 11 right", not a button.
+ * A plain function, not a component, so the list holds its keyed <li> directly.
  */
 function roundRow(props: {
   key: string;
   round: TodayRound;
   row: RowLook;
   onStart: () => void;
-  /** The round to do now: its ring coral. */
+  /** The round to do now: a coral ring, and "Start ›" for its status. */
   now: boolean;
 }) {
   const { key, round, row, onStart, now } = props;
+  // The hidden lead, dash and comma make an open row one phrase for VoiceOver: "Start Recognise —
+  // Choice · Pick the word, 11 cards · 2 min".
+  const text = (
+    <span class="round-row__text">
+      <span class="round-row__name">{row.name}</span>
+      <span class="visually-hidden"> — </span>
+      <span class="round-row__meta">{row.games}</span>
+      <span class="visually-hidden">,</span>
+    </span>
+  );
+  if (round.complete) {
+    return (
+      <li key={key} class="round-row round-row--done">
+        <span class="round-row__circle round-row__circle--done" aria-hidden="true">
+          ✓
+        </span>
+        {text}
+        <span class="round-row__status round-row__status--done">
+          <span class="visually-hidden">done, </span>
+          {`${round.right} of ${round.total} right`}
+        </span>
+      </li>
+    );
+  }
   // Part-done: some cards answered, so the round picks up where it was left.
   const action = round.done > 0 ? 'Continue' : 'Start';
   return (
-    <li key={key} class={round.complete ? 'round-row round-row--done' : 'round-row'}>
-      {round.complete ? (
-        <span class="round-row__node round-row__node--done" aria-hidden="true">
-          ✓
+    <li key={key} class="round-row">
+      <button
+        type="button"
+        class={now ? 'round-row__button round-row__button--now' : 'round-row__button'}
+        onClick={onStart}
+      >
+        <span class={`round-row__circle round-row__circle--${row.level}`} aria-hidden="true">
+          {row.mark}
         </span>
-      ) : (
-        <button
-          type="button"
-          class={nodeClass(now, row.game)}
-          aria-label={`${action} ${row.which}`}
-          onClick={onStart}
-        >
-          <span class="round-row__disc" aria-hidden="true">
-            {row.mark}
+        <span class="visually-hidden">{`${action} `}</span>
+        {text}
+        {now ? (
+          <span class="round-row__status">
+            <span aria-hidden="true">{`${action} ›`}</span>
+            <span class="visually-hidden">{row.left}, up next</span>
           </span>
-        </button>
-      )}
-      {/* The hidden dash and comma keep "Recognise — Choice · Pick the word, 11 cards · 2 min"
-          one phrase for VoiceOver. */}
-      <span class="round-row__text">
-        <span class="round-row__name">{row.name}</span>
-        <span class="visually-hidden"> — </span>
-        <span class="round-row__meta">{row.games}</span>
-        <span class="visually-hidden">,</span>
-      </span>
-      <span class="round-row__status">
-        {round.complete ? (
-          <>
-            <span class="visually-hidden">done, </span>
-            {`${round.right} of ${round.total} right`}
-          </>
         ) : (
-          row.left
+          <span class="round-row__status">{row.left}</span>
         )}
-      </span>
+      </button>
     </li>
   );
-}
-
-/** An open node's look: the one to do now, else waiting; an extra's disc is New words' grey. */
-function nodeClass(now: boolean, game: Game | undefined): string {
-  const kind = now ? 'round-row__node--now' : 'round-row__node--open';
-  return ['round-row__node', kind, game && `round-row__node--${game}`].filter(Boolean).join(' ');
 }
 
 const PRACTISE_NOTE = 'the words you find hardest; nothing is saved.';

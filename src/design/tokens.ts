@@ -49,6 +49,8 @@ export const palette = {
     onSecondary: WHITE,
     primaryEdge: CORAL_EDGE,
     secondaryEdge: TEAL_EDGE,
+    // Coral words, as Today's "Start ›": 4.5:1 on the card.
+    primaryInk: CORAL_EDGE,
     // Coral is 2.96:1 on the track; the arc needs 3:1 on it, so it's a shade deeper.
     progress: '#e14b35',
     accent: GOLD,
@@ -108,6 +110,8 @@ export const palette = {
     onSecondary: WHITE,
     primaryEdge: CORAL_EDGE,
     secondaryEdge: TEAL_EDGE,
+    // The edge coral is 3.2:1 on the dark card; this is 5.6:1.
+    primaryInk: '#ff6b57',
     progress: '#ff6b57',
     accent: GOLD,
     onAccent: INK,

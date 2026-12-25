@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { describe, expect, it } from 'vitest';
 import { deck, keys, props, ready } from './fixtures';
 import { levelRounds, nowRound, ROUND_NAMES, type TodayRound } from './rounds';
-import { buttons, byClass, classes, text, type ButtonNode } from './testVnodes';
+import { buttons, byClass, classes, spoken, type ButtonNode } from './testVnodes';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -24,7 +24,8 @@ const NOTHING_DUE = { ...FRESH, cards: deck(5), day: (ready([]) as Ready).day };
 
 const view = (state: TodayState, onStart: (index: number) => void = () => {}) =>
   TodayView({ ...props(state), onStart });
-const nameOf = (b: ButtonNode) => (b.props as { 'aria-label'?: string })['aria-label'] ?? text(b);
+// M14 14.3b-3: what VoiceOver reads, so a row button's aria-hidden mark doesn't lead its name.
+const nameOf = (b: ButtonNode) => (b.props as { 'aria-label'?: string })['aria-label'] ?? spoken(b);
 /** The names of the buttons in `node` that read "Start …" or "Continue …", sorted. */
 const starters = (node: ComponentChildren) =>
   buttons(node)
@@ -67,7 +68,7 @@ describe('the coral node opens the round to do now (plan step 1, r1-8)', () => {
   ])('%s: only the coral node starts round %i', (_, index, state) => {
     const found = openers(state, index);
     expect(found).toHaveLength(1);
-    expect(classes(found[0])).toContain('round-row__node--now');
+    expect(classes(found[0])).toContain('round-row__button--now'); // M14 14.3b-3: the row is the button
   });
 });
 

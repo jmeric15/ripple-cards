@@ -122,9 +122,10 @@ describe('TodayView', () => {
   it('leaves an archived answered card out of the count', () => {
     const page = html(ready('a! b c', day('a b c', { a: 'right' })));
     // M7 T1.5b-1: the count reads "0 of 2 cards" on the job card; "2 cards" is the row's status
-    // (M14 14.3a-3: "2 · 1 min", the word " cards" for VoiceOver only).
+    // (M14 14.3a-3: "2 · 1 min", the word " cards" for VoiceOver only; M14 14.3b-3: the round to do
+    // now shows "Start ›", its count for VoiceOver only).
     expect(page).toContain('>0 of 2 cards');
-    expect(page).toMatch(/class="round-row__status">2<span class="visually-hidden"> cards</);
+    expect(page).toMatch(/class="visually-hidden">2<span class="visually-hidden"> cards</);
   });
 
   // plan Step 2: the one "Import cards" button in every ready state, calling onImport

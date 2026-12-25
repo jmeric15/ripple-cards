@@ -54,7 +54,8 @@ const wrapper = (markup: string): { tag: string; start: number; inner: string } 
   throw new Error('div.today-body is never closed');
 };
 const count = (markup: string, pattern: RegExp) => markup.match(pattern)?.length ?? 0;
-const START = /<button\b[^>]*aria-label="Start (?:Recognise|Sort)"/g;
+// M14 14.3b-3: an open round's row is one button (Recognise's and Sort's here).
+const START = /<button\b[^>]*class="round-row__button[\s"]/g;
 const INERT = /\sinert(?:=""|="true")?(?=[\s>])/;
 const BUSY = /\saria-busy="true"/;
 const HIDDEN_TODAY = /^<h1 class="visually-hidden"[^>]*>\s*Today\s*<\/h1>/;

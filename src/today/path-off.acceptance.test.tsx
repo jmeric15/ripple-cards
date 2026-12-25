@@ -1,7 +1,7 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import type { DayRecord } from '../storage/db';
-import { deck, elements, keys, props, ready, shown } from './fixtures';
+import { deck, elements, keys, props, ready, shown, stripHidden } from './fixtures';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -26,6 +26,9 @@ const NOTHING_DUE: TodayState = {
 
 const html = (state: TodayState) => renderToString(<TodayView {...props(state)} />);
 const labels = (markup: string) => [...markup.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]);
+// M14 14.3b-3: a row is one button named by its content, led by "Start <name> — ".
+const rowLeads = (markup: string) =>
+  elements(markup, 'round-row__button').map((b) => shown(stripHidden(b)).split(' — ')[0]);
 const ROW_ACTION = /^(Start|Continue) /;
 
 const DAYS: [string, TodayState][] = [
@@ -60,11 +63,11 @@ describe('no path on Today (plan Step 2)', () => {
 describe('rows stay, plain, in one list (plan Step 2)', () => {
   it.each([
     ['open', OPEN, ['Start Recognise', 'Continue Sort']],
-    ['extra round open', EXTRA_OPEN, ['Start extra round 1']],
+    ['extra round open', EXTRA_OPEN, ['Start More new words']],
   ])('%s day: the rows’ buttons, in order, inside ul.round-list (guard)', (_, state, want) => {
     const [list] = elements(html(state), 'round-list');
     expect(list).toMatch(/^<ul\b/);
-    expect(labels(list).filter((l) => ROW_ACTION.test(l))).toEqual(want);
+    expect(rowLeads(list).filter((l) => ROW_ACTION.test(l))).toEqual(want);
   });
 
   it.each([

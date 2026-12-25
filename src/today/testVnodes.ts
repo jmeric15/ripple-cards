@@ -18,6 +18,17 @@ export const text = (node: ComponentChildren): string => {
   return text(typeof vnode.type === 'function' ? expand(vnode) : vnode.props.children);
 };
 
+/** `node`'s text without its aria-hidden parts: what VoiceOver reads (visually-hidden words kept). */
+export const spoken = (node: ComponentChildren): string => {
+  if (node == null || typeof node === 'boolean') return '';
+  if (typeof node !== 'object') return String(node);
+  if (Array.isArray(node)) return node.map(spoken).join('');
+  const vnode = node as ButtonNode;
+  if (typeof vnode.type === 'function') return spoken(expand(vnode));
+  const hidden = (vnode.props as { 'aria-hidden'?: string | boolean })['aria-hidden'];
+  return hidden === 'true' || hidden === true ? '' : spoken(vnode.props.children);
+};
+
 export const buttons = (node: ComponentChildren): ButtonNode[] => {
   if (node == null || typeof node !== 'object') return [];
   if (Array.isArray(node)) return node.flatMap(buttons);
