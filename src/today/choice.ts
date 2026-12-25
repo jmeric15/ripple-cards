@@ -33,8 +33,10 @@ export type FrontGroups = Record<string, string[]>;
 // A newline can't be in a deck name, so deck and meaning can't run together.
 const groupOf = (word: Pick<StoredCard, 'back' | 'deck'>) =>
   `${deckKey(deckOf(word))}\n${sameKey(word.back)}`;
+/** What a back-to-front option's group of fronts is joined with, as shown and as a pick logs it. */
+export const FRONT_GROUP_JOINER = ' / ';
 // checkTyped splits "/" into alternatives, so any front of the group is a right typed answer.
-const joined = (fronts: string[]) => fronts.join(' / ');
+const joined = (fronts: string[]) => fronts.join(FRONT_GROUP_JOINER);
 const withFront = (fronts: string[] | undefined, front: string) =>
   fronts?.some((f) => sameKey(f) === sameKey(front)) ? fronts : [...(fronts ?? []), front];
 
