@@ -1310,7 +1310,7 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   }
   if (mode.screen === 'ahead') {
     const running = aheadRoundAt(state, mode.keys);
-    if (running) return { name: 'ahead', running } as const;
+    if (running) return { name: 'ahead', running, save: recordAheadAnswer } as const;
   }
   if (mode.screen === 'practice') {
     const practice = practiceAt(state, PRACTICE_SIZE);
@@ -1524,7 +1524,7 @@ export function TodayScreen() {
         reasks={kept.day === running.day.day ? kept.keys : []}
         title={running.title}
         steps={state?.status === 'ready' ? stepsOf(state.cards) : undefined}
-        save={mode.screen === 'ahead' ? recordAheadAnswer : undefined}
+        save={'save' in shown ? shown.save : undefined}
         onExit={exitRound}
         onEdited={editedInRound}
         decks={decks}

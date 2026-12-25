@@ -343,7 +343,8 @@ interface RoundViewProps {
   started: { at: number; cards: number; steps?: number; newWords?: number };
   /** When Round done appeared (Round's stageShownAt), for its elapsed time. */
   doneAt?: number;
-  /** A day round's name ("Recognise"), for its line and Round done; none for extras and practice. */
+  /** The round's name ("Recognise", "Review ahead"), for its line and Round done; none for Keep
+   * going's new words and practice. */
   title?: string;
   /** The words this round's saved answers levelled up. */
   rises?: Rise[];
@@ -473,7 +474,7 @@ export function RoundDone({
   rises?: Rise[];
   /** Steps when the round began: with the rises, they say which stop the round reached; none, no moment. */
   stepsAtStart?: number;
-  /** A round of the day's name ("Recognise"); none says "Round done". */
+  /** The round's name ("Recognise", "Review ahead"); none says "Round done". */
   title?: string;
   /** New words the round met. */
   newWords?: number;
@@ -883,7 +884,8 @@ export function Round(
     reasks?: string[];
     /** The deck's steps as the round opens; kept from the first render. */
     steps?: number;
-    /** A day round's name ("Recognise"), for its line and result; none for extras and practice. */
+    /** The round's name ("Recognise", "Review ahead"), for its line and result; none for Keep
+     * going's new words and practice. */
     title?: string;
     /** The decks there are, for Edit word's Deck field. */
     decks?: string[];

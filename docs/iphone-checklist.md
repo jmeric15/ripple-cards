@@ -182,6 +182,13 @@ mode (Settings → Display & Brightness).
       the minutes stay on one line. A tap dips the tile; with Reduce Motion it doesn't move.
 - [ ] Milestone 16: VoiceOver reads each Keep going tile as one phrase: name, line, minutes
       ("Learn 5 more words — Saved and scheduled like any new words, 2 min").
+- [ ] Milestone 16: with cards due tomorrow, **Review N cards ahead** is Keep going's first tile, at
+      320 and 390 pt, in light and dark (name, line, list icon and minutes fit).
+- [ ] Milestone 16: Review ahead's round plays each card at its level's game (back to front, Build
+      is multiple choice and Recall the hint); answer two, close the app, reopen: after the reload
+      those two stay answered and the tile offers the rest.
+- [ ] Milestone 16: Undo in Review ahead takes the answer back; finish the round and the day stays
+      done, with no second celebration and the same streak.
 
 ## Journey
 

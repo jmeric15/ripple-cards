@@ -191,10 +191,10 @@ export async function loadToday(
   }
 }
 
-/** Which cards a save takes on a day, and what a refusal calls them. */
+/** Which cards a save takes on a day, and what its refusal says of any other, before the day. */
 interface SaveRoute {
   admits: (day: DayRecord, card: StoredCard) => boolean;
-  takes: string;
+  refusal: string;
 }
 
 /** A save's arguments after its route, as saveAnswer takes them. */
@@ -209,28 +209,27 @@ type SaveArgs = [
 ];
 
 /**
- * Saves an answer to a card in `dayKey`'s lists (its queue or an extra round): saveAnswer. Refuses
- * a card outside them (Review ahead saves through recordAheadAnswer).
+ * Saves an answer to a card in `dayKey`'s lists (its queue or an extra round), as saveAnswer
+ * describes: schedule, best level, log entry and `answered`, with the rise and an undo token.
+ * Refuses a card outside them (Review ahead saves through recordAheadAnswer). Never throws.
  */
 export const recordAnswer = (...args: SaveArgs) =>
   saveAnswer(
     {
       admits: (day, card) => dayKeys(day).includes(card.key),
-      takes: 'in the queue or an extra round',
+      refusal: "isn't in the queue or an extra round for",
     },
     ...args,
   );
 
 /**
  * Review ahead: saves an answer to a card due ahead of `dayKey` (isAhead) as recordAnswer saves
- * one (saveAnswer). The card stays outside the day's lists, so they and the day's tick stay as
- * they are.
+ * one (saveAnswer). The card stays outside the day's lists, so the answer never decides whether
+ * the day is done; it may store a tick the day had already earned. Refuses a card that isn't
+ * ahead. Never throws.
  */
 export const recordAheadAnswer = (...args: SaveArgs) =>
-  saveAnswer(
-    { admits: isAhead, takes: "due by tomorrow's end and outside the day's lists" },
-    ...args,
-  );
+  saveAnswer({ admits: isAhead, refusal: "isn't one Review ahead can take on" }, ...args);
 
 /**
  * Saves a card's first answer of the day (schedule, best level, log entry, `answered`), all or
@@ -247,13 +246,15 @@ export const recordAheadAnswer = (...args: SaveArgs) =>
  */
 async function saveAnswer(
   route: SaveRoute,
-  dayKey: string,
-  key: string,
-  outcome: Outcome,
-  now: number,
-  picked?: WrongPick,
-  paused = readSettings().pausedDecks,
-  reverseDecks = readSettings().reverseDecks,
+  ...[
+    dayKey,
+    key,
+    outcome,
+    now,
+    picked,
+    paused = readSettings().pausedDecks,
+    reverseDecks = readSettings().reverseDecks,
+  ]: SaveArgs
 ): Promise<AnswerResult> {
   try {
     const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
@@ -270,7 +271,7 @@ async function saveAnswer(
     // answered card writes nothing before the route is asked: an ahead card's due has moved on.
     if (!base || !card || key in day.answered) return { ok: true, day };
     if (!route.admits(day, card)) {
-      throw new Error(`card "${key}" isn't ${route.takes} for ${dayKey}`);
+      throw new Error(`card "${key}" ${route.refusal} ${dayKey}`);
     }
     const withAnswer: DayRecord = { ...day, answered: { ...day.answered, [key]: outcome } };
     // Read in this transaction (never getAllCards, which opens its own), so the replacement is
