@@ -1,5 +1,8 @@
+import type { StoredCard } from '../storage/db';
+import { nextLocalMidnight } from './day';
 import { SECONDS } from './pace';
-import { assertNewPerDay } from './queue';
+import { assertNewPerDay, buildDailyQueue, type DailyQueue } from './queue';
+import { storedGame, type ReviewGame } from './stage';
 
 /** The daily time goal, in minutes. */
 type GoalMinutes = 10 | 15 | 20;
@@ -12,7 +15,7 @@ export interface Goal {
   readonly minutes: GoalMinutes;
 }
 
-/** New words come in batches of one Matching board (BOARD_MAX in today/matching.ts). */
+/** New words come in batches of one Matching board: BOARD_MAX in today/matching.ts reads this. */
 export const NEW_WORDS_BATCH = 5;
 /** At most this many new words a day, however much of the goal reviews leave. */
 export const NEW_WORDS_A_DAY_MAX = 10;
@@ -44,4 +47,44 @@ export function goalFromNewPerDay(newPerDay: number): Goal {
   assertNewPerDay(newPerDay);
   if (newPerDay <= SHORT_GOAL_UP_TO) return { minutes: 10 };
   return newPerDay <= DEFAULT_GOAL_UP_TO ? { minutes: 15 } : { minutes: 20 };
+}
+
+/**
+ * A review's seconds by its stored game. A hint review counts as the slowest Recall game (Recall
+ * plays Fill the gap or Sentence builder when they fit), so the goal never runs below the rows.
+ */
+export const REVIEW_SECONDS: Readonly<Record<ReviewGame, number>> = {
+  choice: SECONDS.review,
+  unscramble: SECONDS.unscramble,
+  hint: Math.max(SECONDS.gap, SECONDS.sentence, SECONDS.hint),
+  typing: SECONDS.typing,
+};
+
+/** How many new words fit `goal` after `reviews`, each timed by its game in `games` (storedGame). */
+export function newCapFor(
+  reviews: string[],
+  games: Record<string, ReviewGame>,
+  goal: Goal,
+): number {
+  const seconds = reviews.reduce((sum, key) => sum + REVIEW_SECONDS[storedGame(games, key)], 0);
+  return newWordsFor(seconds, goal);
+}
+
+/**
+ * The day's queue under `goal`: every review buildDailyQueue takes, then the new words that fit
+ * what they leave of it. Throws buildDailyQueue's RangeError if `now` isn't a finite time.
+ */
+export function queueFor(cards: StoredCard[], now: number, goal: Goal): DailyQueue {
+  const reviewsOnly = buildDailyQueue(cards, now, 0);
+  const cap = newCapFor(reviewsOnly.reviews, reviewsOnly.games, goal);
+  return cap === 0 ? reviewsOnly : buildDailyQueue(cards, now, cap);
+}
+
+/**
+ * How many cards tomorrow's queue would hold under `goal` as the cards stand now: its reviews
+ * (overdue ones included) plus its new words. Throws queueFor's RangeError.
+ */
+export function tomorrowCount(cards: StoredCard[], now: number, goal: Goal): number {
+  const queue = queueFor(cards, nextLocalMidnight(now), goal);
+  return queue.reviews.length + queue.newCards.length;
 }

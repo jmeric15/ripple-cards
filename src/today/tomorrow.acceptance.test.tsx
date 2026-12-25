@@ -1,6 +1,6 @@
 import { renderToString } from 'preact-render-to-string';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { tomorrowCount } from '../schedule/queue';
+import { tomorrowCount } from '../schedule/goal';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { deck, elements, keys, props, shown } from './fixtures';
 import type { TodayState } from './todayActions';
@@ -25,24 +25,33 @@ const sched = (key: string, due: number, archived = false): StoredCard => ({
 const many = (n: number, due: number) => Array.from({ length: n }, (_, i) => sched(`r${i}`, due));
 
 describe('tomorrowCount (Step 3)', () => {
+  // 15.5a: tomorrow's queue caps new words by the daily goal (schedule/goal.ts). These reviews are
+  // long-gap ones, so each plays typing: 15 s. Light loads leave room for 10 new words at any goal.
+  const GOAL_15 = { minutes: 15 } as const;
+  const GOAL_10 = { minutes: 10 } as const;
   it.each([
-    ['no cards', [], 10, 0],
+    ['no cards', [], GOAL_15, 0],
     // request.md:144 reviews of tomorrow's queue
-    ['a review due tomorrow noon', [sched('a', at(16, 12))], 10, 1],
-    ['a review due one ms before the day after', [sched('a', at(16, 23, 59, 59, 999))], 10, 1],
-    ['a review due exactly at the midnight after tomorrow', [sched('a', at(17))], 10, 0],
+    ['a review due tomorrow noon', [sched('a', at(16, 12))], GOAL_15, 1],
+    ['a review due one ms before the day after', [sched('a', at(16, 23, 59, 59, 999))], GOAL_15, 1],
+    ['a review due exactly at the midnight after tomorrow', [sched('a', at(17))], GOAL_15, 0],
     // request.md:145 forecast()[1] "would leave out ... still-overdue cards": these count
-    ['an overdue review', [sched('a', at(10, 8))], 10, 1],
-    ['an archived review due tomorrow', [sched('a', at(16, 12), true)], 10, 0],
-    // request.md:144-145 new cards count, as tomorrow's queue caps them at newPerDay
-    ['3 new cards, 2 a day', deck(3), 2, 2],
-    ['3 new cards, 0 a day', deck(3), 0, 0],
-    ['3 new cards, 10 a day, plus a review', [...deck(3), sched('a', at(16, 9))], 10, 4],
-    // buildDailyQueue's backlog: no new cards when reviews exceed 10 × newPerDay
-    ['20 reviews and 3 new, 2 a day', [...many(20, at(16, 9)), ...deck(3)], 2, 22],
-    ['21 reviews and 3 new, 2 a day (backlog)', [...many(21, at(16, 9)), ...deck(3)], 2, 21],
-  ] as const)('%s', (_, cards, newPerDay, expected) => {
-    expect(tomorrowCount([...cards], NOW, newPerDay)).toBe(expected);
+    ['an overdue review', [sched('a', at(10, 8))], GOAL_15, 1],
+    ['an archived review due tomorrow', [sched('a', at(16, 12), true)], GOAL_15, 0],
+    // request.md:144-145 new cards count, as tomorrow's queue caps them
+    ['3 new cards, a 10-minute goal', deck(3), GOAL_10, 3],
+    [
+      '3 new cards, a 15-minute goal, plus a review',
+      [...deck(3), sched('a', at(16, 9))],
+      GOAL_15,
+      4,
+    ],
+    // 15.5a: no backlog rule; 21 × 15 = 315 s of 600 leaves room for 10
+    ['21 reviews and 3 new, a 10-minute goal', [...many(21, at(16, 9)), ...deck(3)], GOAL_10, 24],
+    // 40 × 15 = 600 s: the reviews fill a 10-minute goal, so no new words
+    ['40 reviews and 3 new, a 10-minute goal', [...many(40, at(16, 9)), ...deck(3)], GOAL_10, 40],
+  ] as const)('%s', (_, cards, goal, expected) => {
+    expect(tomorrowCount([...cards], NOW, goal)).toBe(expected);
   });
 });
 

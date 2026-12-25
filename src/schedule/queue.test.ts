@@ -116,11 +116,11 @@ describe('buildDailyQueue', () => {
     });
   });
 
-  // plan Step 3 test: "throttle boundary (reviews = 10×cap → new allowed; 10×cap+1 → none)";
-  // project-plan: "Reviews are not capped"
+  // project-plan: "Reviews are not capped". 15.5a: no backlog throttle (the daily goal's cap comes
+  // from goal.ts), so 11 reviews (once past 10 × the cap) still get the new card.
   it.each([
     { due: 10, newCards: ['n00'] },
-    { due: 11, newCards: [] },
+    { due: 11, newCards: ['n00'] },
   ])('with a cap of 1 and $due reviews due, gives new cards $newCards', ({ due, newCards }) => {
     const queue = buildDailyQueue([...reviews(due), ...news(2)], NOW, 1);
     expect(queue.reviews).toHaveLength(due);

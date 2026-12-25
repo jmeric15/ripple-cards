@@ -1,6 +1,5 @@
 import { DAY_MS } from '../schedule/day';
 import { nextSchedule, type Outcome } from '../schedule/scheduler';
-import { backlogged } from '../schedule/queue';
 import { bestFrom, levelOf, stepsOf, type Level, type LevelFields } from '../schedule/stage';
 
 // Any fixed instant: plain day arithmetic from it keeps the result the same in every time zone.
@@ -40,7 +39,7 @@ function simulate(newPerDay: number, days: number, wrongEvery: number) {
       reviews += 1;
       return answer(card, now);
     });
-    const added = backlogged(reviews, newPerDay) ? 0 : newPerDay;
+    const added = newPerDay;
     for (let i = 0; i < added; i++) cards.push(answer({}, now));
     perDay.push({ reviews, steps: stepsOf(cards) });
   }

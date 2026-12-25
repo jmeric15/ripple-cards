@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoredCard } from '../storage/db';
-import { buildDailyQueue, CATCH_UP_PER_DAY, heldBack, tomorrowCount } from './queue';
+import { tomorrowCount } from './goal';
+import { buildDailyQueue, CATCH_UP_PER_DAY, heldBack } from './queue';
 
 // Acceptance, plan.md Step 1 (the queue caps overdue cards). request.md:75 Gate 1 Q2 "At most 50
 // cards due before today join a day, most overdue first; cards falling due today always stay; the
@@ -87,9 +88,12 @@ describe('buildDailyQueue caps overdue cards (plan Step 1)', () => {
     expect(buildDailyQueue(cards, NOW, 10).newCards).toEqual(['n000', 'n001', 'n002']);
   });
 
-  // plan.md (Gate 1 Q2 as written into the plan) "the 10 × backlog rule still applies too"
-  it('the backlog rule still applies: 21 reviews due today at 2 new per day get no new words', () => {
-    expect(buildDailyQueue([...dueToday(21), ...news(3)], NOW, 2).newCards).toEqual([]);
+  // 15.5a: the 10 × backlog rule is gone (the daily goal puts reviews first instead).
+  it('no backlog rule: 21 reviews due today at 2 new per day still get 2 new words', () => {
+    expect(buildDailyQueue([...dueToday(21), ...news(3)], NOW, 2).newCards).toEqual([
+      'n000',
+      'n001',
+    ]);
   });
 
   // request.md:75 "the rest roll forward": tomorrow takes the next 50, plus what falls due then.
@@ -100,7 +104,7 @@ describe('buildDailyQueue caps overdue cards (plan Step 1)', () => {
       ...[review('d1', tomorrow), review('d2', tomorrow), review('d3', tomorrow)],
       ...news(2),
     ];
-    expect(tomorrowCount(cards, NOW, 10)).toBe(53);
+    expect(tomorrowCount(cards, NOW, { minutes: 15 })).toBe(53);
   });
 });
 

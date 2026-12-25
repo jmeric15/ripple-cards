@@ -121,6 +121,10 @@ export function reviewGames(keys: string[], cards: StoredCard[]): Record<string,
   );
 }
 
+/** A review's stored game; a day without one for it plays multiple choice. */
+export const storedGame = (games: Record<string, ReviewGame>, key: string): ReviewGame =>
+  games[key] ?? 'choice';
+
 /**
  * The game each of the day's reviews plays: its stored games, or for a day built before they were
  * stored, its typing list (those keys typing, the other reviews choice). A review with neither

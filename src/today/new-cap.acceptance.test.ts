@@ -106,15 +106,15 @@ describe('withNewCap (plan step 2, plan.md:6 Rule)', () => {
     expect(withNewCap(open, DECK, 5).extraRounds).toEqual([['b'], ['d', 'e']]);
   });
 
-  // plan.md:6 throttled when backlogged(stored reviews, newPerDay): reviews > 10 × newPerDay.
-  // 21 reviews: a cap of 2 (limit 20) is throttled, a cap of 3 (limit 30) is not.
+  // 15.5a: no backlog throttle (once reviews > 10 × the cap); the goal's cap already counts them.
+  // 21 reviews: a cap of 2 now adds 2, a cap of 3 adds 3.
   const R = Array.from({ length: 21 }, (_, i) => `r${String(i).padStart(2, '0')}`);
   const heavyDeck = [...R.map(scheduled), ...DECK.filter((c) => !c.schedule)];
   const heavy: DayRecord = { day: TODAY, reviews: R, newCards: [], typing: [], answered: {} };
-  it('a throttled day (21 reviews, cap 2) gets no new words', () => {
-    expect(withNewCap(heavy, heavyDeck, 2)).toBe(heavy);
+  it('a day with 21 reviews at cap 2 gets 2 new words (no backlog rule)', () => {
+    expect(withNewCap(heavy, heavyDeck, 2).newCards).toEqual(['c', 'a']);
   });
-  it('the same day at cap 3 is no longer throttled and gets 3 new words', () => {
+  it('the same day at cap 3 gets 3 new words', () => {
     expect(withNewCap(heavy, heavyDeck, 3).newCards).toEqual(['c', 'a', 'b']);
   });
 });
