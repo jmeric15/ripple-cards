@@ -30,6 +30,7 @@ import {
   type Milestone,
 } from '../backup/backupPrompt';
 import { localDayKey, nextLocalMidnight, todayDate } from '../schedule/day';
+import { trackWeekMastered } from '../stats/statsActions';
 import {
   bestStreak,
   dayNumber,
@@ -51,7 +52,7 @@ import { CATCH_UP_PER_DAY, NEW_PER_DAY_DEFAULT, tomorrowCount } from '../schedul
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
-import { levelCounts, wordsMet } from '../stats/stats';
+import { levelCounts, wordsMastered, wordsMet } from '../stats/stats';
 import { DeckChips, deckShown } from '../decks/DeckChips';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
@@ -138,6 +139,8 @@ interface TodayViewProps {
   celebrate?: boolean;
   /** While state reloads: the last day shown, kept on screen (inert) so nothing flashes. */
   previous?: ReadyToday;
+  /** Words mastered this week, as Stats counts them, once the log is read (trackWeekMastered). */
+  weekMastered?: number;
 }
 
 type ReadyToday = Extract<TodayState, { status: 'ready' }>;
@@ -246,6 +249,7 @@ function ReadyDay(props: ReadyDayProps) {
         <TodayBody
           day={state.day}
           cards={state.cards}
+          weekMastered={props.weekMastered}
           paused={state.paused}
           reverseDecks={state.reverseDecks}
           active={active}
@@ -403,6 +407,7 @@ interface TodayBodyProps {
   onAddWord: () => void;
   onStats: () => void;
   onDecks: () => void;
+  weekMastered: number | undefined;
 }
 
 // Checked in order, so the count only ever sees a day with at least one live card.
@@ -465,6 +470,7 @@ function TodayBody(props: TodayBodyProps) {
             </div>
           </div>
         </Band>
+        <WordsMastered cards={cards} week={props.weekMastered} />
         <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
         <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
         {shortcuts(true)}
@@ -505,7 +511,7 @@ function TodayBody(props: TodayBodyProps) {
           </div>
         )}
       </Band>
-      <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
+      <WordsMastered cards={cards} week={props.weekMastered} />
       <section class="card today-job" aria-labelledby="today-job-title">
         <div class="today-job__head">
           <h2 id="today-job-title" class="today-job__title">
@@ -553,6 +559,7 @@ function TodayBody(props: TodayBodyProps) {
           onPractise={onPractise}
         />
       )}
+      <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
       {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} run={run} />}
       {day && <ThisWeek days={days} todayKey={day.day} />}
       {complete && <Tomorrow count={tomorrowCount(open, now, newPerDay)} />}
@@ -927,6 +934,35 @@ function Tile(props: { label: string; sub?: string; onClick: () => void }) {
 const count = (n: number) => n.toLocaleString('en-GB');
 
 /**
+ * Words mastered, at the top of Today: how many of the active words (every deck; archived left out)
+ * are at Master, over a gold bar, and "+N this week" once the log is read and N is 1 or more. The
+ * bar is hidden from VoiceOver: the count says the same.
+ */
+function WordsMastered({ cards, week }: { cards: StoredCard[]; week: number | undefined }) {
+  const total = levelCounts(cards).reduce((sum, n) => sum + n, 0);
+  const mastered = wordsMastered(cards);
+  return (
+    <section class="card mastered" aria-labelledby="mastered-title">
+      <div class="card-head">
+        <h2 id="mastered-title" class="mastered__title">
+          Words mastered
+        </h2>
+        {week !== undefined && week > 0 && (
+          <span class="mastered__week">{`+${count(week)} this week`}</span>
+        )}
+      </div>
+      <p class="mastered__count">
+        <span class="mastered__number">{count(mastered)}</span>
+        {` of ${count(total)} ${total === 1 ? 'word' : 'words'}`}
+      </p>
+      <div class="mastered__track" aria-hidden="true">
+        <span class="mastered__fill" style={{ '--mastered': mastered / total }} />
+      </div>
+    </section>
+  );
+}
+
+/**
  * Since you started: words met, a growth line by week once two full weeks exist, then right
  * answers, mastered and best streak. Nothing before the first day record or the first word met.
  */
@@ -960,7 +996,7 @@ function SinceStarted({
       </div>
       <ul class="stat-tiles since__tiles">
         <StatTile value={count(rightAnswers(days))} label="right answers" />
-        <StatTile value={count(levelCounts(cards).at(-1) ?? 0)} label="mastered" />
+        <StatTile value={count(wordsMastered(cards))} label="mastered" />
         <StatTile value={count(bestStreak(days, streakCards, todayKey))} label="best streak" />
       </ul>
     </section>
@@ -1216,6 +1252,7 @@ export function TodayScreen() {
   const [welcomed, setWelcomed] = useState(() => readSettings().welcomed);
   // Your words' deck chip: kept while Today stays mounted, so a trip to Stats or a round keeps it.
   const [progressDeck, setProgressDeck] = useState<string>();
+  const [weekMastered, setWeekMastered] = useState<number>();
   const shown = screenFor(mode, state);
   // Display only: decisions below still read `state`, which is cleared on every return so a Start
   // can't act on the day from before a round. An error clears it, so Retry shows no old day.
@@ -1233,6 +1270,15 @@ export function TodayScreen() {
     () => (shown.name === 'today' ? trackToday(setState) : undefined),
     [shown.name, attempt],
   );
+  // After Today shows: the log for "+N this week", re-read on each reload; the last number stays meanwhile.
+  useEffect(() => {
+    if (state?.status !== 'ready') return undefined;
+    return trackWeekMastered(
+      state.cards,
+      state.day?.day ?? localDayKey(Date.now()),
+      setWeekMastered,
+    );
+  }, [state]);
   // Cleared so a Start tapped before the reload lands can't reuse answers from before the round.
   const backToToday = () => {
     setState(undefined);
@@ -1401,6 +1447,7 @@ export function TodayScreen() {
     screen = (
       <TodayView
         state={state}
+        weekMastered={weekMastered}
         celebrate={celebrate}
         newPerDay={readSettings().newPerDay}
         onStart={(index) => setMode({ screen: 'round', index })}

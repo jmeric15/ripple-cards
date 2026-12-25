@@ -27,6 +27,9 @@ export function levelCounts(cards: StoredCard[]): number[] {
   return counts;
 }
 
+/** Active words mastered: at Master, the last level. */
+export const wordsMastered = (cards: StoredCard[]): number => levelCounts(cards).at(-1) ?? 0;
+
 /** Active words met: answered at least once, so above Meet (the first level). */
 export const wordsMet = (cards: StoredCard[]): number =>
   levelCounts(cards).reduce((sum, count, i) => (i === 0 ? sum : sum + count), 0);
