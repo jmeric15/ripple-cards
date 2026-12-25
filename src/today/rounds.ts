@@ -391,6 +391,7 @@ function mergeSmall(groups: LevelGroup[]): LevelGroup[] {
     else merged.push({ ...group });
   }
   const [first, next] = merged;
+  // Never into Sort: Sort only follows a Recognise round of LEVEL_ROUND_MIN or more.
   if (next && first.cards.length < LEVEL_ROUND_MIN) {
     next.cards = [...first.cards, ...next.cards];
     merged.shift();
@@ -404,20 +405,20 @@ function mergeSmall(groups: LevelGroup[]): LevelGroup[] {
  * day, and staged by the game they play now. Recognise over SORT_SPLIT_OVER cards splits into
  * Recognise (multiple choice, Pick the word) and Sort (its Swipe words) when each has
  * LEVEL_ROUND_MIN cards; else it is one round that ends with Swipe. Small review rounds merge
- * (mergeSmall); New words never does. Both directions take part: a back-to-front card never
- * swipes, so it stays in Recognise. Rounds are sized from live cards, so an archive, a pause, a
- * re-key or an edit can regroup them between rounds; answers are by card, so nothing is lost.
+ * (mergeSmall); New words never does. Both directions take part: a back-to-front Recognise card
+ * never swipes, so it stays out of Sort. Rounds are sized from live cards, so an archive, a pause,
+ * a re-key or an edit can regroup them between rounds; answers are by card, so nothing is lost.
  */
 export function levelRounds(day: DayRecord, cards: StoredCard[]): LevelRound[] {
   const games = dayGames(day);
   const choice = gameFor(backPool(cards));
   const fronts = frontGroups(cards);
-  const byLevel = (level: RoundLevel) =>
+  const dealt = (game: ReviewGame) =>
     liveCards(
-      day.reviews.filter((key) => GAME_LEVELS[storedGame(games, key)] === level),
+      day.reviews.filter((key) => storedGame(games, key) === game),
       cards,
     );
-  const recognise = byLevel('recognise');
+  const recognise = dealt('choice');
   // Drawn over the whole level, answered words included, so Stop and Continue don't regroup.
   const swiping = swipeKeys(day.day, recognise, cards);
   const sort = recognise.filter((card) => swiping.has(card.key));
@@ -428,7 +429,11 @@ export function levelRounds(day: DayRecord, cards: StoredCard[]): LevelRound[] {
   const levels: LevelGroup[] = [
     { level: 'recognise', cards: split ? rest : recognise },
     { level: 'sort', cards: split ? sort : [] },
-    ...(['build', 'recall', 'master'] as const).map((level) => ({ level, cards: byLevel(level) })),
+    // Every other stored game, in order: a game added to REVIEW_STAGES gets its round too.
+    ...REVIEW_STAGES.filter((game) => game !== 'choice').map((game) => ({
+      level: GAME_LEVELS[game],
+      cards: dealt(game),
+    })),
   ];
   const groups = levels.filter((group) => group.cards.length > 0);
   const played = playedGames(
@@ -438,23 +443,19 @@ export function levelRounds(day: DayRecord, cards: StoredCard[]): LevelRound[] {
     fronts,
   );
   const newWords = liveCards(day.newCards, cards);
-  const fresh: LevelRound[] = newWords.length
-    ? [
-        {
-          level: 'new',
-          ...liveRound(day, [
-            { game: newWordsGame(choice, newWords.length), cards: newWords, intro: true },
-          ]),
-        },
-      ]
-    : [];
+  const fresh: LevelRound = {
+    level: 'new',
+    ...liveRound(day, [
+      { game: newWordsGame(choice, newWords.length), cards: newWords, intro: true },
+    ]),
+  };
   return [
-    ...fresh,
+    fresh,
     ...mergeSmall(groups).map((group) => ({
       level: group.level,
       ...liveRound(day, reviewStages(group.cards, played, choice)),
     })),
-  ];
+  ].filter((round) => round.cards.length > 0);
 }
 
 /**
