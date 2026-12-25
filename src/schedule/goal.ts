@@ -13,7 +13,7 @@ export type GoalMinutes = (typeof GOAL_MINUTES)[number];
  * What each goal is expected to give, as the first run and Settings show it. Estimates from the
  * design's simulation of a model learner (default FSRS, guessed seconds per game), not measurements.
  */
-export const GOAL_ESTIMATES: Record<GoalMinutes, string> = {
+export const GOAL_ESTIMATES: Readonly<Record<GoalMinutes, string>> = {
   10: 'About 4 new words a day · 900 words in 6 months',
   15: 'About 6 new words a day · 1,350 words in 6 months',
   20: 'About 9 new words a day · 1,700 words in 6 months',
