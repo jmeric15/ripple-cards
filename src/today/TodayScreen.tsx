@@ -57,6 +57,8 @@ import { levelCounts, wordsMastered, wordsMet } from '../stats/stats';
 import { DeckChips, deckShown } from '../decks/DeckChips';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
+import { MoreWordsScreen } from './MoreWords';
+import { newWordsOut, openDecks, outLine } from './moreWordsRules';
 import { Round } from './Round';
 import { TestFirst } from './TestFirstScreen';
 import { readShown, testWords } from './testFirst';
@@ -143,6 +145,8 @@ interface TodayViewProps {
   mixUps?: MixUp[];
   /** Keep going's Words you mix up: opens its round over the pairs as read. */
   onMixUps?: (pairs: MixUp[]) => void;
+  /** The out-of-new-words notice's Add words: opens the Add words screen. */
+  onMoreWords?: () => void;
   /** Why the last "Learn N more words" failed, shown in the Keep going card. */
   learnError?: string;
   /** Opens the card form to add one word. */
@@ -266,7 +270,7 @@ function ReadyDay(props: ReadyDayProps) {
   const prompt = props.backupPrompt ?? [];
   const { goal = DEFAULT_GOAL } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
-  const { onReviewAhead = () => {}, onMixUps = () => {} } = props;
+  const { onReviewAhead = () => {}, onMixUps = () => {}, onMoreWords = () => {} } = props;
   const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
   const { onWords = () => {}, onJourney = () => {}, onDecks = () => {} } = props;
   const { chosenDeck, onChooseDeck = () => {} } = props;
@@ -294,6 +298,7 @@ function ReadyDay(props: ReadyDayProps) {
           onReviewAhead={onReviewAhead}
           mixUps={props.mixUps ?? []}
           onMixUps={onMixUps}
+          onMoreWords={onMoreWords}
           onImport={onImport}
           onAddDeck={onAddDeck}
           deckBusy={deckBusy}
@@ -439,6 +444,7 @@ interface TodayBodyProps {
   onReviewAhead: (keys: string[]) => void;
   mixUps: MixUp[];
   onMixUps: (pairs: MixUp[]) => void;
+  onMoreWords: () => void;
   onImport: () => void;
   onAddDeck: (deck: StarterDeck) => void;
   deckBusy: boolean | undefined;
@@ -499,6 +505,12 @@ function TodayBody(props: TodayBodyProps) {
   // The loaded day, as the pill's streak is: after midnight both wait for the reload.
   const freeze = streakFreeze(days, streakCards, day?.day ?? localDayKey(now));
   const rounds = day ? levelRounds(day, open, pace) : [];
+  const outNote = newWordsOut(day, open, reverseDecks) && (
+    <MoreWordsNote
+      line={outLine(openDecks(cards, props.paused ?? []))}
+      onMoreWords={props.onMoreWords}
+    />
+  );
   if (rounds.length === 0) {
     return (
       <>
@@ -512,6 +524,7 @@ function TodayBody(props: TodayBodyProps) {
             </div>
           </div>
         </TodaySection>
+        {outNote}
         <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
         <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
         {shortcuts(true)}
@@ -642,6 +655,7 @@ function TodayBody(props: TodayBodyProps) {
           {shortcuts(false)}
         </div>
       </TodaySection>
+      {outNote}
       <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
       {(offers.length > 0 || (complete && catchUp > 0 && keepGoingOpen(day, open))) && (
         <KeepGoing offers={offers} catchingUp={catchUp > 0} error={learnError} />
@@ -963,6 +977,18 @@ function KeepGoingTile(props: {
   );
 }
 
+/** The open decks have no new words left: says which, and opens Add words. */
+function MoreWordsNote(props: { line: string; onMoreWords: () => void }) {
+  return (
+    <div class="card more-words-note" role="note">
+      <p>{props.line}</p>
+      <button type="button" class="btn btn--ghost btn--block" onClick={props.onMoreWords}>
+        Add words
+      </button>
+    </div>
+  );
+}
+
 /** "2 decks paused", a link to the Decks screen; nothing while no deck with words is paused. */
 function PausedLine(props: { cards: StoredCard[]; paused?: string[]; onDecks: () => void }) {
   const decks = deckNames(props.cards);
@@ -1279,7 +1305,9 @@ type Mode =
   // leaves it).
   | { screen: 'ahead'; keys: string[] }
   // Keep going's Words you mix up, over the pairs its tile was given (in memory, as Review ahead).
-  | { screen: 'mixUps'; pairs: MixUp[] };
+  | { screen: 'mixUps'; pairs: MixUp[] }
+  // Add words, from the notice when the open decks have no new words left.
+  | { screen: 'moreWords' };
 
 type RoundMode =
   | { screen: 'round'; index: number }
@@ -1316,6 +1344,10 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
     return { name: 'stats', cards, streak, reverseDecks, paused } as const;
   }
   if (mode.screen === 'backup' && state?.status === 'ready') return { name: 'backup' } as const;
+  if (mode.screen === 'moreWords' && state?.status === 'ready') {
+    const { cards, reverseDecks = [], paused = [] } = state;
+    return { name: 'moreWords', cards, paused, reverseDecks } as const;
+  }
   if (mode.screen === 'journey' && state?.status === 'ready') {
     return { name: 'journey', cards: state.cards, day: state.day } as const;
   }
@@ -1640,6 +1672,17 @@ export function TodayScreen() {
         onBack={() => setMode({ screen: 'today' })}
       />
     );
+  } else if (shown.name === 'moreWords') {
+    screen = (
+      <MoreWordsScreen
+        cards={shown.cards}
+        paused={shown.paused}
+        reverseDecks={shown.reverseDecks}
+        onBack={() => setMode({ screen: 'today' })}
+        onDecks={() => setMode({ screen: 'words', decks: true })}
+        onImport={() => setMode({ screen: 'import' })}
+      />
+    );
   } else if (shown.name === 'journey') {
     screen = (
       <JourneyScreen
@@ -1686,6 +1729,7 @@ export function TodayScreen() {
         onReviewAhead={(keys) => setMode({ screen: 'ahead', keys })}
         mixUps={mixUps}
         onMixUps={(pairs) => setMode({ screen: 'mixUps', pairs })}
+        onMoreWords={() => setMode({ screen: 'moreWords' })}
         learnError={learnError}
         onAddDeck={(deck) => void addDeck(deck)}
         onAddWord={() => setMode({ screen: 'add' })}
