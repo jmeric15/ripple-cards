@@ -1,8 +1,8 @@
 import { describeError } from '../import/importActions';
 import { localDayKey } from '../schedule/day';
 import { getDb } from '../storage/connection';
-import type { DayRecord, ReviewEntry } from '../storage/db';
-import { heatmapStart } from './stats';
+import type { DayRecord, ReviewEntry, StoredCard } from '../storage/db';
+import { heatmapStart, weekRecap } from './stats';
 
 export type StatsState =
   | { status: 'ready'; todayKey: string; days: DayRecord[]; log: ReviewEntry[] }
@@ -24,4 +24,26 @@ export async function loadStats(now: number): Promise<StatsState> {
   } catch (error) {
     return { status: 'error', message: describeError('load your stats', error) };
   }
+}
+
+/**
+ * Today's "+N this week": reads the log as Stats does and reports the words learnt (mastered) this
+ * week, Stats' own Your week count. An error reports nothing; call the returned function to drop a
+ * result that lands later (Today reloaded or left).
+ */
+export function trackWeekMastered(
+  cards: StoredCard[],
+  todayKey: string,
+  onRead: (mastered: number) => void,
+  load: (now: number) => Promise<StatsState> = loadStats,
+): () => void {
+  let current = true;
+  void load(Date.now()).then((loaded) => {
+    if (current && loaded.status === 'ready') {
+      onRead(weekRecap(loaded.days, loaded.log, cards, todayKey).thisWeek.learnt);
+    }
+  });
+  return () => {
+    current = false;
+  };
 }

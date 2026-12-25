@@ -52,14 +52,14 @@ describe('the Since you started card (plan Step 3)', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  // request.md:160 "after the header and before Today's job"
-  it("sits after the band and before Today's job", () => {
+  // request.md:160 "after the header and before Today's job"; M14 14.4a: moved under the rows, so
+  // Words mastered's bar leads straight into the day's rounds.
+  it("sits after Today's job (the rows)", () => {
     const markup = render(HISTORY);
     const at = (html: string) => markup.indexOf(html);
-    const band = at(elements(markup, 'today-band')[0]);
-    expect(band).toBeGreaterThanOrEqual(0);
-    expect(at(card1(markup))).toBeGreaterThan(band);
-    expect(at(card1(markup))).toBeLessThan(at(elements(markup, 'today-job')[0]));
+    const job = elements(markup, 'today-job')[0];
+    expect(at(job)).toBeGreaterThanOrEqual(0);
+    expect(at(card1(markup))).toBeGreaterThan(at(job) + job.length - 1);
   });
 
   // request.md:160 kicker "SINCE YOU STARTED · 3 OCT" (case may come from CSS)

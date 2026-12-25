@@ -1312,6 +1312,58 @@ textarea.field-input {
   text-align: start;
 }
 
+/* Words mastered, at the top of Today: the count over a gold bar. */
+.mastered {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-2);
+  text-align: start;
+}
+
+.mastered__title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* 9.3:1 light, 10.7:1 dark on the card. */
+.mastered__week {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--color-gold-ink);
+}
+
+.mastered__count {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.mastered__number {
+  font-size: var(--text-3xl);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+/* Gold on the track is 3.1:1 light, 8:1 dark: a graphic needs 3:1. */
+.mastered__track {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-track);
+  overflow: hidden;
+}
+
+.mastered__fill {
+  display: block;
+  width: calc(var(--mastered) * 100%);
+  height: 100%;
+  background: var(--color-level-master);
+}
+
 /* Since you started: progress on a teal tint, above Today's job. */
 .since {
   display: flex;

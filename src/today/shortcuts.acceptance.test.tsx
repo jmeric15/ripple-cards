@@ -62,11 +62,12 @@ describe('shortcuts row (plan.md Change 1)', () => {
     expect(row(card)).not.toContain('today-shortcuts--page');
   });
 
-  it('nothing-due day: directly after the band, as today-shortcuts--page', () => {
+  // M14 14.4a: the Words mastered card comes first under the band.
+  it('nothing-due day: directly after Words mastered, as today-shortcuts--page', () => {
     const markup = html(NOTHING_DUE);
     expect(shown(markup)).toContain('Nothing due today');
-    const band = elements(markup, 'today-band')[0];
-    expect(markup.slice(markup.indexOf(band) + band.length).startsWith(row(markup))).toBe(true);
+    const card = elements(markup, 'mastered')[0];
+    expect(markup.slice(markup.indexOf(card) + card.length).startsWith(row(markup))).toBe(true);
     expect(row(markup)).toMatch(/^<nav\b[^>]*class="[^"]*\btoday-shortcuts--page\b/);
   });
 
