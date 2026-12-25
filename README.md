@@ -400,7 +400,7 @@ A word asked again after a miss doesn't show it, and Practise, which saves nothi
 for a word already stuck. The note shows wherever Edit word does, so not in Swipe true or false,
 Matching or flip cards. Stuck words come first in their stage of each level round, and the rest
 follow, both in today's order; Swipe true or false deals them first too. Words that keep slipping
-(Stats, Practise) still start at 2 misses, so a stuck word is among them too.
+(Stats, Practise) still start at 2 misses.
 
 **Undo** sits at the end of a round's header, beside the progress bar, once an answer in the round
 has been saved. It takes back the last answer: the card's next review date and level go back to what
