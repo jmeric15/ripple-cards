@@ -127,10 +127,11 @@ describe('New cards per day in Settings (plan step 3)', () => {
 
   // request.md:30 raising adds the extra new words to today straight away: + from 10 calls
   // addNew(11, now) and still saves the setting.
-  it('+ from 10 calls addNew once with 11 and the time, and saves 11', () => {
+  // 15.5a: addNew takes the goal 11 maps to (20 minutes).
+  it('+ from 10 calls addNew once with the 20-minute goal and the time, and saves 11', () => {
     const addNew = vi.fn<AddNew>(async () => ({ ok: true }));
     tap(render({ onBack: () => {}, addNew }), 'Increase');
-    expect(addNew.mock.calls).toEqual([[11, T]]);
+    expect(addNew.mock.calls).toEqual([[{ minutes: 20 }, T]]);
     expect(readSettings(store).newPerDay).toBe(11);
   });
 
@@ -143,9 +144,9 @@ describe('New cards per day in Settings (plan step 3)', () => {
   });
 
   // plan.md step 3: the default addNew is addNewToday.
-  it('without an injected addNew, + calls addNewToday with 11', () => {
+  it('without an injected addNew, + calls addNewToday with the 20-minute goal', () => {
     tap(render({ onBack: () => {} }), 'Increase');
-    expect(vi.mocked(addNewToday).mock.calls).toEqual([[11, T]]);
+    expect(vi.mocked(addNewToday).mock.calls).toEqual([[{ minutes: 20 }, T]]);
   });
 
   // plan.md step 3: Back doesn't wait for addNew.

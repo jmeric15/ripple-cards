@@ -99,12 +99,12 @@ describe('the readers after an import re-key', () => {
   it("keeps today's answer and the log entry with the card", async () => {
     const db = await getDb();
     await importCards(db, [row('hola', 'hello')], NOW);
-    ready(await loadToday(NOW, 10));
+    ready(await loadToday(NOW, { minutes: 15 }));
     expect(await recordAnswer(TODAY, 'front:hola', 'right', NOW)).toMatchObject({ ok: true });
 
     await importCards(db, [row('hola', 'hello', 'c9')], NOW + 1);
 
-    const { day, cards } = ready(await loadToday(NOW + 2, 10));
+    const { day, cards } = ready(await loadToday(NOW + 2, { minutes: 15 }));
     expect(day.newCards).toEqual(['id:c9']);
     expect(day.answered).toEqual({ 'id:c9': 'right' });
     expect(levelRounds(day, cards)).toMatchObject([{ done: 1, total: 1, complete: true }]);
@@ -118,11 +118,11 @@ describe('the readers after an import re-key', () => {
   it('keeps an unanswered card in the queue under its new key', async () => {
     const db = await getDb();
     await importCards(db, [row('hola', 'hello')], NOW);
-    ready(await loadToday(NOW, 10));
+    ready(await loadToday(NOW, { minutes: 15 }));
 
     await importCards(db, [row('hola', 'hello', 'c9')], NOW + 1);
 
-    const { day, cards } = ready(await loadToday(NOW + 2, 10));
+    const { day, cards } = ready(await loadToday(NOW + 2, { minutes: 15 }));
     expect(day.newCards).toEqual(['id:c9']);
     expect(day.complete).toBeUndefined();
     expect(levelRounds(day, cards)).toMatchObject([{ done: 0, total: 1, complete: false }]);

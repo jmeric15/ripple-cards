@@ -16,6 +16,7 @@ const TODAY = localDayKey(NOW);
 const YESTERDAY = addDays(TODAY, -1);
 const LISTED = ['Spanish'];
 const NEW_PER_DAY = 10;
+const GOAL = { minutes: 15 } as const; // the goal New cards per day 10 maps to
 // A card's level, so its game, follows its gap: 4 days plays unscramble, 30 is learnt (typing).
 const schedule = (due: number, gapDays: number): Schedule => ({
   ...{
@@ -49,7 +50,7 @@ const seed = async (cards: StoredCard[], days: DayRecord[] = []) => {
   return db;
 };
 const ready = async (reverseDecks: string[], paused: string[] = []) => {
-  const state = await loadToday(NOW, NEW_PER_DAY, paused, reverseDecks);
+  const state = await loadToday(NOW, GOAL, paused, reverseDecks);
   if (state.status !== 'ready') throw new Error(state.message);
   return state;
 };
@@ -141,7 +142,7 @@ describe('adding to a day never adds a reverse card', () => {
 
   it('raising New per day adds no new reverse card', async () => {
     const db = await seed([REV_NEW], [done]);
-    expect(await addNewToday(20, NOW, [], LISTED)).toEqual({ ok: true });
+    expect(await addNewToday({ minutes: 20 }, NOW, [], LISTED)).toEqual({ ok: true });
     expect(await db.get('days', TODAY)).toEqual(done);
   });
 });
@@ -151,7 +152,7 @@ describe('pauseChanged with back-to-front decks', () => {
     const french = { ...REV_DUE, deck: 'French' };
     const day: DayRecord = { day: TODAY, reviews: [], newCards: [], answered: {}, games: {} };
     await seed([french], [day]);
-    const result = await pauseChanged(NOW, ['French'], [], NEW_PER_DAY, ['French']);
+    const result = await pauseChanged(NOW, ['French'], [], GOAL, ['French']);
     expect(result).toMatchObject({
       ok: true,
       day: { reviews: ['rev:id:1'], games: { 'rev:id:1': 'unscramble' } },
@@ -164,6 +165,6 @@ describe('pauseChanged with back-to-front decks', () => {
       games: { 'rev:id:1': 'unscramble' },
     };
     await seed([REV_DUE, FRESH, { ...FRESH, key: 'id:4', id: '4', deck: 'French' }], [day]);
-    expect(await pauseChanged(NOW, [], ['French'], NEW_PER_DAY, LISTED)).toEqual({ ok: true, day });
+    expect(await pauseChanged(NOW, [], ['French'], GOAL, LISTED)).toEqual({ ok: true, day });
   });
 });

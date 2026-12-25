@@ -10,11 +10,13 @@ import {
 import { describeError } from '../import/importActions';
 import { studiable } from '../decks/deck';
 import { localDayKey, localDayStart } from '../schedule/day';
-import { assertNewPerDay, buildDailyQueue, CATCH_UP_PER_DAY } from '../schedule/queue';
+import { goalFromNewPerDay, newCapFor, queueFor, type Goal } from '../schedule/goal';
+import { buildDailyQueue, CATCH_UP_PER_DAY } from '../schedule/queue';
 import {
   bestFrom,
   bestLevel,
   stepsOf,
+  dayGames,
   reviewGames,
   type Level,
   type LevelRise,
@@ -88,17 +90,16 @@ const ticked = (day: DayRecord, open: StoredCard[]): DayRecord =>
  * import still gets today's new cards. A record from before stages gets its `games`, and one
  * from before journey steps its `stepsAtStart`.
  * Building the record also back-fills idle days since the last one, and a day seen complete is
- * stored as such. `newPerDay` caps a new queue's new cards and
- * also decides which idle days count as complete; the back-fill uses the current value, not the
- * one in force during the gap. A raised setting reaches today through addNewToday, never here, so
- * an import later in the day doesn't change today's words. `paused` decks stay out of the open
+ * stored as such. A new queue's new words fill what its reviews leave of `goal` (queueFor; until
+ * the Daily goal setting, the goal New cards per day maps to). A raised goal reaches today through
+ * addNewToday, never here, so an import later in the day doesn't change today's words. `paused` decks stay out of the open
  * day (its queue, idle gap days and tick); past days and the streak read every card. The words of
  * `reverseDecks` also come back to front, in the open day and the streak alike. Never throws:
  * failures become the error state.
  */
 export async function loadToday(
   now: number,
-  newPerDay = readSettings().newPerDay,
+  goal = goalFromNewPerDay(readSettings().newPerDay),
   paused = readSettings().pausedDecks,
   reverseDecks = readSettings().reverseDecks,
 ): Promise<TodayState> {
@@ -114,8 +115,8 @@ export async function loadToday(
     let day = stored;
     // Any active card, paused or not: an all-paused day gets an empty, complete record.
     if (!stored && cards.some((card) => !card.archived)) {
-      writes.push(...(await idleGapDays(days, dayKey, open, newPerDay)));
-      const queue = buildDailyQueue(open, now, newPerDay);
+      writes.push(...(await idleGapDays(days, dayKey, open)));
+      const queue = queueFor(open, now, goal);
       day = { day: dayKey, ...queue, answered: {}, stepsAtStart: stepsOf(cards) };
     }
     // Built before stages: frozen from today's schedules once (cards answered today may move row).
@@ -317,26 +318,29 @@ export async function addExtraRound(
   }
 }
 
+/** The new words `goal` leaves room for after a stored day's reviews, timed by their games. */
+const goalCap = (day: DayRecord, goal: Goal): number => newCapFor(day.reviews, dayGames(day), goal);
+
 /**
- * New cards per day raised to `newPerDay`: today's record gets the extra new words (withNewCap).
- * With no record yet, nothing: the day's first open builds its queue at the new cap. Refuses a
- * value outside the setting's range. Never throws.
+ * The goal raised to `goal`: today's record gets the extra new words it leaves room for
+ * (withNewCap). With no record yet, nothing: the day's first open builds its queue under the new
+ * goal. Never throws.
  */
 export async function addNewToday(
-  newPerDay: number,
+  goal: Goal,
   now: number,
   paused = readSettings().pausedDecks,
   reverseDecks = readSettings().reverseDecks,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   try {
-    assertNewPerDay(newPerDay);
     const tx = writeTransaction(await getDb(), ['cards', 'days']);
     const days = tx.objectStore('days');
     const [day, cards] = await Promise.all([
       days.get(localDayKey(now)),
       tx.objectStore('cards').getAll(),
     ]);
-    const next = day && withNewCap(day, openCardsOf(cards, paused, reverseDecks), newPerDay);
+    const next =
+      day && withNewCap(day, openCardsOf(cards, paused, reverseDecks), goalCap(day, goal));
     await commitWrites(tx, next && next !== day ? [() => days.put(next)] : []);
     return { ok: true };
   } catch (error) {
@@ -348,7 +352,8 @@ export async function addNewToday(
  * Today's record after the paused decks changed from `before` to `after` (the Decks screen saves
  * the setting, then calls this). A deck it reopens brings its reviews due today, its overdue ones
  * within what's left of the day's catch-up (CATCH_UP_PER_DAY less the record's reviews, which
- * answers can't hide), and new words up to `newPerDay`; then the tick is worked out afresh. A pause
+ * answers can't hide), and the new words `goal` leaves room for after the reviews, theirs included;
+ * then the tick is worked out afresh. A pause
  * adds nothing: it can finish the day, never take back a tick. No record yet: nothing to change.
  * Never throws.
  */
@@ -356,7 +361,7 @@ export async function pauseChanged(
   now: number,
   before: string[],
   after: string[],
-  newPerDay = readSettings().newPerDay,
+  goal = goalFromNewPerDay(readSettings().newPerDay),
   reverseDecks = readSettings().reverseDecks,
 ): Promise<{ ok: true; day: DayRecord | undefined } | { ok: false; message: string }> {
   try {
@@ -366,7 +371,7 @@ export async function pauseChanged(
       days.get(localDayKey(now)),
       tx.objectStore('cards').getAll(),
     ]);
-    const next = day && withPauseChange(day, cards, now, [before, after], newPerDay, reverseDecks);
+    const next = day && withPauseChange(day, cards, now, [before, after], goal, reverseDecks);
     await commitWrites(tx, next && next !== day ? [() => days.put(next)] : []);
     return { ok: true, day: next };
   } catch (error) {
@@ -380,7 +385,7 @@ function withPauseChange(
   cards: StoredCard[],
   now: number,
   [before, after]: [string[], string[]],
-  newPerDay: number,
+  goal: Goal,
   reverseDecks: string[],
 ): DayRecord {
   const open = openCardsOf(cards, after, reverseDecks);
@@ -391,14 +396,14 @@ function withPauseChange(
   const taken = new Set(dayKeys(day));
   const dayStart = localDayStart(now);
   const dueAt = new Map(reopened.map((card) => [card.key, card.schedule?.due ?? 0]));
-  const fresh = buildDailyQueue(reopened, now, newPerDay).reviews.filter((key) => !taken.has(key));
+  const fresh = buildDailyQueue(reopened, now, 0).reviews.filter((key) => !taken.has(key));
   // Due today always joins, as in a fresh queue; overdue only within the day's catch-up room.
   const room = Math.max(0, CATCH_UP_PER_DAY - day.reviews.length);
   const dueToday = fresh.filter((key) => (dueAt.get(key) ?? 0) >= dayStart);
   const overdue = fresh.filter((key) => (dueAt.get(key) ?? 0) < dayStart).slice(0, room);
   const added = fresh.filter((key) => dueToday.includes(key) || overdue.includes(key));
   // New words only: withNewCap's own rules keep a tick the user earned.
-  if (added.length === 0) return ticked(withNewCap(day, open, newPerDay), open);
+  if (added.length === 0) return ticked(withNewCap(day, open, goalCap(day, goal)), open);
   const reviewed: DayRecord = {
     ...day,
     reviews: [...day.reviews, ...added],
@@ -406,5 +411,5 @@ function withPauseChange(
   };
   // New reviews reopen the day: without the tick, withNewCap puts new words in the day too.
   delete reviewed.complete;
-  return ticked(withNewCap(reviewed, open, newPerDay), open);
+  return ticked(withNewCap(reviewed, open, goalCap(reviewed, goal)), open);
 }

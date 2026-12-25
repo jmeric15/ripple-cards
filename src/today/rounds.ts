@@ -439,16 +439,16 @@ export function withKnownReplaced(day: DayRecord, key: string, cards: StoredCard
 }
 
 /**
- * Today after New cards per day is raised to `newPerDay`: the next new words in import order, up
- * to the cap counting Keep going's (less the places known words freed), join today's new words,
- * or come as one more extra round on a finished day, so the day stays ticked (a day with nothing
- * in its queue isn't finished: it takes them as its New words). Lowering, overdue cards still
- * waiting or no word left returns `day` itself.
+ * Today with its new-word cap raised to `cap` (a longer goal, or a reopened deck): the next new
+ * words in import order, up to the cap counting Keep going's (less the places known words freed),
+ * join today's new words, or come as one more extra round on a finished day, so the day stays
+ * ticked (a day with nothing in its queue isn't finished: it takes them as its New words). A lower
+ * cap, overdue cards still waiting or no word left returns `day` itself.
  */
-export function withNewCap(day: DayRecord, cards: StoredCard[], newPerDay: number): DayRecord {
+export function withNewCap(day: DayRecord, cards: StoredCard[], cap: number): DayRecord {
   const taken = newWordKeys(day).length - placesFreed(day);
-  if (newPerDay <= taken) return day;
-  const keys = nextExtraKeys(day, cards, newPerDay - taken);
+  if (cap <= taken) return day;
+  const keys = nextExtraKeys(day, cards, cap - taken);
   if (keys.length === 0) return day;
   // Today shows rows, and so extra rows, only when its queue has a live card.
   if (dayComplete(day, cards) && liveCards(queueKeys(day), cards).length > 0) {

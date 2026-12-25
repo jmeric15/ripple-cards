@@ -40,7 +40,7 @@ const dayPuts = () => {
   return () => put.mock.contexts.filter((s) => (s as IDBObjectStore).name === 'days').length;
 };
 const loaded = async () => {
-  const state = await loadToday(NOW, 10);
+  const state = await loadToday(NOW, { minutes: 15 });
   if (state.status !== 'ready' || !state.day) throw new Error(JSON.stringify(state));
   return state.day;
 };
