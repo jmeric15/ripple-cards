@@ -9,8 +9,10 @@ import { palette } from './tokens';
 // rules in level-tiles.acceptance.test.tsx use.
 const LARGE_TEXT_MIN = 3; // WCAG 1.4.3 large text
 const THEMES = ['light', 'dark'] as const;
+// M14 14.3b-1: Meet's tile takes levelMeet; Sort's circle (14.3b-3) a white mark on levelSort.
 const PAIRS = [
-  ['Meet', 'onTile', 'border'],
+  ['Meet', 'onTile', 'levelMeet'],
+  ['Sort', 'onTile', 'levelSort'],
   ['Recognise', 'onTile', 'levelRecognise'],
   ['Build', 'onTile', 'levelBuild'],
   ['Recall', 'onTile', 'levelRecall'],
