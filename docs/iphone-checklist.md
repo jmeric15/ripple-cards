@@ -38,7 +38,7 @@ mode (Settings → Display & Brightness).
 ## Today
 
 - [ ] Today looks right in light and dark: the band, the streak, and the Today's job card with its
-      round rows, their game colours and their games in words ("Choice · Pick the word · Swipe"); the
+      round rows, their colours and their games in words ("Choice · Pick the word · Swipe"); the
       card is as wide as the band.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
 - [ ] Today's band (date, "Today", the streak pill on the card colour) sits plain on the light grey
@@ -103,7 +103,12 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads each round's mark as "Start Recognise" (or "Continue Recognise"), then its line:
       "Recognise — Choice · Pick the word, done, 9 of 11 right" for a finished one, the games as separate
       words with a pause between them (not run together, and no "dot" read out).
-- [ ] With Keep going's extra rounds, their rows follow the day's, with nodes in their game colours.
+- [ ] With Keep going's extra rounds, their rows follow the day's, each node New words' grey with
+      its game's icon in white (Milestone 14).
+- [ ] Milestone 14: a round's bar fills in its game's level colour, in light and dark: Multiple
+      choice, Pick the word and Flip cards blue, Swipe magenta, Spell the word violet, the hint, Fill
+      the gap and Sentence builder teal, Typing gold, Matching grey; each is easy to see on its track.
+      Your words' Meet tile and a Meet word's chip are the darker grey, the count still clear.
 - [ ] On a 320pt-wide phone and at large text, each row's words wrap and its mark stays in place.
 - [ ] VoiceOver reads "Today's job", then the day's count, "14 of 30 cards", once, and doesn't read
       the visible "Today" in the band.
@@ -220,7 +225,7 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 13: on a day with several Recognise words, about half play **Swipe true or false**
       after Pick the word and before Spell the word (after a **Next: Swipe true or false** card), and
       the round's row names "Swipe". The card and its True and False buttons fit at 320 pt, in light
-      and dark, a long meaning wraps, and the bar fills blue.
+      and dark, a long meaning wraps, and the bar fills magenta (Sort's colour, Milestone 14).
 - [ ] Milestone 13: the card moves and tilts while dragging; a swipe right past about a thumb's width
       answers True and a swipe left False; a short drag springs back and answers nothing, and the page
       still scrolls up and down; a long press then a swipe still answers (no text selection). The True
@@ -304,8 +309,8 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       example also holds the word, Fill the gap on some days); a Build word never does.
 - [ ] Milestone 9: a Build word plays unscramble at 320 pt: a word of 7 letters or more wraps inside
       the card (no sideways scroll), a two-word answer shows its space, and the tiles are easy to tap.
-- [ ] Milestone 9: unscramble in dark mode: the slots, tiles and magenta border are designed, not
-      inverted, and the right and wrong colours read clearly.
+- [ ] Milestone 9: unscramble in dark mode: the slots, tiles and violet border (Build's colour,
+      Milestone 14) are designed, not inverted, and the right and wrong colours read clearly.
 - [ ] Milestone 9: unscramble under Reduce Motion: a placed tile doesn't pop and a wrong check
       doesn't shake.
 - [ ] Milestone 9: unscramble with VoiceOver: tiles read "Letter o", a filled slot "Remove o", each

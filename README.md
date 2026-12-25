@@ -134,7 +134,7 @@ and on the right its cards and a guess at their time in whole minutes, rounded u
 (VoiceOver: "10 cards · 2 min"). The job card's "about N min left" adds up the rows' minutes, so the
 two agree. A finished round's mark is a green ✓ and its right side says how many cards were right
 first time, like "9 of 11 right"; the round of the day to do now has a coral ring and the rest a
-grey one, each with its number (a More new words round shows its game's icon on its game colour).
+grey one, each with its number (a More new words round shows its game's icon on New words' grey).
 Tap a mark to start or continue its round.
 
 A round with some cards answered says "3 of 8 left · 1 min", and its mark is **Continue** (VoiceOver:
