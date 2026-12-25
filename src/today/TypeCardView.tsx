@@ -19,7 +19,7 @@ interface TypeCardViewProps {
   onSubmit: (text: string) => void;
   /** The level-up this answer gives, shown in the answer panel. */
   levelUp?: LevelRise;
-  /** This miss makes the word stuck (STUCK_LAPSES): its number, for the panel's note and Fix this word. */
+  /** A miss on a stuck word, counting this miss (STUCK_LAPSES): its number, for the panel's note and Fix this word. */
   stuckMiss?: number;
   onNext: () => void;
   /** Stops the pause before a right answer moves on by itself. */

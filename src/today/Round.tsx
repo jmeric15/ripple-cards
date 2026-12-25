@@ -290,8 +290,8 @@ export function withPick(
 
 /**
  * What Next records for the head's answered question, the level chip the panel shows with it,
- * and, when the miss shown makes the word stuck (STUCK_LAPSES), that miss's number: RoundView draws
- * them and Round times the move on from them, so the two can't disagree.
+ * and, when the word is stuck counting the miss shown (STUCK_LAPSES), that miss's number:
+ * RoundView draws them and Round times the move on from them, so the two can't disagree.
  */
 export function shownAnswer(
   step: Step,

@@ -30,7 +30,7 @@ interface AnswerPanelProps {
   onEdit?: () => void;
   /** The word's best level before and after this answer, when the answer raises it. */
   levelUp?: LevelRise;
-  /** A miss that makes the word stuck: its number. With onEdit, a note and Fix this word show. */
+  /** A miss on a stuck word, counting this miss: its number. With onEdit, a note and Fix this word show. */
   stuckMiss?: number;
   /** Called on a tap or key press on a shown result: it stops the pause before moving on. */
   onHold?: () => void;
