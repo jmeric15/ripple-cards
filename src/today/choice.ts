@@ -144,16 +144,33 @@ export function questionFor(
   pool: string[],
   seed: string,
   reask: boolean,
+  include: string[] = [],
 ): Question {
   if (gameFor(pool) === 'flip') return { kind: 'flip' };
   const others = pool.filter((back) => sameKey(back) !== sameKey(card.back));
-  return { kind: 'choice', ...dealOptions(card.back, others, seed, reask) };
+  return { kind: 'choice', ...dealOptions(card.back, others, seed, reask, include) };
 }
 
-/** `right` and CHOICE_COUNT - 1 of `others` picked by `seed`, in an order a re-ask reshuffles. */
-function dealOptions(right: string, others: string[], seed: string, reask: boolean) {
-  const distractors = shuffle(others, seededRandom(seed)).slice(0, CHOICE_COUNT - 1);
-  const options = shuffle([right, ...distractors], seededRandom(`${seed}|order|${reask}`));
+/**
+ * `right` and CHOICE_COUNT - 1 wrong options in an order a re-ask reshuffles: `include`'s (Words you
+ * mix up's partners: not the right one, distinct, the first ones) first, then ones of `others`
+ * picked by `seed`, never one already dealt.
+ */
+function dealOptions(
+  right: string,
+  others: string[],
+  seed: string,
+  reask: boolean,
+  include: string[] = [],
+) {
+  const must = new Map<string, string>();
+  for (const back of include) {
+    if (sameKey(back) !== sameKey(right) && !must.has(sameKey(back))) must.set(sameKey(back), back);
+  }
+  const dealt = [...must.values()].slice(0, CHOICE_COUNT - 1);
+  const rest = others.filter((back) => !must.has(sameKey(back)));
+  const drawn = shuffle(rest, seededRandom(seed)).slice(0, CHOICE_COUNT - 1 - dealt.length);
+  const options = shuffle([right, ...dealt, ...drawn], seededRandom(`${seed}|order|${reask}`));
   return { options, answer: options.indexOf(right) };
 }
 

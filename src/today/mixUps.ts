@@ -37,14 +37,17 @@ function bySide(words: StoredCard[], side: CardSide): Map<string, StoredCard[]> 
 /**
  * The texts `picked` may name words by. A back is matched whole, so "dog, hound" never names a word
  * whose back is just "dog". A front-side text may be a group of fronts (a back-to-front option), so
- * each run of its parts may be one front: "a / b / c" names a front "b / c" as well as "a".
+ * each run of up to `longest` of its parts may be one front: "a / b / c" names a front "b / c" as
+ * well as "a". `longest` is the most parts any front has, so a long group costs runs of that length
+ * only (usually 1), not every run of it.
  */
-function namesOf({ side, text }: WrongPick): string[] {
+function namesOf({ side, text }: WrongPick, longest: number): string[] {
   if (side === 'back') return [text];
   const parts = text.split(FRONT_GROUP_JOINER);
   const runs: string[] = [];
   for (let start = 0; start < parts.length; start++) {
-    for (let end = start + 1; end <= parts.length; end++) {
+    const last = Math.min(parts.length, start + longest);
+    for (let end = start + 1; end <= last; end++) {
       runs.push(parts.slice(start, end).join(FRONT_GROUP_JOINER));
     }
   }
@@ -62,13 +65,17 @@ export function mixUps(entries: ReviewEntry[], cards: StoredCard[], today: strin
   const words = cards.filter((card) => !card.archived && !isReverseKey(card.key));
   const open = new Map(words.map((word) => [word.key, word]));
   const index = { front: bySide(words, 'front'), back: bySide(words, 'back') };
+  const longest = words.reduce(
+    (most, word) => Math.max(most, word.front.split(FRONT_GROUP_JOINER).length),
+    1,
+  );
   const first = mixUpsFrom(today);
   const pairs = new Map<string, MixUp & { last: number }>();
   for (const { cardKey, day, at, picked } of entries) {
     const answered = open.get(baseKeyOf(cardKey));
     if (!picked || !answered || day < first || day > today) continue;
     const named = new Set(
-      namesOf(picked).flatMap((name) => index[picked.side].get(sameKey(name)) ?? []),
+      namesOf(picked, longest).flatMap((name) => index[picked.side].get(sameKey(name)) ?? []),
     );
     for (const word of named) {
       if (word.key === answered.key) continue;
