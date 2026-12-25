@@ -323,6 +323,18 @@ or answer, so the streak, Stats and the counts stay as they were, and Round done
 answers rather than cards. The card hides only once there's no new word left and no word has been
 reviewed yet.
 
+Its last tile, **Words you mix up**, offers the pairs of words you confuse. A wrong answer that
+names another of your words links the two: a wrong pick in multiple choice, Pick the word or
+Matching pairs, or another word's meaning swiped as true. A pair shows once it's been picked twice
+or more in the last 30 days, the most picked first, up to 5 pairs, timed at your own pace for
+multiple choice. The round asks each of their words front to back as multiple choice with its
+partner's meaning among the options, and a miss once more at the end; a word paired with more than 3
+others gets its first 3 partners' meanings. Pairs sharing a meaning or a word aren't offered, nor
+are pairs with a word archived, deleted or in a paused deck, and with fewer than 4 different
+meanings among your words the round plays Flip cards, as all multiple choice does. Nothing is saved,
+as in practice: Round done counts answers and nothing celebrates. A reload or a round's end reads
+the pairs again, so today's picks count on return.
+
 Pip, Ripple's brain mascot (drawn for Ripple), also reacts to each multiple-choice or typed answer: a proud nod when
 it's right, and an encouraging tilt and wave when it's wrong. With Reduce Motion on it keeps the
 pose without moving.

@@ -369,15 +369,16 @@ describe('the "Move on after a right answer" row (plan Design)', () => {
 
 // TodayScreen only starts a round after an async load, so (as round-settings.test.ts does) this
 // reads the source. plan Design "TodayScreen passes autoAdvance={settings.autoAdvance} to both Rounds".
-describe('Today passes autoAdvance to both rounds (plan Design)', () => {
+describe('Today passes autoAdvance to every round (plan Design)', () => {
   const source = readFileSync(new URL('./TodayScreen.tsx', import.meta.url), 'utf8');
   const rounds = source
     .split('<Round\n')
     .slice(1)
     .map((s) => s.slice(0, s.indexOf('/>')));
 
-  it('the day round and the practice round both get it', () => {
-    expect(rounds).toHaveLength(2);
+  // M16 16.6b: Words you mix up's round is a third, after practice's.
+  it('the day round, the practice round and the Words you mix up round all get it', () => {
+    expect(rounds).toHaveLength(3);
     for (const round of rounds) expect(round).toContain('autoAdvance={settings.autoAdvance}');
   });
 
