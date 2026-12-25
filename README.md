@@ -96,7 +96,8 @@ The checklist is a learning path: the game depends on how well each card is know
 make a round for each level, in this order: New words, Recognise, Sort, Build, Recall and Master,
 started in any order. Sort holds the Recognise words that swipe, split off when Recognise has over
 15 cards and each part at least 4; a level with nothing due has no round, and a round of under 4
-reviews joins the one before it (never Sort). Inside a round each game is a stage: multiple
+reviews joins the review round before it (never Sort), or, if it comes first, the next one, whose
+name it takes. Inside a round each game is a stage: multiple
 choice, then Pick the word, then Swipe true or false, then Spell the word, then Sentence builder, then typing with a hint, then Fill the gap, then typing, and a card such as
 **Next: Spell the word** or **Next: Typing** marks each change.
 Every card that falls due today stays in the day; after time away, at most 50 overdue cards join

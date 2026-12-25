@@ -234,6 +234,14 @@ describe('node labels name the level (plan Step 2; M14 14.3a-2)', () => {
     expect(labels(html(EXTRA_OPEN))).toEqual(['Start extra round 1']);
   });
 
+  // From round-nodes (M14 14.3a-2): with the day done, the open extra is the round to do now
+  it("a done day's open extra: its node is now, in its game's colour", () => {
+    const node = /<button\b[^>]*class="([^"]*)"/.exec(rowsOf(html(EXTRA_OPEN)).at(-1)!)?.[1];
+    expect(node?.split(' ')).toEqual(
+      expect.arrayContaining(['round-row__node--now', 'round-row__node--matching']),
+    );
+  });
+
   it("a done row's mark is an aria-hidden ✓ span, before the text", () => {
     const [row] = rowsOf(html(MIXED));
     const node =

@@ -1,10 +1,10 @@
-import type { ComponentChildren, VNode } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
 import type { ReviewGame } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { elements, props, shown } from './fixtures';
 import { extraRoundAt, levelRounds, openCards, ROUND_NAMES, roundAt } from './rounds';
+import { buttons } from './testVnodes';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -50,17 +50,6 @@ const labels = (markup: string) =>
   );
 const ringed = (markup: string) =>
   labels(markup.replace(/<button\b(?![^>]*round-row__node--now)[^>]*>/g, ''));
-
-// Every <button> vnode, calling function components on the way (as TodayRows.test did).
-type Node = VNode<{ onClick?: () => void; children?: ComponentChildren; 'aria-label'?: string }>;
-const buttons = (node: ComponentChildren): Node[] => {
-  if (node == null || typeof node !== 'object') return [];
-  if (Array.isArray(node)) return node.flatMap(buttons);
-  const vnode = node as Node;
-  if (typeof vnode.type === 'function')
-    return buttons((vnode.type as (p: object) => Node)(vnode.props));
-  return [...(vnode.type === 'button' ? [vnode] : []), ...buttons(vnode.props.children)];
-};
 
 describe("Today's rows are the level rounds (plan step 1)", () => {
   it('names each row by its level, easiest first, with its number in the disc', () => {
@@ -111,7 +100,7 @@ describe("Today's rows are the level rounds (plan step 1)", () => {
   it("tapping a row's node starts that row's round: Build is index 2", () => {
     const onStart = vi.fn();
     const found = buttons(TodayView({ ...props(FULL), onStart })).filter(
-      (button) => button.props['aria-label'] === 'Start Build',
+      (button) => button.props['aria-label' as never] === 'Start Build',
     );
     expect(found).toHaveLength(1);
     found[0].props.onClick?.();

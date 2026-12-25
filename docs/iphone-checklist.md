@@ -38,7 +38,7 @@ mode (Settings → Display & Brightness).
 ## Today
 
 - [ ] Today looks right in light and dark: the band, the streak, and the Today's job card with its
-      round rows, their game colours and their games in words ("Choice · Typing · New"); the card
+      round rows, their game colours and their games in words ("Choice · Pick · Swipe"); the card
       is as wide as the band.
 - [ ] The streak line is legible; VoiceOver reads "N-day streak" as one phrase, without "fire".
 - [ ] Today's band (date, "Today", the streak pill on the card colour) sits plain on the light grey
@@ -114,8 +114,9 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 14: raising New cards per day, archiving, pausing a deck or Back to front can regroup
       the rows between rounds (or reopen a finished one); nothing answered is lost.
 - [ ] Milestone 14: Sort (the Recognise words that swipe) is its own row only when Recognise has over
-      15 cards; a level with under 4 reviews joins the row before it. On the day the update arrives,
-      a day already started regroups its rows; nothing answered is lost.
+      15 cards; a level with under 4 reviews joins the review row before it (the first one joins the
+      next and takes its name). On the day the update arrives, a day already started regroups its
+      rows; nothing answered is lost.
 - [ ] Stop a round part-way after missing a card: its row says "N of M left" and **Continue** (in
       light and dark); VoiceOver reads "Continue Recognise". Continue asks the cards left, then the
       missed one again, and Round done counts only the cards answered this time.
@@ -552,9 +553,9 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       button", and announces the new value after a tap. At 0 and 50 the end button reads dimmed and
       keeps focus.
 - [ ] Milestone 4: raising New cards per day (say 10 → 12) and going Back shows 2 more new words
-      on Today at once; the Round rows may regroup, and nothing answered is lost. Lowering it
+      on Today at once; the rows may regroup, and nothing answered is lost. Lowering it
       keeps today's words. On a day with nothing due (say New cards per day was 0), raising it
-      shows a Round row of new words instead of "Nothing due today".
+      shows a New words row instead of "Nothing due today".
 - [ ] Milestone 4: on a finished day, raising New cards per day adds a **More new words** row;
       "Day complete!" stays and the streak doesn't change.
 - [ ] Milestone 4: Settings shows three rows (New cards per day, Accents must match, Sounds);
