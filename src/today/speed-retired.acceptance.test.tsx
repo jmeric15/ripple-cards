@@ -37,7 +37,10 @@ describe('Keep going without the Speed round (plan.md step 1)', () => {
   it('offers only Practise on a done day with four known words of two meanings or more', () => {
     const [keepGoing] = byClass(TodayView(props(doneDay)), 'keep-going');
     expect(keepGoing, 'the Keep going card').toBeDefined();
-    expect(buttons(keepGoing).map((b) => text(b).trim())).toEqual(['Practise 4 weak words']);
+    // M16 16.2 plan "Size": each tile read by its name (`.keep-going__tile-name`), not its text
+    const name = (b: Parameters<typeof text>[0]) =>
+      text(byClass(b, 'keep-going__tile-name')).trim();
+    expect(buttons(keepGoing).map(name)).toEqual(['Practise 4 weak words']);
   });
 });
 

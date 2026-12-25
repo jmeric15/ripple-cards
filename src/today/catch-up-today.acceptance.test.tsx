@@ -116,7 +116,11 @@ describe("Keep going while catching up (plan Step 2; request.md:75 Keep going 's
   });
 
   it('it offers no Learn button', () => {
-    expect(decode(shown(keepGoing()[0] ?? ''))).not.toMatch(/Learn \d+ new/);
+    // M16 16.2 plan "Size" (catch-up-today :119's `/Learn \d+ new/` goes stale): no tile is named
+    // "Learn N more words"; the card still shows (a Practise tile for the overdue words)
+    const names = elements(keepGoing()[0] ?? '', 'keep-going__tile-name').map(shown);
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.filter((name) => /^Learn /.test(name))).toEqual([]);
   });
 });
 

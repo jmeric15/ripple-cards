@@ -107,7 +107,13 @@ describe('what comes next with back-to-front cards', () => {
 
   it('holds new words back while an overdue reverse review waits', () => {
     const cards = [withReverse(NOW - 3 * DAY_MS), card('k1', false)];
-    expect(page(only(cards))).toContain('Learn 1 new word');
+    // M16 16.2 plan Step 1: the Learn tile, by its name (`.keep-going__tile-name`), says "Learn 1
+    // more word"
+    const names = elements(
+      renderToString(<TodayView {...props(only(cards))} />),
+      'keep-going__tile-name',
+    );
+    expect(names.map(shown)).toContain('Learn 1 more word');
     expect(page(only(cards, LISTED))).toContain("New words wait until you've caught up.");
   });
 

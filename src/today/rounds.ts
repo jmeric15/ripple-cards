@@ -9,6 +9,7 @@ import {
   stuckFirst,
   learntGap,
   LEVEL_NAMES,
+  REVIEW_GAMES,
   storedGame,
   type ReviewGame,
 } from '../schedule/stage';
@@ -25,12 +26,14 @@ import { MATCH_MIN } from './matching';
 import { gapOf } from './gap';
 import { suitsSentence, suitsUnscramble } from './unscramble';
 import { hasFalseMeaning } from './swipe';
-import { liveCards, todayProgress, type Stage } from './session';
+import { liveCards, practiceStages, todayProgress, type Stage } from './session';
 import { dayComplete } from './streak';
 import type { TodayState } from './todayActions';
 
-/** Words in a Keep going round: Learn new words, and Practise weak words. */
-export const KEEP_GOING_SIZE = 10;
+/** New words Keep going's Learn more words adds a tap. */
+export const LEARN_MORE_SIZE = 5;
+/** Weak words Keep going's Practise asks. */
+export const PRACTICE_SIZE = 10;
 export type Game =
   | 'choice'
   | 'pick'
@@ -672,7 +675,24 @@ export function nowRound(rounds: TodayRound[]): number | undefined {
 }
 
 /** Whole minutes a round's unanswered cards might take, rounded up: its row's "2 min". */
-export const roundMinutes = (round: TodayRound): number => Math.ceil(round.estimate / 60);
+/** Seconds as the whole minutes Today shows: rounded up, so a short round never reads 0 min. */
+export const estimateMinutes = (seconds: number): number => Math.ceil(seconds / 60);
+
+export const roundMinutes = (round: TodayRound): number => estimateMinutes(round.estimate);
+
+/** `game`'s own pace, when it's a game OwnPace measures (a stored review game). */
+const paceFor = (pace: OwnPace, game: Game): number | undefined =>
+  (REVIEW_GAMES as readonly Game[]).includes(game) ? pace[game as ReviewGame] : undefined;
+
+/**
+ * Seconds practice over `cards` might take: each stage it plays (practiceStages), every card at the
+ * user's `pace` for that stage's game when measured, else the stage's guess. Re-asks aren't counted.
+ */
+export const practiceSeconds = (cards: StoredCard[], pace: OwnPace): number =>
+  practiceStages(cards).reduce(
+    (sum, stage) => sum + stage.cards.length * (paceFor(pace, stage.game) ?? secondsFor(stage)),
+    0,
+  );
 
 /** The day's minutes left: the sum of its rounds' (roundMinutes), so the count agrees with the rows. */
 export const minutesLeft = (rounds: TodayRound[]): number =>

@@ -7,7 +7,7 @@ import { deck, ready, rowLeads as rowButtons, shown, stripAriaHidden } from './f
 import { Round } from './Round';
 import * as sessionModule from './session';
 import { liveCards, type Session } from './session';
-import { buttons, classes, elements, spoken, text, type ButtonNode } from './testVnodes';
+import { buttons, byClass, classes, elements, spoken, text, type ButtonNode } from './testVnodes';
 import { recordAnswer, type TodayState } from './todayActions';
 import { TodayScreen, TodayView } from './TodayScreen';
 
@@ -443,7 +443,9 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
   // D4 "Practice is excluded: its Round gets no reasks and its exit ignores the argument"
   it('practice gets no re-asks, and leaving it keeps none', async () => {
     loaded = today(['k0', 'k1', 'k2', 'k3']);
-    const practise = (b: ButtonNode) => /^\s*Practise \d+ weak words?\s*$/.test(text(b));
+    // M16 16.2 plan "Size": the Practise tile by its name (`.keep-going__tile-name`), not its text
+    const practise = (b: ButtonNode) =>
+      /^Practise \d+ weak words?$/.test(text(byClass(b, 'keep-going__tile-name')).trim());
     click((await settle()).screen, practise);
     const first = await settle();
     expect(first.key).toBe('practice');

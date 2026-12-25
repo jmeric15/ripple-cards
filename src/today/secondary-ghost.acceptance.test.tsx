@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ImportView } from '../import/ImportScreen';
 import type { Schedule } from '../schedule/scheduler';
 import type { DayRecord } from '../storage/db';
-import { deck, elements, props, ready } from './fixtures';
+import { deck, elements, props, ready, shown } from './fixtures';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -45,11 +45,6 @@ const importIdle = () =>
     />,
   );
 
-/** The class attribute of every <button> whose visible text matches `label`. */
-const buttonClasses = (markup: string, label: RegExp): string[] =>
-  elements(markup, 'btn')
-    .filter((el) => el.startsWith('<button') && label.test(el.replace(/<[^>]*>/g, ' ')))
-    .map((el) => /class="([^"]*)"/.exec(el)?.[1] ?? '');
 const deckButtons = (markup: string) => elements(markup, 'deck-button');
 
 const expectGhost = (cls: string) => {
@@ -57,11 +52,20 @@ const expectGhost = (cls: string) => {
   expect(cls.split(/\s+/)).not.toContain('btn--secondary');
 };
 
-describe('Practise is a ghost button (plan step 3)', () => {
-  it('Practise N weak words on Keep going carries btn--ghost, not btn--secondary', () => {
-    const found = buttonClasses(today(COMPLETE_WITH_PRACTISE), /Practise \d+ weak words?/);
-    expect(found).toHaveLength(1);
-    expectGhost(found[0]);
+// M16 16.2 plan Step 2 (r1 F3): Practise becomes a Keep going tile, not a `.btn`; "it keeps the
+// outlined look with its 2px border" (keep-going-tiles.acceptance checks the border). The guard
+// retires to a tile class check, still never teal `btn--secondary`.
+describe('Practise is an outlined Keep going tile (plan step 3; 16.2 plan Step 2)', () => {
+  it('Practise N weak words on Keep going is a keep-going__tile, not btn--secondary', () => {
+    const tiles = elements(today(COMPLETE_WITH_PRACTISE), 'keep-going__tile').filter((el) =>
+      elements(el, 'keep-going__tile-name').some((name) =>
+        /^Practise \d+ weak words?$/.test(shown(name)),
+      ),
+    );
+    expect(tiles).toHaveLength(1);
+    expect(tiles[0]).toMatch(/^<button\b/);
+    const cls = (/class="([^"]*)"/.exec(tiles[0])?.[1] ?? '').split(/\s+/);
+    expect(cls).not.toContain('btn--secondary');
   });
 });
 
