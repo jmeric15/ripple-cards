@@ -1631,6 +1631,18 @@ textarea.field-input {
   height: 20px;
 }
 
+/* No new words today: a grey circle and name. The track grey alone is 1.2:1 on the card, so a 3 px
+   border-grey ring (3:1) draws the circle. */
+.round-row--off .round-row__circle {
+  background: var(--color-track);
+  box-shadow: inset 0 0 0 3px var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.round-row--off .round-row__name {
+  color: var(--color-text-muted);
+}
+
 /* The round to do now: a 3 px coral ring (3:1 on the card) outside a 2 px gap of card, since coral
    beside the level colours is 1.0–1.4:1. */
 .round-row__button--now .round-row__circle {
@@ -1998,6 +2010,16 @@ textarea.field-input {
   height: 22px;
   margin: 0;
   accent-color: var(--color-primary);
+}
+
+/* .screens clips sideways (base.css) and a card spans the width, so the app's focus ring (base.css)
+   goes inside the card, clear of its border, and stands in for the radio's own. */
+.welcome__goal:has(:focus-visible) {
+  outline-offset: -6px;
+}
+
+.welcome__goal input:focus-visible {
+  outline: none;
 }
 
 .welcome__goal-text {

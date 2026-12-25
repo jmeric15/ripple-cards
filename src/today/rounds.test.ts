@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { openCardsOf } from '../cards/reverse';
+import type { Goal } from '../schedule/goal';
 import type { Outcome } from '../schedule/scheduler';
+import type { ReviewGame } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
 import type { TodayState } from './todayActions';
-import { roundAt } from './rounds';
+// 15.7 plan v2 Step 1: goalCap (moved from todayActions), waitingNew, newWordsWhy, NEW_WORDS_WAIT.
+import { goalCap, NEW_WORDS_WAIT, newWordsWhy, roundAt, waitingNew } from './rounds';
 import { liveCards } from './session';
 
 // Sources: plan.md Step 1 (liveCards and roundAt; M14 14.3a-2: Today's rounds are by level, tested
@@ -59,5 +63,293 @@ describe('roundAt', () => {
     ['a negative index', READY, -1],
   ])('%s → undefined', (_, state, index) => {
     expect(roundAt(state, index)).toBeUndefined();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Acceptance, 15.7 "The New words row says why" (plan v2 Step 1: why the day has the new words it
+// has). Every case below is new. Sources:
+// - design ripple-m13-16-design.md:50-52: "No new words when reviews alone fill the goal, or while
+//   catching up after a break (as now). The New words row always says why: "5 new words · Fits your
+//   15-min goal", "No new words today · Reviews fill your 15-min goal", "New words wait until you've
+//   caught up"".
+// - milestone plan ripple-m13-16-plan.md:145-147 (15.7, the same three lines).
+// - plan v2 Step 1: goalCap moves to rounds.ts (r1 F4); waitingNew, reverse cards included (r1 F2,
+//   F4); newWordsWhy's branches 1-6 in order (r1 F1, F3); NEW_WORDS_WAIT (r1 F9); the tests it lists
+//   (r1 F6 ii, iii).
+// Seconds are worked by hand from REVIEW_SECONDS (goal.ts) as literals: a choice review 8 s, an
+// unscramble review 12 s, a typing review 15 s. New words come 5 at a time at 20 s each (100 s a
+// batch), at most 10 a day. A 10 / 15 / 20-min goal is 600 / 900 / 1,200 s.
+const DAY_KEY = '2026-03-10';
+const LONG_AGO = Date.UTC(2025, 0, 1); // before DAY_KEY began in any zone: overdue
+const LATER = Date.UTC(2027, 0, 1); // after DAY_KEY in any zone: not due
+const SHORT: Goal = { minutes: 10 };
+const STANDARD: Goal = { minutes: 15 };
+const LONG: Goal = { minutes: 20 };
+const PREFIX: Record<ReviewGame, string> = { choice: 'c', unscramble: 'u', hint: 'h', typing: 't' };
+const word = (key: string, extra: Partial<StoredCard> = {}): StoredCard => ({
+  ...{ key, front: key, back: `back ${key}`, tags: [], archived: false, createdAt: 1 },
+  ...extra,
+});
+const met = (key: string, due = LATER): StoredCard =>
+  word(key, { schedule: { due, stability: 3, difficulty: 5, reps: 1, lapses: 0, lastReview: 1 } });
+/** n unseen words n<from>, n<from+1>, … imported in that order. */
+const unseen = (n: number, from = 0): StoredCard[] =>
+  Array.from({ length: n }, (_, i) => word(`n${from + i}`, { createdAt: 10 + from + i }));
+const nKeys = (n: number, from = 0) => unseen(n, from).map((card) => card.key);
+type Mix = Partial<Record<ReviewGame, number>>;
+/** A day of reviews by stored game ({ choice: 2 } → c0, c1), with `extra` fields. */
+function reviewDay(mix: Mix, extra: Partial<DayRecord> = {}): DayRecord {
+  const games = (Object.entries(mix) as [ReviewGame, number][]).flatMap(([game, n]) =>
+    Array.from({ length: n }, (_, i): [string, ReviewGame] => [`${PREFIX[game]}${i}`, game]),
+  );
+  return {
+    ...{ day: DAY_KEY, reviews: games.map(([key]) => key), newCards: [], answered: {} },
+    games: Object.fromEntries(games),
+    ...extra,
+  };
+}
+/** The day's review cards, met and not overdue (none waits for a catch-up). */
+const reviewCards = (day: DayRecord) => day.reviews.map((key) => met(key));
+/** An overdue card outside the day: a catch-up share waits for it (catchUpLeft 1). */
+const HELD_BACK = met('o0', LONG_AGO);
+/** The day's cards: its reviews, `others`, and `n` unseen words n0… (some may be the day's own). */
+const cardsOf = (day: DayRecord, n: number, others: StoredCard[] = []) => [
+  ...reviewCards(day),
+  ...others,
+  ...unseen(n),
+];
+
+// 10 choice reviews (80 s) leave room for 10 new words on any goal.
+const LIGHT: Mix = { choice: 10 };
+// 120 choice reviews (960 s) fill a 10 or a 15-min goal.
+const FULL: Mix = { choice: 120 };
+// 100 choice reviews (800 s) leave exactly 100 s of 15 min: one batch of 5 (r1 F6 iii).
+const EDGE: Mix = { choice: 100 };
+// 93 choice + 1 unscramble + 3 typing = 744 + 12 + 45 = 801 s: 99 s left, no batch (r1 F6 iii).
+const PAST_EDGE: Mix = { choice: 93, unscramble: 1, typing: 3 };
+
+// Acceptance, 15.7 plan v2 Step 1 (r1 F4): "goalCap(day, goal) moves here … the one rule for how
+// many new words the day's reviews leave room for".
+describe('goalCap (15.7 plan v2 Step 1, r1 F4)', () => {
+  it.each<[string, Mix, Goal, number]>([
+    ['no reviews: 900 s is 9 batches, at most 10 → 10', {}, STANDARD, 10],
+    ['100 choice reviews (800 s): 100 s left, one batch → 5', EDGE, STANDARD, 5],
+    ['801 s of reviews: 99 s left, no batch → 0', PAST_EDGE, STANDARD, 0],
+    ['90 choice reviews (720 s) on a 10-min goal (600 s) → 0', { choice: 90 }, SHORT, 0],
+    ['90 choice reviews on a 15-min goal: 180 s left → 5', { choice: 90 }, STANDARD, 5],
+    ['90 choice reviews on a 20-min goal: 480 s left, at most 10 → 10', { choice: 90 }, LONG, 10],
+  ])('%s', (_, mix, goal, cap) => {
+    expect(goalCap(reviewDay(mix), goal)).toBe(cap);
+  });
+
+  // plan v2 Assumptions: goalCap is newCapFor(day.reviews, dayGames(day), goal); day.games is
+  // optional, so a day built before stored games is timed by its typing list.
+  it('times a day built before stored games by its typing list: 60 typing reviews (900 s) → 0', () => {
+    const keys = reviewDay({ choice: 60 }).reviews;
+    const old: DayRecord = {
+      day: DAY_KEY,
+      reviews: keys,
+      newCards: [],
+      typing: keys,
+      answered: {},
+    };
+    expect(goalCap(old, STANDARD)).toBe(0);
+    // The same keys as choice reviews (480 s) leave 420 s: 4 batches, at most 10.
+    expect(goalCap({ ...old, typing: [] }, STANDARD)).toBe(10);
+  });
+});
+
+// Acceptance, 15.7 plan v2 Step 1 (r1 F2, F4): "waitingNew(day, cards): the new cards in import
+// order that today hasn't taken (newInImportOrder minus dayKeys(day)), reverse cards included, as
+// the day's queue would take them".
+describe('waitingNew (15.7 plan v2 Step 1, r1 F2 and F4)', () => {
+  it("lists unseen cards in import order, less the day's reviews, new words and Keep going rounds", () => {
+    const day = reviewDay({ choice: 2 }, { newCards: ['n0', 'n1'], extraRounds: [['n2']] });
+    const cards = [...reviewCards(day), ...unseen(5).reverse()];
+    expect(waitingNew(day, cards).map((card) => card.key)).toEqual(['n3', 'n4']);
+  });
+
+  it('leaves out archived and met cards, and lists new reverse cards after every new word', () => {
+    const stored = [
+      met('m0'),
+      word('late', { createdAt: 50 }),
+      word('early', { createdAt: 5 }),
+      word('gone', { archived: true }),
+      met('m1'),
+    ];
+    // The met words are in the default deck, listed for Back to front: their reverse cards are new.
+    const cards = openCardsOf(stored, [], ['My words']);
+    expect(waitingNew(reviewDay({}), cards).map((card) => card.key)).toEqual([
+      'early',
+      'late',
+      'rev:m0',
+      'rev:m1',
+    ]);
+  });
+
+  it('is empty when the day took every new card', () => {
+    const day = reviewDay(LIGHT, { newCards: nKeys(3) });
+    expect(waitingNew(day, cardsOf(day, 3))).toEqual([]);
+  });
+});
+
+// Acceptance, 15.7 plan v2 Step 1 (r1 F9): "NEW_WORDS_WAIT = "New words wait until you've caught
+// up" exported, read by the off row and KeepGoing's note"; the line is design :52's.
+describe('NEW_WORDS_WAIT (15.7 plan v2 Step 1, r1 F9)', () => {
+  it("is the design's line", () => {
+    expect(NEW_WORDS_WAIT).toBe("New words wait until you've caught up");
+  });
+});
+
+// Acceptance, 15.7 plan v2 Step 1: "newWordsWhy(day, cards, goal): NewWordsWhy | undefined …, one
+// decision both rows read", branches 1-6 in this order.
+describe('newWordsWhy (15.7 plan v2 Step 1)', () => {
+  // Branch 1: "the day has new words: 'fits' while goalCap(day, goal) > 0, else undefined (a
+  // shorter goal or a reopened deck kept words the goal no longer leaves room for: no claim, r1 F1)".
+  describe('branch 1: the day has new words', () => {
+    // design :51 "5 new words · Fits your 15-min goal"
+    it("'fits' while the goal leaves room for more", () => {
+      const day = reviewDay(LIGHT, { newCards: nKeys(5) });
+      expect(newWordsWhy(day, cardsOf(day, 9), STANDARD)).toBe('fits');
+    });
+
+    // Plan order: branch 1 comes before branch 3 (nothing waits).
+    it("'fits' with no new word left waiting", () => {
+      const day = reviewDay(LIGHT, { newCards: nKeys(5) });
+      expect(newWordsWhy(day, cardsOf(day, 5), STANDARD)).toBe('fits');
+    });
+
+    // Plan order: branch 1 comes before branch 4 (an overdue card unarchived since the day began).
+    it("'fits' with an overdue card waiting", () => {
+      const day = reviewDay(LIGHT, { newCards: nKeys(5) });
+      expect(newWordsWhy(day, cardsOf(day, 9, [HELD_BACK]), STANDARD)).toBe('fits');
+    });
+
+    // r1 F6 iii: reviews leaving exactly 100 s give words (goalCap 5, so 'fits').
+    it("'fits' when reviews leave exactly one batch's 100 s (800 s of 900)", () => {
+      const day = reviewDay(EDGE, { newCards: nKeys(5) });
+      expect(newWordsWhy(day, cardsOf(day, 9), STANDARD)).toBe('fits');
+    });
+
+    // r1 F1: "a lowered goal over kept words → undefined"
+    it.each<[string, Mix, Goal]>([
+      ['a goal lowered to 10 min over 90 choice reviews (720 s)', { choice: 90 }, SHORT],
+      ["a reopened deck's reviews filling the 15-min goal (960 s)", FULL, STANDARD],
+      ['801 s of reviews on the 15-min goal', PAST_EDGE, STANDARD],
+    ])('%s, its words kept → undefined (r1 F1)', (_, mix, goal) => {
+      const day = reviewDay(mix, { newCards: nKeys(5) });
+      expect(newWordsWhy(day, cardsOf(day, 9), goal)).toBeUndefined();
+    });
+
+    // Code review r1 F2: README "while the goal leaves room for them". A day built on 20 min over
+    // 90 choice reviews (720 s) took 10 words; lowered to 15 min, 720 + 200 = 920 s is past 900 s
+    // (room for 5), so the 10 don't fit.
+    it('10 words kept from a 20-min day, the goal lowered to 15 min (room for 5) → undefined', () => {
+      const day = reviewDay({ choice: 90 }, { newCards: nKeys(10) });
+      expect(newWordsWhy(day, cardsOf(day, 12), LONG)).toBe('fits');
+      expect(newWordsWhy(day, cardsOf(day, 12), STANDARD)).toBeUndefined();
+    });
+
+    // Code review r1 F2: a known word's replacement isn't one more word the goal took (800 s of
+    // reviews leave room for 5; n0 knew it already, n5 took its place).
+    it("'fits' when Test it first's replacement makes 6 words over room for 5", () => {
+      const answered = { n0: 'alreadyKnown' as const };
+      const day = reviewDay(EDGE, { newCards: nKeys(6), answered });
+      expect(newWordsWhy(day, cardsOf(day, 9), STANDARD)).toBe('fits');
+    });
+  });
+
+  // Branch 2: "the day has a Keep going round (day.extraRounds non-empty) → undefined (r1 F3:
+  // "More new words" shows below, so "No new words today" would contradict it)".
+  describe('branch 2: a Keep going round (r1 F3)', () => {
+    it('reviews filling the goal, words waiting, and a Keep going round → undefined', () => {
+      const day = reviewDay(FULL, { extraRounds: [nKeys(5)] });
+      expect(newWordsWhy(day, cardsOf(day, 9), STANDARD)).toBeUndefined();
+    });
+
+    // Code review r1 F3: a Keep going round whose words were all archived shows no row, so it
+    // doesn't hide the reason ("x" words aren't among the open cards).
+    it("a Keep going round with no live card left doesn't count → 'reviewsFill'", () => {
+      const day = reviewDay(FULL, { extraRounds: [['x0', 'x1', 'x2', 'x3', 'x4']] });
+      expect(newWordsWhy(day, cardsOf(day, 9), STANDARD)).toBe('reviewsFill');
+    });
+
+    // Plan order: branch 2 comes before branch 4.
+    it('a Keep going round with an overdue card waiting → undefined', () => {
+      const day = reviewDay(LIGHT, { extraRounds: [nKeys(5)] });
+      expect(newWordsWhy(day, cardsOf(day, 9, [HELD_BACK]), STANDARD)).toBeUndefined();
+    });
+  });
+
+  // Branch 3: "nothing waits (waitingNew empty) → undefined (running out is M16's)".
+  describe('branch 3: nothing waits', () => {
+    it('reviews filling the goal with no new card left → undefined', () => {
+      const day = reviewDay(FULL);
+      expect(newWordsWhy(day, cardsOf(day, 0), STANDARD)).toBeUndefined();
+    });
+
+    // Plan order: branch 3 comes before branch 4.
+    it('no new card left while an overdue card waits → undefined', () => {
+      const day = reviewDay(FULL);
+      expect(newWordsWhy(day, cardsOf(day, 0, [HELD_BACK]), STANDARD)).toBeUndefined();
+    });
+  });
+
+  // Branch 4: "overdue cards wait for a catch-up share (catchUpLeft > 0) → 'catchingUp' (wins over 5)".
+  // design :52 "New words wait until you've caught up".
+  describe('branch 4: catching up', () => {
+    it("words waiting while an overdue card waits for a later day → 'catchingUp'", () => {
+      const day = reviewDay(LIGHT);
+      expect(newWordsWhy(day, cardsOf(day, 5, [HELD_BACK]), STANDARD)).toBe('catchingUp');
+    });
+
+    // r1 F6 ii: "catch-up winning over reviews-fill"
+    it("reviews that fill the goal while catching up → 'catchingUp', not 'reviewsFill'", () => {
+      const day = reviewDay(FULL);
+      expect(newWordsWhy(day, cardsOf(day, 5, [HELD_BACK]), STANDARD)).toBe('catchingUp');
+    });
+  });
+
+  // Branch 5: "goalCap(day, goal) === 0 → 'reviewsFill'". design :51 "No new words today · Reviews
+  // fill your 15-min goal".
+  describe('branch 5: reviews fill the goal', () => {
+    it("120 choice reviews (960 s of 900) with words waiting → 'reviewsFill'", () => {
+      const day = reviewDay(FULL);
+      expect(newWordsWhy(day, cardsOf(day, 5), STANDARD)).toBe('reviewsFill');
+    });
+
+    // r1 F6 iii: "1 s more gives 'reviewsFill'"
+    it("801 s of reviews (99 s left, under one batch) with words waiting → 'reviewsFill'", () => {
+      const day = reviewDay(PAST_EDGE);
+      expect(newWordsWhy(day, cardsOf(day, 5), STANDARD)).toBe('reviewsFill');
+    });
+
+    // plan v2 Step 1 tests: "only reverse cards waiting with reviews filling the goal → 'reviewsFill'"
+    // (r1 F2: waitingNew includes reverse cards).
+    it("only new reverse cards waiting, reviews filling the goal → 'reviewsFill'", () => {
+      const day = reviewDay(FULL);
+      const cards = openCardsOf([...reviewCards(day), met('m0')], [], ['My words']);
+      expect(waitingNew(day, cards).every((card) => card.key.startsWith('rev:'))).toBe(true);
+      expect(newWordsWhy(day, cards, STANDARD)).toBe('reviewsFill');
+    });
+  });
+
+  // Branch 6: "otherwise (cards imported after the day was built wait for tomorrow) → undefined".
+  it('branch 6: room in the goal, no new words in the day, words imported since → undefined', () => {
+    const day = reviewDay(LIGHT);
+    expect(newWordsWhy(day, cardsOf(day, 5), STANDARD)).toBeUndefined();
+  });
+
+  // plan v2 Step 1 tests: "10 vs 20 min over the same reviews". 90 choice reviews are 720 s: over
+  // 600 s, under 1,200 s (480 s left, room for 10).
+  it.each<[string, Goal, string[], ReturnType<typeof newWordsWhy>]>([
+    ["10 min, no new words in the day → 'reviewsFill'", SHORT, [], 'reviewsFill'],
+    ['20 min, no new words in the day → undefined (branch 6)', LONG, [], undefined],
+    ["20 min, the 5 new words it gave → 'fits'", LONG, nKeys(5), 'fits'],
+    ['10 min, 5 new words kept from a longer goal → undefined', SHORT, nKeys(5), undefined],
+  ])('90 choice reviews on %s', (_, goal, newCards, why) => {
+    const day = reviewDay({ choice: 90 }, { newCards });
+    expect(newWordsWhy(day, cardsOf(day, 9), goal)).toBe(why);
   });
 });

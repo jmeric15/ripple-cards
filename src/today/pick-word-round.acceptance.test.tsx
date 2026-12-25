@@ -430,7 +430,7 @@ describe('names (plan.md step 1)', () => {
     // M13 13.7c-2: собака and дом swipe on this day (see above). M14 14.3a-2: стол, the one new
     // word, is its own row, played as Multiple choice (under 4 words).
     expect(markupOf(html, 'round-row__meta').map(shownText)).toEqual([
-      'Choice',
+      'Fits your 15-min goal', // 15.7: the New words row says why, in its games' place
       'Choice · Pick the word · Swipe',
     ]);
   });

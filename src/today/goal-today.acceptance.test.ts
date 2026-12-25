@@ -72,6 +72,16 @@ const saved = (newPerDay: number) => {
     setItem: () => {},
   });
 };
+// 15.7 plan v2 Step 4 fold-in (handoff-15.5b, 15.5b-2 Step 2): new here; tests merged code, so
+// a regression test that passes on arrival.
+// Acceptance, 15.5b plan Step 2: the saved settings hold `settings` as JSON (read through localStorage).
+const savedSettings = (settings: Record<string, unknown>) => {
+  const raw = JSON.stringify(settings);
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => (key === 'ripple.settings' ? raw : null),
+    setItem: () => {},
+  });
+};
 
 beforeEach(() => {
   vi.stubEnv('TZ', 'Asia/Tokyo');
@@ -133,6 +143,32 @@ describe('loadToday: the saved New cards per day picks the goal by band (plan St
       ['2026-03-10', ['n00'], undefined],
     ]);
   });
+});
+
+// 15.7 plan v2 Step 4 fold-in (handoff-15.5b, 15.5b-2 Step 2): new here; tests merged code, so
+// a regression test that passes on arrival.
+// Acceptance, 15.5b plan Step 2
+describe('loadToday: a stored daily goal picks the new words over the old count (15.5b plan Step 2)', () => {
+  // 15.5b plan.md:61-65 "a stored dailyGoal drives loadToday's new words … over the old key, on a
+  // load that separates the goals: 90 multiple-choice reviews (720 s) give 0 new words at 10 min, 5
+  // at 15, 10 at 20; {dailyGoal:{minutes:20}, newPerDay:0} → 10 new words (the old key alone would
+  // give 0)". By hand: 600 s < 720 s → none; 900 s leaves 180 s, one batch; 1,200 s leaves 480 s,
+  // at most 10. Each old count gives another number (request.md:49-51): 50 → 20 min → 10 words;
+  // 0 → 10 min → none.
+  it.each([
+    [10, 50, 0],
+    [15, 0, 5],
+    [20, 0, 10],
+  ])(
+    'a stored %i-minute goal over an old count of %i, with 90 choice reviews due → %i new words',
+    async (minutes, newPerDay, want) => {
+      savedSettings({ dailyGoal: { minutes }, newPerDay, accentsMustMatch: false });
+      await seed([...choiceReviews(90), ...UNSEEN]);
+      const day = readyDay(await loadToday(NOW));
+      expect(day.reviews).toHaveLength(90);
+      expect(day.newCards).toEqual(firstNew(want));
+    },
+  );
 });
 
 describe('addNewToday(goal): a longer goal adds the words it leaves room for (plan Step 2)', () => {

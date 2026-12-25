@@ -36,10 +36,16 @@ describe('the plain header (plan step 2)', () => {
 
   // request.md:125 "'Today' heading ... in ink": nothing on its way sets another colour (14.4b
   // review F6; the band's own ink test went with it).
+  // 15.7 changed (plan v2 Step 4, 14.4b cr2-N1; r1 F11): every rule whose selector contains
+  // `.today-job__title` (so `.today-job__title span` too), plus the `.today-job` and
+  // `.today-job__head` rules it inherits from; not every descendant of `.today-job`.
   it('the large "Today" stays ink', () => {
-    for (const selector of ['.today-job', '.today-job__head', '.today-job__title']) {
-      for (const colour of values(rules, selector, 'color')) expect(colour).toBe(INK);
-    }
+    const onTheWay = (selector: string) =>
+      selector.includes('.today-job__title') ||
+      selector === '.today-job' ||
+      selector === '.today-job__head';
+    const colours = decls(rules, onTheWay).filter(([property]) => property === 'color');
+    for (const [, colour] of colours) expect(colour).toBe(INK);
   });
 });
 

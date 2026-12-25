@@ -10,13 +10,12 @@ import {
 import { describeError } from '../import/importActions';
 import { studiable } from '../decks/deck';
 import { localDayKey, localDayStart } from '../schedule/day';
-import { newCapFor, queueFor, type Goal } from '../schedule/goal';
+import { queueFor, type Goal } from '../schedule/goal';
 import { buildDailyQueue, CATCH_UP_PER_DAY } from '../schedule/queue';
 import {
   bestFrom,
   bestLevel,
   stepsOf,
-  dayGames,
   reviewGames,
   type Level,
   type LevelRise,
@@ -35,6 +34,7 @@ import {
 } from '../storage/db';
 import {
   freesPlace,
+  goalCap,
   KEEP_GOING_SIZE,
   keepGoingPick,
   withKnownReplaced,
@@ -90,8 +90,8 @@ const ticked = (day: DayRecord, open: StoredCard[]): DayRecord =>
  * import still gets today's new cards. A record from before stages gets its `games`, and one
  * from before journey steps its `stepsAtStart`.
  * Building the record also back-fills idle days since the last one, and a day seen complete is
- * stored as such. A new queue's new words fill what its reviews leave of `goal` (queueFor; until
- * the Daily goal setting, the goal New cards per day maps to). A raised goal reaches today through
+ * stored as such. A new queue's new words fill what its reviews leave of `goal` (queueFor). A
+ * raised goal reaches today through
  * addNewToday, never here, so an import later in the day doesn't change today's words. `paused` decks stay out of the open
  * day (its queue, idle gap days and tick); past days and the streak read every card. The words of
  * `reverseDecks` also come back to front, in the open day and the streak alike. Never throws:
@@ -317,9 +317,6 @@ export async function addExtraRound(
     return { ok: false, message: describeError('add more new words', error) };
   }
 }
-
-/** The new words `goal` leaves room for after a stored day's reviews, timed by their games. */
-const goalCap = (day: DayRecord, goal: Goal): number => newCapFor(day.reviews, dayGames(day), goal);
 
 /**
  * The goal raised to `goal`: today's record gets the extra new words it leaves room for

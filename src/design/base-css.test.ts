@@ -37,10 +37,15 @@ describe('base.css buttons', () => {
   });
 
   // request.md:66 "button ... styles"; WCAG 2.2 SC 2.4.7 Focus Visible.
-  it.each(['.btn:focus-visible', '.btn:has(:focus-visible)'])('styles a visible focus: %s', (s) => {
-    const focus = rules.filter((r) => r.selectors.includes(s));
-    expect(focus.map((r) => r.body).join(';')).toMatch(/(outline|box-shadow)\s*:\s*(?!none)/);
-  });
+  // 15.7 changed (plan v2 Step 4, 15.6 code round 1 F1; r1 F7 "fails before the fix"): the
+  // welcome's goal cards, radios inside a label, get the same focus ring as every other control.
+  it.each(['.btn:focus-visible', '.btn:has(:focus-visible)', '.welcome__goal:has(:focus-visible)'])(
+    'styles a visible focus: %s',
+    (s) => {
+      const focus = rules.filter((r) => r.selectors.includes(s));
+      expect(focus.map((r) => r.body).join(';')).toMatch(/(outline|box-shadow)\s*:\s*(?!none)/);
+    },
+  );
 });
 
 describe('base.css cards', () => {

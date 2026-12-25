@@ -1,5 +1,6 @@
 import { isReverseKey, openCardsOf } from '../cards/reverse';
 import { localKeyStart } from '../schedule/day';
+import { newCapFor, type Goal } from '../schedule/goal';
 import { SECONDS } from '../schedule/pace';
 import { byKey, heldBack, newInImportOrder } from '../schedule/queue';
 import type { Outcome } from '../schedule/scheduler';
@@ -388,11 +389,51 @@ export const catchUpLeft = (day: DayRecord, cards: StoredCard[]): number =>
  */
 export function nextExtraKeys(day: DayRecord, cards: StoredCard[], size: number): string[] {
   if (catchUpLeft(day, cards) > 0) return [];
-  const taken = new Set(dayKeys(day));
-  return newInImportOrder(cards)
-    .filter((card) => !taken.has(card.key) && !isReverseKey(card.key))
+  return waitingNew(day, cards)
+    .filter((card) => !isReverseKey(card.key))
     .slice(0, size)
     .map((card) => card.key);
+}
+
+/**
+ * The new cards in import order that today hasn't taken (not in its queue or an extra round),
+ * reverse cards included, as a day's queue would take them.
+ */
+export function waitingNew(day: DayRecord, cards: StoredCard[]): StoredCard[] {
+  const taken = new Set(dayKeys(day));
+  return newInImportOrder(cards).filter((card) => !taken.has(card.key));
+}
+
+/** The new words `goal` leaves room for after a stored day's reviews, timed by their games. */
+export const goalCap = (day: DayRecord, goal: Goal): number =>
+  newCapFor(day.reviews, dayGames(day), goal);
+
+/** Why today has the new words it has: the New words row's reason (newWordsWhy). */
+export type NewWordsWhy = 'fits' | 'reviewsFill' | 'catchingUp';
+
+/** The reason new words wait while overdue cards wait for a catch-up share. */
+export const NEW_WORDS_WAIT = "New words wait until you've caught up";
+
+/**
+ * Why today has the new words it has under `goal`: 'fits' while they fit what its reviews leave of
+ * the goal; 'catchingUp' or 'reviewsFill' when words wait but the day has none. Undefined when there
+ * is nothing true to say: words a shorter goal no longer fits, a live Keep going round (it shows
+ * more new words below), no word waiting (running out is the decks' to say), or cards imported
+ * after the day was built (they wait for tomorrow).
+ */
+export function newWordsWhy(
+  day: DayRecord,
+  cards: StoredCard[],
+  goal: Goal,
+): NewWordsWhy | undefined {
+  if (day.newCards.length > 0) {
+    const cap = goalCap(day, goal);
+    return cap > 0 && goalWords(day) <= cap ? 'fits' : undefined;
+  }
+  const keepGoing = (day.extraRounds ?? []).some((keys) => liveCards(keys, cards).length > 0);
+  if (keepGoing || waitingNew(day, cards).length === 0) return undefined;
+  if (catchUpLeft(day, cards) > 0) return 'catchingUp';
+  return goalCap(day, goal) === 0 ? 'reviewsFill' : undefined;
 }
 
 /** Today's new words: its own and Keep going's, in that order. */
@@ -411,12 +452,16 @@ export const freesPlace = (outcome: Outcome | undefined): boolean => outcome ===
 const isKnownWord = (day: DayRecord, key: string): boolean =>
   !isReverseKey(key) && freesPlace(day.answered[key]);
 
-const knownCount = (day: DayRecord): number =>
-  newWordKeys(day).filter((key) => isKnownWord(day, key)).length;
+const knownCount = (day: DayRecord, keys = newWordKeys(day)): number =>
+  keys.filter((key) => isKnownWord(day, key)).length;
 
 /** The places known words freed today: one each for the day's first KNOWN_REPLACED_MAX. */
 export const placesFreed = (day: DayRecord): number =>
   Math.min(knownCount(day), KNOWN_REPLACED_MAX);
+
+/** Today's own new words its goal took: its list less the places its known words freed. */
+const goalWords = (day: DayRecord): number =>
+  day.newCards.length - Math.min(knownCount(day, day.newCards), KNOWN_REPLACED_MAX);
 
 /**
  * Test it first: `day`, which holds the answer to `key`, after a known new word frees its place.

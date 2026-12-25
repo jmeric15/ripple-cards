@@ -83,7 +83,8 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 7: the Today card looks right in light and dark: the large **Today** with "N cards left
       · N min" (Milestone 14: over the card, outside it; the rows' minutes added up; "N cards done"
       once the day is done), then the card of rows and the shortcuts: no big Start button.
-- [ ] The coral ring and "Start ›" are on New words on a fresh day with new words, "Continue ›" on
+- [ ] The coral ring and "Start ›" are on the new words row ("5 new words") on a fresh day with new
+      words, "Continue ›" on
       Recognise part-way through it (Milestone 14); on Day complete the confetti bursts from the
       middle of the Day complete card without being cut off at its edge.
 - [ ] On a 320pt-wide phone (an SE, or Display Zoom) the Today line and the Today card read well at
@@ -128,7 +129,18 @@ mode (Settings → Display & Brightness).
       and the forgiven line, then the rows.
 - [ ] Milestone 14: a row per level with cards today, in order **New words**, **Recognise**, **Sort**,
       **Build**, **Recall**, **Master**, each circle in its colour with 1, 2, ⇄, 3, 4, 5 (Master's dark,
-      the rest white), "14 · 3 min" and its games (New words shows its game), in light and dark.
+      the rest white), "14 · 3 min" and its games (Milestone 15: the new words row shows why
+      instead), in light and dark.
+- [ ] Milestone 15: on a day with new words, the first row reads "5 new words" over "Fits your 15-min
+      goal" (its count grows when Test it first frees a place).
+- [ ] Milestone 15: on a day whose reviews fill the goal while words wait, an inactive first row says
+      "No new words today" over "Reviews fill your 15-min goal", and Today's count leaves it out.
+- [ ] Milestone 15: after a few days away (a catch-up), the first row says "No new words today" over
+      "New words wait until you've caught up".
+- [ ] Milestone 15: the "No new words today" row looks inactive in light and dark: a grey circle with
+      a visible grey ring and grey "1", a grey name, not tappable.
+- [ ] Milestone 15: with VoiceOver, the inactive row reads as one phrase, "No new words today —
+      Reviews fill your 15-min goal", and isn't a button.
 - [ ] Milestone 14: a longer daily goal, archiving, pausing a deck or Back to front can regroup
       the rows between rounds (or reopen a finished one); nothing answered is lost.
 - [ ] Milestone 14: Sort (the Recognise words that swipe) is its own row only when Recognise has over

@@ -1,7 +1,7 @@
 interface StepperProps<T extends number> {
   /** Id of the visible label that names the group. */
   labelledBy: string;
-  /** Id of the hint VoiceOver reads after the name. */
+  /** Space-separated ids of the hint lines VoiceOver reads after the name. */
   describedBy: string;
   value: T;
   /** The values − and + step through, in order. */

@@ -140,14 +140,19 @@ Each card's game is fixed when the day's queue is built, so answering a card nev
 another row that day. Between rounds the rows can regroup (an edit, a longer daily goal,
 archiving or pausing, Back to front, a re-key); nothing answered is lost. Each row starts with a
 circle in its level's colour holding its mark (1, 2, ⇄ for Sort, 3, 4, 5), then the round's name, **Recognise**, over its games in play order, in short words ("Choice ·
-Pick the word · Swipe"; a New words or More new words round names its one game, such as "Matching"),
-and on the right its cards and a guess at their time in whole minutes, rounded up: "10 · 2 min"
+Pick the word · Swipe"; a More new words round names its one game, such as "Matching"), and on the
+right its cards and a guess at their time in whole minutes, rounded up: "10 · 2 min"
 (VoiceOver: "10 cards · 2 min"). The Today line's minutes add up the rows' minutes, so the
 two agree. A finished round's circle is a green ✓ and its right side says, in green, how many cards
 were right first time, like "9 of 11 right"; the round to do now has a coral ring and **Start ›** in
 place of its count (a More new words round shows its game's icon on New words' grey). Tap a row to
 start or continue its round; VoiceOver reads it as one button, "Start Recognise — Choice · Swipe, 10
-cards · 2 min", adding ", up next" for the round to do now.
+cards · 2 min", adding ", up next" for the round to do now. The New words row says why it holds what
+it does: it's named by its count, "5 new words" (Test it first's replacements included), over "Fits
+your 15-min goal" while the goal leaves room for them (its game, if a shorter goal kept today's
+words). When words wait to be learnt but the day has none, an inactive first row (grey, not a button,
+not counted) says **No new words today** over why: "Reviews fill your 15-min goal", or "New words wait
+until you've caught up"; VoiceOver reads it as "No new words today — Reviews fill your 15-min goal".
 
 A round with some cards answered says "3 of 8 left · 1 min" (**Continue ›** on the round to do now;
 VoiceOver: "Continue Recognise — …"); inside, its line names the level, "Recognise · N left".
