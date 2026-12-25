@@ -2012,6 +2012,16 @@ textarea.field-input {
   accent-color: var(--color-primary);
 }
 
+/* .screens clips sideways (base.css) and a card spans the width, so the app's focus ring (base.css)
+   goes inside the card, clear of its border, and stands in for the radio's own. */
+.welcome__goal:has(:focus-visible) {
+  outline-offset: -6px;
+}
+
+.welcome__goal input:focus-visible {
+  outline: none;
+}
+
 .welcome__goal-text {
   display: flex;
   flex-direction: column;
