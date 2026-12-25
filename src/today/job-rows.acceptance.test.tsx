@@ -113,7 +113,7 @@ const ARCHIVED_AFTER = dayOf(
   { ...all(keys(11), 'right'), k0: 'wrong', k1: 'wrong' },
 );
 // Keep going: the queue (k0, k1) done, one extra round of 4 new words (a matching board).
-const extraDay = (answered: Record<string, Outcome>): TodayState => ({
+const extraDay = (answered: Record<string, Outcome>): Extract<TodayState, { status: 'ready' }> => ({
   status: 'ready',
   day: {
     ...{ day: DAY, reviews: ['k0', 'k1'], newCards: [], extraRounds: [['k2', 'k3', 'k4', 'k5']] },
@@ -123,6 +123,8 @@ const extraDay = (answered: Record<string, Outcome>): TodayState => ({
   streak: 1,
 });
 const EXTRA_OPEN = extraDay({});
+// The day's queue reopened (a row reopens when New cards per day goes up) beside an open extra.
+const EXTRA_AND_DAY_OPEN: TodayState = { ...EXTRA_OPEN, day: { ...EXTRA_OPEN.day!, answered: {} } };
 const EXTRA_DONE = extraDay({ k2: 'recognised', k3: 'wrong', k4: 'recognised', k5: 'recognised' });
 
 // --- Rows -----------------------------------------------------------------------------------
@@ -252,6 +254,16 @@ describe('node labels name the level (plan Step 2; M14 14.3a-2)', () => {
     const node = /<button\b[^>]*class="([^"]*)"/.exec(rowsOf(html(EXTRA_OPEN)).at(-1)!)?.[1];
     expect(node?.split(' ')).toEqual(
       expect.arrayContaining(['round-row__node--now', 'round-row__node--matching']),
+    );
+  });
+
+  // M14 14.3b-2: one coral ring; an open round of the day wins over an open extra (round 0 here,
+  // so a falsy-index slip shows too).
+  it('an open day round beside an open extra: only the day round is now', () => {
+    const rows = rowsOf(html(EXTRA_AND_DAY_OPEN));
+    expect(rows.length).toBeGreaterThan(1);
+    expect(rows.map((row) => row.includes('round-row__node--now'))).toEqual(
+      rows.map((_, i) => i === 0),
     );
   });
 

@@ -7,9 +7,8 @@ import { minutesLeft, type TodayRound } from './rounds';
 
 // Acceptance, plan.md Step 1 "Pure pieces" (minutesLeft, todayDate, stepsToday) as changed by plan
 // review r1 R1-5 (todayDate pure) and R1-7 (minutesLeft cases); heroRound's cases are nowRound's in
-// no-start-button.acceptance (M14 14.3b-2). request.md:69
-// "primary button Start/Continue Round N (first round with answers left, else first open)";
-// request.md:68-69 "estimate + '+14 steps today'"; request.md:79 date "Tuesday 22 December".
+// no-start-button.acceptance (M14 14.3b-2). request.md:68-69 "estimate + '+14 steps today'";
+// request.md:79 date "Tuesday 22 December".
 
 /** A round of the day with only the fields these pieces read; no cards needed. */
 const round = (done: number, total: number, estimate = 0): TodayRound => ({

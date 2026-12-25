@@ -74,9 +74,9 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 7: the **Today's job** card under the band looks right in light and dark: its
       title, "N of M cards · about N min left" (Milestone 14: the rows' minutes added up), the rows,
       then the shortcuts: no big Start button (Milestone 14).
-- [ ] The coral-ringed mark reads "Start New words" on a fresh day with new words, "Continue
-      Recognise" part-way through Recognise (VoiceOver too), and opens that round; on Day complete
-      the confetti bursts from the middle of the band's card without being cut off at its edge.
+- [ ] The coral ring is on New words on a fresh day with new words, on Recognise part-way through
+      Recognise, and tapping that mark opens that round; on Day complete the confetti bursts from
+      the middle of the band's card without being cut off at its edge.
 - [ ] On a 320pt-wide phone (an SE, or Display Zoom) the band and the Today's job card read well at
       default and large text, and nothing runs off either card.
 - [ ] Milestone 7: at large Dynamic Type the Today's job head wraps (the count under the title), the
