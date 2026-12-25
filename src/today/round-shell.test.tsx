@@ -7,6 +7,7 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { elements, shown, stylesheets } from './fixtures';
 import type { MatchStep } from './matching';
 import { Round, RoundView } from './Round';
+import { GAME_NAMES } from './rounds';
 import type { Session } from './session';
 import { buttons, text } from './testVnodes';
 
@@ -227,7 +228,7 @@ describe('fill contrast on the track (plan.md:14, :19)', () => {
     return camel(name as string);
   };
   const cases = (['light', 'dark'] as const).flatMap((theme) =>
-    ['choice', 'typing', 'matching', 'flip'].map((game) => [theme, game] as const),
+    Object.keys(GAME_NAMES).map((game) => [theme, game] as const),
   );
 
   it.each(cases)('%s: the %s fill is at least 3:1 on the track', (theme, game) => {
@@ -235,10 +236,5 @@ describe('fill contrast on the track (plan.md:14, :19)', () => {
     const fillColour = colours[fillToken(game)];
     expect(fillColour).toMatch(/^#[0-9a-f]{6}$/i);
     expect(contrast(fillColour, colours.track)).toBeGreaterThanOrEqual(NON_TEXT_MIN);
-  });
-
-  // plan.md:14 flip "its fill uses var(--color-progress)"
-  it('flip uses the progress token', () => {
-    expect(fillToken('flip')).toBe('progress');
   });
 });

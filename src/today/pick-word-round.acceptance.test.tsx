@@ -544,20 +544,15 @@ describe('the progress fill (plan.md step 1, P1-2)', () => {
 
   // plan step 1 "`.round-progress__fill--pick` joins `--choice`'s colour (P1-2: the fill has no
   // default, so the bar would show only its track)"; design rounds "Recognise (Choice, Pick the
-  // word)", "Colours: … Recognise #2f80ed" (Multiple choice's colour, tokens gameChoice)
-  it("during Pick the word the bar fills in Multiple choice's colour", () => {
+  // word)", "Colours: … Recognise #2f80ed" (M14 14.3b-1: the level's token, as Multiple choice's bar)
+  it("during Pick the word the bar fills in Recognise's colour", () => {
     const { render } = todayRound(dayOf({ [SOBAKA.key]: 'choice' }));
     const tree = render();
     expect(question(tree).sentence).toBe('Моя blank большая.');
     const fill = elements(tree).find((el) => classes(el).includes('round-progress__fill'));
     const games = classes(fill!).filter((c) => c.startsWith('round-progress__fill--'));
     expect(games).toHaveLength(1);
-    expect(background(`.${games[0]}`)).toEqual(['var(--color-game-choice)']);
-  });
-
-  // plan step 1 "`app.css`: `.round-progress__fill--pick` joins `--choice`'s colour"
-  it('.round-progress__fill--pick takes --color-game-choice', () => {
-    expect(background('.round-progress__fill--pick')).toEqual(['var(--color-game-choice)']);
+    expect(background(`.${games[0]}`)).toEqual(['var(--color-level-recognise)']);
   });
 });
 

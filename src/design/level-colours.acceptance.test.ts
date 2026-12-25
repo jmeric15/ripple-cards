@@ -5,8 +5,8 @@ import { tokensToCss } from './tokensToCss';
 
 // Acceptance, plan.md Step 2 (level colours). request.md:68 "5 level colour tokens (light/dark,
 // contrast-tested)"; request.md:74–75 mockup: Meet grey, Recognise #2f80ed, Build #8b5cf6,
-// Recall #0e9488, Master #ffc233. plan.md Design: Meet = `border`; light Master takes #b07d00
-// (#ffc233 is 1.6:1 on white). request.md:7–8 designed dark mode.
+// Recall #0e9488, Master #ffc233. plan.md Design: Meet = `border` (M14: levelMeet); light Master
+// takes #b07d00 (#ffc233 is 1.6:1 on white). request.md:7–8 designed dark mode.
 const THEMES = ['light', 'dark'] as const;
 const LEVEL_TOKENS = ['levelRecognise', 'levelBuild', 'levelRecall', 'levelMaster'] as const;
 const NON_TEXT_MIN = 3; // WCAG 1.4.11 non-text contrast
@@ -14,8 +14,9 @@ const NON_TEXT_MIN = 3; // WCAG 1.4.11 non-text contrast
 const token = (theme: (typeof THEMES)[number], name: string): string | undefined =>
   (palette[theme] as Record<string, string>)[name];
 
+// M14 14.3b-1: Meet takes levelMeet (no longer the border grey) and Sort joins.
 const cases = THEMES.flatMap((theme) =>
-  [...LEVEL_TOKENS, 'border'].flatMap((name) =>
+  [...LEVEL_TOKENS, 'levelMeet', 'levelSort'].flatMap((name) =>
     (['background', 'surface'] as const).map((on) => [theme, name, on] as const),
   ),
 );

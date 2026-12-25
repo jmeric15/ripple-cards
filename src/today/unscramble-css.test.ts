@@ -37,13 +37,6 @@ describe('unscramble layout (plan step 3)', () => {
 });
 
 describe('unscramble colours follow the themed tokens (plan step 3)', () => {
-  it('borders a filled slot in the unscramble colour', () => {
-    const slot = (s: string) => s.startsWith('.unscramble__slot');
-    expect(valuesOf(slot, ['border', 'border-color']).join(' ')).toContain(
-      'var(--color-game-unscramble)',
-    );
-  });
-
   it.each([
     ['--right', 'var(--color-success'],
     ['--wrong', 'var(--color-danger'],

@@ -1,10 +1,8 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
-import { decls, parse } from '../design/testReading';
 import { reverseOf } from '../cards/reverse';
 import type { StoredCard } from '../storage/db';
 import { frontGroups } from './choice';
-import { stylesheets } from './fixtures';
 import { RoundView } from './Round';
 import { playedGame } from './rounds';
 import type { Session } from './session';
@@ -80,13 +78,5 @@ describe('RoundView in a Pick the word stage', () => {
     expect(renderToString(<RoundView {...props(unsuited)} />)).not.toContain('_____');
     const shown = options(unsuited).map((b) => text(b).trim());
     expect(shown.sort()).toEqual(['bird', 'cat', 'dog', 'house']);
-  });
-});
-
-describe('Pick the word colour', () => {
-  it(".round-progress__fill--pick takes Multiple choice's colour", () => {
-    const rules = parse(stylesheets());
-    const background = decls(rules, (s) => s === '.round-progress__fill--pick');
-    expect(background.map(([, v]) => v)).toContain('var(--color-game-choice)');
   });
 });

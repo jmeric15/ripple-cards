@@ -248,7 +248,7 @@ describe('node labels name the level (plan Step 2; M14 14.3a-2)', () => {
   });
 
   // From round-nodes (M14 14.3a-2): with the day done, the open extra is the round to do now
-  it("a done day's open extra: its node is now, in its game's colour", () => {
+  it("a done day's open extra: its node is now, with its game's class", () => {
     const node = /<button\b[^>]*class="([^"]*)"/.exec(rowsOf(html(EXTRA_OPEN)).at(-1)!)?.[1];
     expect(node?.split(' ')).toEqual(
       expect.arrayContaining(['round-row__node--now', 'round-row__node--matching']),
@@ -330,15 +330,6 @@ describe('row CSS (plan Step 2)', () => {
     const focus = rules.find((r) => r.selectors.includes('.btn:focus-visible'));
     expect(focus?.selectors).toContain('.round-row__node:focus-visible');
   });
-
-  it.each(['choice', 'typing', 'matching', 'flip'])(
-    'a Keep going %s disc: its game colour',
-    (game) => {
-      const sel = `.round-row__node--${game} .round-row__disc`;
-      const bg = [...values(rules, sel, 'background'), ...values(rules, sel, 'background-color')];
-      expect(bg.join(' ')).toContain(`var(--color-game-${game})`);
-    },
-  );
 });
 
 // Rules that tie on specificity are decided by order, so read the files as main.tsx loads them.

@@ -7,7 +7,7 @@ import { DEFAULT_SETTINGS } from '../settings/settings';
 import { StatsView } from '../stats/StatsScreen';
 import type { StoredCard } from '../storage/db';
 import { TodayView } from '../today/TodayScreen';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 
 // Acceptance, plan step 4 (inline icons). request.md:100 "inline SVG icons"; request.md:95 and
 // :102 "UI icons copied from Phosphor (MIT) with their licence text"; request.md:82 keeps
@@ -160,4 +160,16 @@ describe('which buttons carry which icon (plan step 4)', () => {
   ])('Today: %s shows %s', (text, icon, html) => {
     expect(iconOf(html, text)).toBe(icon);
   });
+});
+
+// GAME_ICONS' icons, a Keep going row's mark (from game-colours.test and unscramble-colour.test).
+describe('game icons', () => {
+  it.each(['list-checks', 'keyboard', 'link-simple', 'cards', 'tiles'] as IconName[])(
+    '%s renders an svg path',
+    (name) => {
+      const html = renderToString(<Icon name={name} />);
+      expect(html).toMatch(/^<svg\b/);
+      expect(html).toMatch(/<path d="M[^"]+"/);
+    },
+  );
 });

@@ -7,20 +7,12 @@ const TEAL = '#0e9488';
 const GOLD = '#ffc233';
 const WHITE = '#ffffff';
 const SLATE = '#5f6678';
-// Game badges on Today: one colour per game, the same in both themes (white icons, 3:1 or more).
-const GAMES = {
-  gameChoice: '#2f80ed',
-  gameTyping: '#8b5cf6',
-  gameMatching: TEAL,
-  gameFlip: CORAL,
-  // Magenta (white 4.7:1), apart from the other games' and the levels' colours.
-  gameUnscramble: '#c026d3',
-} as const;
-// Word levels on Today (Meet is the grey border): the same in both themes but Master, whose gold is
-// 1.6:1 on white, so light mode takes the deeper sparkle gold. All 3:1 or more on page and card.
+// Word levels: their tiles, Today's rounds and each game's progress bar. The same in both themes but
+// Meet, Sort and Master (below). All 3:1 or more on page, card and track; white marks 3:1 or more,
+// but on dark Master's gold (1.6:1), which takes ink.
 const LEVELS = {
-  levelRecognise: GAMES.gameChoice,
-  levelBuild: GAMES.gameTyping,
+  levelRecognise: '#2f80ed',
+  levelBuild: '#8b5cf6',
   levelRecall: TEAL,
 } as const;
 // White on the level tiles' colours (3:1 or more), the same in both themes.
@@ -91,9 +83,10 @@ export const palette = {
     heat2: '#22887b',
     heat3: '#125a52',
     ...PIP,
-    ...GAMES,
     ...LEVELS,
     ...ON_TILE,
+    levelMeet: '#6b7280',
+    levelSort: '#c026d3',
     levelMaster: SPARKLE_LIGHT,
     // Since you started: a teal tint card (progress), its ink and line 4.5:1 / 3:1 on the tint; the
     // edge is decoration.
@@ -138,9 +131,11 @@ export const palette = {
     heat2: '#3fb3a4',
     heat3: '#86e3d6',
     ...PIP,
-    ...GAMES,
     ...LEVELS,
     ...ON_TILE,
+    // Lighter than light mode's: #6b7280 and #c026d3 are 2.7:1 on the dark track; white stays 3.6:1.
+    levelMeet: '#80879a',
+    levelSort: '#d04ae0',
     levelMaster: GOLD,
     growthTint: '#13292b',
     growthEdge: '#1d4442',

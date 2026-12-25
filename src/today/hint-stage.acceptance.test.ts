@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { decls, parse } from '../design/testReading';
 import { reviewGame } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { stylesheets } from './fixtures';
 import { GAME_NAMES, GAME_SHORT_NAMES, levelRounds } from './rounds';
 
 // Acceptance, plan step 2 (stored game, stage, names, CSS). request.md roadmap M9 table: "4 |
@@ -58,15 +56,4 @@ describe('the hint stage (plan step 2)', () => {
     );
     expect(round.estimate).toBe(24);
   });
-});
-
-describe('hint stage colour (plan step 2; Gate 0 Q4 "shares Typing\'s purple")', () => {
-  const rules = parse(stylesheets());
-  it.each(['.round-progress__fill--hint', '.round-row__node--hint .round-row__disc'])(
-    '%s takes --color-game-typing',
-    (selector) => {
-      const background = decls(rules, (s) => s === selector).filter(([p]) => p === 'background');
-      expect(background.map(([, v]) => v)).toContain('var(--color-game-typing)');
-    },
-  );
 });

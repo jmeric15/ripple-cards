@@ -783,7 +783,7 @@ function RoundError({ error }: { error?: string }) {
   ) : null;
 }
 
-/** The close button and a bar of how many of the round's cards are done, in the game's colour. */
+/** The close button and a bar of the round's cards done, in its game's level colour. */
 function RoundHead({
   session,
   total,

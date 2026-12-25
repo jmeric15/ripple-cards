@@ -151,9 +151,10 @@ describe('Your words tile styles (plan Step 1)', () => {
     ...values(rules, selector, 'background-color'),
   ];
 
-  // request.md:148 levels keep their colours; plan: Meet = border, shared rules with the chip dots
+  // request.md:148 levels keep their colours; shared rules with the chip dots (M14 14.3b-1: Meet
+  // takes its level token, no longer the border grey)
   it.each([
-    ['meet', 'var(--color-border)'],
+    ['meet', 'var(--color-level-meet)'],
     ['recognise', 'var(--color-level-recognise)'],
     ['build', 'var(--color-level-build)'],
     ['recall', 'var(--color-level-recall)'],
