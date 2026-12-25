@@ -877,6 +877,8 @@ export function Round(
     autoAdvance?: boolean;
     /** Keep going's practice: each card as multiple choice then typed, and nothing is saved. */
     practice?: boolean;
+    /** How the round's answers are saved: recordAnswer, or Review ahead's recordAheadAnswer. */
+    save?: typeof recordAnswer;
     /** Misses kept from an earlier visit today, asked again at the end (keys outside the round are ignored). */
     reasks?: string[];
     /** The deck's steps as the round opens; kept from the first render. */
@@ -988,7 +990,9 @@ export function Round(
     [day.day],
   );
   // Practice leaves the day, the schedule and the log as they are.
-  const save: typeof recordAnswer = practice ? async () => ({ ok: true, day }) : recordAnswer;
+  const save: typeof recordAnswer = practice
+    ? async () => ({ ok: true, day })
+    : (props.save ?? recordAnswer);
   // Played inside the tap's own handler, before any save, so iOS lets the audio start.
   const play = (cue: Cue | undefined) => {
     if (sound && cue) playCue(cue, appAudio());

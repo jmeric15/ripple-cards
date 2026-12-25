@@ -65,6 +65,7 @@ import { streakFreeze, type StreakFreeze } from './streak';
 import {
   GAME_SHORT_NAMES,
   KIND_NAMES,
+  aheadRoundAt,
   extraRoundAt,
   keepGoingRounds,
   keepGoingOpen,
@@ -93,7 +94,7 @@ import {
   type RoundLevel,
   type TodayRound,
 } from './rounds';
-import { addExtraRound, loadToday, type TodayState } from './todayActions';
+import { addExtraRound, loadToday, recordAheadAnswer, type TodayState } from './todayActions';
 
 interface TodayViewProps {
   /** Undefined while loading. */
@@ -1221,7 +1222,10 @@ type Mode =
   // Test it first, before the New words or Keep going round `then`.
   | { screen: 'test'; then: RoundMode }
   // Keep going's practice, over the weakest words.
-  | { screen: 'practice' };
+  | { screen: 'practice' }
+  // Keep going's Review ahead, over the cards its tile picked (in memory, so Stop or a reload
+  // leaves it).
+  | { screen: 'ahead'; keys: string[] };
 
 type RoundMode =
   | { screen: 'round'; index: number }
@@ -1272,6 +1276,10 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   if (mode.screen === 'round' || mode.screen === 'extra') {
     const running = runningAt(state, mode);
     if (running) return { name: `${mode.screen}-${mode.index}`, running } as const;
+  }
+  if (mode.screen === 'ahead') {
+    const running = aheadRoundAt(state, mode.keys);
+    if (running) return { name: 'ahead', running } as const;
   }
   if (mode.screen === 'practice') {
     const practice = practiceAt(state, PRACTICE_SIZE);
@@ -1485,6 +1493,7 @@ export function TodayScreen() {
         reasks={kept.day === running.day.day ? kept.keys : []}
         title={running.title}
         steps={state?.status === 'ready' ? stepsOf(state.cards) : undefined}
+        save={mode.screen === 'ahead' ? recordAheadAnswer : undefined}
         onExit={exitRound}
         onEdited={editedInRound}
         decks={decks}

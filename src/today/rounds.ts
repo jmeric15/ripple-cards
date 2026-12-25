@@ -10,6 +10,7 @@ import {
   learntGap,
   LEVEL_NAMES,
   REVIEW_GAMES,
+  reviewGames,
   storedGame,
   type ReviewGame,
 } from '../schedule/stage';
@@ -34,6 +35,8 @@ import type { TodayState } from './todayActions';
 export const LEARN_MORE_SIZE = 5;
 /** Weak words Keep going's Practise asks. */
 export const PRACTICE_SIZE = 10;
+/** Cards Keep going's Review ahead asks a tap. */
+export const AHEAD_SIZE = 10;
 export type Game =
   | 'choice'
   | 'pick'
@@ -133,13 +136,17 @@ const secondsFor = (stage: Stage): number => {
 
 /**
  * A round of these stages over live cards, empty stages dropped, with its progress and estimate:
- * each unanswered review at the user's `pace` for its stored game when measured, else its stage's
- * seconds; a new word always at its stage's.
+ * each unanswered review at the user's `pace` for its game (`games`: the day's stored games unless
+ * given) when measured, else its stage's seconds; a new word always at its stage's.
  */
-function liveRound(day: DayRecord, lists: Stage[], pace: OwnPace = {}): TodayRound {
+function liveRound(
+  day: DayRecord,
+  lists: Stage[],
+  pace: OwnPace = {},
+  games = dayGames(day),
+): TodayRound {
   const stages = lists.filter((stage) => stage.cards.length > 0);
   const live = stages.flatMap((stage) => stage.cards);
-  const games = dayGames(day);
   const seconds = (stage: Stage, key: string) =>
     (stage.intro ? undefined : pace[storedGame(games, key)]) ?? secondsFor(stage);
   const estimate = stages
@@ -230,17 +237,18 @@ function recallGame(card: StoredCard, dayKey: string): Game {
 }
 
 /**
- * Each review's game today: `swiping` ones Swipe, the rest playedGame of their stored game, a
- * Recognise review asked as Pick the word (which playedGame turns into choice when it can't).
- * Worked out once per review: every stage filters them all, and suitsPickWord may scan the deck.
+ * Each review's game today: `swiping` ones Swipe, the rest playedGame of their game (`games`: the
+ * day's stored games unless given), a Recognise review asked as Pick the word (which playedGame
+ * turns into choice when it can't). Worked out once per review: every stage filters them all, and
+ * suitsPickWord may scan the deck.
  */
 function playedGames(
   day: DayRecord,
   reviewed: StoredCard[],
   swiping: Set<string>,
   fronts: FrontGroups,
+  games = dayGames(day),
 ): Map<string, Game> {
-  const games = dayGames(day);
   const asked = (game: ReviewGame): Game => (game === 'choice' ? 'pick' : game);
   return new Map(
     reviewed.map((card) => [
@@ -395,6 +403,25 @@ export function keepGoingRounds(day: DayRecord, cards: StoredCard[]): TodayRound
       liveRound(day, [{ game: newWordsGame(choice, live.length), cards: live, intro: true }]),
     )
     .filter((round) => round.cards.length > 0);
+}
+
+/**
+ * Review ahead's round over `keys` (picked from aheadCards on the tap): their live cards, each
+ * dealt the review game of its level now (reviewGames, the table a day's reviews are dealt by when
+ * the day is built), staged as a day round stages its reviews, stuck words first. No Swipe: that is
+ * drawn over a day's Recognise level. The games stay in memory; nothing about the round is stored.
+ * Estimates each unanswered card at the user's `pace` for its game.
+ */
+export function aheadRound(
+  day: DayRecord,
+  cards: StoredCard[],
+  keys: string[],
+  pace: OwnPace = {},
+): TodayRound {
+  const live = liveCards(keys, cards);
+  const games = reviewGames(keys, live);
+  const played = playedGames(day, live, new Set(), frontGroups(cards), games);
+  return liveRound(day, reviewStages(live, played, gameFor(backPool(cards))), pace, games);
 }
 
 /**
@@ -670,6 +697,21 @@ export function weakCards(cards: StoredCard[], size: number): StoredCard[] {
         byKey(a, b),
     );
   return [...slipping, ...rest].slice(0, size);
+}
+
+/**
+ * Review ahead's round over `keys` (aheadRound) from the open cards, the ones its tile counted, with
+ * its day and pools; undefined before load, with no day, or with no live card.
+ */
+export function aheadRoundAt(
+  state: TodayState | undefined,
+  keys: string[],
+): RunningRound | undefined {
+  if (state?.status !== 'ready' || !state.day) return undefined;
+  const round = aheadRound(state.day, openCards(state), keys, state.pace);
+  return round.cards.length > 0
+    ? { day: state.day, round, title: 'Review ahead', ...poolsOf(state) }
+    : undefined;
 }
 
 /** A practice round over today's weak words, or undefined before load or with none. */
