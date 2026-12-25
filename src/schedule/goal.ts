@@ -10,6 +10,16 @@ export const GOAL_MINUTES = [10, 15, 20] as const;
 export type GoalMinutes = (typeof GOAL_MINUTES)[number];
 
 /**
+ * What each goal is expected to give, as the first run and Settings show it. Estimates from the
+ * design's simulation of a model learner (default FSRS, guessed seconds per game), not measurements.
+ */
+export const GOAL_ESTIMATES: Record<GoalMinutes, string> = {
+  10: 'About 4 new words a day · 900 words in 6 months',
+  15: 'About 6 new words a day · 1,350 words in 6 months',
+  20: 'About 9 new words a day · 1,700 words in 6 months',
+};
+
+/**
  * How long a day of Ripple should take. A record, not a number, so a caller still passing New
  * cards per day (a number) fails to compile.
  */
