@@ -64,13 +64,13 @@ export function ownPace(entries: ReviewEntry[], days: DayRecord[], today: string
     const record = records.get(day);
     const games = record ? dayGames(record) : {};
     const sorted = [...answers].sort((a, b) => a.at - b.at);
-    sorted.slice(1).forEach((entry, i) => {
-      const gap = entry.at - sorted[i].at;
+    for (let i = 1; i < sorted.length; i++) {
+      const { cardKey, at } = sorted[i];
+      const gap = at - sorted[i - 1].at;
       // Own keys only: a card keyed "constructor" isn't a game.
-      const game = Object.hasOwn(games, entry.cardKey) ? games[entry.cardKey] : undefined;
-      if (game === undefined || gap > BREAK_SECONDS * MS) return;
-      addTo(gaps, game, gap);
-    });
+      const game = Object.hasOwn(games, cardKey) ? games[cardKey] : undefined;
+      if (game !== undefined && gap <= BREAK_SECONDS * MS) addTo(gaps, game, gap);
+    }
   }
   const pace: OwnPace = {};
   for (const [game, list] of gaps) {

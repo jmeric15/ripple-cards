@@ -87,19 +87,6 @@ export type AnswerResult =
 const ticked = (day: DayRecord, open: StoredCard[]): DayRecord =>
   !day.complete && dayComplete(day, open) ? { ...day, complete: true } : day;
 
-/**
- * Today's record, every stored card, every day record up to today and the streak. The first open of a day with an active card
- * stores its queue, and later imports don't change it; with none there's no record yet, so a first
- * import still gets today's new cards. A record from before stages gets its `games`, and one
- * from before journey steps its `stepsAtStart`.
- * Building the record also back-fills idle days since the last one, and a day seen complete is
- * stored as such. A new queue's new words fill what its reviews leave of `goal` (queueFor). A
- * raised goal reaches today through
- * addNewToday, never here, so an import later in the day doesn't change today's words. `paused` decks stay out of the open
- * day (its queue, idle gap days and tick); past days and the streak read every card. The words of
- * `reverseDecks` also come back to front, in the open day and the streak alike. Never throws:
- * failures become the error state.
- */
 /** The log is stepped back this many entries at a time to find where own pace's window starts. */
 const PACE_READ_STEP = 200;
 
@@ -131,6 +118,19 @@ export async function readOwnPace(dayKey: string): Promise<OwnPace> {
   return ownPace(entries, days, dayKey);
 }
 
+/**
+ * Today's record, every stored card, every day record up to today and the streak. The first open of a day with an active card
+ * stores its queue, and later imports don't change it; with none there's no record yet, so a first
+ * import still gets today's new cards. A record from before stages gets its `games`, and one
+ * from before journey steps its `stepsAtStart`.
+ * Building the record also back-fills idle days since the last one, and a day seen complete is
+ * stored as such. A new queue's new words fill what its reviews leave of `goal` at the user's own
+ * pace (readOwnPace, returned as the state's `pace`). A raised goal reaches today through
+ * addNewToday, never here, so an import later in the day doesn't change today's words. `paused` decks stay out of the open
+ * day (its queue, idle gap days and tick); past days and the streak read every card. The words of
+ * `reverseDecks` also come back to front, in the open day and the streak alike. Never throws:
+ * failures become the error state.
+ */
 export async function loadToday(
   now: number,
   goal = readGoal(),

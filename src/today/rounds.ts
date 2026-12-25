@@ -1,8 +1,7 @@
 import { isReverseKey, openCardsOf } from '../cards/reverse';
 import { localKeyStart } from '../schedule/day';
 import { newCapFor, type Goal } from '../schedule/goal';
-import type { OwnPace } from '../schedule/pace';
-import { SECONDS } from '../schedule/pace';
+import { SECONDS, type OwnPace } from '../schedule/pace';
 import { byKey, heldBack, newInImportOrder } from '../schedule/queue';
 import type { Outcome } from '../schedule/scheduler';
 import { dayGames, learntGap, LEVEL_NAMES, storedGame, type ReviewGame } from '../schedule/stage';
