@@ -49,12 +49,19 @@ function BadgeRow({ support, on, ask, onSwitch, onContinue, onNotNow }: BadgeRow
       )}
       {ask === 'asking' && (
         <div class="settings-row__ask">
-          <p class="settings-row__hint">
+          <p id="badge-reason" class="settings-row__hint">
             iPhone will ask to allow notifications. That's what lets Ripple show a number. Ripple
             never sends any.
           </p>
           <div class="settings-row__ask-actions">
-            <button type="button" class="btn" data-focus="badge-continue" onClick={onContinue}>
+            {/* Focus lands here as the reason opens: VoiceOver reads the reason with the button. */}
+            <button
+              type="button"
+              class="btn"
+              data-focus="badge-continue"
+              aria-describedby="badge-reason"
+              onClick={onContinue}
+            >
               Continue
             </button>
             <button type="button" class="btn btn--ghost" onClick={onNotNow}>
@@ -203,16 +210,23 @@ export function SettingsScreen({
     const { pausedDecks, reverseDecks } = readSettings();
     saveSettings({ ...next, pausedDecks, reverseDecks });
   };
+  // From what's stored, not this render's settings: Allow can come after other changes were made
+  // (Chrome's prompt leaves the page usable), and each change is saved as it's made.
+  const saveBadge = (appBadge: boolean) => {
+    const next = { ...readSettings(), appBadge };
+    setSettings(next);
+    saveSettings(next);
+  };
   const showBadge = () => {
     setBadgeAsk('idle');
-    change({ ...settings, appBadge: true });
+    saveBadge(true);
     void refreshBadge(localDayKey(Date.now()));
   };
   // iOS asks only once, so the reason comes first, and only while it can still ask.
   const switchBadge = (on: boolean) => {
     if (!on) {
       setBadgeAsk('idle');
-      change({ ...settings, appBadge: false });
+      saveBadge(false);
       return showCount(0);
     }
     const permission = permissionNow();

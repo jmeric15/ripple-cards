@@ -39,13 +39,12 @@ import {
 } from '../storage/db';
 import { mixUps, mixUpsFrom, type MixUp } from './mixUps';
 import {
-  cardsLeft,
+  badgeCount,
   freesPlace,
   goalCap,
   isAhead,
   LEARN_MORE_SIZE,
   keepGoingPick,
-  levelRounds,
   withKnownReplaced,
   withNewCap,
 } from './rounds';
@@ -250,7 +249,7 @@ export async function readTodayCount(dayKey: string): Promise<number> {
     tx.objectStore('cards').getAll(),
     tx.objectStore('days').get(dayKey),
   ]);
-  return day ? cardsLeft(levelRounds(day, openCardsOf(cards, pausedDecks, reverseDecks))) : 0;
+  return badgeCount(day, openCardsOf(cards, pausedDecks, reverseDecks));
 }
 
 /** With Count on the app icon on, shows `dayKey`'s cards left on the icon. Never throws: a refused
@@ -258,7 +257,9 @@ export async function readTodayCount(dayKey: string): Promise<number> {
 export async function refreshBadge(dayKey: string): Promise<void> {
   if (!readSettings().appBadge) return;
   try {
-    showCount(await readTodayCount(dayKey));
+    const count = await readTodayCount(dayKey);
+    // Turned off during the read (a quick on-off): its clear must stay the last call.
+    if (readSettings().appBadge) showCount(count);
   } catch {
     // Storage refused (private mode, a closing database): the icon keeps its last number.
   }

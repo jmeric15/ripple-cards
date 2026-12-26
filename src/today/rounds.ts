@@ -800,9 +800,14 @@ export const stageSeconds = (stages: Stage[], pace: OwnPace): number =>
     0,
   );
 
-/** The cards left in `rounds`: the Today line's "N cards left" and the app icon's number. */
+/** The cards left in `rounds`: the Today line's "N cards left". */
 export const cardsLeft = (rounds: TodayRound[]): number =>
   rounds.reduce((sum, round) => sum + round.total - round.done, 0);
+
+/** The app icon's number for a day: its cards left, as the Today line counts them; 0 (no number)
+ * with no day. The one rule Today's load and each answer's refresh both read. */
+export const badgeCount = (day: DayRecord | undefined, open: StoredCard[]): number =>
+  day ? cardsLeft(levelRounds(day, open)) : 0;
 
 /** The day's minutes left: its rounds' seconds summed, then rounded up once, so three short rows
  * don't add a minute each (the line can't read 16 min under "Fits your 15-min goal"). */

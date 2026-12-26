@@ -75,6 +75,7 @@ import {
   extraRoundAt,
   keepGoingRounds,
   keepGoingOpen,
+  badgeCount,
   cardsLeft,
   catchUpLeft,
   keepGoingPick,
@@ -1504,8 +1505,7 @@ export function TodayScreen() {
   const readyState = state?.status === 'ready' ? state : undefined;
   useEffect(() => {
     if (!readyState || !readSettings().appBadge) return;
-    const { day } = readyState;
-    showCount(day ? cardsLeft(levelRounds(day, openCards(readyState))) : 0);
+    showCount(badgeCount(readyState.day, openCards(readyState)));
   }, [readyState]);
   // After Today shows: the log for "+N this week", re-read on each reload; the last number stays meanwhile.
   // Keyed on the cards and the day, not the state: each Test it first answer changes the state.

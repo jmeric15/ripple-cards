@@ -400,3 +400,37 @@ describe('the badge when Today shows (plan Step 6)', () => {
     expect([calls.at(-1), todayLine(todayScreen())]).toEqual(['set 2', '2 cards left']);
   });
 });
+
+describe('code review r1 (17.1)', () => {
+  // Chrome's prompt is a bubble and the page stays usable: a change made before Allow is kept.
+  it('Allow after another change keeps that change', async () => {
+    let allow: (answer: string) => void = () => {};
+    const fake = {
+      permission: 'default',
+      requestPermission: vi.fn(() => new Promise<string>((resolve) => (allow = resolve))),
+    };
+    vi.stubGlobal('Notification', fake);
+    vi.stubGlobal('window', { Notification: fake });
+    tap(app());
+    tap(app(), 'Continue');
+    const accents = buttons(app()).find(
+      (b) => (b.props as Record<string, unknown>)['aria-labelledby'] === 'accents-label',
+    );
+    (accents?.props.onClick as () => void)();
+    expect(saved().accentsMustMatch).toBe(false);
+    allow('granted');
+    await flush();
+    expect(saved()).toMatchObject({ accentsMustMatch: false, appBadge: true });
+  });
+
+  // Focus lands on Continue as the reason opens: VoiceOver must read the reason with it.
+  it('Continue is described by the reason', () => {
+    notifications('default', 'granted');
+    tap(app());
+    const tree = app();
+    const go = buttons(tree).find((b) => flat(b) === 'Continue');
+    const describedBy = (go?.props as Record<string, unknown> | undefined)?.['aria-describedby'];
+    const reason = elements(tree).find((el) => el.props.id === describedBy);
+    expect(reason && flat(reason)).toBe(REASON);
+  });
+});

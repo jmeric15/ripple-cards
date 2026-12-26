@@ -140,6 +140,17 @@ describe('refreshBadge (plan Step 3)', () => {
     expect(calls).toEqual(expected);
   });
 
+  // 17.1 code review r1: on then off quickly (permission already granted): the off's clear stays
+  // the last call, so no number is left on the icon while the switch reads off.
+  it('a switch turned off during the read leaves no number', async () => {
+    settings = { appBadge: true };
+    await seed(TWELVE, NINE_LEFT);
+    const refreshing = refreshBadge(DAY);
+    settings = { appBadge: false };
+    await refreshing;
+    expect(calls).toEqual([]);
+  });
+
   // plan.md:62-63 "never throws (a refused read leaves the badge as it is)"; Tests :124
   it('resolves without a badge call when IndexedDB refuses to open', async () => {
     settings = { appBadge: true };
