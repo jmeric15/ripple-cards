@@ -103,6 +103,7 @@ function AiSteps(props: {
             {`Share ${name} as CSV`}
           </button>
         ))}
+        <p class="muted">The CSV holds words only; pictures stay on this phone.</p>
       </li>
       <li>
         <p>Bring the chat&apos;s file back:</p>

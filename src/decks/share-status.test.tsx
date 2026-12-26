@@ -12,6 +12,8 @@ const card = (front: string, extra: Partial<StoredCard> = {}): StoredCard => ({
 });
 const CARDS = [card('uno', { deck: 'Spanish' }), card('viejo', { deck: 'Old', archived: true })];
 const noop = () => {};
+// 18.3: a share says the CSV holds words only.
+const SHARED = 'Shared Spanish: words only, pictures stay on this phone.';
 const props = (over: Partial<Props> = {}): Props => ({
   ...{ cards: CARDS, draft: '', onRename: noop, onDraft: noop, onSave: noop, onCancel: noop },
   ...{ reverse: [], onReverse: noop }, // + M11 9.1e
@@ -33,11 +35,13 @@ describe('Share as CSV on the Decks screen', () => {
     const lastPause = { kind: 'toggle', deck: 'Spanish' } as const;
     expect(status(props({ lastPause, paused: ['Spanish'] }))).toBe('Paused Spanish.');
     const shared = { deck: 'Spanish', how: 'shared' } as const;
-    expect(status(props({ lastPause, shared }))).toBe('Shared Spanish.');
+    expect(status(props({ lastPause, shared }))).toBe(SHARED);
     const renamed = { from: 'Old', to: 'Older' };
-    expect(status(props({ renamed, shared }))).toBe('Shared Spanish.');
+    expect(status(props({ renamed, shared }))).toBe(SHARED);
     const downloaded = { deck: 'Spanish', how: 'downloaded' } as const;
-    expect(status(props({ shared: downloaded }))).toBe('Saved Spanish.csv to Downloads.');
+    expect(status(props({ shared: downloaded }))).toBe(
+      'Saved Spanish.csv to Downloads: words only, pictures stay on this phone.',
+    );
   });
 });
 
@@ -50,7 +54,7 @@ describe('deckShared', () => {
 
   it('a save is the only line, and focus stays on that deck’s Share button', () => {
     const after = deckShared(open, 'Spanish', { status: 'saved', how: 'shared' });
-    expect(statusOf(after)).toBe('Shared Spanish.');
+    expect(statusOf(after)).toBe(SHARED);
     expect(listFocus(after).selector).toBe('[data-focus="share"][data-deck="Spanish"]');
   });
 

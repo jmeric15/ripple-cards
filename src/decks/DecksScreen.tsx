@@ -40,8 +40,13 @@ interface DecksViewProps {
   onShare: (deck: string) => void;
 }
 
+// Always said: whether a deck has pictures isn't read on this screen.
+const WORDS_ONLY = 'words only, pictures stay on this phone.';
+
 function sharedLine({ deck, how }: SharedDeck): string {
-  return how === 'shared' ? `Shared ${deck}.` : `Saved ${deck}.csv to Downloads.`;
+  return how === 'shared'
+    ? `Shared ${deck}: ${WORDS_ONLY}`
+    : `Saved ${deck}.csv to Downloads: ${WORDS_ONLY}`;
 }
 
 /** What the status line says after a pause change, read against the paused decks after it. */
