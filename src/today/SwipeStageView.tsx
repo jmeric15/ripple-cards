@@ -1,6 +1,7 @@
 import { AnswerPanel } from './AnswerPanel';
 import { SwipeCard, type Swipe } from './SwipeCard';
 import { meaningOf, type SwipeQuestion } from './swipe';
+import { wordDetails } from './wordDetails';
 
 /** A swipe answer just given: the statement and whether it was judged right. */
 export interface SwipeAnswered {
@@ -40,6 +41,7 @@ export function SwipeStageView({
   last,
   held,
   onNext,
+  picture,
 }: {
   swipe: Swipe;
   /** The statement in play, or the one missed while `held`. */
@@ -49,6 +51,8 @@ export function SwipeStageView({
   /** The last answer was a miss, which waits for Next. */
   held: boolean;
   onNext: () => void;
+  /** The word's picture (an object URL): in a miss's panel, never on the statement it answers. */
+  picture?: string;
 }) {
   const status = last && swipeStatus(last);
   const { card } = question;
@@ -63,8 +67,7 @@ export function SwipeStageView({
             <Statement question={question} />
           </div>
           <AnswerPanel result={{ tone: 'wrong', status }} onNext={onNext}>
-            {card.example && <p>{card.example}</p>}
-            {card.notes && <p class="muted">{card.notes}</p>}
+            {wordDetails(card, picture)}
           </AnswerPanel>
         </>
       ) : (
