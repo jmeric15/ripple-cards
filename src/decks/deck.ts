@@ -70,14 +70,6 @@ export function deckNameFrom(text: string): string {
 export const fileDeckName = (fileName: string): string =>
   deckNameFrom(fileName.replace(/\.[^.]*$/u, ''));
 
-const ANKI_LEVEL = '::';
-const LEVEL_MARK = ' · ';
-
-/** An Anki deck's name as a deck name: `::` shown as " · " (a deck name can't hold `:`), and a
- * cut that ends on " ·" dropping it. */
-export const ankiDeckName = (deck: string): string =>
-  deckNameFrom(deck.replaceAll(ANKI_LEVEL, LEVEL_MARK)).replace(/ ·$/u, '');
-
 /** The cards whose deck isn't paused: the open day's cards. Stale names match nothing. */
 export function studiable(cards: StoredCard[], paused: string[]): StoredCard[] {
   const keys = new Set(paused.map(deckKey));

@@ -8,12 +8,12 @@ import {
   type ParsedCard,
   type SkippedRow,
 } from '../cards/parseCards';
-import { ankiDeckName, deckNames, fileDeckName } from '../decks/deck';
+import { deckNames, fileDeckName } from '../decks/deck';
 import { importCards, type ImportSummary } from '../storage/cards';
 import { suggestDeck } from '../storage/merge';
 import type { RippleDb } from '../storage/db';
 import { readAnkiNotes, type AnkiNote } from './apkg/anki';
-import { ankiCards } from './apkg/ankiCards';
+import { ankiCards, ankiDeckName } from './apkg/ankiCards';
 import { openZip } from './apkg/zip';
 
 export interface ImportResult {
@@ -25,7 +25,7 @@ export interface ImportResult {
   fallback: boolean;
   /** A paste's lines without a tab added to the line above (see `pasteJoins`). */
   joined?: JoinedLine[];
-  /** An Anki deck's notes left out: cloze notes, and notes whose sounds were removed. */
+  /** What an Anki import left out: cloze notes (skipped), and sounds (from this many notes). */
   anki?: { cloze: number; sounds: number };
 }
 
@@ -93,11 +93,16 @@ async function readText(file: File): Promise<ParsedFile> {
   return { parsed: { ...parseCards(text, file.name), fallback }, deck: fileDeckName(file.name) };
 }
 
-function fromNotes(notes: AnkiNote[], swapped: boolean, fileName: string): ParsedFile {
+/** An Anki deck's notes as parsed cards, and the deck they share (`AnkiNote.deck` form). */
+function fromNotes(notes: AnkiNote[], swapped: boolean) {
   const { cards, skipped, duplicates, cloze, sounds, deck } = ankiCards(notes, { swapped });
   const anki = { notes, swapped, cloze, sounds };
-  const name = deck ? ankiDeckName(deck) : fileDeckName(fileName);
-  return { parsed: { cards, skipped, duplicates, fallback: false, anki }, deck: name };
+  return { parsed: { cards, skipped, duplicates, fallback: false, anki }, shared: deck };
+}
+
+async function readPackage(file: File): Promise<ParsedFile> {
+  const { parsed, shared } = fromNotes(await readAnkiNotes(await openZip(file)), false);
+  return { parsed, deck: shared ? ankiDeckName(shared) : fileDeckName(file.name) };
 }
 
 /**
@@ -105,9 +110,7 @@ function fromNotes(notes: AnkiNote[], swapped: boolean, fileName: string): Parse
  * deck; stores nothing. Throws ApkgRefusal for a package that can't be read.
  */
 export async function readCardFile(db: RippleDb, file: File): Promise<ReadCardFile> {
-  const { parsed, deck } = (await isPackage(file))
-    ? fromNotes(await readAnkiNotes(await openZip(file)), false, file.name)
-    : await readText(file);
+  const { parsed, deck } = await ((await isPackage(file)) ? readPackage(file) : readText(file));
   const stored = await db.getAll('cards');
   const suggested = suggestDeck(stored, parsed.cards, deck);
   return { fileName: file.name, ...parsed, suggested, decks: deckNames(stored) };
@@ -116,7 +119,7 @@ export async function readCardFile(db: RippleDb, file: File): Promise<ReadCardFi
 /** The read Anki deck with front and back swapped; the suggested deck stays as it was. */
 export function swapSides(read: ReadCardFile): ReadCardFile {
   if (!read.anki) return read;
-  return { ...read, ...fromNotes(read.anki.notes, !read.anki.swapped, read.fileName).parsed };
+  return { ...read, ...fromNotes(read.anki.notes, !read.anki.swapped).parsed };
 }
 
 /** The import's result for a read file: its skips, repeats and what an Anki deck left out. */

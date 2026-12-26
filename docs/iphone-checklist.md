@@ -724,8 +724,8 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       removed"; a deck with cloze notes says how many were skipped.
 - [ ] Milestone 19: **Swap front and back** turns the three words round before Import; VoiceOver
       reads it as a toggle button, "selected" once pressed.
-- [ ] Milestone 19: the 10,000-word test deck (a13-10k.apkg, made-up words, AirDropped to Files)
-      reads in a second or two and imports; with the phone offline too.
+- [ ] Milestone 19: a big deck (thousands of notes, such as a large shared deck from AnkiWeb) reads
+      in a second or two and imports, with the phone offline too.
 
 ## Backup and restore
 

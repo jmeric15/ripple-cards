@@ -15,7 +15,8 @@ export interface AnkiNote {
   tags: string[];
   /**
    * The deck its first card (lowest template ord) sits in, or that card's home deck while it is in
-   * a filtered deck, levels joined with '::'; '' when the note has no card or the deck is gone.
+   * a filtered deck, levels joined with DECK_LEVEL; '' when the note has no card or the deck is
+   * gone.
    */
   deck: string;
   /** Its note type is cloze (Anki's Image Occlusion is cloze too): 19.2 skips these. */
@@ -52,6 +53,8 @@ const CLOZE = 1; // schema 11 model `type`, schema 18 config `kind`
 const NEW_CARD = 0; // cards.type
 const FIELD_SEPARATOR = '\u001f';
 const DECK_LEVEL_SEPARATOR = '\u001f'; // between deck name levels in schema 18
+/** Between deck name levels in `AnkiNote.deck`, as Anki shows them ("Russian::Basics"). */
+export const DECK_LEVEL = '::';
 const TAGS_SEPARATOR = /[ \u3000]/; // as Anki's split_tags
 const MAX_VARINT = 10;
 
@@ -120,11 +123,10 @@ async function collectionName(zip: Zip): Promise<string> {
 
 async function collectionOf(zip: Zip): Promise<Database> {
   const name = await collectionName(zip);
-  if (name !== ZSTD_COLLECTION) {
-    if (zip.sizeOf(name) > MAX_COLLECTION_BYTES) throw refuse(TOO_BIG);
-    return openDatabase(await zip.read(name));
-  }
-  return openDatabase(unzstd(await zip.read(name)));
+  // A zstd collection's stored size is its compressed size: a bigger one never unpacks smaller
+  if (zip.sizeOf(name) > MAX_COLLECTION_BYTES) throw refuse(TOO_BIG);
+  const bytes = await zip.read(name);
+  return openDatabase(name === ZSTD_COLLECTION ? unzstd(bytes) : bytes);
 }
 
 /** A zstd collection, counted as it unpacks: Anki's frames don't say how big they'll be. */
@@ -194,7 +196,10 @@ function schema18(db: Database): Collection {
   const deckNames = new Map(
     db
       .table('decks')
-      .map(({ id, name }) => [numberOf(id), textOf(name).replaceAll(DECK_LEVEL_SEPARATOR, '::')]),
+      .map(({ id, name }) => [
+        numberOf(id),
+        textOf(name).replaceAll(DECK_LEVEL_SEPARATOR, DECK_LEVEL),
+      ]),
   );
   return { clozeTypes, deckNames };
 }
