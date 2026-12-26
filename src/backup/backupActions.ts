@@ -1,7 +1,7 @@
 import { deckKey, storedDeck } from '../decks/deck';
 import { requestPersistence } from '../storage/cards';
 import { getDb } from '../storage/connection';
-import { commitWrites, writeTransaction, type StoredCard } from '../storage/db';
+import { commitWrites, KEYED_STORES, writeTransaction, type StoredCard } from '../storage/db';
 import { describeError } from '../import/importActions';
 import {
   BACKUP_FORMAT,
@@ -61,9 +61,12 @@ function withStoredDecks(cards: StoredCard[]): StoredCard[] {
   });
 }
 
-/** Replaces every card, day and log entry with the backup's, all or nothing. */
+/**
+ * Replaces every card, day and log entry with the backup's, all or nothing. Pictures are cleared:
+ * a backup without them leaves none behind.
+ */
 export async function restoreBackup({ cards, days, reviewLog }: Backup): Promise<void> {
-  const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
+  const tx = writeTransaction(await getDb(), KEYED_STORES);
   const cardStore = tx.objectStore('cards');
   const dayStore = tx.objectStore('days');
   const logStore = tx.objectStore('reviewLog');
@@ -71,6 +74,7 @@ export async function restoreBackup({ cards, days, reviewLog }: Backup): Promise
     () => cardStore.clear(),
     () => dayStore.clear(),
     () => logStore.clear(),
+    () => tx.objectStore('pictures').clear(),
     ...withStoredDecks(cards).map((card) => () => cardStore.put(card)),
     ...days.map((day) => () => dayStore.put(day)),
     ...reviewLog.map((entry) => () => logStore.add(entry)), // in file order
