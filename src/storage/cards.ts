@@ -1,5 +1,5 @@
 import type { ParsedCard } from '../cards/parseCards';
-import { commitWrites, writeTransaction, type RippleDb, type StoredCard } from './db';
+import { commitWrites, KEYED_STORES, writeTransaction, type RippleDb, type StoredCard } from './db';
 import { cardKey, newAppId } from '../cards/cardKey';
 import {
   DEFAULT_DECK,
@@ -17,7 +17,7 @@ import {
   withoutUndefined,
   type ImportPlan,
 } from './merge';
-import { moveHistory } from './rekey';
+import { moveKeyedRecords } from './rekey';
 
 export type ImportSummary = Omit<ImportPlan, 'put' | 'rekeyed'>;
 
@@ -50,11 +50,11 @@ async function writePlan(
   db: RippleDb,
   merge: (existing: StoredCard[]) => ImportPlan,
 ): Promise<ImportSummary> {
-  const tx = writeTransaction(db, ['cards', 'days', 'reviewLog']);
+  const tx = writeTransaction(db, KEYED_STORES);
   const store = tx.objectStore('cards');
   const plan = merge(await store.getAll());
   const moves = new Map(plan.rekeyed.map(({ from, to }) => [from, to]));
-  const history = await moveHistory(tx, moves);
+  const history = await moveKeyedRecords(tx, moves);
   await commitWrites(tx, [
     ...plan.rekeyed.map(
       ({ from }) =>
@@ -110,7 +110,7 @@ export async function saveCard(
   if (!back) return { status: 'empty', field: 'back' };
   if (fields.deck !== undefined && !isDeckName(fields.deck)) return { status: 'bad-deck' };
 
-  const tx = writeTransaction(db, ['cards', 'days', 'reviewLog']);
+  const tx = writeTransaction(db, KEYED_STORES);
   const store = tx.objectStore('cards');
   const cards = await store.getAll();
   const stored = key === undefined ? undefined : cards.find((card) => card.key === key);
@@ -137,7 +137,7 @@ export async function saveCard(
     id,
   });
   const from = stored && stored.key !== card.key ? stored.key : undefined;
-  const history = from ? await moveHistory(tx, new Map([[from, card.key]])) : [];
+  const history = from ? await moveKeyedRecords(tx, new Map([[from, card.key]])) : [];
   await commitWrites(tx, [
     ...(from ? [() => store.delete(from)] : []),
     () => store.put(card),
