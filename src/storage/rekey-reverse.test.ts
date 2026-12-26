@@ -7,7 +7,7 @@ import type { Schedule } from '../schedule/scheduler';
 import { importCards, saveCard } from './cards';
 import { getDb } from './connection';
 import { commitWrites, writeTransaction, type DayRecord, type ReviewEntry } from './db';
-import { moveHistory, rekeyDay } from './rekey';
+import { moveKeyedRecords, rekeyDay } from './rekey';
 
 // M11 9.1a: a re-keyed word keeps its back-to-front history (rev: keys) and progress (reverse).
 const FROM = 'front:hola';
@@ -64,11 +64,11 @@ describe('re-keying through the store', () => {
     vi.unstubAllGlobals();
   });
 
-  it('moveHistory moves reverse log entries in place, keys and order kept', async () => {
+  it('moveKeyedRecords moves reverse log entries in place, keys and order kept', async () => {
     const db = await getDb();
     const before = await db.getAllKeys('reviewLog');
-    const tx = writeTransaction(db, ['days', 'reviewLog']);
-    await commitWrites(tx, await moveHistory(tx, new Map([[FROM, TO]])));
+    const tx = writeTransaction(db, ['days', 'reviewLog', 'pictures']);
+    await commitWrites(tx, await moveKeyedRecords(tx, new Map([[FROM, TO]])));
     expect(await db.getAllKeys('reviewLog')).toEqual(before);
     expect(await db.getAll('reviewLog')).toEqual([
       entry(`rev:${TO}`, 1),

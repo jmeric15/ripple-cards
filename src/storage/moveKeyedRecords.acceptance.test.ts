@@ -4,7 +4,7 @@ import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDb } from './connection';
 import { commitWrites, writeTransaction, type DayRecord, type ReviewEntry } from './db';
-import { moveHistory } from './rekey';
+import { moveKeyedRecords } from './rekey';
 
 // Acceptance, plan step 2 (plan.md "### 2. Move the history") and "## Testing strategy" ("The log
 // is rewritten in place", "Atomicity"). request.md "This PR": "Editing a card never cuts it off
@@ -34,7 +34,7 @@ const history = async () => {
     log: await db.getAll('reviewLog'),
   };
 };
-const openTx = async () => writeTransaction(await getDb(), ['days', 'reviewLog']);
+const openTx = async () => writeTransaction(await getDb(), ['days', 'reviewLog', 'pictures']);
 
 beforeEach(async () => {
   vi.stubGlobal('indexedDB', new IDBFactory());
@@ -47,14 +47,14 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-describe('moveHistory', () => {
+describe('moveKeyedRecords', () => {
   // plan.md testing strategy: "same primary keys, same count, only the moved card's entries
   // changed, another card's entries untouched"; plan.md step 2: "returns the writes for changed
   // days (`put`) and for log entries whose `cardKey` moves (`put(entry, key)`)"
   it('rewrites the log in place and moves the day record', async () => {
     const before = await history();
     const tx = await openTx();
-    const writes = await moveHistory(tx, new Map([[FROM, TO]]));
+    const writes = await moveKeyedRecords(tx, new Map([[FROM, TO]]));
     expect(writes).toHaveLength(1 + 3); // D1, and FROM's three log entries
     await commitWrites(tx, writes);
     const after = await history();
@@ -69,7 +69,7 @@ describe('moveHistory', () => {
   // plan.md step 2: "With no moves it reads nothing and returns []"
   it('returns no writes for no moves', async () => {
     const tx = await openTx();
-    expect(await moveHistory(tx, new Map())).toEqual([]);
+    expect(await moveKeyedRecords(tx, new Map())).toEqual([]);
     await commitWrites(tx, []);
   });
 
@@ -78,7 +78,7 @@ describe('moveHistory', () => {
   it('writes nothing itself: a failing last write leaves days and log unchanged', async () => {
     const before = await history();
     const tx = await openTx();
-    const writes = await moveHistory(tx, new Map([[FROM, TO]]));
+    const writes = await moveKeyedRecords(tx, new Map([[FROM, TO]]));
     const fail = () => {
       throw new DOMException('uncloneable', 'DataCloneError');
     };
