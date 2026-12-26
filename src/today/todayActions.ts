@@ -9,6 +9,7 @@ import {
   withReverses,
 } from '../cards/reverse';
 import { describeError } from '../import/importActions';
+import { showCount } from '../pwa/badge';
 import { studiable } from '../decks/deck';
 import { addDays, localDayKey, localDayStart, localKeyStart } from '../schedule/day';
 import { queueFor, type Goal } from '../schedule/goal';
@@ -38,11 +39,13 @@ import {
 } from '../storage/db';
 import { mixUps, mixUpsFrom, type MixUp } from './mixUps';
 import {
+  cardsLeft,
   freesPlace,
   goalCap,
   isAhead,
   LEARN_MORE_SIZE,
   keepGoingPick,
+  levelRounds,
   withKnownReplaced,
   withNewCap,
 } from './rounds';
@@ -237,6 +240,31 @@ type SaveArgs = [
 ];
 
 /**
+ * The cards left on `dayKey`, as its Today line counts them (cardsLeft over levelRounds): 0 with no
+ * record for that day. One read-only transaction; it rejects if storage refuses.
+ */
+export async function readTodayCount(dayKey: string): Promise<number> {
+  const { pausedDecks, reverseDecks } = readSettings();
+  const tx = (await getDb()).transaction(['cards', 'days']);
+  const [cards, day] = await Promise.all([
+    tx.objectStore('cards').getAll(),
+    tx.objectStore('days').get(dayKey),
+  ]);
+  return day ? cardsLeft(levelRounds(day, openCardsOf(cards, pausedDecks, reverseDecks))) : 0;
+}
+
+/** With Count on the app icon on, shows `dayKey`'s cards left on the icon. Never throws: a refused
+ * read leaves the icon as it was. */
+export async function refreshBadge(dayKey: string): Promise<void> {
+  if (!readSettings().appBadge) return;
+  try {
+    showCount(await readTodayCount(dayKey));
+  } catch {
+    // Storage refused (private mode, a closing database): the icon keeps its last number.
+  }
+}
+
+/**
  * Saves an answer to a card in `dayKey`'s lists (its queue or an extra round), as saveAnswer
  * describes: schedule, best level, log entry and `answered`, with the rise and an undo token.
  * Refuses a card outside them (Review ahead saves through recordAheadAnswer). Never throws.
@@ -338,6 +366,7 @@ async function saveAnswer(
           .then((added) => (logKey = added)),
       () => tx.objectStore('days').put(next),
     ]);
+    void refreshBadge(dayKey);
     const from = bestLevel(card);
     const before = {
       ...(card.schedule && { schedule: card.schedule }),
@@ -393,6 +422,7 @@ export async function undoAnswer(token: UndoToken): Promise<AnswerResult> {
       () => tx.objectStore('reviewLog').delete(token.logKey),
       () => tx.objectStore('days').put(next),
     ]);
+    void refreshBadge(token.dayKey);
     return { ok: true, day: next };
   } catch (error) {
     return { ok: false, message: describeError('undo the answer', error) };

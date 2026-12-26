@@ -48,6 +48,7 @@ const render = (minutes: Goal['minutes'] = 15, accentsMustMatch = false) => {
       welcomed: false,
       pausedDecks: [],
       reverseDecks: [], // M11 9.1a
+      appBadge: false, // M17 17.1
     },
     onChange,
     onBack,
@@ -125,6 +126,7 @@ describe('Settings as a grouped list', () => {
           welcomed: false,
           pausedDecks: [], // M10 8.2b-1
           reverseDecks: [], // M11 9.1a
+          appBadge: false, // M17 17.1
         },
       ],
       [
@@ -136,6 +138,7 @@ describe('Settings as a grouped list', () => {
           welcomed: false,
           pausedDecks: [],
           reverseDecks: [], // M11 9.1a
+          appBadge: false, // M17 17.1
         },
       ],
       [
@@ -147,6 +150,7 @@ describe('Settings as a grouped list', () => {
           welcomed: false,
           pausedDecks: [],
           reverseDecks: [], // M11 9.1a
+          appBadge: false, // M17 17.1
         },
       ],
     ]);
@@ -250,6 +254,7 @@ describe('screen titles', () => {
               welcomed: false,
               pausedDecks: [], // M10 8.2b-1
               reverseDecks: [], // M11 9.1a
+              appBadge: false, // M17 17.1
             },
             onChange: () => {},
             onBack: () => {},

@@ -315,6 +315,7 @@ describe('Settings.autoAdvance (plan Design, r1 C3)', () => {
       autoAdvance: true,
       pausedDecks: [], // M10 8.2b-1
       reverseDecks: [], // M11 9.1a
+      appBadge: false, // M17 17.1
     });
   });
 

@@ -75,6 +75,7 @@ describe('Settings.sound (plan step 2)', () => {
       welcomed: false,
       pausedDecks: [], // M10 8.2b-1
       reverseDecks: [], // M11 9.1a
+      appBadge: false, // M17 17.1
     });
   });
 
@@ -93,6 +94,7 @@ describe('Settings.sound (plan step 2)', () => {
       welcomed: false,
       pausedDecks: [], // M10 8.2b-1
       reverseDecks: [], // M11 9.1a
+      appBadge: false, // M17 17.1
     };
     saveSettings(settings, store);
     expect(readSettings(store)).toEqual(settings);
@@ -150,6 +152,7 @@ describe('the Sounds row (plan step 2)', () => {
       welcomed: false,
       pausedDecks: [], // M10 8.2b-1
       reverseDecks: [], // M11 9.1a
+      appBadge: false, // M17 17.1
     };
     const { tree, onChange } = view(settings);
     const sw = buttons(tree).find((b) => attr(b, 'aria-labelledby') === 'sound-label')!;

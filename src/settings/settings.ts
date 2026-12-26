@@ -19,6 +19,8 @@ export interface Settings {
   pausedDecks: string[];
   /** Decks whose met words are also asked back to front (deck names, one per deckKey). */
   reverseDecks: string[];
+  /** When true, today's cards left show on the Home Screen icon; off until switched on. */
+  appBadge: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -29,6 +31,7 @@ export const DEFAULT_SETTINGS: Settings = {
   welcomed: false,
   pausedDecks: [],
   reverseDecks: [],
+  appBadge: false,
 };
 
 // One JSON object in localStorage rather than an IndexedDB store: a database version can only go
@@ -77,7 +80,7 @@ export function readSettings(store?: KeyValueStore): Settings {
   if (!stored) return DEFAULT_SETTINGS;
   // A roundSize left from the removed Cards per round setting is dropped here and on the next save.
   const { dailyGoal, newPerDay, accentsMustMatch, sound, autoAdvance, welcomed } = stored;
-  const { pausedDecks, reverseDecks } = stored;
+  const { pausedDecks, reverseDecks, appBadge } = stored;
   return {
     dailyGoal: goalFrom(dailyGoal, newPerDay),
     accentsMustMatch:
@@ -88,6 +91,7 @@ export function readSettings(store?: KeyValueStore): Settings {
     welcomed: typeof welcomed === 'boolean' ? welcomed : DEFAULT_SETTINGS.welcomed,
     pausedDecks: deckListFrom(pausedDecks),
     reverseDecks: deckListFrom(reverseDecks),
+    appBadge: typeof appBadge === 'boolean' ? appBadge : DEFAULT_SETTINGS.appBadge,
   };
 }
 

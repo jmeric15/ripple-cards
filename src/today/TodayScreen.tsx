@@ -74,6 +74,7 @@ import {
   extraRoundAt,
   keepGoingRounds,
   keepGoingOpen,
+  cardsLeft,
   catchUpLeft,
   keepGoingPick,
   newWordsAnswered,
@@ -614,7 +615,7 @@ function TodayBody(props: TodayBodyProps) {
         ticks={complete && celebrate}
         count={
           done < total
-            ? `${plural(total - done, 'card')} left · ${minutes} min`
+            ? `${plural(cardsLeft(rounds), 'card')} left · ${minutes} min`
             : `${plural(total, 'card')} done`
         }
       >

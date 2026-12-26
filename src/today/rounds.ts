@@ -800,6 +800,10 @@ export const stageSeconds = (stages: Stage[], pace: OwnPace): number =>
     0,
   );
 
+/** The cards left in `rounds`: the Today line's "N cards left" and the app icon's number. */
+export const cardsLeft = (rounds: TodayRound[]): number =>
+  rounds.reduce((sum, round) => sum + round.total - round.done, 0);
+
 /** The day's minutes left: its rounds' seconds summed, then rounded up once, so three short rows
  * don't add a minute each (the line can't read 16 min under "Fits your 15-min goal"). */
 export const minutesLeft = (rounds: TodayRound[]): number =>

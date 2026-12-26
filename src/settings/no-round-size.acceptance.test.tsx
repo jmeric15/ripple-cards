@@ -27,12 +27,14 @@ const KEPT = {
   welcomed: false,
   pausedDecks: [], // M10 8.2b-1
   reverseDecks: [], // M11 9.1a
+  appBadge: false, // M17 17.1
 }; // 6.9 added autoAdvance
 
 describe('Settings without roundSize (plan step 2)', () => {
   it('DEFAULT_SETTINGS holds exactly dailyGoal, accentsMustMatch, sound, autoAdvance and welcomed', () => {
     expect(Object.keys(DEFAULT_SETTINGS).sort()).toEqual([
       'accentsMustMatch',
+      'appBadge', // M17 17.1
       'autoAdvance',
       'dailyGoal', // 15.5b (was newPerDay)
       'pausedDecks', // M10 8.2b-1
