@@ -2097,8 +2097,9 @@ textarea.field-input {
   text-align: left;
 }
 
+/* Always present for VoiceOver; while empty it takes back the row's gap above it. */
 .reminder__status:empty {
-  margin: 0;
+  margin: calc(-1 * var(--space-3)) 0 0;
 }
 
 /* The Decks screen: each deck a card with its count and Rename; the rename form wraps below. */

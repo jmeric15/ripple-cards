@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { localDayKey } from '../schedule/day';
 import type { GoalMinutes } from '../schedule/goal';
 import { addToCalendar, openCalendarFile, type CalendarResult } from './addToCalendar';
-import { reminderFile } from './ics';
+import { REMINDER_FILE_NAME, reminderFile } from './ics';
 
 const START_TIME = '19:00';
 
@@ -18,14 +18,15 @@ function noteFor(result: CalendarResult): ReminderNote | undefined {
     case 'saved':
       return result.how === 'shared'
         ? { text: 'Sent to the share sheet.', alert: false }
-        : { text: 'Saved ripple-reminder.ics: open it to add the event.', alert: false };
+        : { text: `Saved ${REMINDER_FILE_NAME}: open it to add the event.`, alert: false };
     case 'cancelled':
       return undefined;
     case 'error':
       return { text: result.message, alert: true };
+    // Safari's Ripple keeps its own settings, so its event lasts the goal set there.
     case 'noShare':
       return {
-        text: "This iPhone can't share the file from the Home Screen app. Open Ripple in Safari and use Add to Calendar there, or Open the file.",
+        text: "This iPhone can't share the file from the Home Screen app. Open Ripple in Safari, set the same daily goal there, then use Add to Calendar or Open the file.",
         alert: true,
       };
   }
@@ -86,12 +87,12 @@ export function ReminderRow({ time, installed, note, onTime, onAdd, onOpen }: Re
     <li class="settings-row settings-row--reminder">
       <div class="settings-row__text">
         <span>Daily reminder</span>
-        <p class="settings-row__hint">
+        <p id="reminder-hint" class="settings-row__hint">
           One event every day at this time, with an alert, as long as your daily goal. Nothing is
           stored in Ripple: change or delete it in Calendar.
         </p>
         {/* A repeating event also offers Delete This Event Only, which keeps the rest of it. */}
-        <p class="settings-row__hint">
+        <p id="reminder-change" class="settings-row__hint">
           To change the time, delete the event in Calendar (Delete All Future Events), then add it
           again.
         </p>
@@ -101,12 +102,19 @@ export function ReminderRow({ time, installed, note, onTime, onAdd, onOpen }: Re
         <input
           type="time"
           class="field-input"
+          aria-describedby="reminder-hint reminder-change"
           value={time}
           onInput={(event) => onTime((event.currentTarget as HTMLInputElement).value)}
         />
       </label>
       <div class="reminder__actions">
-        <button type="button" class="btn" disabled={cleared} onClick={onAdd}>
+        <button
+          type="button"
+          class="btn"
+          aria-describedby="reminder-steps"
+          disabled={cleared}
+          onClick={onAdd}
+        >
           Add to Calendar
         </button>
         {!installed && (
@@ -115,7 +123,7 @@ export function ReminderRow({ time, installed, note, onTime, onAdd, onOpen }: Re
           </button>
         )}
       </div>
-      <ul class="reminder__steps settings-row__hint">
+      <ul id="reminder-steps" class="reminder__steps settings-row__hint">
         <li>If Calendar is in the share sheet, choose it.</li>
         <li>Else choose Mail, send it to yourself, then tap the file in the email and Add All.</li>
         <li>Or Save to Files and open it there.</li>

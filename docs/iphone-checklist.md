@@ -744,7 +744,8 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Milestone 17: to see the alert fire, set the reminder time at least 5 minutes ahead before
       Add to Calendar: the alert shows at that time, titled "Ripple: today's words".
 - [ ] Milestone 17: in a Safari tab, Settings → Daily reminder → **Open the file**: Safari shows
-      Calendar's preview of the event; Add All adds it.
+      Calendar's preview of the event; Add All adds it, lasting the daily goal set in Safari's
+      Ripple (its settings are separate from the Home Screen app's).
 - [ ] Milestone 17: the Daily reminder row fits at 320 pt in light and dark: the time field and
       the buttons wrap with no sideways scroll.
 - [ ] Milestone 17: to set a new time, delete the event in Calendar with Delete All Future Events,

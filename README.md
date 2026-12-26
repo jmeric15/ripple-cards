@@ -557,7 +557,9 @@ to start, in the phone's own time zone), as long as your daily goal, with an ale
 there; else Mail, send it to yourself, then tap the file in the email and Add All; or Save to Files
 and open it there. The Home Screen app never downloads it (a download there can leave the app
 stuck); if it can't share the file, the row says to use Add to Calendar in a Safari tab, where
-**Open the file** also opens Safari's calendar preview with Add All. Nothing is stored in Ripple,
+**Open the file** also opens Safari's calendar preview with Add All. Safari's Ripple keeps its own
+settings, so an event added there lasts the daily goal set in Safari: the row says to set the same
+goal there first. Nothing is stored in Ripple,
 not even the time: the event lives in Calendar, which changes or deletes it. To change the time,
 delete the event in Calendar with Delete All Future Events (Delete This Event Only keeps the rest),
 then add it again. The event has no link: one would open Safari, whose Ripple has none of the Home

@@ -71,8 +71,9 @@ const CHANGE =
   'To change the time, delete the event in Calendar (Delete All Future Events), then add it again.';
 const SHARED = 'Sent to the share sheet.';
 const DOWNLOADED = 'Saved ripple-reminder.ics: open it to add the event.';
+// Code review r1 #1: Safari's Ripple keeps its own settings, so the way there says to match the goal.
 const NO_SHARE =
-  "This iPhone can't share the file from the Home Screen app. Open Ripple in Safari and use Add to Calendar there, or Open the file.";
+  "This iPhone can't share the file from the Home Screen app. Open Ripple in Safari, set the same daily goal there, then use Add to Calendar or Open the file.";
 const DENIED =
   'Notifications are off for Ripple: turn them on in Settings → Notifications → Ripple.';
 const REST = { dailyGoal: { minutes: 15 }, accentsMustMatch: false, welcomed: true };
@@ -349,5 +350,49 @@ describe('17.1 fold-in: a switch left on after notifications were turned off', (
     vi.stubGlobal('window', { location: { assign }, Notification: fake });
     const badgeRow = rowNamed(screen({ badge: 'app' }), 'Count on the app icon');
     expect(flat(badgeRow).includes(DENIED)).toBe(shown);
+  });
+});
+
+describe('code review round 1', () => {
+  // #2: production passes no `installed`; Gate 1 settlement: from `badge` ('tab' = a browser tab),
+  // false with no window (Gate 1 answer 8). Open the file shows only outside the Home Screen app.
+  const openShown = (props: Partial<Props>) =>
+    buttons(
+      run(() =>
+        (SettingsScreen as (p: Props) => VNode)({
+          ...{ onBack: () => {}, addNew: async () => ({ ok: true }) },
+          ...props,
+        }),
+      ),
+    ).some((b) => flat(b) === OPEN);
+  it.each<[string, Partial<Props>, boolean]>([
+    ['a browser tab (badge tab)', { badge: 'tab' }, true],
+    ['the Home Screen app with a badge (app)', { badge: 'app' }, false],
+    ['the Home Screen app without one (none)', { badge: 'none' }, false],
+  ])('with no installed prop, in %s, Open the file shown is %s', (_, props, shown) => {
+    expect(openShown(props)).toBe(shown);
+  });
+
+  it('with no installed prop and no window, Open the file shows (not the app)', () => {
+    vi.stubGlobal('window', undefined);
+    expect(openShown({})).toBe(true);
+  });
+
+  // #3: Gate 1 answer 2, noShare is an inline alert, not a plain status.
+  it('noShare shows as an inline alert', async () => {
+    sharing(false);
+    tap(screen(), ADD);
+    await flush();
+    const alerts = byClass(row(screen()), 'inline-alert').map(flat);
+    expect(alerts).toEqual([NO_SHARE]);
+  });
+
+  // #3: Gate 1 answer 4, a new time clears the last result.
+  it('a new time clears "Sent to the share sheet."', async () => {
+    tap(screen(), ADD);
+    await flush();
+    expect(flat(row(screen()))).toContain(SHARED);
+    setTime(screen(), '08:15');
+    expect(flat(row(screen()))).not.toContain(SHARED);
   });
 });

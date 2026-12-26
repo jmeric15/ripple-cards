@@ -21,6 +21,8 @@ const DETAILS = "Open Ripple from your Home Screen and do today's rounds.";
 // Stable, so adding it again is the same event to Calendar.
 const UID = 'ripple-daily-reminder@ripple-cards';
 
+export const REMINDER_FILE_NAME = 'ripple-reminder.ics';
+
 const octets = (text: string) => new TextEncoder().encode(text).length;
 
 /** `line` folded so no physical line passes 75 octets (the space included), never splitting a
@@ -82,4 +84,4 @@ export function reminderIcs({ time, minutes, day, stamp }: ReminderEvent): strin
 
 /** The reminder as the file the share sheet and Safari's calendar preview take. */
 export const reminderFile = (event: ReminderEvent): File =>
-  new File([reminderIcs(event)], 'ripple-reminder.ics', { type: 'text/calendar' });
+  new File([reminderIcs(event)], REMINDER_FILE_NAME, { type: 'text/calendar' });
