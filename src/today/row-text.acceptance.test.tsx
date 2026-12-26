@@ -43,13 +43,13 @@ describe('an open row: count, then its minutes rounded up (design:33, request.md
   });
 });
 
-describe("the job card's minutes are the rows' sum (request.md:86)", () => {
-  // Recognise 8 × 8 s = 64 s → 2 min; Master 5 typed × 15 s = 75 s → 2 min. Sum 4; the day's
-  // 139 s rounded up once would be 3.
+describe("the job card's minutes are the day's seconds rounded up once (17.0, plan gate Q1)", () => {
+  // Recognise 8 × 8 s = 64 s → 2 min; Master 5 typed × 15 s = 75 s → 2 min. The day's 139 s
+  // rounded up once is 3 (before 17.0 the rows' sum, 4).
   const page = html(ready(deck(13), [], { typing: keys(13).slice(8) }));
 
-  it('the count reads "13 cards left · 4 min"', () => {
-    expect(plain(elements(page, 'today-job__count')[0] ?? '')).toBe('13 cards left · 4 min');
+  it('the count reads "13 cards left · 3 min"', () => {
+    expect(plain(elements(page, 'today-job__count')[0] ?? '')).toBe('13 cards left · 3 min');
   });
 
   it('its rows read 2 min and 2 min', () => {

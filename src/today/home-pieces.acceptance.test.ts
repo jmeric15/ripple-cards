@@ -31,10 +31,10 @@ describe('minutesLeft: whole minutes, rounded up, of the open rounds (plan R1-7)
     expect(minutesLeft([round(0, 10, seconds)])).toBe(minutes);
   });
 
-  // M14 14.3a-3 (Gate 1: the count is the sum of the rows): 30 s and 30 s rows read 1 min each, so
-  // the count reads 2, not 1 (60 s rounded once).
-  it('rounds each round up, then sums, so the count matches the rows', () => {
-    expect(minutesLeft([round(9, 10, 30), round(9, 10, 30)])).toBe(2);
+  // 17.0 (plan gate Q1, 2026-12-26, replacing M14 14.3a-3's "the count is the sum of the rows"):
+  // 30 s and 30 s rows read 1 min each, but the count is 60 s rounded up once: 1.
+  it('sums the seconds, then rounds up once', () => {
+    expect(minutesLeft([round(9, 10, 30), round(9, 10, 30)])).toBe(1);
   });
 
   it('no rounds → 0', () => {

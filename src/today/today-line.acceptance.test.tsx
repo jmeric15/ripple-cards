@@ -143,7 +143,8 @@ describe('the Today line count (plan Step 2, Decision 6)', () => {
     ['fresh, one round of 11', '11 cards left · 2 min', FRESH_11],
     ['5 of 8 answered', '3 cards left · 1 min', PART_8],
     ['7 of 8 answered', '1 card left · 1 min', ONE_LEFT],
-    ['two rounds of 2 min each', '13 cards left · 4 min', TWO_ROUNDS],
+    // 17.0 (plan gate Q1): 139 s rounded up once, not the rows' 2 + 2.
+    ['two rounds of 2 min each', '13 cards left · 3 min', TWO_ROUNDS],
     ['finished, 11 cards', '11 cards done', MIXED],
     ['finished, one of 11 archived since', '10 cards done', ARCHIVED_AFTER],
   ])('%s: "%s", not aria-hidden', (_, expected, state) => {

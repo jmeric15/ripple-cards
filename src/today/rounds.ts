@@ -800,6 +800,7 @@ export const stageSeconds = (stages: Stage[], pace: OwnPace): number =>
     0,
   );
 
-/** The day's minutes left: the sum of its rounds' (roundMinutes), so the count agrees with the rows. */
+/** The day's minutes left: its rounds' seconds summed, then rounded up once, so three short rows
+ * don't add a minute each (the line can't read 16 min under "Fits your 15-min goal"). */
 export const minutesLeft = (rounds: TodayRound[]): number =>
-  rounds.reduce((sum, round) => sum + roundMinutes(round), 0);
+  estimateMinutes(rounds.reduce((sum, round) => sum + round.estimate, 0));
