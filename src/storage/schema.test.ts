@@ -15,14 +15,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const STORES = ['cards', 'days', 'reviewLog'];
+// Version 3 (milestone 18) added `pictures`, so these tests now pin 3 and four stores.
+const STORES = ['cards', 'days', 'pictures', 'reviewLog'];
 
-describe('openRippleDb, version 2', () => {
+describe('openRippleDb, version 3', () => {
   // plan Step 1 test: "fresh open has `cards`, `days`, `reviewLog`"; Data model: `days` keyPath
   // `day`, `reviewLog` autoIncrement key
-  it('creates version 2 with cards, days (keyed by day) and an auto-numbered reviewLog', async () => {
+  it('creates version 3 with cards, days (keyed by day), an auto-numbered reviewLog and pictures', async () => {
     const db = await openRippleDb();
-    expect([db.name, db.version]).toEqual(['ripple', 2]);
+    expect([db.name, db.version]).toEqual(['ripple', 3]);
     expect([...db.objectStoreNames].sort()).toEqual(STORES);
     expect(db.transaction('days').store.keyPath).toBe('day');
     expect(db.transaction('reviewLog').store.autoIncrement).toBe(true);
@@ -30,14 +31,14 @@ describe('openRippleDb, version 2', () => {
   });
 
   // plan Step 1 test: "a v1 database with a card opened as v2 keeps the card"
-  it('upgrades a v1 database in place, keeping its cards', async () => {
+  it('upgrades a v1 database in place to 3, keeping its cards', async () => {
     const v1 = await openDB('ripple', 1, {
       upgrade: (db) => db.createObjectStore('cards', { keyPath: 'key' }),
     });
     await v1.put('cards', CARD);
     v1.close();
     const db = await openRippleDb();
-    expect(db.version).toBe(2);
+    expect(db.version).toBe(3);
     expect(await db.get('cards', CARD.key)).toStrictEqual(CARD);
     expect([...db.objectStoreNames].sort()).toEqual(STORES);
     db.close();
@@ -57,14 +58,14 @@ describe('getDb on versionchange', () => {
   it('closes the shared handle so a newer version opens without being blocked', async () => {
     const shared = await getDb();
     const outcome = await new Promise<string>((resolve) => {
-      void openDB('ripple', 3, { blocked: () => resolve('blocked') }).then((newer) => {
+      void openDB('ripple', 4, { blocked: () => resolve('blocked') }).then((newer) => {
         newer.close();
         resolve('opened');
       });
     });
     expect(outcome).toBe('opened');
     expect(() => shared.transaction('cards')).toThrow(); // a closed connection
-    await deleteDB('ripple'); // so afterEach's getDb() can open version 2 again
+    await deleteDB('ripple'); // so afterEach's getDb() can open version 3 again
   });
 
   // plan Step 1 test: "versionchange ... closes the shared handle and the next `getDb()` reopens";

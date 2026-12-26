@@ -94,11 +94,26 @@ export const queueKeys = (day: DayRecord) => [...day.reviews, ...day.newCards];
 /** Every key the day can answer: its queue, then its extra rounds. */
 export const dayKeys = (day: DayRecord) => [...queueKeys(day), ...(day.extraRounds ?? []).flat()];
 
+/**
+ * A card's one picture, kept under the card's own key: a card has a picture exactly when this store
+ * holds its key, so none can be left over or named without existing. Always JPEG (made small on
+ * the phone before it's stored).
+ */
+export interface StoredPicture {
+  cardKey: string;
+  // Not a Blob: WebKit has had Blob bugs in IndexedDB, and the backup encodes the bytes anyway.
+  bytes: ArrayBuffer;
+}
+
 export interface RippleSchema extends DBSchema {
   cards: { key: string; value: StoredCard };
   days: { key: string; value: DayRecord };
   reviewLog: { key: number; value: ReviewEntry };
+  pictures: { key: string; value: StoredPicture };
 }
+
+/** Every store a card key reaches: a re-key and a restore open them all. */
+export const KEYED_STORES = ['cards', 'days', 'reviewLog', 'pictures'] as const;
 
 export type RippleDb = IDBPDatabase<RippleSchema>;
 
@@ -110,7 +125,8 @@ export type DaysCursor = Pick<
 
 const DB_NAME = 'ripple';
 // Only goes up: a phone on version N can't open N - 1, so roll back by a fix, never a revert.
-const DB_VERSION = 2;
+// 3 (milestone 18) added `pictures`.
+const DB_VERSION = 3;
 
 /** Opens (creating or upgrading) the app's database. Later versions add stores in `upgrade`. */
 export function openRippleDb(): Promise<RippleDb> {
@@ -121,6 +137,7 @@ export function openRippleDb(): Promise<RippleDb> {
         db.createObjectStore('days', { keyPath: 'day' });
         db.createObjectStore('reviewLog', { autoIncrement: true });
       }
+      if (oldVersion < 3) db.createObjectStore('pictures', { keyPath: 'cardKey' });
     },
   });
 }
