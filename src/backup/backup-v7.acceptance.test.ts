@@ -52,15 +52,15 @@ const listed = (text: string, path: string) => {
 
 describe('backup version 7 (plan step 1)', () => {
   // plan.md Step 1 "`BACKUP_VERSION` 7"; plan gate Q4 "one backup version (7)"
-  it('BACKUP_VERSION is 7, and a version 7 file is accepted', () => {
-    expect(BACKUP_VERSION).toBe(7);
+  it('BACKUP_VERSION is 8, and a version 7 file is accepted', () => {
+    expect(BACKUP_VERSION).toBe(8);
     expect(message(file(7))).toBe('ok');
   });
 
   // plan.md Step 1 "v7 accepted, v8 refused"; milestone plan "a v7 file on an older app says
   // "made by a newer version"" (the same message a v8 file now gets)
-  it('refuses version 8 as made by a newer version', () => {
-    expect(message(file(8))).toBe(NEWER);
+  it('refuses version 9 as made by a newer version', () => {
+    expect(message(file(9))).toBe(NEWER);
   });
 
   // plan.md Shapes "`ReviewEntry.picked?: WrongPick` … `side` = the field of the stored (forward)
@@ -169,15 +169,15 @@ describe('restoring backups of every version (plan step 1)', () => {
   });
 
   // plan.md Step 1 "the fixture parses to itself, restores and reads back unchanged" (picked and
-  // known included); readBackup writes BACKUP_VERSION, now 7
+  // known included); readBackup writes BACKUP_VERSION, now 8, with its pictures (none) (M18 18.2)
   it('the v7 fixture parses to itself, restores, and reads back unchanged', async () => {
     const result = parseBackup(JSON.stringify(v7));
     expect(result).toEqual({ ok: true, backup: v7 });
     if (!result.ok) return;
     await restoreBackup(result.backup);
     const read = await readBackup(NOW);
-    expect(read).toEqual({ ...v7, exportedAt: NOW });
-    expect(read.version).toBe(7);
+    expect(read).toEqual({ ...v7, version: 8, exportedAt: NOW, pictures: [] });
+    expect(read.version).toBe(8);
     expect(parseBackup(JSON.stringify(read)).ok).toBe(true);
   });
 
@@ -187,11 +187,16 @@ describe('restoring backups of every version (plan step 1)', () => {
     ['v1', v1],
     ['v5', v5],
     ['v6', v6],
-  ])('the %s fixture restores and reads back as version 7', async (_, fixture) => {
+  ])('the %s fixture restores and reads back as version 8', async (_, fixture) => {
     const result = parseBackup(JSON.stringify(fixture));
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     await restoreBackup(result.backup);
-    expect(await readBackup(NOW)).toEqual({ ...fixture, version: 7, exportedAt: NOW });
+    expect(await readBackup(NOW)).toEqual({
+      ...fixture,
+      version: 8,
+      exportedAt: NOW,
+      pictures: [],
+    });
   });
 });

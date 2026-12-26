@@ -49,13 +49,13 @@ afterEach(async () => {
 });
 
 describe('backup version 5 (plan step 3)', () => {
-  it('BACKUP_VERSION is 7 (M13 13.2), and readBackup writes it', async () => {
-    expect(BACKUP_VERSION).toBe(7);
-    expect(await readBackup(NOW)).toMatchObject({ format: 'ripple-backup', version: 7 });
+  it('BACKUP_VERSION is 8 (M18 18.2), and readBackup writes it', async () => {
+    expect(BACKUP_VERSION).toBe(8);
+    expect(await readBackup(NOW)).toMatchObject({ format: 'ripple-backup', version: 8 }); // M18 18.2: the version moves on
   });
 
-  it('version 8 is refused as newer (M13 13.2)', () => {
-    expect(refusal(file(8))).toEqual({ ok: false, message: NEWER });
+  it('version 9 is refused as newer (M13 13.2)', () => {
+    expect(refusal(file(9))).toEqual({ ok: false, message: NEWER });
   });
 
   it('a v5 file with valid decks reads to itself', () => {

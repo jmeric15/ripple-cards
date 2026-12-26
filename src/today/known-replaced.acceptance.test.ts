@@ -511,7 +511,7 @@ describe('backup (plan Step 2, 13.2 note)', () => {
     await seed(RU, [record]);
     saved(await know('front:дом'));
     const backup = await readBackup(NOW);
-    expect(backup.version).toBe(7);
+    expect(backup.version).toBe(8);
     expect(backup.days).toEqual([
       {
         ...record,

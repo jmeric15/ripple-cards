@@ -65,20 +65,20 @@ afterEach(async () => {
 });
 
 describe('backup version 4 (plan step 5)', () => {
-  it('BACKUP_VERSION is 7 (M13 13.2), and readBackup writes it', async () => {
-    expect(BACKUP_VERSION).toBe(7);
-    expect(await readBackup(NOW)).toMatchObject({ format: 'ripple-backup', version: 7 });
+  it('BACKUP_VERSION is 8 (M18 18.2), and readBackup writes it', async () => {
+    expect(BACKUP_VERSION).toBe(8);
+    expect(await readBackup(NOW)).toMatchObject({ format: 'ripple-backup', version: 8 }); // M18 18.2: the version moves on
   });
 
   it('a v4 file with every game reads to itself and round-trips through restore', async () => {
     const backup = v4({ 'front:hola': 'choice', a: 'unscramble', b: 'hint', 'id:c2': 'typing' });
     expect(parseBackup(JSON.stringify(backup))).toEqual({ ok: true, backup });
     await restoreBackup(parsed(backup));
-    expect(await readBackup(NOW)).toEqual({ ...backup, version: 7, exportedAt: NOW }); // M10 8.1a, M11 9.1b, M13 13.2
+    expect(await readBackup(NOW)).toEqual({ ...backup, version: 8, exportedAt: NOW, pictures: [] }); // M10 8.1a, M11 9.1b, M13 13.2
   });
 
-  it('version 8 is refused as newer (M13 13.2: 7 is current)', () => {
-    expect(refusal({ ...v4(), version: 8 })).toEqual({ ok: false, message: NEWER });
+  it('version 9 is refused as newer (M18 18.2: 8 is current)', () => {
+    expect(refusal({ ...v4(), version: 9 })).toEqual({ ok: false, message: NEWER });
   });
 
   it.each([

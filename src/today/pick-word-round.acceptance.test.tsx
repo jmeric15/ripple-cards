@@ -524,7 +524,7 @@ describe('answers and the answer log (plan.md step 1)', () => {
       expect(await vi.mocked(recordAnswer).mock.results[0].value).toMatchObject({ ok: true });
       const parsed = parseBackup(JSON.stringify(await readBackup(NOW)));
       if (!parsed.ok) throw new Error(`backup refused: ${parsed.message}`);
-      expect(parsed.backup.version).toBe(7);
+      expect(parsed.backup.version).toBe(8);
       expect(parsed.backup.reviewLog).toEqual([
         expect.objectContaining({
           ...{ cardKey: SOBAKA.key, outcome: 'wrong' },

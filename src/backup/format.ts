@@ -3,7 +3,13 @@ import { DECK_NAME_MAX, isDeckName } from '../decks/deck';
 import { localDayKey } from '../schedule/day';
 import { isOutcome, OUTCOMES } from '../schedule/scheduler';
 import { REVIEW_GAMES } from '../schedule/stage';
-import { CARD_SIDES, type DayRecord, type ReviewEntry, type StoredCard } from '../storage/db';
+import {
+  CARD_SIDES,
+  type DayRecord,
+  type ReviewEntry,
+  type StoredCard,
+  type StoredPicture,
+} from '../storage/db';
 
 // The backup file's shape is frozen once a real backup exists: change it only by a new version
 // that readers of every older one still accept (src/backup/fixtures/v1-backup.json pins v1).
@@ -16,8 +22,10 @@ import { CARD_SIDES, type DayRecord, type ReviewEntry, type StoredCard } from '.
 // progress, as foldReverse writes it.
 // v7 (milestone 13): answers may be 'alreadyKnown' (knew it already), and log entries may carry
 // `picked` ({side, text}: the wrong option picked).
+// v8 (milestone 18): a top-level `pictures` list ({cardKey, data: the JPEG as base64}), always
+// written, and `picturesLeftOut` (a count) in a file saved without its pictures.
 export const BACKUP_FORMAT = 'ripple-backup';
-export const BACKUP_VERSION = 7;
+export const BACKUP_VERSION = 8;
 
 /** Everything Ripple stores, each record exactly as stored; the log in the order it was added. */
 export interface Backup {
@@ -27,14 +35,50 @@ export interface Backup {
   cards: StoredCard[];
   days: DayRecord[];
   reviewLog: ReviewEntry[];
+  /** Every picture, as stored; always set when read from the phone, absent in files before v8. */
+  pictures?: StoredPicture[];
+  /** How many pictures a file saved without them left out; absent means none. */
+  picturesLeftOut?: number;
 }
+
+/** The largest picture a backup carries; Ripple stores pictures of about 30–50 KB. */
+export const MAX_PICTURE_BYTES = 400_000;
 
 /** The backup's file name for the local day of `now`; `.ripple.json` is git-ignored. */
 export const backupFileName = (now: number) => `ripple-backup-${localDayKey(now)}.ripple.json`;
 
-/** The backup as a compact JSON file named for the day. */
-export const backupFile = (backup: Backup, now: number) =>
-  new File([JSON.stringify(backup)], backupFileName(now), { type: 'application/json' });
+/**
+ * The backup as a compact JSON file named for the day: exactly `JSON.stringify` of the file's
+ * object, built from parts so no whole-file string exists (at 50 MB that matters on a phone).
+ */
+export function backupFile({ pictures = [], picturesLeftOut, ...records }: Backup, now: number) {
+  const head = `${JSON.stringify(records).slice(0, -1)},"pictures":[`;
+  const entries = pictures.map(
+    ({ cardKey, bytes }, i) =>
+      `${i ? ',' : ''}${JSON.stringify({ cardKey, data: toBase64(bytes) })}`,
+  );
+  const tail = picturesLeftOut ? `],"picturesLeftOut":${picturesLeftOut}}` : ']}';
+  return new File([head, ...entries, tail], backupFileName(now), { type: 'application/json' });
+}
+
+const CHAR_CHUNK = 8190; // bytes per String.fromCharCode call, inside JavaScriptCore's argument limit
+
+// btoa and atob, not Uint8Array.toBase64: that needs Safari 18.2, and one path runs everywhere.
+function toBase64(bytes: ArrayBuffer): string {
+  const view = new Uint8Array(bytes);
+  const chunks: string[] = [];
+  for (let i = 0; i < view.length; i += CHAR_CHUNK) {
+    chunks.push(String.fromCharCode(...view.subarray(i, i + CHAR_CHUNK)));
+  }
+  return btoa(chunks.join('')); // once per picture: padding may only end the text
+}
+
+function fromBase64(data: string): ArrayBuffer {
+  const text = atob(data);
+  const bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+  return bytes.buffer;
+}
 
 /** The largest file read as a backup; a year of daily use is well under 5 MB. */
 export const MAX_BACKUP_BYTES = 50_000_000;
@@ -43,24 +87,27 @@ const NEWER_VERSION =
   'This backup was made by a newer version of Ripple. Update the app and try again.';
 export const TOO_BIG = 'This file is too big to be a Ripple backup.';
 
-export type ParsedBackup = { ok: true; backup: Backup } | { ok: false; message: string };
+/** `droppedPictures`: how many of the file's pictures can't be used (present only above 0). */
+export type ParsedBackup =
+  { ok: true; backup: Backup; droppedPictures?: number } | { ok: false; message: string };
 
 /**
  * Checks a backup file's text field by field. Never throws: a bad file gives a message naming the
  * first bad field, e.g. `cards[3].front: expected text`. Fields this version doesn't know are kept:
  * only Ripple writes the file, and a later version that adds fields also raises `version`. Fields
- * a version added are checked in files of every version, since no older file holds them.
+ * a version added are checked in files of every version, since no older file holds them. A picture
+ * that can't be used is dropped and counted instead: one bad picture never costs the words.
  */
 export function parseBackup(text: string): ParsedBackup {
   try {
-    return { ok: true, backup: checkBackup(text) };
+    return { ok: true, ...checkBackup(text) };
   } catch (error) {
     if (error instanceof InvalidField) return { ok: false, message: error.message };
     throw error;
   }
 }
 
-function checkBackup(text: string): Backup {
+function checkBackup(text: string): { backup: Backup; droppedPictures?: number } {
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -75,7 +122,16 @@ function checkBackup(text: string): Backup {
   checkList(fields.cards, 'cards', checkCard, 'key');
   checkList(fields.days, 'days', checkDay, 'day');
   checkList(fields.reviewLog, 'reviewLog', checkLogEntry);
-  return data as unknown as Backup;
+  const { picturesLeftOut } = fields;
+  check(picturesLeftOut === undefined || isCount(picturesLeftOut), 'picturesLeftOut', A_COUNT);
+  const backup = data as unknown as Backup;
+  if (fields.pictures === undefined) return { backup };
+  const cardKeys = new Set(backup.cards.map((card) => card.key));
+  const { kept, dropped } = readPictures(fields.pictures, cardKeys);
+  const withPictures = { ...backup, pictures: kept };
+  return dropped > 0
+    ? { backup: withPictures, droppedPictures: dropped }
+    : { backup: withPictures };
 }
 
 class InvalidField extends Error {}
@@ -85,6 +141,7 @@ const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_TIME = 8.64e15; // the largest time a Date can hold
 const A_TIME = 'a time';
 const A_RECORD = 'a record';
+const A_COUNT = 'a whole number, 0 or more';
 const OUTCOME_LIST = `an outcome (${OUTCOMES.join(', ')})`;
 const GAME_LIST = `a game (${REVIEW_GAMES.join(', ')})`;
 const SIDE_LIST = `a side (${CARD_SIDES.join(', ')})`;
@@ -197,7 +254,7 @@ function checkDay(day: Fields, path: string): void {
   }
   check(day.complete === undefined || day.complete === true, `${path}.complete`, 'true or nothing');
   const steps = day.stepsAtStart;
-  check(steps === undefined || isCount(steps), `${path}.stepsAtStart`, 'a whole number, 0 or more');
+  check(steps === undefined || isCount(steps), `${path}.stepsAtStart`, A_COUNT);
   if (day.extraRounds !== undefined) {
     check(Array.isArray(day.extraRounds), `${path}.extraRounds`, 'a list of lists of text');
     (day.extraRounds as unknown[]).forEach((round, i) =>
@@ -221,4 +278,32 @@ function checkPicked(picked: unknown, path: string): void {
   const { side, text } = picked as Fields;
   check((CARD_SIDES as readonly unknown[]).includes(side), `${path}.side`, SIDE_LIST);
   check(isText(text), `${path}.text`, 'text');
+}
+
+const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
+const MAX_PICTURE_TEXT = Math.ceil(MAX_PICTURE_BYTES / 3) * 4; // its base64 length, 533,336
+
+/** The file's usable pictures, decoded, the first of each card key kept; and how many weren't. */
+function readPictures(value: unknown, cardKeys: Set<string>) {
+  check(Array.isArray(value), 'pictures', 'a list');
+  const kept = new Map<string, StoredPicture>();
+  for (const entry of value as unknown[]) {
+    const picture = usablePicture(entry, cardKeys);
+    if (picture && !kept.has(picture.cardKey)) kept.set(picture.cardKey, picture);
+  }
+  return { kept: [...kept.values()], dropped: (value as unknown[]).length - kept.size };
+}
+
+/**
+ * One entry as stored, exactly `{ cardKey, bytes }` (unlike cards, unknown fields aren't kept: the
+ * store would hold them), or undefined if its card isn't in the file or its data isn't a picture.
+ */
+function usablePicture(entry: unknown, cardKeys: Set<string>): StoredPicture | undefined {
+  if (!isRecord(entry)) return undefined;
+  const { cardKey, data } = entry;
+  if (!isText(cardKey) || !cardKeys.has(cardKey) || !isText(data)) return undefined;
+  const base64 = data.length > 0 && data.length <= MAX_PICTURE_TEXT && data.length % 4 === 0;
+  if (!base64 || !BASE64.test(data)) return undefined; // length first: no regex over a huge string
+  const bytes = fromBase64(data);
+  return bytes.byteLength <= MAX_PICTURE_BYTES ? { cardKey, bytes } : undefined;
 }

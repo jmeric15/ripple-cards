@@ -58,14 +58,19 @@ describe('restoreBackup', () => {
   it('replaces everything on the phone with exactly the backup, log in file order', async () => {
     await restoreBackup(V1);
     const after = await readBackup(V1.exportedAt);
-    expect(after).toEqual({ ...fixture, version: 7 }); // M9 7.2, M10 8.1a, M11 9.1b, M13 13.2: read back as a v7 backup
+    expect(after).toEqual({ ...fixture, version: 8, pictures: [] }); // M9 7.2, M10 8.1a, M11 9.1b, M13 13.2, M18 18.2: read back as a v8 backup
     expect(after.reviewLog.map((e) => e.at)).toEqual([1796958300000, 1796958360000, 1796954760000]);
   });
 
   // plan.md:89 "a backup with no log entries"
   it('restores a backup with no log entries', async () => {
     await restoreBackup({ ...V1, reviewLog: [] });
-    expect(await readBackup(V1.exportedAt)).toEqual({ ...fixture, version: 7, reviewLog: [] }); // M13 13.2
+    expect(await readBackup(V1.exportedAt)).toEqual({
+      ...fixture,
+      version: 8,
+      reviewLog: [],
+      pictures: [],
+    }); // M18 18.2
   });
 
   // plan.md:45, 89–91 all or nothing: one put fails inside the restore → it rejects and the
@@ -74,7 +79,7 @@ describe('restoreBackup', () => {
     const uncloneable: StoredCard = { ...SEED.cards[0], notes: (() => 'x') as unknown as string };
     await expect(restoreBackup({ ...V1, cards: [...V1.cards, uncloneable] })).rejects.toThrow();
     await new Promise((resolve) => setTimeout(resolve, 0)); // let stray rejections surface here
-    expect(await readBackup(SEED.exportedAt)).toEqual({ ...SEED, version: 7 }); // M13 13.2
+    expect(await readBackup(SEED.exportedAt)).toEqual({ ...SEED, version: 8, pictures: [] }); // M18 18.2
   });
 });
 
