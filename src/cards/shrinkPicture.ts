@@ -1,7 +1,7 @@
 // The stored copy of a card's picture: small enough that a backup of hundreds stays a sensible size.
-export const PICTURE_LONGEST_SIDE = 512;
-export const PICTURE_QUALITY = 0.75;
-const PICTURE_TYPE = 'image/jpeg'; // every browser's canvas encodes it
+const PICTURE_LONGEST_SIDE = 512;
+const PICTURE_QUALITY = 0.75;
+export const PICTURE_TYPE = 'image/jpeg'; // every browser's canvas encodes it
 
 /** A picture's size scaled down, in whole pixels, so its longer side is 512 px; never scaled up.
  * Throws RangeError for a side that isn't a positive finite number. */
