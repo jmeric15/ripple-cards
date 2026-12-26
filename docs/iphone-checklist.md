@@ -238,8 +238,8 @@ mode (Settings → Display & Brightness).
       status.
 - [ ] Milestone 16: Add with AI's paste route: lines like "кот – cat" pasted at Import or paste a
       list, choosing the deck in its Deck field, join that deck as new words.
-- [ ] Milestone 17: the Today line's minutes are the day's time rounded up once: with three short
-      rounds of "1 min" each, the line reads "1 min" (or 2), never more than the rows' sum.
+- [ ] Milestone 17: the Today line's minutes are the day's time rounded up once, so they are never
+      more than the rows' minutes added together: three rows of "1 min" each read 3 min at most.
 - [ ] Milestone 17: on a day whose reviews fill your goal ("No new words today — Reviews fill your
       15-min goal"), there's no "runs out of new words in N days" note, even with a deck running low.
 
@@ -435,9 +435,9 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Milestone 13: with VoiceOver, a Russian word's tiles read clearly, such as "Letter ж".
 - [ ] Milestone 13: a Recall word whose example has 2–8 words plays Sentence builder (or, when its
       example also holds the word, Fill the gap on some days); a Build word never does.
-- [ ] Milestone 17: a Recall word whose example starts a sentence with it in capitals ("Собака
-      лает. Моя собака большая." for собака) never plays Fill the gap or Pick the word with the
-      capital word still showing: it plays its level's other game.
+- [ ] Milestone 17: a word whose example starts a sentence with it in capitals ("Собака лает. Моя
+      собака большая." for собака) never shows that capital word as the answer: at Recall it never
+      plays Fill the gap, and at Recognise it plays multiple choice or swipe, never Pick the word.
 - [ ] Milestone 9: a Build word plays unscramble at 320 pt: a word of 7 letters or more wraps inside
       the card (no sideways scroll), a two-word answer shows its space, and the tiles are easy to tap.
 - [ ] Milestone 9: unscramble in dark mode: the slots, tiles and violet border (Build's colour,

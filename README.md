@@ -204,8 +204,9 @@ the next stop past it). Back returns to Today.
   only when it has them) and aren't already in the example. A right pick counts as known but hard,
   as for multiple choice, and a wrong pick as "didn't know"; the answer log keeps the word you
   picked, and a missed word comes back at the end of the stage. A deck without 3 such words plays
-  multiple choice instead, and so does a back-to-front card or a word edited so its example no
-  longer holds it.
+  multiple choice instead, and so does a back-to-front card, a word edited so its example no
+  longer holds it, or one whose example also holds it in another case (a capital starting a
+  sentence), which no blank could hide.
 - **Swipe true or false** (about half the forward Recognise words): a word and a meaning, "perro means dog";
   swipe the card right for True or left for False, or tap **True** or **False** (as VoiceOver does).
   The card follows your finger and tilts with it; a short drag springs back and answers nothing, and
