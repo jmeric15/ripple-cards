@@ -707,8 +707,8 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Milestone 18: in a round, in light and dark, a word with a picture shows it once on each
       screen: on its new-word card, in the answer panel after a forward Multiple choice or Type, on
       a flip card's back, and with the prompt of a back-to-front card and of Fill the gap; never on
-      a forward Multiple choice prompt. The frame's border shows in dark mode, and **Next** stays
-      reachable on an iPhone SE, also when the picture appears a moment after the panel.
+      a forward Multiple choice prompt. The frame's border shows in dark mode. On an iPhone SE,
+      with focus on **Next**, it stays in view when the picture appears a moment after the panel.
 - [ ] Milestone 18: VoiceOver in a round reads a picture as "Picture for <meaning>". **Edit word**
       on a missed word, add a picture, Save: when the word is asked again, it shows the new picture.
 - [ ] Milestone 18: in the Word list, in light and dark, a word with a picture shows a small

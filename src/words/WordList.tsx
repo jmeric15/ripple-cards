@@ -58,7 +58,6 @@ interface WordListViewProps {
 /** The Word list for a given search and toast; `WordListScreen` holds the state. */
 export function WordListView(props: WordListViewProps) {
   const { cards, day, now, query, onQuery, toast, error, onEdit, onUndo, onUnarchive } = props;
-  const { pictured = new Set<string>() } = props;
   const { active, archived } = searchWords(cards, query);
   const today = listDay(day, cards, now);
   return (
@@ -110,7 +109,7 @@ export function WordListView(props: WordListViewProps) {
               >
                 <span class="word-row__front">
                   {card.front}
-                  {pictured.has(card.key) && (
+                  {props.pictured?.has(card.key) && (
                     <>
                       <span class="word-row__picture">
                         <Icon name="image" />
@@ -213,8 +212,7 @@ export function WordListScreen({
   const [decksError, setDecksError] = useState<string>();
   const [pictured, setPictured] = useState<ReadonlySet<string>>(new Set());
   // Keys only; read on open and after each Save, since an edit can add, remove or re-key one.
-  const readPictured = () => void loadPictureKeys().then(setPictured);
-  useEffect(readPictured, []);
+  useEffect(() => void loadPictureKeys().then(setPictured), []);
   const root = useRef<HTMLDivElement>(null);
   const focus = listFocus(view);
   useFocusOnChange(root, focus.key, focus.selector);
@@ -301,9 +299,10 @@ export function WordListScreen({
         <CardFormScreen
           card={editing}
           decks={deckNames(cards)}
-          onSaved={(card, from) => {
+          onSaved={async (card, from) => {
+            // Read before the list comes back, so the row that takes focus has its mark right.
+            setPictured(await loadPictureKeys());
             setCards((current) => withSaved(current, card, from));
-            readPictured();
             if (from) {
               setDay((current) => current && rekeyDay(current, new Map([[from, card.key]])));
               onEdited(from, card.key);
