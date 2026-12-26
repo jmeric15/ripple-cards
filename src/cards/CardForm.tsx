@@ -6,7 +6,7 @@ import { DEFAULT_DECK, deckKey, deckOf, isDeckName, isListedDeck } from '../deck
 import { FilePicker } from '../design/FilePicker';
 import { readSettings } from '../settings/settings';
 import { loadPicture, readPicture, saveWord } from './cardActions';
-import { PICTURE_TYPE } from './shrinkPicture';
+import { CardPicture, usePictureUrl } from './CardPicture';
 
 type FormFields = Required<Omit<CardFields, 'deck' | 'picture'>>;
 type FieldName = keyof FormFields;
@@ -103,9 +103,7 @@ export function CardFormView({
         </label>
         <div class="form-field" role="group" aria-labelledby={PICTURE_LABEL_ID}>
           <span id={PICTURE_LABEL_ID}>Picture</span>
-          {pictureUrl && (
-            <img class="card-picture" src={pictureUrl} alt={pictureAlt(fields.back)} />
-          )}
+          <CardPicture url={pictureUrl} meaning={fields.back} />
           {/* No `capture`: iPhone then offers Photo Library, Take Photo and Choose File. */}
           <FilePicker
             label={pictureUrl ? 'Replace picture' : 'Add a picture'}
@@ -172,10 +170,6 @@ export function CardFormView({
 export const deckToSend = (card: StoredCard | undefined, deck: string): string | undefined =>
   card && deckKey(deck) === deckKey(deckOf(card)) ? undefined : deck;
 
-/** The picture's alt text: what VoiceOver reads for the preview. */
-export const pictureAlt = (meaning: string) =>
-  meaning.trim() ? `Picture for ${meaning.trim()}` : 'Picture';
-
 /** What the preview shows until Save: a new pick, none after Remove, else the stored picture. */
 export const pictureToShow = (
   stored: ArrayBuffer | undefined,
@@ -196,21 +190,6 @@ export const fieldsToSave = (
   deck: deckToSend(card, deck),
   ...(picked === undefined ? {} : { picture: picked }),
 });
-
-/** An object URL for `bytes` while they're shown, revoked when they change or the form closes. */
-function usePictureUrl(bytes: ArrayBuffer | undefined): string | undefined {
-  const [url, setUrl] = useState<string>();
-  useEffect(() => {
-    if (!bytes) {
-      setUrl(undefined);
-      return;
-    }
-    const made = URL.createObjectURL(new Blob([bytes], { type: PICTURE_TYPE }));
-    setUrl(made);
-    return () => URL.revokeObjectURL(made);
-  }, [bytes]);
-  return url;
-}
 
 /** The form's starting fields: the card's, or blank. */
 export const fieldsFrom = (card?: StoredCard): FormFields => ({

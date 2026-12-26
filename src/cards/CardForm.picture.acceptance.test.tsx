@@ -2,7 +2,8 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
 import type { StoredCard } from '../storage/db';
 import { buttons, elements, text } from '../today/testVnodes';
-import { CardFormView, fieldsToSave, pictureAlt, pictureToShow } from './CardForm';
+import { CardFormView, fieldsToSave, pictureToShow } from './CardForm';
+import { pictureAlt } from './CardPicture';
 
 // Acceptance, 18.3 plan v2 Step 3 (The card form's Picture field); lands with Step 3. Sources:
 // - request.md:18 "add, show and back up a picture per card"; request.md:62-64 approved the
