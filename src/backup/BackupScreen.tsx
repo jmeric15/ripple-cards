@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Icon } from '../design/Icon';
 import { describeError } from '../import/importActions';
+import { plural } from '../import/ImportScreen';
 import { isInstalledApp } from '../pwa/isInstalledApp';
 import { applyRestore, readBackup, readBackupFile } from './backupActions';
-import { backupFile, type Backup } from './format';
+import { chooseSave, MAX_BACKUP_BYTES, type Backup, type SaveChoice } from './format';
 import { readLastBackupAt } from './lastBackup';
 import {
   formatDay,
@@ -14,8 +15,8 @@ import {
 import { saveBackup, type SaveResult } from './saveBackup';
 
 interface BackupViewProps extends RestoreSectionProps {
-  /** The backup file, built when the screen opens; undefined until then. */
-  file: File | undefined;
+  /** What Save offers, worked out when the screen opens; undefined until then. */
+  save: SaveChoice | undefined;
   lastBackupAt: number | undefined;
   saving: boolean;
   result: SaveResult | undefined;
@@ -25,11 +26,64 @@ interface BackupViewProps extends RestoreSectionProps {
 }
 
 const RESULT_LINES = { shared: 'Backup saved', downloaded: 'Backup file created' } as const;
+const OVER_LIMIT = `over the ${MAX_BACKUP_BYTES / 1_000_000} MB a backup can hold`;
+
+// Decimal and rounded up, so a file over the limit never reads as "50.0 MB".
+function sizeText(bytes: number): string {
+  const kb = Math.ceil(bytes / 1_000);
+  return kb < 1_000 ? `${kb} KB` : `${(Math.ceil(bytes / 100_000) / 10).toFixed(1)} MB`;
+}
+
+interface SaveChoiceProps {
+  save: SaveChoice;
+  saving: boolean;
+  onSave: () => void;
+}
+
+/** The Save card's size line and button, or why nothing can be saved. */
+function SaveChoiceView({ save, saving, onSave }: SaveChoiceProps) {
+  const button = (label: string) => (
+    <button type="button" class="btn btn--block" disabled={saving} onClick={onSave}>
+      {label}
+    </button>
+  );
+  switch (save.kind) {
+    case 'whole': {
+      const size = sizeText(save.file.size);
+      return (
+        <>
+          <p class="muted">
+            {save.pictures ? `${size} · ${plural(save.pictures, 'picture')}` : size}
+          </p>
+          {button('Save a backup')}
+        </>
+      );
+    }
+    case 'withoutPictures':
+      return (
+        <>
+          <p>{`With its ${plural(save.pictures, 'picture')} this backup would be ${sizeText(save.wholeBytes)}, ${OVER_LIMIT}.`}</p>
+          <p class="muted">{`Without pictures: ${sizeText(save.file.size)}`}</p>
+          {button('Save without pictures')}
+          <p class="muted">
+            Your words, progress and history are saved; restoring this file leaves no pictures.
+          </p>
+        </>
+      );
+    case 'tooBig':
+      return (
+        <p class="inline-alert" role="alert">
+          {`Your backup would be ${sizeText(save.bytes)}, ${OVER_LIMIT}, so it can't be saved.`}
+        </p>
+      );
+  }
+}
 
 /** The Backup screen for a given state; `BackupScreen` supplies it. */
 export function BackupView(props: BackupViewProps) {
-  const { file, lastBackupAt, saving, result } = props;
+  const { save, lastBackupAt, saving, result } = props;
   const failed = result?.status === 'error' ? result.message : undefined;
+  const file = save && 'file' in save ? save.file : undefined;
   // Also after a closed share sheet: desktop share menus may offer nowhere to save a file.
   const offerDownload = file && (failed || result?.status === 'cancelled');
   return (
@@ -42,10 +96,8 @@ export function BackupView(props: BackupViewProps) {
         <p class="muted">
           {lastBackupAt === undefined ? 'No backup yet' : `Last backup: ${formatDay(lastBackupAt)}`}
         </p>
-        {file ? (
-          <button type="button" class="btn btn--block" disabled={saving} onClick={props.onSave}>
-            Save a backup
-          </button>
+        {save ? (
+          <SaveChoiceView save={save} saving={saving} onSave={props.onSave} />
         ) : (
           !failed && (
             <p class="muted" role="status">
@@ -83,11 +135,11 @@ export function BackupView(props: BackupViewProps) {
   );
 }
 
-// Builds the Save file on open, so a tap can share it before anything is awaited, and again after
-// a restore (`restores`), so Save never shares the data the restore replaced.
+// Builds the Save choice's file on open, so a tap can share it before anything is awaited, and
+// again after a restore (`restores`), so Save never shares the data the restore replaced.
 export function BackupScreen({ onBack }: { onBack: () => void }) {
   const [snapshot, setSnapshot] = useState<Backup>();
-  const [file, setFile] = useState<File>();
+  const [save, setSave] = useState<SaveChoice>();
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<SaveResult>();
   const [restore, setRestore] = useState<RestoreState>({ status: 'idle' });
@@ -96,12 +148,12 @@ export function BackupScreen({ onBack }: { onBack: () => void }) {
     let current = true;
     const now = Date.now();
     setSnapshot(undefined);
-    setFile(undefined);
+    setSave(undefined);
     readBackup(now).then(
       (backup) => {
         if (!current) return;
         setSnapshot(backup);
-        setFile(backupFile(backup, now));
+        setSave(chooseSave(backup, now));
       },
       (error: unknown) =>
         current && setResult({ status: 'error', message: describeError('read your data', error) }),
@@ -110,10 +162,10 @@ export function BackupScreen({ onBack }: { onBack: () => void }) {
       current = false;
     };
   }, [restores]);
-  const save = (share: boolean) => {
-    if (!file) return;
+  const saveFile = (share: boolean) => {
+    if (!save || !('file' in save)) return;
     setSaving(true);
-    void saveBackup(file, Date.now(), { share }).then((saved) => {
+    void saveBackup(save.file, Date.now(), { share }).then((saved) => {
       setResult(saved);
       setSaving(false);
     });
@@ -146,12 +198,12 @@ export function BackupScreen({ onBack }: { onBack: () => void }) {
   };
   return (
     <BackupView
-      file={file}
+      save={save}
       lastBackupAt={readLastBackupAt()}
       saving={saving}
       result={result}
-      onSave={() => save(true)}
-      onDownload={() => save(false)}
+      onSave={() => saveFile(true)}
+      onDownload={() => saveFile(false)}
       onBack={onBack}
       installed={isInstalledApp()}
       snapshot={snapshot}

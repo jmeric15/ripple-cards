@@ -17,7 +17,7 @@ import { coachShown, hideCoach } from '../pwa/installCoach';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
-import { ImportScreen, plural } from '../import/ImportScreen';
+import { count, ImportScreen, plural } from '../import/ImportScreen';
 import { BackupScreen } from '../backup/BackupScreen';
 import {
   BACKUP_REMINDER_DAYS,
@@ -1126,8 +1126,6 @@ function Tile(props: { label: string; sub?: string; onClick: () => void }) {
     </button>
   );
 }
-
-const count = (n: number) => n.toLocaleString('en-GB');
 
 /**
  * Words mastered, at the top of Today: how many of the active words (every deck; archived left out)

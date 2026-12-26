@@ -21,7 +21,9 @@ import {
 import type { ImportResult, ReadCardFile } from './runImport';
 
 const ACCEPT = '.csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values';
-export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+/** A count as shown: thousands grouped ("1,203"). */
+export const count = (n: number) => n.toLocaleString('en-GB');
+export const plural = (n: number, word: string) => `${count(n)} ${word}${n === 1 ? '' : 's'}`;
 
 interface ImportViewProps {
   /** False in a browser tab, whose storage is separate from the installed app's: shows a note. */

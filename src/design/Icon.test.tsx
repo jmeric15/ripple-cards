@@ -128,7 +128,7 @@ describe('button labels unchanged (request.md:82)', () => {
       'Backup',
       () => (
         <BackupView
-          {...{ file: undefined, lastBackupAt: undefined, saving: false, result: undefined }}
+          {...{ save: undefined, lastBackupAt: undefined, saving: false, result: undefined }}
           {...{ onSave: () => {}, onDownload: () => {}, onBack: () => {} }}
           {...{ installed: true, snapshot: undefined, restore: { status: 'idle' } }}
           {...{ onPickBackup: () => {}, onReplace: () => {}, onCancelRestore: () => {} }}
