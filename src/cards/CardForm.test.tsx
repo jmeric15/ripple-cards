@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { renderToString } from 'preact-render-to-string';
 import type { StoredCard } from '../storage/db';
-import { CardFormView, fieldsFrom, pictureAlt } from './CardForm';
+import { CardFormView, fieldsFrom } from './CardForm';
+import { pictureAlt } from './CardPicture';
 
 const CARD: StoredCard = {
   ...{ key: 'id:app-1', id: 'app-1', front: 'perro', back: 'dog', notes: 'masc.' },

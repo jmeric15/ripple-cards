@@ -63,6 +63,31 @@ export async function loadPicture(key: string): Promise<ArrayBuffer | undefined>
   }
 }
 
+/**
+ * The pictures stored under `keys` (a round's words), by key; a key with none is left out. Never
+ * throws: a failed read gives none, and the round shows its words without pictures.
+ */
+export async function loadPictures(keys: readonly string[]): Promise<Map<string, ArrayBuffer>> {
+  try {
+    const store = (await getDb()).transaction('pictures').store;
+    const found = await Promise.all(keys.map((key) => store.get(key)));
+    const pictures = new Map<string, ArrayBuffer>();
+    for (const picture of found) if (picture) pictures.set(picture.cardKey, picture.bytes);
+    return pictures;
+  } catch {
+    return new Map();
+  }
+}
+
+/** Which words have a picture: their keys, without the bytes. Never throws: none on failure. */
+export async function loadPictureKeys(): Promise<ReadonlySet<string>> {
+  try {
+    return new Set(await (await getDb()).getAllKeys('pictures'));
+  } catch {
+    return new Set();
+  }
+}
+
 /** The made-small copy of a chosen picture file for the card form, or why not. Never throws. */
 export async function readPicture(
   file: File,

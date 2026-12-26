@@ -461,6 +461,15 @@ picture**. Nothing is stored until **Save**: Cancel keeps the word's picture as 
 that isn't a picture Ripple can open is named in a message instead. Edit word in a round and in the
 Word list shows the same field.
 
+In a round, a word's picture shows with its meaning, once on each screen: under the meaning on a
+new word's card, in the answer panel once you've answered, on a flip card's back, and with the
+prompt where the prompt already shows the meaning (a back-to-front card, Fill the gap, Pick the
+word, Spell the word and Sentence builder). It never shows on a question whose answer is the
+meaning (a forward Multiple choice, Type or flip card's front), on a swipe's statement or on a
+matching board, where it would give the answer away. In a round the frame is smaller than the
+form's, and VoiceOver reads it as "Picture for" and the meaning. A round reads only its own words'
+pictures, when it opens and again after Edit word, and lets them go when it closes.
+
 When an answer raises a word's best level, the answer panel shows it in a chip like **Build →
 Recall · +1 step** (+2 steps when it jumps two levels), and VoiceOver reads it with the result when
 focus lands on Next. A wrong answer never shows one, nor a word asked again after a miss, nor

@@ -484,6 +484,16 @@ textarea.field-input {
   border-radius: var(--radius-md);
 }
 
+/* Smaller in a round, so Next stays near the bottom of a small phone; centred where a flip card
+   centres its text. */
+.round .card-picture {
+  max-height: 8rem;
+}
+
+.flip-card .card-picture {
+  align-self: center;
+}
+
 .form-field .muted {
   font-weight: 400;
 }

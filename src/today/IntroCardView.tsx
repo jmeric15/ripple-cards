@@ -1,8 +1,18 @@
 import { isReverseKey } from '../cards/reverse';
 import type { StoredCard } from '../storage/db';
+import { wordDetails } from './wordDetails';
 
-/** A new word shown before its round's game: the word, its answer and any example or notes. */
-export function IntroCardView({ card, onNext }: { card: StoredCard; onNext: () => void }) {
+/** A new word before its round's game: the word, its answer, and any picture, example or notes. */
+export function IntroCardView({
+  card,
+  onNext,
+  picture,
+}: {
+  card: StoredCard;
+  onNext: () => void;
+  /** The word's picture, as an object URL. */
+  picture?: string;
+}) {
   return (
     <>
       <div class="card intro-card">
@@ -12,8 +22,7 @@ export function IntroCardView({ card, onNext }: { card: StoredCard; onNext: () =
           {card.front}
         </p>
         <p class="intro-card__back">{card.back}</p>
-        {card.example && <p>{card.example}</p>}
-        {card.notes && <p class="muted">{card.notes}</p>}
+        {wordDetails(card, picture)}
       </div>
       <div class="round-actions">
         <button type="button" class="btn btn--block" data-focus="next" onClick={onNext}>

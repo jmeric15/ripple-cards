@@ -1,9 +1,11 @@
+import { CardPicture } from '../cards/CardPicture';
 import type { LevelRise } from '../schedule/stage';
 import { questionFront, questionLine } from './questionFront';
 import type { StoredCard } from '../storage/db';
 import { AnswerPanel } from './AnswerPanel';
 import { STAGE_LINES } from './rounds';
 import { builtText, type Puzzle, type PuzzleSlot } from './unscramble';
+import { wordDetails } from './wordDetails';
 
 interface UnscrambleViewProps {
   card: StoredCard;
@@ -24,6 +26,8 @@ interface UnscrambleViewProps {
   /** Stops the pause before a right answer moves on by itself. */
   onHold?: () => void;
   onEdit?: () => void;
+  /** The word's picture (an object URL): under the meaning to build from, not in the panel. */
+  picture?: string;
 }
 
 /** A slot with its index among the tile slots (fixed text has none). */
@@ -86,6 +90,7 @@ export function UnscrambleView(props: UnscrambleViewProps) {
         ) : (
           questionLine(card.back)
         )}
+        <CardPicture url={props.picture} meaning={card.back} />
         <p class="muted">{STAGE_LINES[puzzle.words ? 'sentence' : 'unscramble']}</p>
         <div class={`unscramble__slots${state}${shake}`}>
           {words(puzzle.slots).map((word, w) => (
@@ -140,8 +145,7 @@ export function UnscrambleView(props: UnscrambleViewProps) {
         onEdit={props.onEdit}
       >
         {/* A sentence's miss already quotes the example. */}
-        {card.example && !puzzle.words && <p>{card.example}</p>}
-        {card.notes && <p class="muted">{card.notes}</p>}
+        {wordDetails(card, undefined, !puzzle.words)}
       </AnswerPanel>
     </>
   );

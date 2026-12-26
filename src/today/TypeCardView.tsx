@@ -1,8 +1,9 @@
 import type { LevelRise } from '../schedule/stage';
-import { gapPrompt, questionFront } from './questionFront';
+import { gapPrompt, meaningInPrompt, questionFront } from './questionFront';
 import type { StoredCard } from '../storage/db';
 import { hintLabel, hintOf, WORD_GAP, type TypedAnswer } from './typing';
 import { AnswerPanel } from './AnswerPanel';
+import { wordDetails } from './wordDetails';
 
 const ANSWER_FIELD = 'answer';
 
@@ -31,6 +32,8 @@ interface TypeCardViewProps {
   overruledStatus?: string;
   /** Test it first's "Show me, it's new", under Check until an answer is given. */
   onShowMe?: () => void;
+  /** The word's picture (an object URL): by the prompt if it shows the meaning, else the panel. */
+  picture?: string;
 }
 
 /**
@@ -70,13 +73,17 @@ export function TypeCardView({
   onOverrule,
   overruledStatus = 'Marked right (known but hard)',
   onShowMe,
+  picture,
 }: TypeCardViewProps) {
   // A blank submit is a skip, not an answer that could have been right.
   const canOverrule = onOverrule && typed?.result === 'wrong' && typed.text.trim() !== '';
+  const inPrompt = meaningInPrompt(card, gap);
   return (
     <>
       <div class="card flip-card">
-        {gap ? gapPrompt(gap, card.back) : questionFront(card)}
+        {gap
+          ? gapPrompt(gap, card.back, picture)
+          : questionFront(card, inPrompt ? picture : undefined)}
         {hint && (
           // role="img": VoiceOver reads a paragraph's text, not its label, and the dashes mean
           // nothing spoken. Each word is one unbreakable span, so a long word keeps its length.
@@ -137,8 +144,7 @@ export function TypeCardView({
             I was right
           </button>
         )}
-        {card.example && <p>{card.example}</p>}
-        {card.notes && <p class="muted">{card.notes}</p>}
+        {wordDetails(card, inPrompt ? undefined : picture)}
       </AnswerPanel>
     </>
   );

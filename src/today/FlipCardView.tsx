@@ -1,12 +1,15 @@
 import type { Outcome } from '../schedule/scheduler';
-import { questionFront } from './questionFront';
+import { meaningInPrompt, questionFront } from './questionFront';
 import type { StoredCard } from '../storage/db';
+import { wordDetails } from './wordDetails';
 
 interface FlipCardViewProps {
   card: StoredCard;
   revealed: boolean;
   onReveal: () => void;
   onAnswer: (outcome: Outcome) => void;
+  /** The word's picture, as an object URL: on the back, and on a back-to-front card's front. */
+  picture?: string;
 }
 
 /** The face turned away: out of reach for taps, focus and VoiceOver. */
@@ -19,13 +22,13 @@ const away = (turned: boolean) => ({
  * A flip card that turns over to show its back, then the user's own verdict on whether they knew
  * it, pinned to the bottom of the round where the other games put Next.
  */
-export function FlipCardView({ card, revealed, onReveal, onAnswer }: FlipCardViewProps) {
+export function FlipCardView({ card, revealed, onReveal, onAnswer, picture }: FlipCardViewProps) {
   return (
     <>
       <div class="flip">
         <div class={revealed ? 'flip__inner flip__inner--revealed' : 'flip__inner'}>
           <div class="card flip-card flip__face flip__face--front" {...away(revealed)}>
-            {questionFront(card)}
+            {questionFront(card, meaningInPrompt(card) ? picture : undefined)}
           </div>
           <div class="card flip-card flip__face flip__face--back" {...away(!revealed)}>
             {/* The front is turned away now, so what was asked stays in sight here. */}
@@ -37,8 +40,7 @@ export function FlipCardView({ card, revealed, onReveal, onAnswer }: FlipCardVie
             >
               {card.back}
             </p>
-            {card.example && <p>{card.example}</p>}
-            {card.notes && <p class="muted">{card.notes}</p>}
+            {wordDetails(card, picture)}
           </div>
         </div>
       </div>

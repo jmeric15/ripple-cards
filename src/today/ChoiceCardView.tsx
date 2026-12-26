@@ -1,7 +1,8 @@
 import type { LevelRise } from '../schedule/stage';
-import { gapPrompt, questionFront } from './questionFront';
+import { gapPrompt, meaningInPrompt, questionFront } from './questionFront';
 import type { StoredCard } from '../storage/db';
 import { AnswerPanel, type AnswerResult } from './AnswerPanel';
+import { wordDetails } from './wordDetails';
 
 interface ChoiceCardViewProps {
   card: StoredCard;
@@ -21,6 +22,8 @@ interface ChoiceCardViewProps {
   /** Stops the pause before a right answer moves on by itself. */
   onHold?: () => void;
   onEdit?: () => void;
+  /** The word's picture (an object URL): by the prompt if it shows the meaning, else the panel. */
+  picture?: string;
 }
 
 /** A multiple-choice card: the front and its options, then the result panel with Next. */
@@ -36,12 +39,16 @@ export function ChoiceCardView({
   onNext,
   onHold,
   onEdit,
+  picture,
 }: ChoiceCardViewProps) {
   const done = picked !== undefined;
+  const inPrompt = meaningInPrompt(card, gap);
   return (
     <>
       <div class="card flip-card">
-        {gap ? gapPrompt(gap, card.back) : questionFront(card)}
+        {gap
+          ? gapPrompt(gap, card.back, picture)
+          : questionFront(card, inPrompt ? picture : undefined)}
         {/* Pick the word's word is an option, so the group never names it. */}
         <div class="choice" role="group" aria-label={gap ? 'Words' : card.front}>
           {options.map((option, i) => (
@@ -67,8 +74,7 @@ export function ChoiceCardView({
         onHold={onHold}
         onEdit={onEdit}
       >
-        {card.example && <p>{card.example}</p>}
-        {card.notes && <p class="muted">{card.notes}</p>}
+        {wordDetails(card, inPrompt ? undefined : picture)}
       </AnswerPanel>
     </>
   );
