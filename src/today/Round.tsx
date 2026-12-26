@@ -13,6 +13,7 @@ import { DEFAULT_SETTINGS } from '../settings/settings';
 import { appAudio, playCue, type Cue } from '../sound/sound';
 import type { DayRecord, StoredCard, WrongPick } from '../storage/db';
 import { CardFormScreen } from '../cards/CardForm';
+import { useStoredPictures } from '../cards/CardPicture';
 import {
   askedCard,
   choiceOutcome,
@@ -406,7 +407,14 @@ interface RoundViewProps {
     held: boolean;
     onNext: () => void;
   };
+  /** The round's pictures, object URLs by word key (useStoredPictures); a word without has none. */
+  pictures?: Record<string, string>;
 }
+
+/** The keys of the words whose pictures a round shows: a back-to-front card shares its word's. */
+export const pictureKeysOf = (cards: StoredCard[]): string[] => [
+  ...new Set(cards.map((card) => baseKeyOf(card.key))),
+];
 
 /** A Next card: which stage comes, what it asks and how many words, and the way into it. */
 interface NextStage {
@@ -618,8 +626,10 @@ export function RoundView({
   intro,
   matching,
   swipeStage,
+  pictures = {},
 }: RoundViewProps) {
   const head = session.pending[0];
+  const pictureOf = (card: StoredCard) => pictures[baseKeyOf(card.key)];
   if (!head) {
     return (
       <RoundDone
@@ -698,7 +708,7 @@ export function RoundView({
       >
         {question.kind === 'stage' && nextStage && <NextStageCard {...nextStage} />}
         {question.kind === 'intro' && intro && (
-          <IntroCardView card={intro.card} onNext={intro.onNext} />
+          <IntroCardView card={intro.card} onNext={intro.onNext} picture={pictureOf(intro.card)} />
         )}
         {question.kind === 'matching' && matching && (
           <MatchBoardView
@@ -715,7 +725,9 @@ export function RoundView({
             nextLabel={matching.nextLabel}
           />
         )}
-        {question.kind === 'swipe' && swipeStage && <SwipeStageView {...swipeStage} />}
+        {question.kind === 'swipe' && swipeStage && (
+          <SwipeStageView {...swipeStage} picture={pictureOf(swipeStage.question.card)} />
+        )}
         {question.kind === 'typing' && (
           // Keyed per question so each one, a re-ask too, starts with an empty box.
           <TypeCardView
@@ -733,6 +745,7 @@ export function RoundView({
             onHold={onHold}
             // A re-ask saves nothing and never comes back, so there's nothing to re-mark.
             onOverrule={head.reask ? undefined : onOverrule}
+            picture={pictureOf(head.card)}
           />
         )}
         {question.kind === 'unscramble' && build && (
@@ -749,6 +762,7 @@ export function RoundView({
             onNext={onAnswered(onAnswer)}
             onEdit={onEdit && onAnswered(onEdit)}
             onHold={onHold}
+            picture={pictureOf(head.card)}
           />
         )}
         {question.kind === 'choice' && (
@@ -770,6 +784,7 @@ export function RoundView({
             onNext={onAnswered(onAnswer)}
             onEdit={onEdit && onAnswered(onEdit)}
             onHold={onHold}
+            picture={pictureOf(head.card)}
           />
         )}
         {question.kind === 'flip' && (
@@ -778,6 +793,7 @@ export function RoundView({
             revealed={step.revealed}
             onReveal={onReveal}
             onAnswer={(outcome) => gradeReady(step, Date.now()) && onGrade(outcome)}
+            picture={pictureOf(head.card)}
           />
         )}
       </div>
@@ -933,6 +949,12 @@ export function Round(
   }));
   const [rises, setRises] = useState<Rise[]>([]);
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
+  // Every word the round may ask, read once; an edit moves its word's key and reads them again.
+  const [pictureKeys, setPictureKeys] = useState(() =>
+    pictureKeysOf(session.pending.map((item) => item.card)),
+  );
+  const [pictureReloads, setPictureReloads] = useState(0);
+  const pictures = useStoredPictures(pictureKeys, pictureReloads);
   const [step, setStep] = useState(freshStep);
   // Fixed at the start, so the intro shows the cards the session will ask, nothing answered.
   const [introLeft, setIntroLeft] = useState(() => ({
@@ -1315,6 +1337,7 @@ export function Round(
         }
       }
       swipeStage={swipeStage}
+      pictures={pictures}
     />
   );
   /**
@@ -1333,6 +1356,9 @@ export function Round(
         current && { ...current, run: withEditedSwipe(current.run, key, word, props.words ?? []) },
     );
     if (key !== word.key) props.onEdited?.(key, word.key);
+    // The form may have changed the word's picture as well as its key.
+    setPictureKeys((keys) => keys.map((k) => (k === key ? word.key : k)));
+    setPictureReloads((n) => n + 1);
     setSession(next); // first, so even a dropped answer leaves the session on the new key
     // Undo would rewind to a session from before the edit, which asks the card's old key.
     setLastSaved(undefined);

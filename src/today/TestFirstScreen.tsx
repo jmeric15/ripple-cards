@@ -1,11 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useStoredPictures } from '../cards/CardPicture';
 import { useFocusOnChange } from '../design/focus';
 import { levelRise } from '../schedule/stage';
 import { DEFAULT_SETTINGS } from '../settings/settings';
 import { appAudio, playCue } from '../sound/sound';
 import type { DayRecord } from '../storage/db';
 import { advanceDelay, scheduleAdvance } from './AnswerPanel';
-import { answerCue, introReady, oneAtATime, RoundError, StopButton, typedFocus } from './Round';
+import {
+  answerCue,
+  introReady,
+  oneAtATime,
+  pictureKeysOf,
+  RoundError,
+  StopButton,
+  typedFocus,
+} from './Round';
 import type { TodayRound } from './rounds';
 import { markShown, readShown, testFirstOutcome, testWords } from './testFirst';
 import { recordAnswer } from './todayActions';
@@ -56,6 +65,8 @@ export function TestFirst({
   const [asked, setAsked] = useState<string[]>([]);
   const [error, setError] = useState<string>();
   const saveOnce = useMemo(() => oneAtATime(recordAnswer), []);
+  // Shown in the answer panel once a word is answered (its meaning is what's typed).
+  const pictures = useStoredPictures(pictureKeysOf(round.cards));
   const next = testWords(round, day, readShown(day.day) ?? []).find(
     (card) => !asked.includes(card.key),
   );
@@ -142,6 +153,7 @@ export function TestFirst({
               }}
               onHold={() => step.typed && !step.held && setStep({ ...step, held: true })}
               onNext={() => void saveNext()}
+              picture={pictures[card.key]}
             />
           </div>
         )}
