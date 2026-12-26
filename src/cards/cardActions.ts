@@ -10,6 +10,7 @@ import {
 } from '../storage/cards';
 import { getDb } from '../storage/connection';
 import type { StoredCard } from '../storage/db';
+import { shrinkPicture } from './shrinkPicture';
 
 export type SaveWordResult =
   { ok: true; card: StoredCard; from?: string } | { ok: false; message: string };
@@ -44,6 +45,19 @@ export async function saveWord(
     return from ? { ok: true, card, from } : { ok: true, card };
   } catch (error) {
     return { ok: false, message: describeError('save the word', error) };
+  }
+}
+
+/** The made-small copy of a chosen picture file for the card form, or why not. Never throws. */
+export async function readPicture(
+  file: File,
+  shrink: (file: File) => Promise<ArrayBuffer> = shrinkPicture,
+): Promise<{ ok: true; bytes: ArrayBuffer } | { ok: false; message: string }> {
+  try {
+    return { ok: true, bytes: await shrink(file) };
+  } catch {
+    // However the browser fails (decode, canvas, encoder), to the owner the file isn't a picture.
+    return { ok: false, message: `Ripple can't open "${file.name}" as a picture.` };
   }
 }
 
