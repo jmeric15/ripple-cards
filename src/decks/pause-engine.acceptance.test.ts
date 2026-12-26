@@ -19,6 +19,9 @@ vi.mock('preact/hooks', async (importOriginal) => ({
     typeof init === 'function' ? (init as () => unknown)() : init,
     () => {},
   ],
+  // M17 17.1: SettingsScreen's focus effect (Count on the app icon) needs a render; none here.
+  useRef: (current: unknown) => ({ current }),
+  useEffect: () => {},
 }));
 
 const DECKS = ['My words', 'French', 'Spanish'];
