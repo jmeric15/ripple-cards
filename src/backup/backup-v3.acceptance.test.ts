@@ -89,7 +89,7 @@ describe('backup version 3 (plan step 5)', () => {
     const backup = v3();
     await restoreBackup(parsed(backup));
     const read = await readBackup(NOW);
-    // M9 7.2, M10 8.1a, M11 9.1b, M13 13.2: read back as the current version (7), every record unchanged.
+    // M9 7.2, M10 8.1a, M11 9.1b, M13 13.2: read back as the current version (8), every record unchanged.
     expect(read).toEqual({ ...backup, version: 8, exportedAt: NOW, pictures: [] });
     expect(parseBackup(JSON.stringify(read))).toEqual({ ok: true, backup: read });
   });

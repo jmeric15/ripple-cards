@@ -105,7 +105,7 @@ describe('recordAnswer saves an alreadyKnown answer a backup keeps (plan step 2)
 
   // plan.md Step 2 "a log entry that `parseBackup` accepts in a v7 file (the path 15.1 writes
   // through)"
-  it('is kept by a version 7 backup that parses', async () => {
+  it('is kept by a version 8 backup that parses', async () => {
     await recordAnswer(TODAY, NEW_WORD.key, 'alreadyKnown', NOW);
     const backup = await readBackup(NOW);
     expect(backup.version).toBe(8);
