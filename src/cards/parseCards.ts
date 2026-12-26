@@ -67,6 +67,9 @@ const PLAIN_SEPARATORS = ['\t', ' = ', ' - ', ':', ' – ', ' — '];
 // past ten" keeps its time.
 const PASTE_SEPARATORS = [' = ', ' - ', ' – ', ' — '];
 const PASTE_FALLBACK = ':';
+// A paste is a tab table (Quizlet's export, a spreadsheet) when at least this share of its lines
+// hold a tab; then a line without one continues the line above.
+const TAB_PASTE_SHARE = 0.5;
 // A .txt is read as a table only when its separator splits nearly every sampled row.
 const TABLE_SHARE = 0.8;
 const SAMPLE_LINES = 10;
@@ -85,7 +88,10 @@ export function parseCards(text: string, filename: string): ParseResult {
 /**
  * Reads pasted text, one card per line, never as CSV. A line with a tab is front, back and
  * notes (a spreadsheet's columns; a first `Front⇥Back` line is a header); any other line splits at
- * its earliest ` = `, ` - `, ` – ` or ` — `, else at `:`. Never throws; see `parseCards`.
+ * its earliest ` = `, ` - `, ` – ` or ` — `, else at `:`. In a paste where at least half the lines
+ * hold a tab, a line without one instead continues the line above, joined with a space: Quizlet
+ * quotes nothing, so a definition with a line break arrives as a second line. Never throws; see
+ * `parseCards`.
  */
 export function parsePaste(text: string): ParseResult {
   const skipped: SkippedRow[] = [];
@@ -245,7 +251,7 @@ function plainRows(text: string, skipped: SkippedRow[]): Row[] {
 
 function pasteRows(text: string, skipped: SkippedRow[]): Row[] {
   let columns = HEADERLESS;
-  return lines(text).flatMap(({ line, content }, index) => {
+  return joinContinued(lines(text)).flatMap(({ line, content }, index) => {
     if (!content.includes('\t')) {
       return splitRow(line, content, earliestPasteSeparator(content), skipped);
     }
@@ -267,12 +273,36 @@ function pasteRows(text: string, skipped: SkippedRow[]): Row[] {
   });
 }
 
+type Line = { line: number; content: string };
+
 /** The lines that hold a card: blank and comment lines dropped, numbered from 1. */
-const lines = (text: string) =>
+const lines = (text: string): Line[] =>
   text
     .split('\n')
     .map((content, index) => ({ line: index + 1, content }))
     .filter(({ content }) => content.trim() !== '' && !isComment(content));
+
+const isHeaderLine = (content: string) =>
+  content.includes('\t') && headerColumns(content.split('\t')).isHeader;
+
+/** In a tab paste, each line without a tab joined to the card line above it (which keeps its line
+ * number); a header isn't a card line, so a line under it stays its own. */
+function joinContinued(pasted: Line[]): Line[] {
+  const tabbed = pasted.filter(({ content }) => content.includes('\t')).length;
+  if (tabbed < TAB_PASTE_SHARE * pasted.length) return pasted;
+  const joined: Line[] = [];
+  pasted.forEach(({ line, content }, index) => {
+    const above = joined.at(-1);
+    const underHeader = index === 1 && isHeaderLine(pasted[0].content);
+    if (above && !content.includes('\t') && !underHeader) {
+      // Only spaces trimmed above: a trailing tab still marks an empty last column.
+      above.content = `${above.content.replace(/ +$/, '')} ${content.trim()}`;
+    } else {
+      joined.push({ line, content });
+    }
+  });
+  return joined;
+}
 
 function earliestPasteSeparator(content: string): Separator | undefined {
   const found = PASTE_SEPARATORS.map((separator) => ({
