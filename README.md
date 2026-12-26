@@ -445,7 +445,7 @@ phone stays in its own deck. Pasted cards get
 an id of their own (`app-…`), so a later file import never offers to archive them, and a file row
 with the same front updates them without cutting them off from their history.
 
-**Add a word** (Add on Today) opens a form with Word, Meaning, Example, Notes and Deck; Word and
+**Add a word** (Add on Today) opens a form with Word, Meaning, Example, Notes, Picture and Deck; Word and
 Meaning are needed. Deck starts at My words (when editing, the word's deck), with your decks as
 buttons under it; typing a new name makes a new deck. Changing it moves the word, keeping its
 progress and history. If that deck is paused, the form says so: its words wait until it's switched

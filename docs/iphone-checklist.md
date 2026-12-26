@@ -700,9 +700,10 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       **Remove picture**, then **Save**: it's gone. Choose a file that isn't a picture from Files:
       the message names it.
 - [ ] Milestone 18: picture sizes: after adding pictures to a few words, Backup's size line grows by
-      about 30–50 KB per picture and counts them ("· 3 pictures").
-- [ ] Milestone 18: **Share as CSV** on Decks says "Shared <deck>: words only, pictures stay on this
-      phone."; Add with AI shows the same note under its Share buttons.
+      about 40–70 KB per picture (each 30–50 KB picture is written as text in the file) and counts
+      them ("· 3 pictures").
+- [ ] Milestone 18: **Share as CSV** on Decks says "Shared <deck>. The CSV holds words only;
+      pictures stay on this phone."; Add with AI shows the same note under its Share buttons.
 
 ## Backup and restore
 

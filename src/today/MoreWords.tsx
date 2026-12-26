@@ -2,7 +2,7 @@ import type { Ref } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { shareFile } from '../backup/shareFile';
 import { commonWordsDeck, nextCommonWords } from '../decks/commonWords';
-import { DECK_SHARE_WORDS, deckCsv } from '../decks/deckCsv';
+import { CSV_WORDS_ONLY, DECK_SHARE_WORDS, deckCsv } from '../decks/deckCsv';
 import { useFocusOnChange } from '../design/focus';
 import { Icon } from '../design/Icon';
 import { describeError } from '../import/importActions';
@@ -103,7 +103,7 @@ function AiSteps(props: {
             {`Share ${name} as CSV`}
           </button>
         ))}
-        <p class="muted">The CSV holds words only; pictures stay on this phone.</p>
+        <p class="muted">{CSV_WORDS_ONLY}</p>
       </li>
       <li>
         <p>Bring the chat&apos;s file back:</p>

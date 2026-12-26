@@ -13,7 +13,7 @@ const card = (front: string, extra: Partial<StoredCard> = {}): StoredCard => ({
 const CARDS = [card('uno', { deck: 'Spanish' }), card('viejo', { deck: 'Old', archived: true })];
 const noop = () => {};
 // 18.3: a share says the CSV holds words only.
-const SHARED = 'Shared Spanish: words only, pictures stay on this phone.';
+const SHARED = 'Shared Spanish. The CSV holds words only; pictures stay on this phone.';
 const props = (over: Partial<Props> = {}): Props => ({
   ...{ cards: CARDS, draft: '', onRename: noop, onDraft: noop, onSave: noop, onCancel: noop },
   ...{ reverse: [], onReverse: noop }, // + M11 9.1e
@@ -40,7 +40,7 @@ describe('Share as CSV on the Decks screen', () => {
     expect(status(props({ renamed, shared }))).toBe(SHARED);
     const downloaded = { deck: 'Spanish', how: 'downloaded' } as const;
     expect(status(props({ shared: downloaded }))).toBe(
-      'Saved Spanish.csv to Downloads: words only, pictures stay on this phone.',
+      'Saved Spanish.csv to Downloads. The CSV holds words only; pictures stay on this phone.',
     );
   });
 });

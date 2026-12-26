@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToString } from 'preact-render-to-string';
 import type { StoredCard } from '../storage/db';
-import { CardFormView, fieldsFrom } from './CardForm';
+import { CardFormView, fieldsFrom, pictureAlt } from './CardForm';
 
 const CARD: StoredCard = {
   ...{ key: 'id:app-1', id: 'app-1', front: 'perro', back: 'dog', notes: 'masc.' },
@@ -51,6 +51,21 @@ describe('CardFormView while saving', () => {
     const page = view(true, undefined, { pictureUrl: 'blob:x' });
     expect(page).toMatch(/<input\b[^>]*type="file"[^>]*\bdisabled\b/);
     expect(page).toMatch(/<button\b[^>]*\bdisabled\b[^>]*>\s*Remove picture/);
+  });
+
+  // Gate 1 answer 3: the meaning trimmed; a blank one leaves "Picture", never "Picture for".
+  it('names the picture after its trimmed meaning, or just Picture', () => {
+    expect(pictureAlt('  dog ')).toBe('Picture for dog');
+    expect(pictureAlt('  ')).toBe('Picture');
+  });
+
+  // A slow or stuck decode mustn't trap the owner in the form (18.3 code review c1-6).
+  it('holds Save and the picture buttons while shrinking, but never Cancel', () => {
+    const page = view(false, undefined, { pictureUrl: 'blob:x', shrinking: true });
+    expect(page).toMatch(/<button type="submit"[^>]*\bdisabled\b/);
+    expect(page).toMatch(/<input\b[^>]*type="file"[^>]*\bdisabled\b/);
+    expect(page).toMatch(/<button\b[^>]*\bdisabled\b[^>]*>\s*Remove picture/);
+    expect(page).not.toMatch(/<button\b[^>]*\bdisabled\b[^>]*>\s*Cancel/);
   });
 
   it('says a picked picture is being made small only while it is', () => {

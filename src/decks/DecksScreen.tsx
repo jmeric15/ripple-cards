@@ -4,6 +4,7 @@ import { Switch } from '../design/Switch';
 import { plural } from '../import/ImportScreen';
 import type { StoredCard } from '../storage/db';
 import type { SharedDeck } from '../words/words';
+import { CSV_WORDS_ONLY } from './deckCsv';
 
 interface DecksViewProps {
   cards: StoredCard[];
@@ -40,13 +41,10 @@ interface DecksViewProps {
   onShare: (deck: string) => void;
 }
 
-// Always said: whether a deck has pictures isn't read on this screen.
-const WORDS_ONLY = 'words only, pictures stay on this phone.';
-
+// The words-only note is always said: whether a deck has pictures isn't read on this screen.
 function sharedLine({ deck, how }: SharedDeck): string {
-  return how === 'shared'
-    ? `Shared ${deck}: ${WORDS_ONLY}`
-    : `Saved ${deck}.csv to Downloads: ${WORDS_ONLY}`;
+  const done = how === 'shared' ? `Shared ${deck}.` : `Saved ${deck}.csv to Downloads.`;
+  return `${done} ${CSV_WORDS_ONLY}`;
 }
 
 /** What the status line says after a pause change, read against the paused decks after it. */

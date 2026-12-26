@@ -60,6 +60,9 @@ export function CardFormView({
   onPicture = () => {},
   onRemovePicture = () => {},
 }: CardFormViewProps) {
+  // A picture being made small holds Save and the picture buttons, never Cancel: a slow or stuck
+  // decode mustn't trap the owner in the form.
+  const waiting = busy || shrinking;
   // Not disabled while busy: disabling the focused field would close the iOS keyboard on Return.
   const input = (name: FieldName) => ({
     class: 'field-input',
@@ -108,12 +111,17 @@ export function CardFormView({
             label={pictureUrl ? 'Replace picture' : 'Add a picture'}
             accept="image/*"
             onPick={onPicture}
-            disabled={busy}
+            disabled={waiting}
             secondary
             describedBy={error ? ERROR_ID : undefined}
           />
           {pictureUrl && (
-            <button type="button" class="btn btn--ghost" disabled={busy} onClick={onRemovePicture}>
+            <button
+              type="button"
+              class="btn btn--ghost"
+              disabled={waiting}
+              onClick={onRemovePicture}
+            >
               Remove picture
             </button>
           )}
@@ -136,7 +144,7 @@ export function CardFormView({
             {error}
           </p>
         )}
-        <button type="submit" class="btn btn--block" disabled={busy || !isDeckName(deck)}>
+        <button type="submit" class="btn btn--block" disabled={waiting || !isDeckName(deck)}>
           Save
         </button>
         <button type="button" class="btn btn--ghost btn--block" disabled={busy} onClick={onCancel}>
@@ -281,7 +289,7 @@ export function CardFormScreen({
       onSave={() => void save()}
       onCancel={onCancel}
       onArchive={card && onArchive}
-      busy={busy || shrinking}
+      busy={busy}
       error={error}
       deck={deck}
       decks={decks}
