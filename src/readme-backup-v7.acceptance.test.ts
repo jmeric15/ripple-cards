@@ -20,10 +20,11 @@ const milestone13 = read('../docs/iphone-checklist.md')
 
 describe('README Backup says version 7 (plan step 3)', () => {
   // plan.md Step 3 "Backups are version 7"
-  it('says backups are version 7, not 6', () => {
+  // M18 18.2: the version moves on to 8 (pictures)
+  it('says backups are version 8, not 7', () => {
     expect(start).toBeGreaterThanOrEqual(0);
-    expect(backup).toMatch(/Backups are version 7/i);
-    expect(backup).not.toMatch(/Backups are version 6/i);
+    expect(backup).toMatch(/Backups are version 8/i);
+    expect(backup).not.toMatch(/Backups are version 7/i);
   });
 
   // plan.md Step 3 "each answer may keep the wrong option picked, and an answer may be 'knew it

@@ -16,15 +16,16 @@ import type { KeyValueStore } from '../storage/keyValue';
 import { readLastBackupAt, recordBackup } from './lastBackup';
 
 /**
- * A snapshot of every card, day and review-log entry, read in one transaction so it's
+ * A snapshot of every card, day, review-log entry and picture, read in one transaction so it's
  * consistent. A full backup has to read everything; at one person's scale that's small.
  */
 export async function readBackup(now: number): Promise<Backup> {
-  const tx = (await getDb()).transaction(['cards', 'days', 'reviewLog']);
-  const [cards, days, reviewLog] = await Promise.all([
+  const tx = (await getDb()).transaction(KEYED_STORES);
+  const [cards, days, reviewLog, pictures] = await Promise.all([
     tx.objectStore('cards').getAll(),
     tx.objectStore('days').getAll(),
     tx.objectStore('reviewLog').getAll(), // key order = the order entries were added
+    tx.objectStore('pictures').getAll(),
   ]);
   return {
     format: BACKUP_FORMAT,
@@ -33,6 +34,7 @@ export async function readBackup(now: number): Promise<Backup> {
     cards,
     days,
     reviewLog,
+    pictures,
   };
 }
 
@@ -62,22 +64,21 @@ function withStoredDecks(cards: StoredCard[]): StoredCard[] {
 }
 
 /**
- * Replaces every card, day and log entry with the backup's, all or nothing. Pictures are cleared:
- * a backup without them leaves none behind.
+ * Replaces every card, day, log entry and picture with the backup's, all or nothing: a backup
+ * without pictures leaves none behind.
  */
-export async function restoreBackup({ cards, days, reviewLog }: Backup): Promise<void> {
+export async function restoreBackup({ cards, days, reviewLog, pictures = [] }: Backup) {
   const tx = writeTransaction(await getDb(), KEYED_STORES);
   const cardStore = tx.objectStore('cards');
   const dayStore = tx.objectStore('days');
   const logStore = tx.objectStore('reviewLog');
+  const pictureStore = tx.objectStore('pictures');
   await commitWrites(tx, [
-    () => cardStore.clear(),
-    () => dayStore.clear(),
-    () => logStore.clear(),
-    () => tx.objectStore('pictures').clear(),
+    ...KEYED_STORES.map((name) => () => tx.objectStore(name).clear()),
     ...withStoredDecks(cards).map((card) => () => cardStore.put(card)),
     ...days.map((day) => () => dayStore.put(day)),
     ...reviewLog.map((entry) => () => logStore.add(entry)), // in file order
+    ...pictures.map((picture) => () => pictureStore.put(picture)),
   ]);
 }
 

@@ -71,7 +71,7 @@ describe('recordAnswer saves picked (plan.md step 1)', () => {
     expect(stored).toEqual([
       expect.objectContaining({ cardKey: key, day: TODAY, at: NOW, outcome: 'wrong', picked }),
     ]);
-    expect(parsed.version).toBe(7);
+    expect(parsed.version).toBe(8);
     expect(parsed.reviewLog).toEqual([expect.objectContaining({ cardKey: key, picked })]);
   });
 

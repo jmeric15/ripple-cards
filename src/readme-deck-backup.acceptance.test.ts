@@ -12,10 +12,11 @@ const start = readme.indexOf('## Backup');
 const backup = readme.slice(start, readme.indexOf('## ', start + 3));
 
 describe('README Backup names decks and version 5 (plan step 5)', () => {
-  // M11 9.1b: version 6 (cards may keep back-to-front progress); M13 13.2: version 7 (alreadyKnown, picked).
-  it('says backups are version 7', () => {
+  // M11 9.1b: version 6 (cards may keep back-to-front progress); M13 13.2: version 7 (alreadyKnown, picked);
+  // M18 18.2: version 8 (pictures).
+  it('says backups are version 8', () => {
     expect(start).toBeGreaterThanOrEqual(0);
-    expect(backup).toMatch(/version 7/i);
+    expect(backup).toMatch(/version 8/i);
   });
 
   it('says cards may name their deck, and older backups restore into My words', () => {

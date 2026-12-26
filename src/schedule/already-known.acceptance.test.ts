@@ -108,7 +108,7 @@ describe('recordAnswer saves an alreadyKnown answer a backup keeps (plan step 2)
   it('is kept by a version 7 backup that parses', async () => {
     await recordAnswer(TODAY, NEW_WORD.key, 'alreadyKnown', NOW);
     const backup = await readBackup(NOW);
-    expect(backup.version).toBe(7);
+    expect(backup.version).toBe(8);
     expect(backup.reviewLog).toMatchObject([{ cardKey: NEW_WORD.key, outcome: 'alreadyKnown' }]);
     expect(parseBackup(JSON.stringify(backup))).toEqual({ ok: true, backup });
   });
