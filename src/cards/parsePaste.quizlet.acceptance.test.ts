@@ -87,8 +87,9 @@ describe("parsePaste: Quizlet's default export (Tab, New line, Copy text)", () =
   });
 
   // request.md Gate 1 (17.3) answer 1: the header counts toward "at least half" (2 of 4 here;
-  // without it 1 of 3, which would read as today)
-  it('counts a header line toward the half of lines holding a tab', () => {
+  // without it 1 of 3, which would read as today). Code review r1 replaced the share with "the first
+  // card line holds a tab" (decisions.md); the expected card is unchanged.
+  it('joins continued lines under a header whose first card line holds a tab', () => {
     expect(parsePaste('Term\tDefinition\nмост\tbridge,\nover - a river\nand: a road')).toEqual({
       cards: [card(2, 'мост', 'bridge, over - a river and: a road')],
       skipped: [],
