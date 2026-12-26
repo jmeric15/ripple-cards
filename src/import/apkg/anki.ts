@@ -116,7 +116,7 @@ async function collectionOf(zip: Zip): Promise<Database> {
   try {
     decoded = decompress(bytes);
   } catch {
-    // fzstd throws a ZstdError, or a RangeError for a corrupted content size: bad bytes either way
+    // fzstd throws a plain Error (with a numeric code) or a RangeError: bad bytes either way
     throw refuse(DAMAGED);
   }
   return openDatabase(decoded);
@@ -183,7 +183,9 @@ function firstCards(db: Database, deckNames: Map<number, string>): Map<number, F
     const nid = numberOf(row.nid);
     const ord = numberOf(row.ord);
     const [did, odid] = [numberOf(row.did), numberOf(row.odid)];
-    const card = { ord, isNew: numberOf(row.type) === NEW_CARD, due: numberOf(row.due) };
+    // A new card in a filtered deck keeps its home position in odue (move_into_filtered_deck)
+    const due = numberOf(odid === 0 ? row.due : row.odue);
+    const card = { ord, isNew: numberOf(row.type) === NEW_CARD, due };
     // Older exports with scheduling can leave odid naming a deck the package lacks
     const deck = odid !== 0 && deckNames.has(odid) ? odid : did;
     if ((first.get(nid)?.ord ?? Infinity) > ord) first.set(nid, { ...card, deck });
