@@ -2054,6 +2054,23 @@ textarea.field-input {
   font-weight: 400;
 }
 
+/* Count on the app icon's reason for iPhone's prompt: a full line under the row's text and switch. */
+.settings-row--asking {
+  flex-wrap: wrap;
+}
+
+.settings-row__ask {
+  flex-basis: 100%;
+  text-align: left;
+}
+
+.settings-row__ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
 /* The Decks screen: each deck a card with its count and Rename; the rename form wraps below. */
 .deck-rows {
   display: flex;
