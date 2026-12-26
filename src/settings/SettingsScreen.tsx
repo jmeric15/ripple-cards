@@ -1,11 +1,78 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../design/Icon';
 import { Stepper } from '../design/Stepper';
 import { Switch } from '../design/Switch';
+import { askToShow, badgeSupport, permissionNow, showCount, type BadgeSupport } from '../pwa/badge';
 import { appAudio, playCue } from '../sound/sound';
+import { localDayKey } from '../schedule/day';
 import { GOAL_ESTIMATES, GOAL_MINUTES } from '../schedule/goal';
-import { addNewToday } from '../today/todayActions';
+import { addNewToday, refreshBadge } from '../today/todayActions';
 import { readSettings, saveSettings, type Settings } from './settings';
+
+/** Count on the app icon's own state: explaining iPhone's prompt, or refused by it. */
+type BadgeAsk = 'idle' | 'asking' | 'denied';
+
+interface BadgeRowProps {
+  support: BadgeSupport;
+  on: boolean;
+  ask: BadgeAsk;
+  onSwitch: (on: boolean) => void;
+  onContinue: () => void;
+  onNotNow: () => void;
+}
+
+/** The Count on the app icon row: a hint in a browser tab, a switch in the Home Screen app. */
+function BadgeRow({ support, on, ask, onSwitch, onContinue, onNotNow }: BadgeRowProps) {
+  if (support === 'none') return null;
+  const hint =
+    support === 'tab'
+      ? 'Works in the Home Screen app.'
+      : ask === 'denied'
+        ? 'Notifications are off for Ripple: turn them on in Settings → Notifications → Ripple.'
+        : "Today's cards left, on Ripple's icon. It changes while Ripple is open.";
+  return (
+    <li class={ask === 'asking' ? 'settings-row settings-row--asking' : 'settings-row'}>
+      <div class="settings-row__text">
+        <span id="badge-label">Count on the app icon</span>
+        <p id="badge-hint" class="settings-row__hint">
+          {hint}
+        </p>
+      </div>
+      {support === 'app' && (
+        <Switch
+          checked={on}
+          labelledBy="badge-label"
+          describedBy="badge-hint"
+          data={{ 'data-focus': 'badge-switch' }}
+          onChange={onSwitch}
+        />
+      )}
+      {ask === 'asking' && (
+        <div class="settings-row__ask">
+          <p id="badge-reason" class="settings-row__hint">
+            iPhone will ask to allow notifications. That's what lets Ripple show a number. Ripple
+            never sends any.
+          </p>
+          <div class="settings-row__ask-actions">
+            {/* Focus lands here as the reason opens: VoiceOver reads the reason with the button. */}
+            <button
+              type="button"
+              class="btn"
+              data-focus="badge-continue"
+              aria-describedby="badge-reason"
+              onClick={onContinue}
+            >
+              Continue
+            </button>
+            <button type="button" class="btn btn--ghost" onClick={onNotNow}>
+              Not now
+            </button>
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
 
 interface SettingsViewProps {
   settings: Settings;
@@ -14,10 +81,12 @@ interface SettingsViewProps {
   onBack: () => void;
   /** Why today couldn't take the extra new words of a raise, if it couldn't. */
   addError?: string;
+  /** Count on the app icon's row, all but its saved switch (`settings.appBadge`). */
+  badge?: Omit<BadgeRowProps, 'on'>;
 }
 
 /** The Settings screen for given settings; `SettingsScreen` reads and saves them. */
-export function SettingsView({ settings, onChange, onBack, addError }: SettingsViewProps) {
+export function SettingsView({ settings, onChange, onBack, addError, badge }: SettingsViewProps) {
   return (
     <section class="settings" aria-labelledby="settings-title">
       <h2 id="settings-title" class="screen-title" data-focus="screen" tabIndex={-1}>
@@ -87,6 +156,7 @@ export function SettingsView({ settings, onChange, onBack, addError }: SettingsV
             onChange={(autoAdvance) => onChange({ ...settings, autoAdvance })}
           />
         </li>
+        {badge && <BadgeRow {...badge} on={settings.appBadge} />}
       </ul>
       {addError && (
         <p class="inline-alert" role="alert">
@@ -109,12 +179,24 @@ export function SettingsView({ settings, onChange, onBack, addError }: SettingsV
 export function SettingsScreen({
   onBack,
   addNew = addNewToday,
+  badge = badgeSupport(),
 }: {
   onBack: () => void;
   addNew?: typeof addNewToday;
+  /** Where Count on the app icon can work; read from the window by default. */
+  badge?: BadgeSupport;
 }) {
   const [settings, setSettings] = useState(readSettings);
   const [addError, setAddError] = useState<string>();
+  const [badgeAsk, setBadgeAsk] = useState<BadgeAsk>('idle');
+  // Focus follows the explanation: to Continue as it opens, back to the switch as it closes.
+  const shownAsk = useRef(badgeAsk);
+  useEffect(() => {
+    if (shownAsk.current === badgeAsk) return;
+    shownAsk.current = badgeAsk;
+    const target = badgeAsk === 'asking' ? 'badge-continue' : 'badge-switch';
+    document.querySelector<HTMLElement>(`[data-focus="${target}"]`)?.focus();
+  }, [badgeAsk]);
   const change = (next: Settings) => {
     // A sample as Sounds turns on; playing inside the tap also lets iOS start audio for rounds.
     if (next.sound && !settings.sound) playCue('right', appAudio());
@@ -128,5 +210,45 @@ export function SettingsScreen({
     const { pausedDecks, reverseDecks } = readSettings();
     saveSettings({ ...next, pausedDecks, reverseDecks });
   };
-  return <SettingsView settings={settings} onChange={change} onBack={onBack} addError={addError} />;
+  // From what's stored, not this render's settings: Allow can come after other changes were made
+  // (Chrome's prompt leaves the page usable), and each change is saved as it's made.
+  const saveBadge = (appBadge: boolean) => {
+    const next = { ...readSettings(), appBadge };
+    setSettings(next);
+    saveSettings(next);
+  };
+  const showBadge = () => {
+    setBadgeAsk('idle');
+    saveBadge(true);
+    void refreshBadge(localDayKey(Date.now()));
+  };
+  // iOS asks only once, so the reason comes first, and only while it can still ask.
+  const switchBadge = (on: boolean) => {
+    if (!on) {
+      setBadgeAsk('idle');
+      saveBadge(false);
+      return showCount(0);
+    }
+    const permission = permissionNow();
+    if (permission === 'granted') return showBadge();
+    setBadgeAsk(permission === 'ask' ? 'asking' : 'denied');
+  };
+  // Asked inside the tap: iOS ignores a request made after an await.
+  const askForBadge = () =>
+    void askToShow().then((answer) => (answer === 'granted' ? showBadge() : setBadgeAsk('denied')));
+  return (
+    <SettingsView
+      settings={settings}
+      onChange={change}
+      onBack={onBack}
+      addError={addError}
+      badge={{
+        support: badge,
+        ask: badgeAsk,
+        onSwitch: switchBadge,
+        onContinue: askForBadge,
+        onNotNow: () => setBadgeAsk('idle'),
+      }}
+    />
+  );
 }

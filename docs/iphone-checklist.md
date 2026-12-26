@@ -715,6 +715,20 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] A changed setting is still set after force-quitting and reopening the app.
 - [ ] Milestone 17: Settings at 320 pt (iPhone SE, or Display Zoom): the Daily goal stepper sits
       under its text, which reads in a few lines; at 390 pt they sit side by side.
+- [ ] Milestone 17, the app icon count (check with cards still left on Today, Badges on in iPhone
+      Settings → Notifications → Ripple, and no Focus on): in the Home Screen app, turn on **Count
+      on the app icon**, read the reason, tap **Continue**, then **Allow** on iPhone's prompt; leave
+      the app: the number on Ripple's icon equals the Today line's "N cards left". No number at
+      all here means iPhone can't show it: say so, and the count is dropped.
+- [ ] Milestone 17: answer one card and leave the app: the app icon shows one fewer.
+- [ ] Milestone 17: finish the day and leave: the app icon shows no number.
+- [ ] Milestone 17: turn Count on the app icon off and leave: no number on the app icon.
+- [ ] Milestone 17: on a phone that tapped Don't Allow (or with notifications off for Ripple),
+      turning it on stays off and the hint names Settings → Notifications → Ripple.
+- [ ] Milestone 17: in a Safari tab, Settings' Count on the app icon row says "Works in the Home
+      Screen app." and has no switch.
+- [ ] Milestone 17: Count on the app icon's reason and its Continue and Not now buttons fit at
+      320 pt, in light and dark, and VoiceOver reads the row as "Count on the app icon, switch".
 
 ## Sounds
 

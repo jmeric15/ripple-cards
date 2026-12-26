@@ -12,6 +12,7 @@ import { deckNames, isListedDeck } from '../decks/deck';
 import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
 import { JourneyScreen } from '../progress/JourneyScreen';
+import { showCount } from '../pwa/badge';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
@@ -74,6 +75,8 @@ import {
   extraRoundAt,
   keepGoingRounds,
   keepGoingOpen,
+  badgeCount,
+  cardsLeft,
   catchUpLeft,
   keepGoingPick,
   newWordsAnswered,
@@ -614,7 +617,7 @@ function TodayBody(props: TodayBodyProps) {
         ticks={complete && celebrate}
         count={
           done < total
-            ? `${plural(total - done, 'card')} left · ${minutes} min`
+            ? `${plural(cardsLeft(rounds), 'card')} left · ${minutes} min`
             : `${plural(total, 'card')} done`
         }
       >
@@ -1497,6 +1500,13 @@ export function TodayScreen() {
     () => (shown.name === 'today' || shown.name === 'moreWords' ? trackToday(setState) : undefined),
     [shown.name, attempt],
   );
+  // Count on the app icon: the Today line's cards left, set on each load (0 clears it). Returning
+  // from Settings, Word list or a round reloads Today, so their changes show here.
+  const readyState = state?.status === 'ready' ? state : undefined;
+  useEffect(() => {
+    if (!readyState || !readSettings().appBadge) return;
+    showCount(badgeCount(readyState.day, openCards(readyState)));
+  }, [readyState]);
   // After Today shows: the log for "+N this week", re-read on each reload; the last number stays meanwhile.
   // Keyed on the cards and the day, not the state: each Test it first answer changes the state.
   const readyCards = state?.status === 'ready' ? state.cards : undefined;

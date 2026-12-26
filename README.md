@@ -540,6 +540,16 @@ words and the rounds regroup (a day with nothing due gets them as its round), or
 new words** row once the day is done, so the day stays ticked. A shorter goal keeps today's new
 words and applies from the next day. Cards imported later in the day wait for the next day, unless
 a longer goal makes room for them.
+
+**Count on the app icon** (off by default, Home Screen app only) puts today's cards left, the
+Today line's "N cards left", on Ripple's icon. iPhone shows a web app's number only once it is
+allowed to send notifications, so turning it on first explains that, then shows iPhone's prompt;
+Ripple never sends any. With Don't Allow it stays off, and its hint names Settings → Notifications
+→ Ripple, where notifications (and the icon's badge) can be turned on later. The number changes
+only while Ripple is open: each time Today shows and after each answer, so it can be a day old if
+Ripple wasn't opened. A finished day, or turning it off, clears it. In a Safari tab the row only
+says it works in the Home Screen app.
+
 Settings are kept on this phone only: a backup doesn't include them, and a restore keeps the
 phone's own.
 

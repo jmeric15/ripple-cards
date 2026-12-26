@@ -14,6 +14,7 @@ const DEFAULTS: Settings = {
   welcomed: false,
   pausedDecks: [], // M10 8.2b-1
   reverseDecks: [], // M11 9.1a
+  appBadge: false, // M17 17.1
 }; // plan.md:22, 24
 const fakeStore = (raw?: string) => {
   const map = new Map<string, string>(raw === undefined ? [] : [[KEY, raw]]);
@@ -59,6 +60,7 @@ describe('settings', () => {
         welcomed: false,
         pausedDecks: [], // M10 8.2b-1
         reverseDecks: [], // M11 9.1a
+        appBadge: false, // M17 17.1
       });
     },
   );
@@ -77,6 +79,7 @@ describe('settings', () => {
       welcomed: false,
       pausedDecks: [], // M10 8.2b-1
       reverseDecks: [], // M11 9.1a
+      appBadge: false, // M17 17.1
     };
     saveSettings(settings, store);
     expect(readSettings(store)).toEqual(settings);

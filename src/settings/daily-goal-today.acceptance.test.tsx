@@ -312,6 +312,7 @@ describe('Daily goal in Settings: upgrade, ends, retry and the saved old count (
       ...REST,
       pausedDecks: [],
       reverseDecks: [],
+      appBadge: false, // M17 17.1
       dailyGoal: { minutes: 20 },
     });
   });
@@ -331,6 +332,7 @@ describe('Daily goal in Settings: upgrade, ends, retry and the saved old count (
       accentsMustMatch: true,
       pausedDecks: [],
       reverseDecks: [],
+      appBadge: false, // M17 17.1
       dailyGoal: { minutes: 15 },
     });
   });
