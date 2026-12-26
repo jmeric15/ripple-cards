@@ -690,6 +690,20 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Milestone 5: saving a word that's already there shows "There's already a card for …" under
       the fields, and typing clears it.
 - [ ] Milestone 5: VoiceOver reads each field's label ("Word, text field") and reads the error.
+- [ ] Milestone 18: in a word's form, **Add a picture** offers Photo Library, Take Photo and Choose
+      File. Add one from Photo Library; the preview shows in a rounded frame in light and dark, and
+      VoiceOver reads "Picture for <meaning>".
+- [ ] Milestone 18 (A8): **Take Photo** with the camera (a HEIC photo): "Making the picture small…"
+      shows briefly, then the preview; a portrait photo comes out upright. Try a large photo (48 MP
+      if the phone takes them) too: no freeze or reload.
+- [ ] Milestone 18: **Replace picture**, then **Cancel**: reopening the word shows the old picture.
+      **Remove picture**, then **Save**: it's gone. Choose a file that isn't a picture from Files:
+      the message names it.
+- [ ] Milestone 18: picture sizes: after adding pictures to a few words, Backup's size line grows by
+      about 40–70 KB per picture (each 30–50 KB picture is written as text in the file) and counts
+      them ("· 3 pictures").
+- [ ] Milestone 18: **Share as CSV** on Decks says "Shared <deck>. The CSV holds words only;
+      pictures stay on this phone."; Add with AI shows the same note under its Share buttons.
 
 ## Backup and restore
 
@@ -720,9 +734,9 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Milestone 18: Restore's confirm step shows the picture count next to the cards and days
       ("…, 2 pictures."), and the done line says how many pictures were restored.
 - [ ] Milestone 18 (A9): AirDrop the made-up ~50 MB backup to the phone and restore it in a Safari
-      tab, not the Home Screen app: "Restored 930 cards and 930 pictures". Then Backup reads about "49.7 MB · 930
-      pictures", and **Save a backup** saves it through the share sheet. Note how long the restore
-      took.
+      tab, not the Home Screen app: "Restored 930 cards and 930 pictures". Then Backup reads about
+      "49.7 MB · 930 pictures", and **Save a backup** saves it through the share sheet. Note how
+      long the restore took.
 
 ## Settings
 

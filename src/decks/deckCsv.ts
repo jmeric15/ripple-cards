@@ -28,6 +28,9 @@ export const DECK_SHARE_WORDS: ShareWords = {
   again: 'Tap Share as CSV again.',
 };
 
+/** What a shared CSV leaves out, said wherever Share as CSV is (pictures aren't in it). */
+export const CSV_WORDS_ONLY = 'The CSV holds words only; pictures stay on this phone.';
+
 /** The deck's active words as `<deck>.csv`, RFC 4180 (CRLF rows), in the order they're stored. */
 export function deckCsv(cards: StoredCard[], deck: string): File {
   const rows = cards.filter((card) => !card.archived && inDeck(card, deck)).map(row);

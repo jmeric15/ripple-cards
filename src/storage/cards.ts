@@ -18,6 +18,7 @@ import {
   type ImportPlan,
 } from './merge';
 import { moveKeyedRecords } from './rekey';
+import { MAX_PICTURE_BYTES } from '../backup/format';
 
 export type ImportSummary = Omit<ImportPlan, 'put' | 'rekeyed'>;
 
@@ -77,6 +78,8 @@ export interface CardFields {
   notes?: string;
   /** The deck to keep the word in (moving it, keyed as before); left out, it stays where it is. */
   deck?: string;
+  /** The card's picture (made small already): left out keeps the stored one, `null` removes it. */
+  picture?: ArrayBuffer | null;
 }
 
 export type SaveResult =
@@ -88,14 +91,17 @@ export type SaveResult =
   /** Another card, active or archived, already has this front. */
   | { status: 'duplicate'; card: StoredCard }
   /** `deck` isn't a deck name (see isDeckName). */
-  | { status: 'bad-deck' };
+  | { status: 'bad-deck' }
+  /** The picture is empty or bigger than a backup carries (MAX_PICTURE_BYTES). */
+  | { status: 'bad-picture' };
 
 /**
  * Adds a card (no `key`) or edits the card with `key`, all or nothing, refusing what the form must
  * show. An edit keeps the card's key, tags, progress and archived state, except that a card with no
  * id whose front changes gets an app id: its key moves, once, with its day records and review log,
  * so the edit never cuts it off from its history. A new deck name makes the deck; a deck change
- * never moves the key. Throws only if the database fails.
+ * never moves the key. A picture is written in the same transaction, under the card's final key.
+ * Throws only if the database fails.
  */
 export async function saveCard(
   db: RippleDb,
@@ -109,6 +115,11 @@ export async function saveCard(
   if (!front) return { status: 'empty', field: 'front' };
   if (!back) return { status: 'empty', field: 'back' };
   if (fields.deck !== undefined && !isDeckName(fields.deck)) return { status: 'bad-deck' };
+  const { picture } = fields;
+  // Never stored if a backup couldn't carry it back.
+  if (picture && !(picture.byteLength > 0 && picture.byteLength <= MAX_PICTURE_BYTES)) {
+    return { status: 'bad-picture' };
+  }
 
   const tx = writeTransaction(db, KEYED_STORES);
   const store = tx.objectStore('cards');
@@ -138,10 +149,21 @@ export async function saveCard(
   });
   const from = stored && stored.key !== card.key ? stored.key : undefined;
   const history = from ? await moveKeyedRecords(tx, new Map([[from, card.key]])) : [];
+  const pictures = tx.objectStore('pictures');
+  // After `history`, so a new picture (or its removal) wins over the one a re-key moves.
+  const pictureWrites =
+    picture === undefined
+      ? []
+      : [
+          picture
+            ? () => pictures.put({ cardKey: card.key, bytes: picture })
+            : () => pictures.delete(card.key),
+        ];
   await commitWrites(tx, [
     ...(from ? [() => store.delete(from)] : []),
     () => store.put(card),
     ...history,
+    ...pictureWrites,
   ]);
   return from ? { status: 'saved', card, from } : { status: 'saved', card };
 }

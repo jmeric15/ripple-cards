@@ -370,7 +370,8 @@ reviews: the streak still counts.
 
 **Add with AI** opens three steps. **Copy the request** copies a request asking an AI chat for 50
 common words not in the file yet, each with one short example sentence that holds the word exactly
-as written. A **Share … as CSV** button per open deck sends the chat that deck as a file. **Import
+as written. A **Share … as CSV** button per open deck sends the chat that deck as a file: words
+only, as the line under the buttons says; pictures stay on this phone. **Import
 the file** opens Import for the file the chat sends back. At Add to a deck, choose the deck you
 shared: the request asks the chat to keep the header row and every word's id, so the import updates
 your words by id, keeping their progress, and offers none for archiving. A word the chat repeats is
@@ -424,7 +425,8 @@ into is checked for cards not in the file, and a word already in another deck is
 word lives in one deck): the report counts them, with **Move them into <deck>** to move them and
 take the file's wording. Words imported before decks are all in My words, so one tap moves them.
 In a file read as a table (.csv, .tsv, or a .txt with columns), a row whose first cell starts with
-`#` is a comment and skipped, unless that cell is in quotes (`"#1"`).
+`#` is a comment and skipped, unless that cell is in quotes (`"#1"`). Import and paste bring no
+pictures: a word they update keeps its picture, and one moved to a new key takes it along.
 
 **Paste a list** (on Import, and on an empty Today) adds cards from pasted text, one per line: the
 word, a dash (-, – or —) or = with a space each side, or a colon, then its meaning (`perro – dog`). A line splits at
@@ -443,13 +445,21 @@ phone stays in its own deck. Pasted cards get
 an id of their own (`app-…`), so a later file import never offers to archive them, and a file row
 with the same front updates them without cutting them off from their history.
 
-**Add a word** (Add on Today) opens a form with Word, Meaning, Example, Notes and Deck; Word and
+**Add a word** (Add on Today) opens a form with Word, Meaning, Example, Notes, Picture and Deck; Word and
 Meaning are needed. Deck starts at My words (when editing, the word's deck), with your decks as
 buttons under it; typing a new name makes a new deck. Changing it moves the word, keeping its
 progress and history. If that deck is paused, the form says so: its words wait until it's switched
 back on. A word that's already on the phone is refused with its name, and an archived
 one says to bring it back from the Word list. A word added once today's queue exists
 joins from tomorrow; on a Today with no queue yet, it joins straight away.
+
+The form's **Picture** gives a word one picture. **Add a picture** opens
+the iPhone's choice of Photo Library, Take Photo or Choose File (Files). Ripple makes a small copy
+on the phone, its longest side 512 px, as a JPEG of about 30–50 KB, upright as the photo was taken
+and white behind any transparency, and shows it in the form with **Replace picture** and **Remove
+picture**. Nothing is stored until **Save**: Cancel keeps the word's picture as it was. A file
+that isn't a picture Ripple can open is named in a message instead. Edit word in a round and in the
+Word list shows the same field.
 
 When an answer raises a word's best level, the answer panel shows it in a chip like **Build →
 Recall · +1 step** (+2 steps when it jumps two levels), and VoiceOver reads it with the result when
@@ -530,7 +540,8 @@ or downloads them where a browser can't share files, as `<deck>.csv`: one row pe
 words left out) with the columns `id,front,back,example,notes,tags`, tags joined with `;` (a `;` or
 `|` inside a tag becomes a space). Import reads it back: on this phone it suggests the same deck
 and finds every word already there; on another phone the words keep their ids, so a later import
-of the same file updates them. It holds words only; a backup keeps their progress.
+of the same file updates them. It holds words only, with no pictures (the status line says so:
+pictures stay on this phone); a backup keeps their progress and pictures.
 
 **Starter decks** (on an empty Today, and on Import, each an outlined button): Spanish basics,
 French basics and World capitals, 40 cards each, shipped in the app so they work offline. One tap on an empty Today adds a
