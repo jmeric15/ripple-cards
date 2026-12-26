@@ -422,7 +422,7 @@ time. A line with tabs, copied from a spreadsheet, is front, back and notes; a f
 that names its columns (`Word⇥Meaning`, `Front⇥Back⇥Example`) is a header, and the lines under it
 follow its order. From Quizlet (a set you made, on the website): Export, keep Tab and New line, then
 Copy text, and paste it here. Quizlet quotes nothing, so in a paste whose first line (under any
-header) holds a tab, a line without a tab continues the line above (joined with a space): a
+header) has a tab between the word and its meaning, a line without a tab continues the line above (joined with a space): a
 definition that ran onto a second line stays one card, and the report lists each line it added to
 the line above. A paste only adds: a pasted front that's already on the phone (archived or not)
 updates that card's back (and its example or notes, if the line has them) and brings it back, and

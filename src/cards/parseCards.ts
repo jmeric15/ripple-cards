@@ -72,6 +72,8 @@ const PLAIN_SEPARATORS = ['\t', ' = ', ' - ', ':', ' – ', ' — '];
 // past ten" keeps its time.
 const PASTE_SEPARATORS = [' = ', ' - ', ' – ', ' — '];
 const PASTE_FALLBACK = ':';
+// A tab with text either side: a stray indent or trailing tab on the first line isn't a table.
+const TAB_BETWEEN_TEXT = /\S\t+\S/;
 // A .txt is read as a table only when its separator splits nearly every sampled row.
 const TABLE_SHARE = 0.8;
 const SAMPLE_LINES = 10;
@@ -90,8 +92,8 @@ export function parseCards(text: string, filename: string): ParseResult {
 /**
  * Reads pasted text, one card per line, never as CSV. A line with a tab is front, back and
  * notes (a spreadsheet's columns; a first `Front⇥Back` line is a header); any other line splits at
- * its earliest ` = `, ` - `, ` – ` or ` — `, else at `:`. In a tab paste (its first card line holds a
- * tab), a line without one instead continues the line above, joined with a space: Quizlet quotes
+ * its earliest ` = `, ` - `, ` – ` or ` — `, else at `:`. In a tab paste (its first card line has a
+ * tab between text), a line without one instead continues the line above, joined with a space: Quizlet quotes
  * nothing, so a definition with a line break arrives as a second line (`pasteJoins` lists them).
  * Never throws; see `parseCards`.
  */
@@ -284,7 +286,8 @@ const lines = (text: string): Line[] =>
 
 /**
  * A paste's columns and card lines: a first tab line naming its columns is taken off as the header;
- * in a tab paste (the first card line holds a tab) each line without a tab joins the line above.
+ * in a tab paste (the first card line has a tab between text) each line without a tab joins the
+ * line above.
  */
 function pasteLines(text: string): { columns: Columns; cardLines: Line[] } {
   const kept = lines(text);
@@ -293,7 +296,9 @@ function pasteLines(text: string): { columns: Columns; cardLines: Line[] } {
   const cardLines = header?.isHeader ? kept.slice(1) : kept;
   return {
     columns: header?.isHeader ? withNotes(header.columns) : HEADERLESS,
-    cardLines: cardLines[0]?.content.includes('\t') ? joinContinued(cardLines) : cardLines,
+    cardLines: TAB_BETWEEN_TEXT.test(cardLines[0]?.content ?? '')
+      ? joinContinued(cardLines)
+      : cardLines,
   };
 }
 

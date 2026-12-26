@@ -44,3 +44,17 @@ describe('pasteJoins lists each joined line (review r1 #2)', () => {
     expect(pasteJoins('')).toEqual([]);
   });
 });
+
+// 17.3 code review round 2 (A): a stray tab with no text on one side doesn't make a tab paste.
+describe('a stray tab on the first line (review r2 A)', () => {
+  it.each([
+    ['an indented first line', '\tкот - cat\nдом - house\nсад - garden'],
+    ['a trailing tab', 'кот - cat\t\nдом - house\nсад - garden'],
+  ])('%s: the lines under it read as their own cards, none joined', (_, paste) => {
+    expect(fronts(paste).slice(-2)).toEqual([
+      ['дом', 'house'],
+      ['сад', 'garden'],
+    ]);
+    expect(pasteJoins(paste)).toEqual([]);
+  });
+});

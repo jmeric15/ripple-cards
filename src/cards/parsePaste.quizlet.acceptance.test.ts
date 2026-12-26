@@ -52,8 +52,8 @@ describe("parsePaste: Quizlet's default export (Tab, New line, Copy text)", () =
     },
   );
 
-  // decisions.md "at least half … so a one-card Quizlet paste whose definition runs onto a second
-  // line (1 of 2 lines tabbed) still joins"; Step 1 TAB_PASTE_SHARE = 0.5
+  // decisions.md: a one-card Quizlet paste whose definition runs onto a second line still joins
+  // (code review r1 replaced the share rule with "the first card line holds a tab")
   it('joins a one-card paste whose definition runs onto a second line', () => {
     expect(parsePaste('ёж\thedgehog\nsmall - and prickly').cards).toEqual([
       card(1, 'ёж', 'hedgehog small - and prickly'),
@@ -110,7 +110,7 @@ describe("parsePaste: Quizlet's default export (Tab, New line, Copy text)", () =
 });
 
 describe('parsePaste: pastes that read as today', () => {
-  // plan Tests 3; Step 1 "A paste with fewer tab lines than that is read exactly as today"
+  // plan Tests 3; Step 1 (v2) a paste whose first card line has no tab reads exactly as today
   it('reads a paste with no tab lines line by line, skipping a line with no separator', () => {
     expect(parsePaste('кот – cat\nёж: hedgehog\nмост\nдом = house')).toEqual({
       cards: [card(1, 'кот', 'cat'), card(2, 'ёж', 'hedgehog'), card(4, 'дом', 'house')],
@@ -119,8 +119,8 @@ describe('parsePaste: pastes that read as today', () => {
     });
   });
 
-  // plan Tests 4: a mostly-dash paste with one tab line (1 of 3, under half)
-  it('reads tabless lines as their own cards when under half the lines hold a tab', () => {
+  // plan Tests 4: a mostly-dash paste with one tab line; v2: its first card line has no tab
+  it('reads tabless lines as their own cards when the first card line has no tab', () => {
     expect(parsePaste('кот – cat\nёж\thedgehog\nмост - bridge').cards).toEqual([
       card(1, 'кот', 'cat'),
       card(2, 'ёж', 'hedgehog'),
@@ -129,11 +129,11 @@ describe('parsePaste: pastes that read as today', () => {
   });
 
   // plan Tests 5; Step 1 "A tabless line with no line above (the paste's first card line, or right
-  // after a header) is read as today"
+  // after a header) is read as today"; v2: such a paste isn't a tab paste at all
   it.each([
     ['first card line', '# my set\nёж - hedgehog\nкот\tcat\nдом\thouse'],
     ['line after a header', 'Term\tDefinition\nёж - hedgehog\nкот\tcat\nдом\thouse'],
-  ])('reads a tabless %s in a tab paste as today', (_, paste) => {
+  ])('reads a paste whose %s is tabless as today', (_, paste) => {
     expect(parsePaste(paste).cards).toEqual([
       card(2, 'ёж', 'hedgehog'),
       card(3, 'кот', 'cat'),
