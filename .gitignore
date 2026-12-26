@@ -3,6 +3,9 @@
 *.tsv
 *.txt
 *.ripple.json
+*.apkg
+# Made-up Anki packages that tests read.
+!src/import/apkg/fixtures/*.apkg
 
 node_modules/
 dist/
