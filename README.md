@@ -608,7 +608,7 @@ phone holds now, and replaces everything only after you tap **Replace everything
 older version of Ripple still restores; restoring any older backup puts your progress back to
 what it was then. A backup keeps the game each of the day's reviews plays, so a restored day
 plays as it did; one saved by a newer version of Ripple is refused until the app updates.
-Backups are version 8: each card's picture is kept with it, each card may name its deck and keep
+Backups are version 8: each card's picture is kept with it (unless saved without pictures), each card may name its deck and keep
 the word's back-to-front progress (see **Back to front**), each answer may keep the wrong option you picked, and an answer may be
 "knew it already" (a new word you could type before it was taught). An
 older backup, saved before decks, restores with every word in My words.

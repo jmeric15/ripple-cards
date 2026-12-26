@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { plural } from '../import/ImportScreen';
+import { count, plural } from '../import/ImportScreen';
 import { DeckChips, deckShown } from '../decks/DeckChips';
 import { Icon } from '../design/Icon';
 import { StatTile } from '../design/StatTile';
@@ -115,9 +115,9 @@ function StatsContent(props: StatsViewProps) {
       <section class="card stats-card">
         <h3>{ofDeck('Cards')}</h3>
         <ul class="stat-tiles">
-          <StatTile label="New" value={String(states.new)} />
-          <StatTile label="Learning" value={String(states.learning)} />
-          <StatTile label="Mature" value={String(states.learnt)} note={`${MATURE_DAYS}+ days`} />
+          <StatTile label="New" value={count(states.new)} />
+          <StatTile label="Learning" value={count(states.learning)} />
+          <StatTile label="Mature" value={count(states.learnt)} note={`${MATURE_DAYS}+ days`} />
         </ul>
       </section>
       <WordsLearnt

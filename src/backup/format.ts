@@ -127,11 +127,12 @@ export function chooseSave(backup: Backup, now: number): SaveChoice {
   const wholeBytes = backupBytes(backup);
   if (wholeBytes <= MAX_BACKUP_BYTES)
     return { kind: 'whole', file: backupFile(backup, now), pictures };
-  const lighter: Backup = { ...backup, pictures: [], picturesLeftOut: pictures };
-  const bytes = backupBytes(lighter);
+  const withoutPictures: Backup = { ...backup, pictures: [], picturesLeftOut: pictures };
+  const bytes = backupBytes(withoutPictures);
   if (bytes > MAX_BACKUP_BYTES) return { kind: 'tooBig', bytes };
-  return { kind: 'withoutPictures', file: backupFile(lighter, now), pictures, wholeBytes };
+  return { kind: 'withoutPictures', file: backupFile(withoutPictures, now), pictures, wholeBytes };
 }
+
 const NOT_A_BACKUP = "This isn't a Ripple backup.";
 const NEWER_VERSION =
   'This backup was made by a newer version of Ripple. Update the app and try again.';

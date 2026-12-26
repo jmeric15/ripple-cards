@@ -754,8 +754,8 @@ function WeekRecord({ days, todayKey }: { days: DayRecord[]; todayKey: string })
   const toGo = record - sofar + 1;
   const line =
     sofar > record
-      ? `Best week yet: ${sofar} cards since Monday.`
-      : `${plural(sofar, 'card')} since Monday; ${toGo} more for your best week yet (record: ${record}).`;
+      ? `Best week yet: ${count(sofar)} cards since Monday.`
+      : `${plural(sofar, 'card')} since Monday; ${count(toGo)} more for your best week yet (record: ${count(record)}).`;
   return (
     <p class="week__record">
       <Icon name="trophy" />

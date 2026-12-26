@@ -95,6 +95,13 @@ describe('StatsView', () => {
     expect(tile(page, 'Mature')).toContain('21+ days');
   });
 
+  // 18.2b code review c1-1: the card counts group thousands, as the Accuracy note's plural() does.
+  it('groups thousands in the card counts', () => {
+    const many = Array.from({ length: 1903 }, (_, i) => card(`n${i}`));
+    const page = renderToString(<StatsView {...props(READY, { cards: many })} />);
+    expect(tile(page, 'New')).toMatch(/\b1,903\b/);
+  });
+
   // plan.md:18–19, 53: "—" and "No answers yet" when there are none (no NaN)
   it('shows "—" and "No answers yet" with no answers in 30 days', () => {
     const page = html({ ...READY, days: [] });
