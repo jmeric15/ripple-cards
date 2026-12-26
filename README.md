@@ -106,6 +106,17 @@ days ago", or "never saved"), Import cards and Settings. With no words yet, or e
 there are no shortcuts; the tiles are Add a word, Word list (with archived words), Restore a backup,
 Import cards and Settings, and the short last row is centred.
 
+**Add to Home Screen**: in a Safari tab (or another browser's) on iPhone or iPad, never in the
+installed Home Screen app, Today starts with a card, **Add Ripple to your Home Screen**, above the
+rounds: why (full screen, offline, and Safari's clean-up of sites you haven't visited lately doesn't
+touch it), then the steps: tap Share (on iOS 26 and later it may be under ⋯), Add to Home Screen
+(Edit Actions adds it if it's missing), keep Open as Web App on if it's shown, then Add. The Home
+Screen app starts empty, its storage separate from the tab's, so with words in the tab the card
+offers **Save a backup** first, to restore in the Home Screen app (Restore a backup on its empty
+Today, after the welcome). **Not now** hides the card for 7 days on this phone. An app's built-in
+browser (a link opened in an email app) can't add to the Home Screen: the card says to open the
+page in Safari. Android and computers get no card.
+
 The checklist is a learning path: the game depends on how well each card is known. Today's cards
 make a round for each level, in this order: New words, Recognise, Sort, Build, Recall and Master,
 started in any order. Sort holds the Recognise words that swipe, split off when Recognise has over
