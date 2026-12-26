@@ -13,6 +13,7 @@ import { WordListScreen } from '../words/WordList';
 import { WelcomeScreen } from '../welcome/Welcome';
 import { JourneyScreen } from '../progress/JourneyScreen';
 import { showCount } from '../pwa/badge';
+import { coachShown, hideCoach } from '../pwa/installCoach';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
 import { addStarterDeck } from '../import/importActions';
@@ -58,6 +59,7 @@ import { levelCounts, wordsMastered, wordsMet } from '../stats/stats';
 import { DeckChips, deckShown } from '../decks/DeckChips';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
+import { InstallCoach } from './InstallCoach';
 import { MoreWordsScreen } from './MoreWords';
 import { deckLow, leftLine, lowLine, newWordsOut, openDecks, outLine } from './moreWordsRules';
 import { Round } from './Round';
@@ -130,6 +132,8 @@ interface TodayViewProps {
   onPromptBackup?: () => void;
   /** The milestone card's Not now. */
   onPromptNotNow?: () => void;
+  /** Present in a browser tab on iPhone or iPad: the Add to Home Screen card, above the rounds. */
+  installCoach?: { onNotNow: () => void };
   /** When this phone last saved a backup (epoch ms), for the Backup tile's sub-line. */
   lastBackupAt?: number;
   onBackup: () => void;
@@ -282,6 +286,13 @@ function ReadyDay(props: ReadyDayProps) {
     // The same wrapper loaded or reloading, so nothing remounts while fresh values arrive.
     <div class="today-body" inert={reloading} aria-busy={reloading ? 'true' : undefined}>
       <section class="today">
+        {props.installCoach && (
+          <InstallCoach
+            hasWords={state.cards.length > 0}
+            onBackup={onBackup}
+            onNotNow={props.installCoach.onNotNow}
+          />
+        )}
         <TodayBody
           day={state.day}
           cards={state.cards}
@@ -1474,6 +1485,8 @@ export function TodayScreen() {
   const [focusHeading, setFocusHeading] = useState(0);
   // The backup prompt's flags live in localStorage: a dismissal bumps this to show it at once.
   const [, setPromptDismissals] = useState(0);
+  // Not now hides the coach at once, even when storage refuses to remember it.
+  const [coachHidden, setCoachHidden] = useState(false);
   const [welcomed, setWelcomed] = useState(() => readSettings().welcomed);
   // Your words' deck chip: kept while Today stays mounted, so a trip to Stats or a round keeps it.
   const [progressDeck, setProgressDeck] = useState<string>();
@@ -1799,6 +1812,17 @@ export function TodayScreen() {
           setMode({ screen: 'backup' });
         }}
         onPromptNotNow={() => dismissPrompt(true)}
+        installCoach={
+          !coachHidden && coachShown(globalThis.window, now)
+            ? {
+                onNotNow: () => {
+                  hideCoach(now);
+                  setCoachHidden(true);
+                  setFocusHeading((n) => n + 1); // the focused Not now goes with the card
+                },
+              }
+            : undefined
+        }
         onRetry={() => {
           setState(undefined);
           setAttempt((n) => n + 1);

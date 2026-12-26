@@ -29,6 +29,24 @@ mode (Settings → Display & Brightness).
       offline.
 - [ ] After an update, dismiss the "update available" prompt and force-quit: the update is applied,
       or offered again, on the next launch.
+- [ ] Milestone 17, the Add to Home Screen coach: open https://jmeric15.github.io/ripple-cards/ in
+      Safari itself on iPhone. Today's first card, above the rounds, is **Add Ripple to your Home
+      Screen**, with why, three steps and **Not now**.
+- [ ] Milestone 17: follow the card's steps up to the Add sheet (Share, or ⋯ → Share; Add to Home
+      Screen; Open as Web App shown on). **If Ripple is already on this Home Screen, tap Cancel
+      there**: a second icon would be a second, empty Ripple.
+- [ ] Milestone 17: the Home Screen app you already have shows no coach card on Today.
+- [ ] Milestone 17: with words in the Safari tab (add one with Add a word if it has none), the coach
+      says the Home Screen app starts empty and shows **Save a backup**, which opens Backup (no need
+      to save); with no words it shows only the steps.
+- [ ] Milestone 17: **Not now** hides the coach; force-quit Safari and reopen the tab: still hidden
+      (it comes back after 7 days).
+- [ ] Milestone 17: on iPad (if you have one), in Safari, the coach shows too.
+- [ ] Milestone 17: the coach at 320 pt (iPhone SE, or Display Zoom) and in dark mode: the steps
+      wrap cleanly, the Share glyph sits in its line, and the text and buttons read clearly.
+- [ ] Milestone 17: VoiceOver on the coach reads the title, why, the steps (Share, and "More or
+      Page Menu", not "bullet bullet bullet"), then the buttons; after Not now it moves to the
+      top of Today.
 
 ## Offline
 
