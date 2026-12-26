@@ -1,7 +1,7 @@
 // A read-only reader of a SQLite database held in memory (an Anki collection): each rowid table's
 // rows by column name, in rowid order. Only walks table b-trees, so collations such as Anki's
 // `unicase` don't matter; WITHOUT ROWID tables, UTF-16 text and indexes aren't read. Integers come
-// back as numbers within ±(2^53 − 1), else as bigint. Inert until 19.1b reads Anki's tables.
+// back as numbers within ±(2^53 − 1), else as bigint. anki.ts reads Anki's tables through it.
 import { ApkgRefusal } from './refusal';
 
 // The file format (sqlite.org/fileformat.html): header fields and page kinds Ripple reads.

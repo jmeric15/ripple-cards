@@ -1,3 +1,6 @@
+// Text into cards: card files (CSV, TSV, Anki's text export) and pasted lists, plus rows already
+// split into fields (an Anki deck's notes). One place for the skip and repeat rules and for
+// turning Anki HTML into plain text.
 import { cardKey } from './cardKey';
 import { isComment, isIgnored, readRecords, sniffDelimiter } from './csv';
 
@@ -107,6 +110,19 @@ export function pasteJoins(text: string): JoinedLine[] {
   return pasteLines(normalise(text)).cardLines.flatMap(({ line, joined = [] }) =>
     joined.map((continued) => ({ line: continued, onto: line })),
   );
+}
+
+/** A row already split into fields, as an Anki deck's notes are. */
+export type CardRow = Required<Pick<ParsedCard, 'line' | 'front' | 'back' | 'notes' | 'tags'>>;
+
+/** Cards from rows already split into fields, skipped and repeated by parseCards' own rules. */
+export function cardsFromRows(rows: CardRow[]): ParseResult {
+  const toRow = ({ line, front, back, notes, tags }: CardRow): Row => ({
+    line,
+    fields: { front, back, notes, tags: tags.join(' ') },
+    tagSeparator: ANKI_TAG_SEPARATOR,
+  });
+  return toResult(rows.map(toRow), []);
 }
 
 const normalise = (text: string) => text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -229,20 +245,51 @@ function readAnkiHeader(text: string): AnkiHeader | undefined {
   };
 }
 
-function stripHtml(cell: string): string {
+// Comments, styles and scripts are markup, not text: dropped with their contents, as Anki does
+const HIDDEN = /<!--[\s\S]*?-->|<style\b[\s\S]*?<\/style>|<script\b[\s\S]*?<\/script>/gi;
+// Ripple's own list (Anki's TTS list less the containers ul, ol, dl and table, which would add
+// blank lines): each opening tag starts a new line
+const LINE_BREAK_TAGS = [
+  ...['br', 'div', 'p', 'li', 'dd', 'dt', 'tr', 'h[1-6]', 'blockquote', 'pre', 'hr'],
+  ...['section', 'article', 'header', 'footer', 'figure', 'figcaption'],
+];
+const LINE_BREAK = new RegExp(`<(?:${LINE_BREAK_TAGS.join('|')})\\b[^>]*>`, 'gi');
+const ENTITY = /&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi;
+const MAX_CODE_POINT = 0x10ffff;
+const SURROGATES = { from: 0xd800, to: 0xdfff };
+
+/** Anki HTML as plain text: tags removed, line-break tags as newlines, entities decoded. */
+export function stripHtml(cell: string): string {
   return cell
-    .replace(/<(br|div)\b[^>]*>/gi, '\n')
+    .replace(HIDDEN, '')
+    .replace(LINE_BREAK, '\n')
     .replace(/<[^>]*>/g, '')
-    .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, entity: string) => ENTITIES[entity]);
+    .replace(ENTITY, (entity, decimal?: string, hex?: string, name?: string) => {
+      if (name !== undefined) return ENTITIES.get(name) ?? entity;
+      const code = decimal === undefined ? parseInt(hex!, 16) : Number(decimal);
+      return isCharacter(code) ? String.fromCodePoint(code) : entity;
+    });
 }
-const ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  '#39': "'",
-  nbsp: ' ',
-};
+
+// A number that names no character (0, past U+10FFFF, a lone surrogate) stays as written
+const isCharacter = (code: number) =>
+  code >= 1 && code <= MAX_CODE_POINT && (code < SURROGATES.from || code > SURROGATES.to);
+
+// A Map, so a name like &constructor; can't reach Object's own properties
+const ENTITIES = new Map([
+  ['amp', '&'],
+  ['lt', '<'],
+  ['gt', '>'],
+  ['quot', '"'],
+  ['apos', "'"],
+  ['nbsp', ' '],
+  ['ndash', '–'],
+  ['mdash', '—'],
+  ['hellip', '…'],
+  ['laquo', '«'],
+  ['raquo', '»'],
+  ['shy', ''],
+]);
 
 function firstPlainSeparator(line: string): Separator | undefined {
   for (const separator of PLAIN_SEPARATORS) {

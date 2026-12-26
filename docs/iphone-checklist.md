@@ -714,6 +714,18 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Milestone 18: in the Word list, in light and dark, a word with a picture shows a small
       picture mark (an icon) after the word, and VoiceOver reads ", has a picture". Adding or
       removing a word's picture from the Word list updates its mark when you Save.
+- [ ] Milestone 19: Import → **Choose a file**: in Files, an Anki deck (.apkg) can be picked (not
+      greyed out), and the button says **Reading…** while it's read.
+- [ ] Milestone 19: a shared deck from AnkiWeb (downloaded in Safari to Files) imports: the deck
+      step shows its first three words and suggests the Anki deck's name ("Russian · Basics").
+- [ ] Milestone 19: a deck exported from Anki with default settings (AnkiMobile or a computer, sent
+      to Files) imports, and so does one exported with "Support older Anki versions" ticked.
+- [ ] Milestone 19: a deck with lots of audio reads in a moment, and the report says "sounds
+      removed"; a deck with cloze notes says how many were skipped.
+- [ ] Milestone 19: **Swap front and back** turns the three words round before Import; VoiceOver
+      reads it as a toggle button, "selected" once pressed.
+- [ ] Milestone 19: a big deck (thousands of notes, such as a large shared deck from AnkiWeb) reads
+      in a second or two and imports, with the phone offline too.
 
 ## Backup and restore
 

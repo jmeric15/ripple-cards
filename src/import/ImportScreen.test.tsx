@@ -51,11 +51,12 @@ describe('ImportView', () => {
   });
 
   // plan Step 3: idle → a file input with the accept list, and a line on the columns
-  it('offers a file picker for .csv, .tsv and .txt and names the columns', () => {
+  // 19.2 Step 2.1: .apkg added for Anki decks
+  it('offers a file picker for .csv, .tsv, .txt and .apkg and names the columns', () => {
     const html = render({});
     const input = /<input[^>]*type="file"[^>]*>/.exec(html)?.[0] ?? '';
     expect(input).toContain(
-      'accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values"',
+      'accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values,.apkg"',
     );
     expect(textOf(html)).toMatch(/front.*back/i);
   });

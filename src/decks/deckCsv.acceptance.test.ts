@@ -3,6 +3,7 @@ import { cardKey } from '../cards/cardKey';
 import { parseCards } from '../cards/parseCards';
 import type { StoredCard } from '../storage/db';
 import { suggestDeck } from '../storage/merge';
+import { fileDeckName } from './deck';
 import { deckCsv } from './deckCsv';
 
 // Acceptance, plan step 2 (deckCsv). request.md:13 "Export or share a deck as a CSV the importer
@@ -96,11 +97,13 @@ describe('importing an exported deck suggests the same deck (plan step 2)', () =
   it('on the same phone', async () => {
     const all = [...SPANISH, ...OTHERS];
     const file = deckCsv(all, 'Spanish');
-    expect(suggestDeck(all, (await parsed(file)).cards, file.name)).toBe('Spanish');
+    expect(suggestDeck(all, (await parsed(file)).cards, fileDeckName(file.name))).toBe('Spanish');
   });
 
   it('on a phone without the deck', async () => {
     const file = deckCsv(SPANISH, 'Spanish');
-    expect(suggestDeck([card('mine')], (await parsed(file)).cards, file.name)).toBe('Spanish');
+    expect(suggestDeck([card('mine')], (await parsed(file)).cards, fileDeckName(file.name))).toBe(
+      'Spanish',
+    );
   });
 });

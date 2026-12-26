@@ -1,3 +1,6 @@
+// The Import screen: Paste a list, starter decks and a file picker (card files and Anki decks),
+// then a file's deck step and the report of what an import did. ImportView draws a state;
+// ImportScreen holds the state and calls importActions.
 import { useState } from 'preact/hooks';
 import { StarterDecksCard } from '../decks/StarterDecksCard';
 import type { StarterDeck } from '../decks/starterDecks';
@@ -18,9 +21,9 @@ import {
   type ImportSource,
   type ImportState,
 } from './importActions';
-import type { ImportResult, ReadCardFile } from './runImport';
+import { swapSides, type ImportResult, type ReadCardFile } from './runImport';
 
-const ACCEPT = '.csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values';
+const ACCEPT = '.csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values,.apkg';
 /** A count as shown: thousands grouped ("1,203"). */
 export const count = (n: number) => n.toLocaleString('en-GB');
 export const plural = (n: number, word: string) => `${count(n)} ${word}${n === 1 ? '' : 's'}`;
@@ -30,6 +33,8 @@ interface ImportViewProps {
   installed: boolean;
   state: ImportState;
   busy?: boolean;
+  /** A picked file is being read (a big Anki deck takes a moment): the picker says Reading…. */
+  reading?: boolean;
   archivedCount?: number;
   persistence?: Persistence;
   onPick: (file: File) => void;
@@ -52,6 +57,8 @@ interface ImportViewProps {
   /** Import the read file into the deck the field names. */
   onImport?: (deck: string) => void;
   onCancel?: () => void;
+  /** Swap front and back of a read Anki deck. */
+  onSwap?: () => void;
   /** Words moved into the deck by Move them into <deck>; undefined until it's tapped. */
   movedCount?: number;
   onMove?: () => void;
@@ -97,15 +104,15 @@ export function ImportView(props: ImportViewProps) {
   );
 }
 
-function Picker({ installed, busy, onPick }: ImportViewProps) {
+function Picker({ installed, busy, reading, onPick }: ImportViewProps) {
   return (
     <section class="card import-card">
       <p class="muted">
-        A .csv, .tsv or .txt file with front and back columns; example, notes, tags and id are
-        optional.
+        A .csv, .tsv or .txt file with front and back columns, or an Anki deck (.apkg); example,
+        notes, tags and id are optional.
       </p>
       <FilePicker
-        label={busy ? 'Importing…' : 'Choose a file'}
+        label={reading ? 'Reading…' : busy ? 'Importing…' : 'Choose a file'}
         accept={ACCEPT}
         disabled={busy}
         onPick={onPick}
@@ -125,6 +132,7 @@ function DeckStep(props: ImportViewProps & { read: ReadCardFile }) {
     <section class="card import-card" aria-labelledby="deck-step-title">
       <h3 id="deck-step-title">Add to a deck</h3>
       <p class="muted">{`${read.fileName} · ${plural(read.cards.length, 'word')}`}</p>
+      {read.anki && <AnkiPreview {...props} read={read} swapped={read.anki.swapped} />}
       <DeckField
         value={deck}
         decks={read.decks}
@@ -143,6 +151,33 @@ function DeckStep(props: ImportViewProps & { read: ReadCardFile }) {
         Cancel
       </button>
     </section>
+  );
+}
+
+const PREVIEW_WORDS = 3;
+
+/** An Anki deck's first words as they'll import, and Swap for decks that put the meaning first. */
+function AnkiPreview(props: ImportViewProps & { read: ReadCardFile; swapped: boolean }) {
+  const { read, swapped, busy, onSwap } = props;
+  const more = read.cards.length - PREVIEW_WORDS;
+  return (
+    <>
+      <ul class="import-preview">
+        {read.cards.slice(0, PREVIEW_WORDS).map(({ front, back, line }) => (
+          <li key={line}>{`${front} – ${back}`}</li>
+        ))}
+      </ul>
+      {more > 0 && <p class="muted">{`and ${count(more)} more`}</p>}
+      <button
+        type="button"
+        class={swapped ? 'btn btn--secondary btn--block' : 'btn btn--ghost btn--block'}
+        aria-pressed={swapped}
+        disabled={busy}
+        onClick={onSwap}
+      >
+        Swap front and back
+      </button>
+    </>
   );
 }
 
@@ -191,6 +226,21 @@ const KEEP_A_COPY: Record<ImportSource, string> = {
   deck: 'save a backup from Today',
 };
 
+// A deck has notes, a file lines: the report names rows by the one its words came from.
+const ROW_WORDS = {
+  line: { one: 'Line', many: 'lines', skipped: 'Skipped rows' },
+  note: { one: 'Note', many: 'notes', skipped: 'Skipped notes' },
+};
+
+/** What an Anki import left out, e.g. "12 cloze notes skipped · sounds removed"; '' for none. */
+function leftOut({ cloze, sounds }: { cloze: number; sounds: number }): string {
+  const parts = [
+    cloze > 0 && `${plural(cloze, 'cloze note')} skipped`,
+    sounds > 0 && 'sounds removed',
+  ];
+  return parts.filter(Boolean).join(' · ');
+}
+
 const NOTHING_FOUND: Record<ImportSource, string> = {
   file: 'No cards found in this file.',
   paste: 'No cards found in what you pasted.',
@@ -199,7 +249,9 @@ const NOTHING_FOUND: Record<ImportSource, string> = {
 
 function Report(props: ImportViewProps & { result: ImportResult; source: ImportSource }) {
   const { result, source, archivedCount, persistence, onArchive, state } = props;
-  const { summary, skipped, duplicates, fallback, joined = [] } = result;
+  const { summary, skipped, duplicates, fallback, joined = [], anki } = result;
+  const rows = anki ? ROW_WORDS.note : ROW_WORDS.line;
+  const left = anki && leftOut(anki);
   const deck = state.status === 'done' ? state.deck : undefined;
   const decks = state.status === 'done' ? (state.read?.decks ?? []) : [];
   // Only with two or more decks does "Not in this file" need to say whose words it checked.
@@ -220,6 +272,10 @@ function Report(props: ImportViewProps & { result: ImportResult; source: ImportS
       ) : (
         <p role="status">{NOTHING_FOUND[source]}</p>
       )}
+      {left && <p class="muted">{left}</p>}
+      {anki && !summary && (
+        <p class="muted">Ripple reads the first field as the front and the second as the back.</p>
+      )}
       {fallback && <p class="muted">Read as Windows text.</p>}
       {persistence === 'denied' && (
         <p class="muted">
@@ -227,8 +283,8 @@ function Report(props: ImportViewProps & { result: ImportResult; source: ImportS
         </p>
       )}
       {skipped.length > 0 && (
-        <ReportList title="Skipped rows">
-          {skipped.map(({ line, reason }) => `Line ${line}: ${reason}`)}
+        <ReportList title={rows.skipped}>
+          {skipped.map(({ line, reason }) => `${rows.one} ${line}: ${reason}`)}
         </ReportList>
       )}
       {joined.length > 0 && (
@@ -240,7 +296,7 @@ function Report(props: ImportViewProps & { result: ImportResult; source: ImportS
         <ReportList title="Repeated cards">
           {duplicates.map(
             ({ front, lines }) =>
-              `"${front}" appears on lines ${lines.join(', ')} — the last one was kept`,
+              `"${front}" appears on ${rows.many} ${lines.join(', ')} — the last one was kept`,
           )}
         </ReportList>
       )}
@@ -333,6 +389,7 @@ export function ImportScreen({ decks, onDone }: { decks: string[]; onDone: () =>
   const [pasteDeck, setPasteDeck] = useState(DEFAULT_DECK);
   const [deckName, setDeckName] = useState<string>();
   const [movedCount, setMovedCount] = useState<number>();
+  const [reading, setReading] = useState(false);
 
   // A file, a paste and a deck share the busy flag, the report and the one persistence request.
   const run = async (action: (persistenceAsked: boolean) => ReturnType<typeof pasteCards>) => {
@@ -346,8 +403,10 @@ export function ImportScreen({ decks, onDone }: { decks: string[]; onDone: () =>
   };
   const pick = async (file: File) => {
     setBusy(true);
+    setReading(true);
     setState(await readFile(file));
     setDeckName(undefined);
+    setReading(false);
     setBusy(false);
   };
   const move = async () => {
@@ -374,6 +433,7 @@ export function ImportScreen({ decks, onDone }: { decks: string[]; onDone: () =>
       installed={isInstalledApp()}
       state={state}
       busy={busy}
+      reading={reading}
       archivedCount={archivedCount}
       persistence={persistence}
       onPick={(file) => void pick(file)}
@@ -384,6 +444,7 @@ export function ImportScreen({ decks, onDone }: { decks: string[]; onDone: () =>
         void run((asked) => importFileInto(state.read, deck, Date.now(), asked))
       }
       onCancel={() => setState({ status: 'idle' })}
+      onSwap={() => state.status === 'deck' && setState({ ...state, read: swapSides(state.read) })}
       movedCount={movedCount}
       onMove={() => void move()}
       onPaste={(text, deck) => void run((asked) => pasteCards(text, Date.now(), deck, asked))}

@@ -92,3 +92,28 @@ describe('a browser without DecompressionStream', () => {
     expect(new TextDecoder().decode(await zip.read('media'))).toBe('{}');
   });
 });
+
+// 19.2 code review r1: inflating stops once output passes the entry's listed size (a zip bomb),
+// instead of filling memory first and checking the length after
+describe('an entry that inflates past its listed size', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('stops reading the inflated stream and refuses it as damaged', async () => {
+    const zip = await openZip(new Blob([zipBytes([{ name: 'big', data: 'a', deflate: true }])]));
+    let pulled = 0;
+    // A stand-in inflater that would give 1,000 chunks of 64 KiB for any input
+    class Endless {
+      writable = new WritableStream();
+      readable = new ReadableStream<Uint8Array>({
+        pull(output) {
+          pulled += 1;
+          if (pulled > 1000) output.close();
+          else output.enqueue(new Uint8Array(64 * 1024));
+        },
+      });
+    }
+    vi.stubGlobal('DecompressionStream', Endless);
+    await expect(zip.read('big')).rejects.toThrow(/damaged/);
+    expect(pulled).toBeLessThan(10);
+  });
+});

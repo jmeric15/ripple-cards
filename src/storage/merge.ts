@@ -1,3 +1,5 @@
+// How an import meets the stored cards: which stored card each row matches, what it adds,
+// updates or leaves, and which deck a file most likely belongs to.
 import { cardKey, isAppMade, newAppId } from '../cards/cardKey';
 import type { ParsedCard } from '../cards/parseCards';
 import {
@@ -6,7 +8,6 @@ import {
   deckKey,
   deckOf,
   deckSpelling,
-  fileDeckName,
   inDeck,
   storedDeck,
 } from '../decks/deck';
@@ -201,12 +202,13 @@ function groupByFront(cards: StoredCard[]): Map<string, StoredCard[]> {
 /**
  * The deck an imported file most likely belongs to: the one holding the most of its rows' cards
  * when that is at least half the file (so a few shared words never pull a new language into an
- * old deck; ties go to the default deck, then by name), else the file's own name.
+ * old deck; ties go to the default deck, then by name), else `fallback` (a ready deck name: the
+ * file's own, or an Anki deck's).
  */
 export function suggestDeck(
   existing: StoredCard[],
   parsed: ParsedCard[],
-  fileName: string,
+  fallback: string,
 ): string {
   const counts = new Map<string, { deck: string; rows: number }>();
   for (const card of matchRows(existing, parsed).values()) {
@@ -217,7 +219,7 @@ export function suggestDeck(
   const [best] = [...counts.values()].sort(
     (a, b) => b.rows - a.rows || compareDecks(a.deck, b.deck),
   );
-  return best && best.rows * 2 >= parsed.length ? best.deck : fileDeckName(fileName);
+  return best && best.rows * 2 >= parsed.length ? best.deck : fallback;
 }
 
 /** Each row's stored card: exact key matches first, then the front-key fallback, in file order. */

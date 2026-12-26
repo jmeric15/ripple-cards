@@ -1,6 +1,7 @@
 // Reads entries out of a zip package (an Anki .apkg) one at a time, by name, slicing the File so
 // nothing else is read. Stored and deflated entries only; zip64 archives; no encryption, no CRC
-// check (a wrong length is refused as damaged). Inert until 19.2 wires it into Import.
+// check (a wrong length is refused as damaged, and inflating stops past it). anki.ts reads
+// the collection through it.
 import { ApkgRefusal } from './refusal';
 
 // Zip records (PKWARE's APPNOTE.TXT): signatures, fixed lengths and the flags Ripple reads.
@@ -43,6 +44,8 @@ export interface Zip {
    * entry, compression other than stored or deflate, or a damaged entry.
    */
   read(name: string): Promise<Uint8Array>;
+  /** One entry's unpacked size as the directory lists it. Throws ApkgRefusal for a missing name. */
+  sizeOf(name: string): number;
 }
 
 interface Entry {
@@ -158,11 +161,20 @@ async function readDirectory(file: PackageFile, directory: Directory): Promise<M
   return entries;
 }
 
-async function inflate(body: Uint8Array<ArrayBuffer>, name: string): Promise<Uint8Array> {
+async function inflate(body: Uint8Array<ArrayBuffer>, entry: Entry, name: string) {
   // Made outside the try: a browser without it is a bug to report, not a damaged package.
   const inflater = new DecompressionStream('deflate-raw');
+  let length = 0;
+  // Stops an entry that inflates past its listed size before it fills memory (a zip bomb)
+  const limit = new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, output) {
+      length += chunk.length;
+      if (length > entry.size) throw new ApkgRefusal(damaged(name));
+      output.enqueue(chunk);
+    },
+  });
   try {
-    const stream = new Blob([body]).stream().pipeThrough(inflater);
+    const stream = new Blob([body]).stream().pipeThrough(inflater).pipeThrough(limit);
     return new Uint8Array(await new Response(stream).arrayBuffer());
   } catch {
     throw new ApkgRefusal(damaged(name)); // the stream fails only on bytes that aren't deflate
@@ -176,11 +188,16 @@ async function inflate(body: Uint8Array<ArrayBuffer>, name: string): Promise<Uin
  */
 export async function openZip(file: PackageFile): Promise<Zip> {
   const entries = await readDirectory(file, await findDirectory(file));
+  const entryOf = (name: string) => {
+    const entry = entries.get(name);
+    if (!entry) throw new ApkgRefusal(missing(name));
+    return entry;
+  };
   return {
     names: new Set(entries.keys()),
+    sizeOf: (name) => entryOf(name).size,
     async read(name) {
-      const entry = entries.get(name);
-      if (!entry) throw new ApkgRefusal(missing(name));
+      const entry = entryOf(name);
       if (entry.flags & FLAG_ENCRYPTED) throw new ApkgRefusal(encrypted(name));
       if (entry.method !== STORED && entry.method !== DEFLATED) {
         throw new ApkgRefusal(otherCompression(name, entry.method));
@@ -192,7 +209,7 @@ export async function openZip(file: PackageFile): Promise<Zip> {
         entry.offset + LOCAL_LENGTH + local.getUint16(26, true) + local.getUint16(28, true);
       // Sizes come from the central directory: a data descriptor leaves the local ones zero.
       const body = await bytesAt(file, dataAt, entry.compressedSize, name);
-      const bytes = entry.method === STORED ? body : await inflate(body, name);
+      const bytes = entry.method === STORED ? body : await inflate(body, entry, name);
       if (bytes.length !== entry.size) throw new ApkgRefusal(damaged(name));
       return bytes;
     },

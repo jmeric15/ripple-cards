@@ -1,8 +1,9 @@
 // The Anki layer: every note in an opened .apkg package as Ripple's import needs it (fields by
 // position, tags, the deck its first card sits in, a cloze flag), in Anki's new-card order. Reads
 // the collection Anki's own importer would, from schema 11 (note types and decks as JSON in `col`)
-// or schema 18 (their own tables). Media aren't read here (19.3). Inert until 19.2 imports it.
-import { decompress } from 'fzstd';
+// or schema 18 (their own tables). Media aren't read here (19.3). The unpacked
+// collection is capped at MAX_COLLECTION_BYTES; runImport reads packages through here.
+import { Decompress } from 'fzstd';
 import { ApkgRefusal } from './refusal';
 import { openDatabase, type Database, type SqlValue } from './sqlite';
 import type { Zip } from './zip';
@@ -14,7 +15,8 @@ export interface AnkiNote {
   tags: string[];
   /**
    * The deck its first card (lowest template ord) sits in, or that card's home deck while it is in
-   * a filtered deck, levels joined with '::'; '' when the note has no card or the deck is gone.
+   * a filtered deck, levels joined with DECK_LEVEL; '' when the note has no card or the deck is
+   * gone.
    */
   deck: string;
   /** Its note type is cloze (Anki's Image Occlusion is cloze too): 19.2 skips these. */
@@ -25,6 +27,15 @@ const NOT_A_PACKAGE = "This file isn't an Anki deck package.";
 const NEWER_ANKI =
   "This deck comes from a newer Anki. Export it again with 'Support older Anki versions' ticked.";
 const DAMAGED = 'This collection is damaged.';
+const TOO_BIG =
+  'This deck is too big to read on a phone. In Anki, export one deck at a time rather than the ' +
+  'whole collection.';
+/**
+ * The largest unpacked collection read. Reading needs about 8 bytes of memory per byte (A13: a
+ * 47 MB collection read within a 256 MB heap, +394 MB in all), so 50 MiB (~170,000 short notes)
+ * stays near 400 MB, which a phone's tab should survive (an iPhone check).
+ */
+export const MAX_COLLECTION_BYTES = 50 * 1024 * 1024;
 
 // PackageMetadata.version names the collection file (Anki's meta.rs); 3 is zstd-compressed
 const META = 'meta';
@@ -42,6 +53,8 @@ const CLOZE = 1; // schema 11 model `type`, schema 18 config `kind`
 const NEW_CARD = 0; // cards.type
 const FIELD_SEPARATOR = '\u001f';
 const DECK_LEVEL_SEPARATOR = '\u001f'; // between deck name levels in schema 18
+/** Between deck name levels in `AnkiNote.deck`, as Anki shows them ("Russian::Basics"). */
+export const DECK_LEVEL = '::';
 const TAGS_SEPARATOR = /[ \u3000]/; // as Anki's split_tags
 const MAX_VARINT = 10;
 
@@ -110,16 +123,35 @@ async function collectionName(zip: Zip): Promise<string> {
 
 async function collectionOf(zip: Zip): Promise<Database> {
   const name = await collectionName(zip);
+  // A zstd collection's stored size is its compressed size: a bigger one never unpacks smaller
+  if (zip.sizeOf(name) > MAX_COLLECTION_BYTES) throw refuse(TOO_BIG);
   const bytes = await zip.read(name);
-  if (name !== ZSTD_COLLECTION) return openDatabase(bytes);
-  let decoded: Uint8Array;
+  return openDatabase(name === ZSTD_COLLECTION ? unzstd(bytes) : bytes);
+}
+
+/** A zstd collection, counted as it unpacks: Anki's frames don't say how big they'll be. */
+function unzstd(bytes: Uint8Array): Uint8Array {
+  const blocks: Uint8Array[] = [];
+  let length = 0;
+  const decoder = new Decompress((block) => {
+    length += block.length;
+    if (length > MAX_COLLECTION_BYTES) throw refuse(TOO_BIG);
+    blocks.push(block);
+  });
   try {
-    decoded = decompress(bytes);
-  } catch {
-    // fzstd throws a ZstdError, or a RangeError for a corrupted content size: bad bytes either way
+    decoder.push(bytes, true);
+  } catch (error) {
+    if (error instanceof ApkgRefusal) throw error;
+    // fzstd throws a plain Error (with a numeric code) or a RangeError: bad bytes either way
     throw refuse(DAMAGED);
   }
-  return openDatabase(decoded);
+  const decoded = new Uint8Array(length);
+  let at = 0;
+  for (const block of blocks) {
+    decoded.set(block, at);
+    at += block.length;
+  }
+  return decoded;
 }
 
 /** A JSON object of objects from `col`, by numeric key (genanki writes the ids inside as text). */
@@ -164,7 +196,10 @@ function schema18(db: Database): Collection {
   const deckNames = new Map(
     db
       .table('decks')
-      .map(({ id, name }) => [numberOf(id), textOf(name).replaceAll(DECK_LEVEL_SEPARATOR, '::')]),
+      .map(({ id, name }) => [
+        numberOf(id),
+        textOf(name).replaceAll(DECK_LEVEL_SEPARATOR, DECK_LEVEL),
+      ]),
   );
   return { clozeTypes, deckNames };
 }
@@ -183,7 +218,9 @@ function firstCards(db: Database, deckNames: Map<number, string>): Map<number, F
     const nid = numberOf(row.nid);
     const ord = numberOf(row.ord);
     const [did, odid] = [numberOf(row.did), numberOf(row.odid)];
-    const card = { ord, isNew: numberOf(row.type) === NEW_CARD, due: numberOf(row.due) };
+    // A new card in a filtered deck keeps its home position in odue (move_into_filtered_deck)
+    const due = numberOf(odid === 0 ? row.due : row.odue);
+    const card = { ord, isNew: numberOf(row.type) === NEW_CARD, due };
     // Older exports with scheduling can leave odid naming a deck the package lacks
     const deck = odid !== 0 && deckNames.has(odid) ? odid : did;
     if ((first.get(nid)?.ord ?? Infinity) > ord) first.set(nid, { ...card, deck });

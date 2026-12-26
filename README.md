@@ -8,8 +8,8 @@ Live: https://jmeric15.github.io/ripple-cards/
 
 ## Card data stays out of git
 
-`.gitignore` blocks `*.csv`, `*.tsv`, `*.txt` and `*.ripple.json` backups. Don't force-add them:
-the repo is public.
+`.gitignore` blocks `*.csv`, `*.tsv`, `*.txt`, `*.apkg` and `*.ripple.json` backups. Don't
+force-add them: the repo is public.
 
 ## Development
 
@@ -412,7 +412,8 @@ off), most slips first, with each word's meaning and "3 slips". It shows 10, the
 They're the words **Practise N weak words** starts with, so like Practise it leaves out paused
 decks' words (it says so when those are all there is), and it follows the Deck picker.
 
-**Import cards** (from Today) reads a .csv, .tsv or .txt file, then shows how many cards it added,
+**Import cards** (from Today) reads a .csv, .tsv or .txt file, or an Anki deck (.apkg), then shows
+how many cards it added,
 updated and left unchanged. Cards on this phone that aren't in the file are folded behind
 **Show N cards**, with **Archive these N cards** below for a file that replaced them. A file that
 adds or drops an id column moves each matching card to its new key, and its progress, today's
@@ -427,6 +428,17 @@ take the file's wording. Words imported before decks are all in My words, so one
 In a file read as a table (.csv, .tsv, or a .txt with columns), a row whose first cell starts with
 `#` is a comment and skipped, unless that cell is in quotes (`"#1"`). Import and paste bring no
 pictures: a word they update keeps its picture, and one moved to a new key takes it along.
+
+**From Anki:** on a computer, File → Export → Anki Deck Package (.apkg); in AnkiMobile, the deck's
+Export. Either setting of "Support older Anki versions" works. The file is read on the phone (the
+audio in it is never read, so a deck with lots of it reads as fast). Each note's first field becomes
+the front and its second the back, as plain text; its other fields go into notes, and its tags come
+too. The deck step shows the first three words as they'll import, with **Swap front and back** for
+a deck that puts the meaning first, and suggests the Anki deck's name (`Russian::Basics` →
+"Russian · Basics"). Left out, and said so in the report: cloze and Image Occlusion notes, and
+sounds (Ripple plays none). Pictures don't come across yet, nor does Anki's review history: words
+start new. A collection over 50 MB once unpacked (a whole Anki collection, not one deck) is refused
+before it fills the phone's memory.
 
 **Paste a list** (on Import, and on an empty Today) adds cards from pasted text, one per line: the
 word, a dash (-, – or —) or = with a space each side, or a colon, then its meaning (`perro – dog`). A line splits at

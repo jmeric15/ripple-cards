@@ -1,3 +1,5 @@
+// What the Import screen's buttons do: read a file, import it into a deck, paste a list, add a
+// starter deck (each a state for ImportView that never throws), move words, archive missing ones.
 import { parsePaste, pasteJoins } from '../cards/parseCards';
 import type { StarterDeck } from '../decks/starterDecks';
 import {
@@ -10,7 +12,13 @@ import {
 import { getDb } from '../storage/connection';
 import type { StoredCard } from '../storage/db';
 import { deckSpelling } from '../decks/deck';
-import { importInto, readCardFile, type ImportResult, type ReadCardFile } from './runImport';
+import {
+  importInto,
+  readCardFile,
+  resultOf,
+  type ImportResult,
+  type ReadCardFile,
+} from './runImport';
 
 /** Where the cards came from: a picked file, pasted text or a starter deck. */
 export type ImportSource = 'file' | 'paste' | 'deck';
@@ -41,12 +49,7 @@ export async function readFile(file: File): Promise<ImportState> {
   try {
     const read = await readCardFile(await getDb(), file);
     if (read.cards.length > 0) return { status: 'deck', read };
-    const { skipped, duplicates, fallback } = read;
-    return {
-      status: 'done',
-      source: 'file',
-      result: { summary: null, skipped, duplicates, fallback },
-    };
+    return { status: 'done', source: 'file', result: resultOf(read, null) };
   } catch (error) {
     return { status: 'error', message: describeError(FAILED.file, error) };
   }

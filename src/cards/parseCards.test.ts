@@ -321,6 +321,13 @@ describe('parseCards: Anki "Notes in Plain Text" exports', () => {
       file: 'deck.txt',
       cards: [card(2, 'hola', 'hello')],
     },
+    {
+      // 19.2: an entity named like an Object property is an unknown name, left as written
+      name: 'Anki entity named like an Object property',
+      text: '#separator:tab\n#html:true\n&constructor; &toString;\thello\n',
+      file: 'deck.txt',
+      cards: [card(3, '&constructor; &toString;', 'hello')],
+    },
   ])('$name', check);
 });
 
