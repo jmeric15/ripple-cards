@@ -2242,6 +2242,16 @@ textarea.field-input {
   color: var(--color-text-muted);
 }
 
+/* A word with a picture: a small mark after the word, never the picture (thousands of rows). */
+.word-row__picture {
+  margin-inline-start: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.word-row__picture .icon {
+  vertical-align: -0.15em;
+}
+
 .word-row__next {
   grid-column: 2;
   grid-row: 1;
