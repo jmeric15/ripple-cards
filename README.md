@@ -420,7 +420,10 @@ word, a dash (-, – or —) or = with a space each side, or a colon, then its m
 the earliest dash or `=`, and at `:` only when there's none, so `10:30 – half past ten` keeps its
 time. A line with tabs, copied from a spreadsheet, is front, back and notes; a first line
 that names its columns (`Word⇥Meaning`, `Front⇥Back⇥Example`) is a header, and the lines under it
-follow its order. A paste only adds: a pasted front that's already on the phone (archived or not)
+follow its order. From Quizlet (a set you made, on the website): Export, keep Tab and New line, then
+Copy text, and paste it here. Quizlet quotes nothing, so in a paste where at least half the lines
+hold a tab, a line without a tab continues the line above (joined with a space): a definition
+that ran onto a second line stays one card. A paste only adds: a pasted front that's already on the phone (archived or not)
 updates that card's back (and its example or notes, if the line has them) and brings it back, and
 nothing is offered for archiving. Its **Deck** field (My words to start, with your decks as buttons)
 names the deck new words go into; a new name makes a new deck, and a pasted word already on the
