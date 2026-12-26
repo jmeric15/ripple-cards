@@ -505,9 +505,13 @@ function TodayBody(props: TodayBodyProps) {
   // The loaded day, as the pill's streak is: after midnight both wait for the reload.
   const freeze = streakFreeze(days, streakCards, day?.day ?? localDayKey(now));
   const rounds = day ? levelRounds(day, open, pace) : [];
-  // No running low while catching up: no new words come then, so "in 2 days" wouldn't hold.
+  const why = day ? newWordsWhy(day, open, goal, pace) : undefined;
+  // No running low while catching up or while reviews fill the goal: no new words come then, so
+  // "in 2 days" wouldn't hold.
   const low =
-    day && catchUpLeft(day, open) === 0 ? deckLow(day, open, reverseDecks, goal) : undefined;
+    day && catchUpLeft(day, open) === 0 && why !== 'reviewsFill'
+      ? deckLow(day, open, reverseDecks, goal)
+      : undefined;
   const outText = newWordsOut(day, open, reverseDecks)
     ? outLine(openDecks(cards, props.paused ?? []))
     : undefined;
@@ -541,7 +545,6 @@ function TodayBody(props: TodayBodyProps) {
   // Offered once the day is done and no extra round is open; the same pick the button adds.
   const more = complete ? keepGoingPick(day, open, LEARN_MORE_SIZE) : [];
   const catchUp = day ? catchUpLeft(day, open) : 0;
-  const why = day ? newWordsWhy(day, open, goal, pace) : undefined;
   // The New words row's line: what's left while the decks run low, else why the words fit.
   const newWordsReason = low
     ? leftLine(low)
