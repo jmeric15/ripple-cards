@@ -83,6 +83,7 @@ describe('Settings screen (plan step 2, request.md:25)', () => {
     const html = renderToString(<SettingsScreen onBack={() => {}} />);
     expect(html).not.toContain('Cards per round');
     // 17.0: rows counted by their settings-row class token (the Daily goal row adds a modifier).
-    expect(html.match(/class="settings-row( [^"]*)?"/g)).toHaveLength(4);
+    // 17.2: the screen adds the Daily reminder row (always shown), so 5; still no Cards per round.
+    expect(html.match(/class="settings-row( [^"]*)?"/g)).toHaveLength(5);
   });
 });

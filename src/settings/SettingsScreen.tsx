@@ -3,6 +3,7 @@ import { Icon } from '../design/Icon';
 import { Stepper } from '../design/Stepper';
 import { Switch } from '../design/Switch';
 import { askToShow, badgeSupport, permissionNow, showCount, type BadgeSupport } from '../pwa/badge';
+import { ReminderRow, useReminder, type ReminderRowProps } from '../reminder/ReminderRow';
 import { appAudio, playCue } from '../sound/sound';
 import { localDayKey } from '../schedule/day';
 import { GOAL_ESTIMATES, GOAL_MINUTES } from '../schedule/goal';
@@ -24,10 +25,12 @@ interface BadgeRowProps {
 /** The Count on the app icon row: a hint in a browser tab, a switch in the Home Screen app. */
 function BadgeRow({ support, on, ask, onSwitch, onContinue, onNotNow }: BadgeRowProps) {
   if (support === 'none') return null;
+  // Also when notifications were turned off in iPhone Settings after the switch went on.
+  const denied = ask === 'denied' || (support === 'app' && on && permissionNow() === 'denied');
   const hint =
     support === 'tab'
       ? 'Works in the Home Screen app.'
-      : ask === 'denied'
+      : denied
         ? 'Notifications are off for Ripple: turn them on in Settings → Notifications → Ripple.'
         : "Today's cards left, on Ripple's icon. It changes while Ripple is open.";
   return (
@@ -83,10 +86,19 @@ interface SettingsViewProps {
   addError?: string;
   /** Count on the app icon's row, all but its saved switch (`settings.appBadge`). */
   badge?: Omit<BadgeRowProps, 'on'>;
+  /** The Daily reminder row. */
+  reminder?: ReminderRowProps;
 }
 
 /** The Settings screen for given settings; `SettingsScreen` reads and saves them. */
-export function SettingsView({ settings, onChange, onBack, addError, badge }: SettingsViewProps) {
+export function SettingsView({
+  settings,
+  onChange,
+  onBack,
+  addError,
+  badge,
+  reminder,
+}: SettingsViewProps) {
   return (
     <section class="settings" aria-labelledby="settings-title">
       <h2 id="settings-title" class="screen-title" data-focus="screen" tabIndex={-1}>
@@ -157,6 +169,7 @@ export function SettingsView({ settings, onChange, onBack, addError, badge }: Se
           />
         </li>
         {badge && <BadgeRow {...badge} on={settings.appBadge} />}
+        {reminder && <ReminderRow {...reminder} />}
       </ul>
       {addError && (
         <p class="inline-alert" role="alert">
@@ -180,11 +193,15 @@ export function SettingsScreen({
   onBack,
   addNew = addNewToday,
   badge = badgeSupport(),
+  // badgeSupport has already asked: 'tab' is a browser tab; with no window, not the app.
+  installed = badge !== 'tab' && typeof window !== 'undefined',
 }: {
   onBack: () => void;
   addNew?: typeof addNewToday;
   /** Where Count on the app icon can work; read from the window by default. */
   badge?: BadgeSupport;
+  /** True in the Home Screen app. */
+  installed?: boolean;
 }) {
   const [settings, setSettings] = useState(readSettings);
   const [addError, setAddError] = useState<string>();
@@ -197,6 +214,7 @@ export function SettingsScreen({
     const target = badgeAsk === 'asking' ? 'badge-continue' : 'badge-switch';
     document.querySelector<HTMLElement>(`[data-focus="${target}"]`)?.focus();
   }, [badgeAsk]);
+  const reminder = useReminder(settings.dailyGoal.minutes, installed);
   const change = (next: Settings) => {
     // A sample as Sounds turns on; playing inside the tap also lets iOS start audio for rounds.
     if (next.sound && !settings.sound) playCue('right', appAudio());
@@ -249,6 +267,7 @@ export function SettingsScreen({
         onContinue: askForBadge,
         onNotNow: () => setBadgeAsk('idle'),
       }}
+      reminder={reminder}
     />
   );
 }

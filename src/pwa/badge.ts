@@ -37,8 +37,8 @@ export function showCount(count: number, nav: Navigator = globalThis.navigator):
 
 /** iPhone's notification permission as the switch needs it; no Notification (Chrome on a Mac
  * shows a badge without one) reads as granted. */
-export function permissionNow(win: NotifyingWindow = globalThis.window): Permission {
-  const permission = win.Notification?.permission ?? 'granted';
+export function permissionNow(win: NotifyingWindow | undefined = globalThis.window): Permission {
+  const permission = win?.Notification?.permission ?? 'granted';
   return permission === 'default' ? 'ask' : permission;
 }
 
