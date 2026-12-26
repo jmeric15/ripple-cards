@@ -30,8 +30,9 @@ const TOO_BIG =
   'This deck is too big to read on a phone. In Anki, export one deck at a time rather than the ' +
   'whole collection.';
 /**
- * The largest unpacked collection read: reading peaks near 7.6 bytes of memory per byte (A13,
- * measured), so 50 MiB (~170,000 short notes) stays near 380 MB, where a phone's tab survives.
+ * The largest unpacked collection read. Reading needs about 8 bytes of memory per byte (A13: a
+ * 47 MB collection read within a 256 MB heap, +394 MB in all), so 50 MiB (~170,000 short notes)
+ * stays near 400 MB, which a phone's tab should survive (an iPhone check).
  */
 export const MAX_COLLECTION_BYTES = 50 * 1024 * 1024;
 
