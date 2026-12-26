@@ -14,6 +14,8 @@ const UTF16 = [2, 3];
 const TABLE_INTERIOR = 0x05;
 const TABLE_LEAF = 0x0d;
 const SCHEMA_PAGE = 1;
+/** SQLite's own limit (BTCURSOR_MAX_DEPTH): a deeper table b-tree is corrupt to it too. */
+const MAX_DEPTH = 20;
 /** Bytes per stored integer, by serial type 1–6. */
 const INT_WIDTH = [0, 1, 2, 3, 4, 6, 8];
 const WIDEST_NUMBER_INT = 6; // 48 bits: exact as a number
@@ -145,6 +147,8 @@ function localSize(size: number, usable: number): number {
 function leafRow(file: DbFile, bytes: Uint8Array, at: number, page: number, seen: Set<number>) {
   const [size, sizeEnd] = lengthAt(bytes, at, page);
   const [rowid, payloadAt] = varint(bytes, sizeEnd, page);
+  // No record outgrows the file holding it: refuse before making a buffer that size
+  if (size > file.bytes.length) throw new ApkgRefusal(damaged(page));
   const local = localSize(size, file.usable);
   need(payloadAt + local + (local < size ? 4 : 0), file.usable, page);
   const payload = new Uint8Array(size);
@@ -164,7 +168,8 @@ function leafRow(file: DbFile, bytes: Uint8Array, at: number, page: number, seen
 function readRows(file: DbFile, root: number): Row[] {
   const rows: Row[] = [];
   const seen = new Set<number>(); // a page met twice means a cycle in a damaged file
-  const visit = (page: number) => {
+  const visit = (page: number, depth: number) => {
+    if (depth > MAX_DEPTH) throw new ApkgRefusal(damaged(page));
     const bytes = pageOf(file, page, seen);
     const view = viewOf(bytes);
     const at = page === SCHEMA_PAGE ? HEADER_LENGTH : 0;
@@ -177,12 +182,12 @@ function readRows(file: DbFile, root: number): Row[] {
       const cell = view.getUint16(pointers + 2 * i);
       need(cell + 4, file.usable, page);
       // An interior cell is a left child and a rowid key the walk doesn't need
-      if (type === TABLE_INTERIOR) visit(view.getUint32(cell));
+      if (type === TABLE_INTERIOR) visit(view.getUint32(cell), depth + 1);
       else rows.push(leafRow(file, bytes, cell, page, seen));
     }
-    if (type === TABLE_INTERIOR) visit(view.getUint32(at + 8));
+    if (type === TABLE_INTERIOR) visit(view.getUint32(at + 8), depth + 1);
   };
-  visit(root);
+  visit(root, 1);
   return rows;
 }
 
