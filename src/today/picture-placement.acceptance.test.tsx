@@ -270,6 +270,65 @@ describe('Swipe true or false (milestone:297 "in the answer panel after every an
   });
 });
 
+// These prompts already show the meaning; after an answer the picture is on screen (milestone:297
+// "in the answer panel after every answer"). Where it sits (gate1:101-102, U2) is tested at the end.
+describe('games that show the meaning to build or fill from: the picture is on screen once answered', () => {
+  const gap = gapOf(KOSHKA);
+  if (!gap) throw new Error('fixture: the example must blank the word');
+  const answeredGames: [string, () => string][] = [
+    [
+      'Fill the gap',
+      () =>
+        renderToString(
+          <TypeCardView
+            {...{ card: KOSHKA, gap, answer: 'кошка', onSubmit: noop, onNext: noop }}
+            typed={{ text: 'кошка', result: 'right' }}
+            picture={PICTURE}
+          />,
+        ),
+    ],
+    [
+      'Pick the word',
+      () =>
+        renderToString(
+          <ChoiceCardView
+            {...{ card: KOSHKA, gap, options: WORDS, answer: 1, onPick: noop, onNext: noop }}
+            picked={1}
+            picture={PICTURE}
+          />,
+        ),
+    ],
+    [
+      'Spell the word',
+      () =>
+        renderToString(
+          <UnscrambleView
+            {...{ card: KOSHKA, puzzle: puzzleOf(KOSHKA, 'unscramble', 'seed'), placed: [] }}
+            {...{ result: 'wrong' as const, onPlace: noop, onRemove: noop, onCheck: noop }}
+            onNext={noop}
+            picture={PICTURE}
+          />,
+        ),
+    ],
+    [
+      'Sentence builder',
+      () =>
+        renderToString(
+          <UnscrambleView
+            {...{ card: KOSHKA, puzzle: puzzleOf(KOSHKA, 'sentence', 'seed'), placed: [] }}
+            {...{ result: 'right' as const, onPlace: noop, onRemove: noop, onCheck: noop }}
+            onNext={noop}
+            picture={PICTURE}
+          />,
+        ),
+    ],
+  ];
+
+  it.each(answeredGames)('%s', (_, answered) => {
+    expect(pictures(answered()).length).toBeGreaterThanOrEqual(1);
+  });
+});
+
 // gate1:101-102 U2: these prompts already show the meaning, so the picture sits there by the meaning,
 // once per screen (U1's rule): never repeated in the panel.
 describe('Fill the gap, Pick the word, Spell the word, Sentence builder: on the prompt by the meaning (gate1:101-102)', () => {
