@@ -165,6 +165,10 @@ function PasteCard(props: ImportViewProps) {
         />
       </label>
       <p class="muted">Put a dash, =, : or a tab between the word and its meaning.</p>
+      {/* Not Comma: Quizlet quotes nothing, so a comma in a definition would split it. */}
+      <p class="muted">
+        From Quizlet: Export → keep Tab and New line → Copy text, then paste here.
+      </p>
       <DeckField value={deck} decks={decks} busy={busy} onInput={onPasteDeck} />
       <button
         type="button"
