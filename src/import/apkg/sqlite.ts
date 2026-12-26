@@ -299,8 +299,8 @@ function readTable(file: DbFile, name: string, found?: SchemaEntry): SqlRow[] {
   const root = Number(found.root);
   if (typeof found.sql !== 'string') throw new ApkgRefusal(damaged(SCHEMA_PAGE));
   const columns = columnsOf(found.sql, name);
-  // Nulls filled in are capped at the file's size, so even 1-byte records can't become rows of
-  // thousands of nulls; Anki writes every column, so its files fill in none
+  // Nulls filled in across a table can't outnumber the file's bytes, so a table yields at most
+  // ~2 values per byte; Anki writes every column, so its files fill in none
   let missing = 0;
   return readRows(file, root).map(({ rowid, values }) => {
     if (values.length > columns.names.length) throw new ApkgRefusal(damaged(root));
