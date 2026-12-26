@@ -58,3 +58,10 @@ describe('a stray tab on the first line (review r2 A)', () => {
     expect(pasteJoins(paste)).toEqual([]);
   });
 });
+
+// 17.3 code review round 3: a space beside the first line's tab still makes a tab paste.
+it.each(['кот \tcat', 'кот\t cat'])('a first line %j still joins the lines under it', (first) => {
+  const paste = `${first}\nёж\thedgehog,\nsmall and prickly`;
+  expect(fronts(paste).at(-1)).toEqual(['ёж', 'hedgehog, small and prickly']);
+  expect(pasteJoins(paste)).toEqual([{ line: 3, onto: 2 }]);
+});
