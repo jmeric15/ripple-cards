@@ -29,6 +29,9 @@ mode (Settings → Display & Brightness).
       offline.
 - [ ] After an update, dismiss the "update available" prompt and force-quit: the update is applied,
       or offered again, on the next launch.
+- [ ] Milestone 18, the update that makes room for pictures: before your next Reload of any update,
+      save a backup (Today → **Backup** → **Save a backup**). After the update, the Home Screen
+      app opens with every word, today's progress and the streak as before.
 - [ ] Milestone 17, the Add to Home Screen coach: open https://jmeric15.github.io/ripple-cards/ in
       Safari itself on iPhone. Today's first card, above the rounds, is **Add Ripple to your Home
       Screen**, with why, three steps and **Not now**.
