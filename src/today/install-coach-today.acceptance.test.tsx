@@ -304,6 +304,21 @@ describe('TodayScreen wiring (plan Step 4)', () => {
     expect(coachOn(after)).toEqual([]);
   });
 
+  // Review r1: the focused Not now goes with the card, so focus moves to Today's heading.
+  it('Not now moves focus to the screen heading', async () => {
+    browse(BROWSERS['an iPhone Safari tab']);
+    const heading = { focus: vi.fn() };
+    const noop = () => {};
+    const querySelector = (sel: string) => (sel === '[data-focus="screen"]' ? heading : null);
+    const doc = { addEventListener: noop, removeEventListener: noop, querySelector };
+    vi.stubGlobal('document', { ...doc, visibilityState: 'visible' });
+    const coach = (await mount()).props.installCoach;
+    expect(heading.focus).not.toHaveBeenCalled();
+    coach?.onNotNow();
+    renderScreen();
+    expect(heading.focus).toHaveBeenCalledTimes(1);
+  });
+
   // outline:221: hidden across a reopen for 7 days, then back
   it.each<[string, number, boolean]>([
     ['reopened the same day', 0, false],

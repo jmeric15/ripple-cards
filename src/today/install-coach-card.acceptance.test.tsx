@@ -193,6 +193,12 @@ describe.each([
     expect(more.map(flat).join(' ')).toMatch(/\bMore\b/);
   });
 
+  // Review r1: iOS 27 names Safari's ⋯ button Page Menu, so VoiceOver hears both names.
+  it('the hidden name for ⋯ also says Page Menu (iOS 27)', () => {
+    const step = shareStep(render(hasWords).card)!;
+    expect(spoken(step)).toMatch(/More or Page Menu/);
+  });
+
   // gate:4 a section labelled by its h2
   it('is a section labelled by its h2', () => {
     const { card } = render(hasWords);

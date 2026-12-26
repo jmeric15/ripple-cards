@@ -1818,6 +1818,7 @@ export function TodayScreen() {
                 onNotNow: () => {
                   hideCoach(now);
                   setCoachHidden(true);
+                  setFocusHeading((n) => n + 1); // the focused Not now goes with the card
                 },
               }
             : undefined

@@ -31,9 +31,9 @@ export function InstallCoach({ hasWords, onBackup, onNotNow }: InstallCoachProps
       <ol class="install-coach__steps">
         <li>
           Tap Share <Icon name="share" /> (on iOS 26 and later it may be under{' '}
-          {/* VoiceOver would read the dots as "bullet bullet bullet". */}
+          {/* VoiceOver would read the dots as "bullet bullet bullet"; iOS 27 names it Page Menu. */}
           <span aria-hidden="true">⋯</span>
-          <span class="visually-hidden">More</span>).
+          <span class="visually-hidden">More or Page Menu</span>).
         </li>
         <li>
           Tap Add to Home Screen (if it's not in the list, tap Edit Actions to add it). Keep Open as

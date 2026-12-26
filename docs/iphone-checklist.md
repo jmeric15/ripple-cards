@@ -44,8 +44,9 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 17: on iPad (if you have one), in Safari, the coach shows too.
 - [ ] Milestone 17: the coach at 320 pt (iPhone SE, or Display Zoom) and in dark mode: the steps
       wrap cleanly, the Share glyph sits in its line, and the text and buttons read clearly.
-- [ ] Milestone 17: VoiceOver on the coach reads the title, why, the steps (Share, and "More", not
-      "bullet bullet bullet"), then the buttons.
+- [ ] Milestone 17: VoiceOver on the coach reads the title, why, the steps (Share, and "More or
+      Page Menu", not "bullet bullet bullet"), then the buttons; after Not now it moves to the
+      top of Today.
 
 ## Offline
 
