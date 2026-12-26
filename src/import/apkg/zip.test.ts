@@ -3,8 +3,8 @@ import { ApkgRefusal } from './refusal';
 import { END_RECORD_LENGTH, zipBytes } from './testZip';
 import { openZip } from './zip';
 
-// 19.1a code review r1: damaged sizes and offsets are refused before reading, and only as an
-// ApkgRefusal (a RangeError from a DataView would be a bug); a browser without
+// 19.1a code review r1: sizes and offsets running past the file are refused before reading, and
+// only as an ApkgRefusal (a RangeError from a DataView would be a bug); a browser without
 // DecompressionStream is a bug to report, not a damaged package.
 const viewOf = (bytes: Uint8Array) => new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
 const TWO_MB = 2 * 1024 * 1024;
@@ -26,7 +26,7 @@ function counted(bytes: Uint8Array<ArrayBuffer>) {
   return file;
 }
 
-describe('damaged sizes are refused before anything big is read', () => {
+describe('sizes running past the end of the file are refused before reading', () => {
   it('refuses a directory size larger than the file without slicing the file', async () => {
     const bytes = zipBytes([{ name: 'audio.mp3', data: new Uint8Array(TWO_MB) }]);
     const end = bytes.length - END_RECORD_LENGTH;
@@ -69,7 +69,7 @@ describe('only ApkgRefusal, never a DataView RangeError', () => {
   it('refuses a central entry cut short by the end of the directory', async () => {
     const bytes = zipBytes([{ name: 'a', data: 'x' }]);
     const end = bytes.length - END_RECORD_LENGTH;
-    viewOf(bytes).setUint32(end + 12, CENTRAL_LENGTH - 1, true);
+    viewOf(bytes).setUint32(end + 12, CENTRAL_LENGTH, true);
     await expect(openZip(new Blob([bytes]))).rejects.toThrow(ApkgRefusal);
   });
 });
