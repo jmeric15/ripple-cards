@@ -57,15 +57,26 @@ export function deckSpelling(cards: StoredCard[], name: string): string {
 }
 
 /**
- * The deck a file suggests by its name: without its extension, characters a deck name can't hold
- * turned to spaces, cut to DECK_NAME_MAX; the default deck when nothing usable is left.
+ * `text` as a deck name: characters a deck name can't hold turned to spaces, cut to DECK_NAME_MAX;
+ * the default deck when nothing usable is left.
  */
-export function fileDeckName(fileName: string): string {
-  const base = fileName.replace(/\.[^.]*$/u, '');
-  const cut = [...normaliseDeckName(base.replace(BANNED_ALL, ' '))].slice(0, DECK_NAME_MAX);
+export function deckNameFrom(text: string): string {
+  const cut = [...normaliseDeckName(text.replace(BANNED_ALL, ' '))].slice(0, DECK_NAME_MAX);
   const name = normaliseDeckName(cut.join(''));
   return isDeckName(name) ? name : DEFAULT_DECK;
 }
+
+/** The deck a file suggests by its name: deckNameFrom the name without its extension. */
+export const fileDeckName = (fileName: string): string =>
+  deckNameFrom(fileName.replace(/\.[^.]*$/u, ''));
+
+const ANKI_LEVEL = '::';
+const LEVEL_MARK = ' · ';
+
+/** An Anki deck's name as a deck name: `::` shown as " · " (a deck name can't hold `:`), and a
+ * cut that ends on " ·" dropping it. */
+export const ankiDeckName = (deck: string): string =>
+  deckNameFrom(deck.replaceAll(ANKI_LEVEL, LEVEL_MARK)).replace(/ ·$/u, '');
 
 /** The cards whose deck isn't paused: the open day's cards. Stale names match nothing. */
 export function studiable(cards: StoredCard[], paused: string[]): StoredCard[] {

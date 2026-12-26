@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ParsedCard } from '../cards/parseCards';
+import { fileDeckName } from '../decks/deck';
 import type { StoredCard } from './db';
 import { suggestDeck } from './merge';
 
@@ -26,13 +27,15 @@ const rows = (...fronts: string[]) => fronts.map(row);
 describe('suggestDeck (plan step 3)', () => {
   // plan Tests: "F3 French-vs-Spanish suggestion"
   it('suggests the deck holding at least half the rows', () => {
-    expect(suggestDeck(CARDS, rows('hola', 'adiós', 'nuevo'), 'spanish 2.csv')).toBe('Spanish');
+    expect(suggestDeck(CARDS, rows('hola', 'adiós', 'nuevo'), fileDeckName('spanish 2.csv'))).toBe(
+      'Spanish',
+    );
   });
 
   it("suggests the file's name when one French match sits among new Spanish words", () => {
-    expect(suggestDeck(CARDS, rows('chat', 'uno', 'dos', 'tres'), 'Spanish verbs.csv')).toBe(
-      'Spanish verbs',
-    );
+    expect(
+      suggestDeck(CARDS, rows('chat', 'uno', 'dos', 'tres'), fileDeckName('Spanish verbs.csv')),
+    ).toBe('Spanish verbs');
   });
 
   // plan Tests: "half threshold edges (exactly half → deck)"
@@ -42,7 +45,7 @@ describe('suggestDeck (plan step 3)', () => {
     [['hola', 'uno', 'dos'], 'words'],
     [['hola', 'adiós', 'uno', 'dos', 'tres'], 'words'],
   ])('rows %j suggest %j', (fronts, deck) => {
-    expect(suggestDeck(CARDS, rows(...fronts), 'words.csv')).toBe(deck);
+    expect(suggestDeck(CARDS, rows(...fronts), fileDeckName('words.csv'))).toBe(deck);
   });
 
   // plan step 3: "ties: My words first, then by name"
@@ -50,18 +53,18 @@ describe('suggestDeck (plan step 3)', () => {
     [['perro', 'hola'], 'My words'],
     [['chat', 'hola'], 'French'],
   ])('breaks a tie between %j as %j', (fronts, deck) => {
-    expect(suggestDeck(CARDS, rows(...fronts), 'words.csv')).toBe(deck);
+    expect(suggestDeck(CARDS, rows(...fronts), fileDeckName('words.csv'))).toBe(deck);
   });
 
   // plan step 3: "beside matchRows which it reuses" (the front fallback counts)
   it('counts an app-made card matched by front', () => {
     const cards = [card('uno', 'Numbers', 'app-1'), card('dos', 'Numbers', 'app-2')];
-    expect(suggestDeck(cards, rows('uno', 'dos', 'tres'), 'x.csv')).toBe('Numbers');
+    expect(suggestDeck(cards, rows('uno', 'dos', 'tres'), fileDeckName('x.csv'))).toBe('Numbers');
   });
 
   // plan step 3: "else fileDeckName(fileName)"
   it('falls back to My words for a file with no usable name', () => {
-    expect(suggestDeck([], rows('uno'), '.csv')).toBe('My words');
-    expect(suggestDeck([], rows('uno'), 'Spanish: A1.csv')).toBe('Spanish A1');
+    expect(suggestDeck([], rows('uno'), fileDeckName('.csv'))).toBe('My words');
+    expect(suggestDeck([], rows('uno'), fileDeckName('Spanish: A1.csv'))).toBe('Spanish A1');
   });
 });
