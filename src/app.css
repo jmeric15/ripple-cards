@@ -1249,6 +1249,44 @@ textarea.field-input {
   }
 }
 
+/* Today's Add to Home Screen card (a browser tab on iPhone or iPad): left-aligned steps, with the
+   Share glyph sitting in the line like a letter. */
+.install-coach {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-align: left;
+}
+
+.install-coach p,
+.install-coach__title {
+  margin: 0;
+}
+
+.install-coach__title {
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.install-coach__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+.install-coach__steps .icon {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.15em;
+}
+
+/* The gap spaces the buttons; the card's own button margin would double it. */
+.install-coach > .btn + .btn {
+  margin-top: 0;
+}
+
 /* Today's notice when the open decks have no new words left: the mock-up's outlined coral Add words
    (coral ink: 4.5:1 on the card in both themes). */
 .more-words-note {
