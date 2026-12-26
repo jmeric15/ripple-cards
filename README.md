@@ -510,7 +510,8 @@ Undo says so and goes.
 every word with its meaning, its next review (Today, New, Catching up, Tomorrow, In N days, or a date) and its
 level as a coloured chip under it (Meet, Recognise, Build, Recall or Master). The chip shows the
 level now, as Your words counts it: after a word is forgotten it can be below the best level that
-already counted for steps.
+already counted for steps. In the Word list a word with a picture shows a small picture mark (an
+icon) after the word, never the picture itself, and VoiceOver reads it as "has a picture".
 Search matches the word or its meaning, ignoring case, accents and punctuation ("cafe" finds
 "café"). Tap a word to edit it; the form also has **Archive word**. Archiving takes the word out of
 practice and shows "Archived …" with **Undo** under the search field; archived words sit in their
