@@ -729,6 +729,27 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       Screen app." and has no switch.
 - [ ] Milestone 17: Count on the app icon's reason and its Continue and Not now buttons fit at
       320 pt, in light and dark, and VoiceOver reads the row as "Count on the app icon, switch".
+- [ ] Milestone 17: with Count on the app icon on, turn notifications off for Ripple in iPhone
+      Settings → Notifications, then reopen Settings in Ripple: the row's hint names Settings →
+      Notifications → Ripple.
+- [ ] Milestone 17, the Daily reminder (first: the update accepted so Settings shows the Daily
+      reminder row; the sample reminder event deleted from Calendar if it was added from the email,
+      as it is the same event; Calendar notifications on and no Focus on): in the Home Screen app,
+      tap **Add to Calendar**: the share sheet opens. Choose Calendar if it's there, or Mail to
+      yourself, then tap the file in the email and Add All. An event appears in Calendar. If
+      neither route adds it (and the Safari tab's Open the file doesn't either), say so, and the
+      reminder is dropped; if only one route fails, that route is removed.
+- [ ] Milestone 17: open the reminder event's details in Calendar: Repeat "Every Day", Alert "At
+      time of event", and it lasts your daily goal (15 min to start).
+- [ ] Milestone 17: to see the alert fire, set the reminder time at least 5 minutes ahead before
+      Add to Calendar: the alert shows at that time, titled "Ripple: today's words".
+- [ ] Milestone 17: in a Safari tab, Settings → Daily reminder → **Open the file**: Safari shows
+      Calendar's preview of the event; Add All adds it.
+- [ ] Milestone 17: the Daily reminder row fits at 320 pt in light and dark: the time field and
+      the buttons wrap with no sideways scroll.
+- [ ] Milestone 17: to set a new time, delete the event in Calendar with Delete All Future Events,
+      pick the new time and add it again: one event, at the new time. Also note what happens when
+      adding at a new time without deleting first: one event (at which time?) or two.
 
 ## Sounds
 

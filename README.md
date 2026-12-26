@@ -545,10 +545,23 @@ a longer goal makes room for them.
 Today line's "N cards left", on Ripple's icon. iPhone shows a web app's number only once it is
 allowed to send notifications, so turning it on first explains that, then shows iPhone's prompt;
 Ripple never sends any. With Don't Allow it stays off, and its hint names Settings → Notifications
-→ Ripple, where notifications (and the icon's badge) can be turned on later. The number changes
+→ Ripple, where notifications (and the icon's badge) can be turned on later; it names them too if
+they are turned off there after the count was turned on. The number changes
 only while Ripple is open: each time Today shows and after each answer, so it can be a day old if
 Ripple wasn't opened. A finished day, or turning it off, clears it. In a Safari tab the row only
 says it works in the Home Screen app.
+
+**Daily reminder** puts a reminder in Calendar: one event every day at the time you choose (19:00
+to start, in the phone's own time zone), as long as your daily goal, with an alert as it starts.
+**Add to Calendar** builds an `.ics` file and hands it to the share sheet: choose Calendar if it's
+there; else Mail, send it to yourself, then tap the file in the email and Add All; or Save to Files
+and open it there. The Home Screen app never downloads it (a download there can leave the app
+stuck); if it can't share the file, the row says to use Add to Calendar in a Safari tab, where
+**Open the file** also opens Safari's calendar preview with Add All. Nothing is stored in Ripple,
+not even the time: the event lives in Calendar, which changes or deletes it. To change the time,
+delete the event in Calendar with Delete All Future Events (Delete This Event Only keeps the rest),
+then add it again. The event has no link: one would open Safari, whose Ripple has none of the Home
+Screen app's words.
 
 Settings are kept on this phone only: a backup doesn't include them, and a restore keeps the
 phone's own.
