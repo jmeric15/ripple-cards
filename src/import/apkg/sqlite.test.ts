@@ -79,6 +79,12 @@ describe('record sizes', () => {
     refusesTable(zero.bytes);
   });
 
+  it('refuses a record header whose last type runs past its end', () => {
+    const { bytes, cell } = shortRow();
+    bytes[cell + RECORD_AT] = RECORD_HEADER - 1; // the text's 2-byte type now ends past it
+    refusesTable(bytes);
+  });
+
   it('refuses cell pointers that share one cell once the rows outgrow the file', () => {
     const { bytes, cell } = shortRow();
     const pointers = 8;
@@ -102,7 +108,7 @@ describe('b-tree depth', () => {
 });
 
 describe('schema and text', () => {
-  it('reads a schema whose quoted text opens comments it never closes, in linear time', () => {
+  it('strips comments in linear time, even many that never close', () => {
     const unclosed = '/* '.repeat(80_000);
     const bytes = sqliteBytes(
       `CREATE TABLE t (id INTEGER PRIMARY KEY, v TEXT DEFAULT '${unclosed}')`,
@@ -129,5 +135,23 @@ describe('schema and text', () => {
       db.prepare('INSERT INTO t VALUES (?)').run('\uFEFFкошка');
     });
     expect(openDatabase(bytes).table('t')).toEqual([{ v: '\uFEFFкошка' }]);
+  });
+});
+
+describe('columns missing from older records', () => {
+  it('refuses more filled-in nulls than the file has bytes; one added column still reads', () => {
+    const build = (columns: number) =>
+      sqliteBytes(
+        (db) => {
+          db.exec('CREATE TABLE t (a)');
+          for (let i = 0; i < 300; i++) db.exec('INSERT INTO t VALUES (NULL)');
+          for (let i = 1; i <= columns; i++) db.exec(`ALTER TABLE t ADD COLUMN c${i}`);
+        },
+        { pageSize: PAGE },
+      );
+    expect(openDatabase(build(1)).table('t')[0]).toEqual({ a: null, c1: null });
+    const wide = build(20); // 300 rows × 20 missing columns: 6,000 nulls from a few KB
+    expect(wide.length).toBeLessThan(300 * 20);
+    refusesTable(wide);
   });
 });

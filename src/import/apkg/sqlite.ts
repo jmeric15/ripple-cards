@@ -139,6 +139,7 @@ function decodeRecord(payload: Uint8Array, page: number): SqlValue[] {
     types.push(type);
     at = next;
   }
+  if (at !== headerSize) throw new ApkgRefusal(damaged(page)); // a type ran past the header
   return types.map((type) => {
     const [value, length] = valueAt(payload, at, type, page);
     at += length;
@@ -237,7 +238,8 @@ const unquote = (name: string) => (/^["`[].*["`\]]$/.test(name) ? name.slice(1, 
  * case: older Anki wrote its schema in lower case, with a comment after each column.
  */
 function columnsOf(sql: string, table: string): { names: string[]; alias: number } {
-  // As SQLite's tokenizer: a comment is a space, and one never closed runs to the end
+  // As SQLite's tokenizer outside quoted text (which isn't parsed: Anki's schemas have none): a
+  // comment is a space, and one never closed runs to the end
   const text = sql.replace(/--[^\n]*/g, ' ').replace(/\/\*[\s\S]*?(?:\*\/|$)/g, ' ');
   const open = text.indexOf('(');
   const close = text.lastIndexOf(')');
@@ -297,8 +299,13 @@ function readTable(file: DbFile, name: string, found?: SchemaEntry): SqlRow[] {
   const root = Number(found.root);
   if (typeof found.sql !== 'string') throw new ApkgRefusal(damaged(SCHEMA_PAGE));
   const columns = columnsOf(found.sql, name);
+  // Nulls filled in are capped at the file's size, so even 1-byte records can't become rows of
+  // thousands of nulls; Anki writes every column, so its files fill in none
+  let missing = 0;
   return readRows(file, root).map(({ rowid, values }) => {
     if (values.length > columns.names.length) throw new ApkgRefusal(damaged(root));
+    missing += columns.names.length - values.length;
+    if (missing > file.bytes.length) throw new ApkgRefusal(damaged(root));
     // A column added later is missing from older records: null
     const valueOf = (i: number) => (i === columns.alias ? rowid : (values[i] ?? null));
     return Object.fromEntries(columns.names.map((column, i) => [column, valueOf(i)]));
