@@ -5,12 +5,13 @@ import { TodayView } from '../today/TodayScreen';
 import { BackupView } from './BackupScreen';
 import fixture from './fixtures/v1-backup.json';
 import type { Backup } from './format';
+import type { BackupCounts } from './RestoreSection';
 import { OPTIONAL_ICON } from '../design/testReading';
 
 // Sources: plan.md "Where" and "Installed-app gate" (lines 11–21), "Flow on the Backup screen"
 // (52–75), step 3 (92–100).
 const V1 = fixture as unknown as Backup; // 3 cards (one archived), 2 days, saved 13 Dec 2026
-const PHONE: Backup = { ...V1, cards: V1.cards.slice(0, 2), days: [] };
+const PHONE: BackupCounts = { cards: 2, days: 0, pictures: 0 };
 const FILE = new File(['{}'], 'ripple-backup-2026-12-13.ripple.json', { type: 'application/json' });
 const SAVE = { kind: 'whole', file: FILE, pictures: 0 } as const;
 const FILE_LINE = 'Backup from 13 Dec 2026: 3 cards, 2 days of history.'; // plan.md:59, 61–62
@@ -32,7 +33,7 @@ const STATES = {
   invalid: { status: 'invalid', message: "This isn't a Ripple backup." },
   confirm: { status: 'confirm', backup: V1 },
   restoring: { status: 'restoring', backup: V1 },
-  restored: { status: 'restored', count: 3 },
+  restored: { status: 'restored', cards: 3, pictures: 0 },
   failed: { status: 'failed', message: FAILED },
 } as const;
 const view = (restore: keyof typeof STATES, overrides: Partial<Props> = {}) =>

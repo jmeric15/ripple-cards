@@ -717,8 +717,10 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       its progress and its back-to-front progress.
 - [ ] Milestone 18: **Backup** shows the backup's size above **Save a backup** (such as "157 KB";
       "· 3 pictures" is added once cards have pictures), in light and dark.
+- [ ] Milestone 18: Restore's confirm step shows the picture count next to the cards and days
+      ("…, 2 pictures."), and the done line says how many pictures were restored.
 - [ ] Milestone 18 (A9): AirDrop the made-up ~50 MB backup to the phone and restore it in a Safari
-      tab, not the Home Screen app: "Restored 930 cards". Then Backup reads about "49.7 MB · 930
+      tab, not the Home Screen app: "Restored 930 cards and 930 pictures". Then Backup reads about "49.7 MB · 930
       pictures", and **Save a backup** saves it through the share sheet. Note how long the restore
       took.
 
