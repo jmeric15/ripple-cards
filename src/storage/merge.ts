@@ -1,3 +1,5 @@
+// How an import meets the stored cards: which stored card each row matches, what it adds,
+// updates or leaves, and which deck a file most likely belongs to.
 import { cardKey, isAppMade, newAppId } from '../cards/cardKey';
 import type { ParsedCard } from '../cards/parseCards';
 import {

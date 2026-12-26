@@ -508,6 +508,13 @@ textarea.field-input {
   justify-content: space-between;
 }
 
+/* An Anki deck's first words as they'll import: plain lines, no bullets, a long word wraps. */
+.import-preview {
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
 /* The fronts no longer in the file, folded behind one row the size of a tap target. */
 .import-missing summary {
   display: flex;

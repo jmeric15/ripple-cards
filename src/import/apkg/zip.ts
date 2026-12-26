@@ -1,6 +1,7 @@
 // Reads entries out of a zip package (an Anki .apkg) one at a time, by name, slicing the File so
 // nothing else is read. Stored and deflated entries only; zip64 archives; no encryption, no CRC
-// check (a wrong length is refused as damaged). Inert until 19.2 wires it into Import.
+// check (a wrong length is refused as damaged, and inflating stops past it). anki.ts reads
+// the collection through it.
 import { ApkgRefusal } from './refusal';
 
 // Zip records (PKWARE's APPNOTE.TXT): signatures, fixed lengths and the flags Ripple reads.

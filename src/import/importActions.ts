@@ -1,3 +1,5 @@
+// What the Import screen's buttons do: read a file, import it into a deck, paste a list, add a
+// starter deck (each a state for ImportView that never throws), move words, archive missing ones.
 import { parsePaste, pasteJoins } from '../cards/parseCards';
 import type { StarterDeck } from '../decks/starterDecks';
 import {

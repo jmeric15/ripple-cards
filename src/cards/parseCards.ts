@@ -1,3 +1,6 @@
+// Text into cards: card files (CSV, TSV, Anki's text export) and pasted lists, plus rows already
+// split into fields (an Anki deck's notes). One place for the skip and repeat rules and for
+// turning Anki HTML into plain text.
 import { cardKey } from './cardKey';
 import { isComment, isIgnored, readRecords, sniffDelimiter } from './csv';
 

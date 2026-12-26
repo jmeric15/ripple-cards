@@ -1,7 +1,8 @@
 // The Anki layer: every note in an opened .apkg package as Ripple's import needs it (fields by
 // position, tags, the deck its first card sits in, a cloze flag), in Anki's new-card order. Reads
 // the collection Anki's own importer would, from schema 11 (note types and decks as JSON in `col`)
-// or schema 18 (their own tables). Media aren't read here (19.3). Inert until 19.2 imports it.
+// or schema 18 (their own tables). Media aren't read here (19.3). The unpacked
+// collection is capped at MAX_COLLECTION_BYTES; runImport reads packages through here.
 import { Decompress } from 'fzstd';
 import { ApkgRefusal } from './refusal';
 import { openDatabase, type Database, type SqlValue } from './sqlite';

@@ -1,3 +1,6 @@
+// Reading a picked file into cards (an Anki deck package by its first bytes, else text) and
+// importing them into a deck. Stores nothing until importInto; importActions wraps both for the
+// screen.
 import {
   parseCards,
   type DuplicateKey,
