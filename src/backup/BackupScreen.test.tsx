@@ -8,6 +8,7 @@ import { OPTIONAL_ICON } from '../design/testReading';
 
 // Sources: plan.md step 5 (lines 89–108).
 const FILE = new File(['{}'], 'ripple-backup-2026-12-13.ripple.json', { type: 'application/json' });
+const SAVE = { kind: 'whole', file: FILE, pictures: 0 } as const;
 const SHARE_ERROR = "Couldn't open the share sheet. Tap Save again."; // plan.md:62–63
 const shown = (markup: string) => markup.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 const button = (label: string) =>
@@ -17,7 +18,7 @@ type Props = Parameters<typeof BackupView>[0];
 const view = (overrides: Partial<Props> = {}) =>
   renderToString(
     <BackupView
-      {...{ file: FILE, lastBackupAt: undefined, saving: false, result: undefined }}
+      {...{ save: SAVE, lastBackupAt: undefined, saving: false, result: undefined }}
       {...{ onSave: () => {}, onDownload: () => {}, onBack: () => {} }}
       {...{ installed: true, snapshot: undefined, restore: { status: 'idle' } }}
       {...{ onPickBackup: () => {}, onReplace: () => {}, onCancelRestore: () => {} }}
@@ -34,7 +35,7 @@ afterEach(() => vi.unstubAllEnvs());
 describe('BackupView', () => {
   // plan.md:96 "Preparing…" while the file is built; plan.md:101 Back
   it('shows Preparing… and Back, and no Save, until the file is built', () => {
-    const page = view({ file: undefined });
+    const page = view({ save: undefined });
     expect(shown(page)).toContain('Preparing…');
     expect(page).toMatch(button('Back'));
     expect(page).not.toMatch(button('Save a backup'));

@@ -95,7 +95,7 @@ describe('the pinned v6 fixture', () => {
     if (!result.ok) return;
     await restoreBackup(result.backup);
     const read = await readBackup(NOW);
-    expect(read).toEqual({ ...fixture, version: 8, exportedAt: NOW, pictures: [] }); // M13 13.2: read back as v7
+    expect(read).toEqual({ ...fixture, version: 8, exportedAt: NOW, pictures: [] }); // M13 13.2, M18 18.2a: read back as v8
     expect(reverseOf(read.cards[0])).toMatchObject({ key: 'rev:front:hola', best: 1 });
     expect(parseBackup(JSON.stringify(read)).ok).toBe(true);
   });

@@ -12,6 +12,7 @@ import { OPTIONAL_ICON } from '../design/testReading';
 const V1 = fixture as unknown as Backup; // 3 cards (one archived), 2 days, saved 13 Dec 2026
 const PHONE: Backup = { ...V1, cards: V1.cards.slice(0, 2), days: [] };
 const FILE = new File(['{}'], 'ripple-backup-2026-12-13.ripple.json', { type: 'application/json' });
+const SAVE = { kind: 'whole', file: FILE, pictures: 0 } as const;
 const FILE_LINE = 'Backup from 13 Dec 2026: 3 cards, 2 days of history.'; // plan.md:59, 61–62
 // PR 13b: "device", as restore now also runs in desktop browser tabs (plan.md:60–62 said phone)
 const PHONE_LINE = 'This device has 2 cards, 0 days of history.';
@@ -37,7 +38,7 @@ const STATES = {
 const view = (restore: keyof typeof STATES, overrides: Partial<Props> = {}) =>
   renderToString(
     <BackupView
-      {...{ file: FILE, lastBackupAt: undefined, saving: false, result: undefined }}
+      {...{ save: SAVE, lastBackupAt: undefined, saving: false, result: undefined }}
       {...{ onSave: () => {}, onDownload: () => {}, onBack: () => {} }}
       {...{ installed: true, snapshot: PHONE, restore: STATES[restore] }}
       {...{ onPickBackup: () => {}, onReplace: () => {}, onCancelRestore: () => {} }}
@@ -98,7 +99,7 @@ describe('BackupView restore', () => {
 
   // plan.md:72–73, 97 after a restore the Save file is rebuilt: cleared → "Preparing…"
   it('shows Preparing… for the rebuilt Save file after a restore', () => {
-    const page = view('restored', { file: undefined, snapshot: undefined });
+    const page = view('restored', { save: undefined, snapshot: undefined });
     expect(shown(page)).toContain('Preparing…');
     expect(page).not.toMatch(button('Save a backup'));
   });

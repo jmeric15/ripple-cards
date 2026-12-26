@@ -18,12 +18,13 @@ const APP = parse(
   readFileSync(new URL('../app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''),
 );
 const FILE = new File(['{}'], 'ripple-backup.json', { type: 'application/json' });
+const SAVE = { kind: 'whole', file: FILE, pictures: 0 } as const;
 const BACKUP = { exportedAt: Date.UTC(2026, 11, 1), cards: [], days: [] } as unknown as Backup;
 
 type Props = Parameters<typeof BackupView>[0];
 const view = (overrides: Partial<Props> = {}): ComponentChildren =>
   BackupView({
-    ...{ file: FILE, lastBackupAt: undefined, saving: false, result: undefined },
+    ...{ save: SAVE, lastBackupAt: undefined, saving: false, result: undefined },
     ...{ onSave: () => {}, onDownload: () => {}, onBack: () => {} },
     ...{ installed: true, snapshot: undefined, restore: { status: 'idle' } as RestoreState },
     ...{ onPickBackup: () => {}, onReplace: () => {}, onCancelRestore: () => {} },

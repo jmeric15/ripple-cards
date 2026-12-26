@@ -63,7 +63,7 @@ describe('restore confirm uses the danger button (request.md:100)', () => {
   const V1 = fixture as unknown as Backup;
   const html = renderToString(
     <BackupView
-      {...{ file: undefined, lastBackupAt: undefined, saving: false, result: undefined }}
+      {...{ save: undefined, lastBackupAt: undefined, saving: false, result: undefined }}
       {...{ onSave: () => {}, onDownload: () => {}, onBack: () => {} }}
       {...{ installed: true, snapshot: V1, restore: { status: 'confirm', backup: V1 } }}
       {...{ onPickBackup: () => {}, onReplace: () => {}, onCancelRestore: () => {} }}

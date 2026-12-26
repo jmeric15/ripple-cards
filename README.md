@@ -591,6 +591,11 @@ can't share the file download it instead. The file (`ripple-backup-<date>.ripple
 every card (with each word's best level so far), day and answer. After 14 days without a backup,
 Today shows a reminder.
 
+Backup shows how big the file will be ("2.4 MB · 37 pictures"). A backup can be up to 50 MB, the
+most a restore reads. If yours would be bigger with its pictures, Backup says so and offers **Save
+without pictures** instead: the file keeps your words, progress and history, but restoring it
+leaves no pictures.
+
 Today also asks once at two milestones, 50 words met and a 7-day streak, with a card in the
 reminder's place: **Save a backup** opens Backup, and **Not now** also hides the 14-day reminder
 for the rest of that day. Each milestone asks only once, both on one card if they arrive together,
@@ -603,7 +608,7 @@ phone holds now, and replaces everything only after you tap **Replace everything
 older version of Ripple still restores; restoring any older backup puts your progress back to
 what it was then. A backup keeps the game each of the day's reviews plays, so a restored day
 plays as it did; one saved by a newer version of Ripple is refused until the app updates.
-Backups are version 8: each card's picture is kept with it, each card may name its deck and keep
+Backups are version 8: each card's picture is kept with it (unless saved without pictures), each card may name its deck and keep
 the word's back-to-front progress (see **Back to front**), each answer may keep the wrong option you picked, and an answer may be
 "knew it already" (a new word you could type before it was taught). An
 older backup, saved before decks, restores with every word in My words.

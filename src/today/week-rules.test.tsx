@@ -61,6 +61,19 @@ describe('Today so far and This week rules', () => {
     );
   });
 
+  // 18.2b code review c1-1: plural() groups thousands, so every number on the line does too.
+  it('groups thousands in every number of the record line', () => {
+    // Since Monday: 1,199 + today's 4 = 1,203; 2,500 − 1,203 + 1 = 1,298 more.
+    const behind = render(answered, [rec('2026-02-23', 2500), rec('2026-03-09', 1199)]);
+    expect(shown(elements(behind, 'week__record')[0]).trim()).toBe(
+      '1,203 cards since Monday; 1,298 more for your best week yet (record: 2,500).',
+    );
+    const ahead = render(answered, [rec('2026-02-23', 1000), rec('2026-03-09', 2596)]);
+    expect(shown(elements(ahead, 'week__record')[0]).trim()).toBe(
+      'Best week yet: 2,600 cards since Monday.',
+    );
+  });
+
   it('has no record while every complete week is 0', () => {
     expect(bestWeek([rec('2026-02-23', 0), rec('2026-03-10', 3)], '2026-03-10')).toBeUndefined();
   });

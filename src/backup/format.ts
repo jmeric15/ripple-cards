@@ -49,17 +49,45 @@ export const backupFileName = (now: number) => `ripple-backup-${localDayKey(now)
 
 /**
  * The backup as a compact JSON file named for the day: exactly `JSON.stringify` of the file's
- * object, built from parts so no whole-file string exists (at 50 MB that matters on a phone).
+ * object with `pictures` last and always written, and `picturesLeftOut` only above 0. Built from
+ * parts so no whole-file string exists (at 50 MB that matters on a phone).
  */
-export function backupFile({ pictures = [], picturesLeftOut, ...records }: Backup, now: number) {
-  const head = `${JSON.stringify(records).slice(0, -1)},"pictures":[`;
+export function backupFile(backup: Backup, now: number) {
+  const { head, pictures, tail } = frame(backup);
   const entries = pictures.map(
-    ({ cardKey, bytes }, i) =>
-      `${i ? ',' : ''}${JSON.stringify({ cardKey, data: toBase64(bytes) })}`,
+    ({ cardKey, bytes }, i) => `${i ? ',' : ''}${pictureEntry(cardKey, toBase64(bytes))}`,
   );
-  const tail = picturesLeftOut ? `],"picturesLeftOut":${picturesLeftOut}}` : ']}';
   return new File([head, ...entries, tail], backupFileName(now), { type: 'application/json' });
 }
+
+/** The size in bytes of `backupFile(backup)`, worked out without encoding any picture. */
+export function backupBytes(backup: Backup): number {
+  const { head, pictures, tail } = frame(backup);
+  const entries = pictures.reduce(
+    (sum, { cardKey, bytes }) => sum + pictureBytes(cardKey, bytes.byteLength),
+    0,
+  );
+  const commas = Math.max(0, pictures.length - 1);
+  return utf8Length(head) + entries + commas + utf8Length(tail);
+}
+
+/** The file's text around its picture entries: one source for writing and sizing it. */
+function frame({ pictures = [], picturesLeftOut, ...records }: Backup) {
+  return {
+    head: `${JSON.stringify(records).slice(0, -1)},"pictures":[`,
+    pictures,
+    tail: picturesLeftOut ? `],"picturesLeftOut":${picturesLeftOut}}` : ']}',
+  };
+}
+
+const pictureEntry = (cardKey: string, data: string) => JSON.stringify({ cardKey, data });
+
+// Base64 is ASCII that JSON never escapes: 4 characters, 4 bytes, per 3 bytes or part of 3.
+const pictureBytes = (cardKey: string, byteLength: number) =>
+  utf8Length(pictureEntry(cardKey, '')) + 4 * Math.ceil(byteLength / 3);
+
+// JSON.stringify escapes lone surrogates, so no character is replaced when the File encodes.
+const utf8Length = (text: string) => new TextEncoder().encode(text).byteLength;
 
 const CHAR_CHUNK = 8190; // bytes per String.fromCharCode call, inside JavaScriptCore's argument limit
 
@@ -80,8 +108,31 @@ function fromBase64(data: string): ArrayBuffer {
   return bytes.buffer;
 }
 
-/** The largest file read as a backup; a year of daily use is well under 5 MB. */
+/** The largest file read or saved as a backup; a year of daily use is well under 5 MB. */
 export const MAX_BACKUP_BYTES = 50_000_000;
+
+/** What Save can offer: the whole file, the file without its pictures, or nothing. */
+export type SaveChoice =
+  | { kind: 'whole'; file: File; pictures: number }
+  | { kind: 'withoutPictures'; file: File; pictures: number; wholeBytes: number }
+  | { kind: 'tooBig'; bytes: number };
+
+/**
+ * The file Save offers, never one restore would refuse: the whole backup if it fits in
+ * MAX_BACKUP_BYTES, else the backup without its pictures if that fits, else none (`bytes` is
+ * then the smallest file there could be). Sizes first, so no picture is encoded for nothing.
+ */
+export function chooseSave(backup: Backup, now: number): SaveChoice {
+  const pictures = backup.pictures?.length ?? 0;
+  const wholeBytes = backupBytes(backup);
+  if (wholeBytes <= MAX_BACKUP_BYTES)
+    return { kind: 'whole', file: backupFile(backup, now), pictures };
+  const withoutPictures: Backup = { ...backup, pictures: [], picturesLeftOut: pictures };
+  const bytes = backupBytes(withoutPictures);
+  if (bytes > MAX_BACKUP_BYTES) return { kind: 'tooBig', bytes };
+  return { kind: 'withoutPictures', file: backupFile(withoutPictures, now), pictures, wholeBytes };
+}
+
 const NOT_A_BACKUP = "This isn't a Ripple backup.";
 const NEWER_VERSION =
   'This backup was made by a newer version of Ripple. Update the app and try again.';
@@ -122,15 +173,15 @@ function checkBackup(text: string): { backup: Backup; droppedPictures?: number }
   checkList(fields.cards, 'cards', checkCard, 'key');
   checkList(fields.days, 'days', checkDay, 'day');
   checkList(fields.reviewLog, 'reviewLog', checkLogEntry);
+  const backup = data as unknown as Backup;
+  const cardKeys = new Set(backup.cards.map((card) => card.key));
+  const read = fields.pictures === undefined ? undefined : readPictures(fields.pictures, cardKeys);
   const { picturesLeftOut } = fields;
   check(picturesLeftOut === undefined || isCount(picturesLeftOut), 'picturesLeftOut', A_COUNT);
-  const backup = data as unknown as Backup;
-  if (fields.pictures === undefined) return { backup };
-  const cardKeys = new Set(backup.cards.map((card) => card.key));
-  const { kept, dropped } = readPictures(fields.pictures, cardKeys);
-  const withPictures = { ...backup, pictures: kept };
-  return dropped > 0
-    ? { backup: withPictures, droppedPictures: dropped }
+  if (!read) return { backup };
+  const withPictures = { ...backup, pictures: read.kept };
+  return read.dropped > 0
+    ? { backup: withPictures, droppedPictures: read.dropped }
     : { backup: withPictures };
 }
 
@@ -302,8 +353,10 @@ function usablePicture(entry: unknown, cardKeys: Set<string>): StoredPicture | u
   if (!isRecord(entry)) return undefined;
   const { cardKey, data } = entry;
   if (!isText(cardKey) || !cardKeys.has(cardKey) || !isText(data)) return undefined;
-  const base64 = data.length > 0 && data.length <= MAX_PICTURE_TEXT && data.length % 4 === 0;
-  if (!base64 || !BASE64.test(data)) return undefined; // length first: no regex over a huge string
+  const plausibleLength =
+    data.length > 0 && data.length <= MAX_PICTURE_TEXT && data.length % 4 === 0;
+  // Length first: no regex over a huge string.
+  if (!plausibleLength || !BASE64.test(data)) return undefined;
   const bytes = fromBase64(data);
   return bytes.byteLength <= MAX_PICTURE_BYTES ? { cardKey, bytes } : undefined;
 }
