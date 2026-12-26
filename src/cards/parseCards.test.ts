@@ -240,10 +240,11 @@ describe('parseCards: file types and plain text', () => {
       cards: [card(1, 'hola', 'hello'), card(2, 'adiós', 'goodbye: bye')],
     },
     {
-      // T: Quizlet-style comma export saved as .txt is delimited, quotes honoured (B4)
-      name: 'Quizlet comma export as .txt',
+      // T: a comma CSV saved as .txt is delimited, quotes honoured (B4). 17.3: was named a Quizlet
+      // export, but Quizlet quotes nothing.
+      name: 'Comma CSV as .txt, quotes honoured',
       text: 'hola,hello\ngato,"cat, kitty"\n',
-      file: 'quizlet.txt',
+      file: 'words.txt',
       cards: [card(1, 'hola', 'hello'), card(2, 'gato', 'cat, kitty')],
     },
     {
