@@ -240,10 +240,11 @@ describe('parseCards: file types and plain text', () => {
       cards: [card(1, 'hola', 'hello'), card(2, 'adiós', 'goodbye: bye')],
     },
     {
-      // T: Quizlet-style comma export saved as .txt is delimited, quotes honoured (B4)
-      name: 'Quizlet comma export as .txt',
+      // T: a comma CSV saved as .txt is delimited, quotes honoured (B4). 17.3: was named a Quizlet
+      // export, but Quizlet quotes nothing.
+      name: 'Comma CSV as .txt, quotes honoured',
       text: 'hola,hello\ngato,"cat, kitty"\n',
-      file: 'quizlet.txt',
+      file: 'words.txt',
       cards: [card(1, 'hola', 'hello'), card(2, 'gato', 'cat, kitty')],
     },
     {
@@ -390,4 +391,23 @@ describe('parsePaste with a header in another order', () => {
 it('keeps splitting a .txt line with a colon at the colon', () => {
   const { cards } = parseCards('word – meaning: x\n', 'old.txt');
   expect(cards.map((c) => [c.front, c.back])).toEqual([['word – meaning', 'x']]);
+});
+
+// 17.3 Gate 1 answer 5: a continued line joins with one space, whatever the line above ends in.
+describe('parsePaste: the line above a continuation', () => {
+  it('drops its trailing spaces, so the join is one space', () => {
+    const { cards } = parsePaste('кот\tcat\nмост\tbridge,   \nover a river');
+    expect(cards.map((c) => [c.front, c.back])).toEqual([
+      ['кот', 'cat'],
+      ['мост', 'bridge, over a river'],
+    ]);
+  });
+
+  it('keeps its trailing tab, so the continuation joins the empty notes column', () => {
+    const { cards } = parsePaste('кот\tcat\tsmall\nмост\tbridge\t\nover a river');
+    expect(cards.map(({ back, notes }) => [back, notes])).toEqual([
+      ['cat', 'small'],
+      ['bridge', 'over a river'],
+    ]);
+  });
 });

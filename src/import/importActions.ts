@@ -1,4 +1,4 @@
-import { parsePaste } from '../cards/parseCards';
+import { parsePaste, pasteJoins } from '../cards/parseCards';
 import type { StarterDeck } from '../decks/starterDecks';
 import {
   addCards,
@@ -96,7 +96,7 @@ export const pasteCards = (
     async () => {
       const { cards, skipped, duplicates } = parsePaste(text);
       const summary = cards.length > 0 ? await addCards(await getDb(), cards, now, deck) : null;
-      return { summary, skipped, duplicates, fallback: false };
+      return { summary, skipped, duplicates, fallback: false, joined: pasteJoins(text) };
     },
     'paste',
     persistenceAsked,

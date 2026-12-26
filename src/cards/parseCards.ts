@@ -15,6 +15,11 @@ export interface SkippedRow {
   line: number;
   reason: string;
 }
+/** A pasted line without a tab added to the card line above it (`onto`), in a tab paste. */
+export interface JoinedLine {
+  line: number;
+  onto: number;
+}
 /** A key used by more than one row: the last row won; `front` is the winner's. */
 export interface DuplicateKey {
   front: string;
@@ -85,11 +90,23 @@ export function parseCards(text: string, filename: string): ParseResult {
 /**
  * Reads pasted text, one card per line, never as CSV. A line with a tab is front, back and
  * notes (a spreadsheet's columns; a first `Front⇥Back` line is a header); any other line splits at
- * its earliest ` = `, ` - `, ` – ` or ` — `, else at `:`. Never throws; see `parseCards`.
+ * its earliest ` = `, ` - `, ` – ` or ` — `, else at `:`. In a tab paste (its first card line holds
+ * a tab inside its text), a line without one instead continues the line above, joined with a space:
+ * Quizlet quotes nothing, so a definition with a line break arrives as a second line (`pasteJoins`
+ * lists them).
+ * Never throws; see `parseCards`.
  */
 export function parsePaste(text: string): ParseResult {
   const skipped: SkippedRow[] = [];
   return toResult(pasteRows(normalise(text), skipped), skipped);
+}
+
+/** The lines `parsePaste` added to the line above, for the import report: a wrong join (a typed
+ * `word - meaning` line under spreadsheet rows) is then never silent. */
+export function pasteJoins(text: string): JoinedLine[] {
+  return pasteLines(normalise(text)).cardLines.flatMap(({ line, joined = [] }) =>
+    joined.map((continued) => ({ line: continued, onto: line })),
+  );
 }
 
 const normalise = (text: string) => text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -244,22 +261,12 @@ function plainRows(text: string, skipped: SkippedRow[]): Row[] {
 }
 
 function pasteRows(text: string, skipped: SkippedRow[]): Row[] {
-  let columns = HEADERLESS;
-  return lines(text).flatMap(({ line, content }, index) => {
+  const { columns, cardLines } = pasteLines(text);
+  return cardLines.flatMap(({ line, content }) => {
     if (!content.includes('\t')) {
       return splitRow(line, content, earliestPasteSeparator(content), skipped);
     }
     const cells = content.split('\t');
-    const header = index === 0 ? headerColumns(cells) : undefined;
-    if (header?.isHeader) {
-      // Later tab lines follow the header's order, as a .tsv does; a 3rd column it doesn't name
-      // stays notes, as with no header.
-      const named = Object.values(header.columns);
-      columns = named.includes(NOTES_COLUMN)
-        ? header.columns
-        : { notes: NOTES_COLUMN, ...header.columns };
-      return [];
-    }
     const fields: Row['fields'] = {};
     for (const [field, at] of Object.entries(columns) as [Field, number][])
       fields[field] = cells[at];
@@ -267,12 +274,52 @@ function pasteRows(text: string, skipped: SkippedRow[]): Row[] {
   });
 }
 
+type Line = { line: number; content: string; joined?: number[] };
+
 /** The lines that hold a card: blank and comment lines dropped, numbered from 1. */
-const lines = (text: string) =>
+const lines = (text: string): Line[] =>
   text
     .split('\n')
     .map((content, index) => ({ line: index + 1, content }))
     .filter(({ content }) => content.trim() !== '' && !isComment(content));
+
+/**
+ * A paste's columns and card lines: a first tab line naming its columns is taken off as the header;
+ * in a tab paste (the first card line holds a tab inside its text) each line without a tab joins
+ * the line above.
+ */
+function pasteLines(text: string): { columns: Columns; cardLines: Line[] } {
+  const kept = lines(text);
+  const first = kept[0]?.content ?? '';
+  const header = first.includes('\t') ? headerColumns(first.split('\t')) : undefined;
+  const cardLines = header?.isHeader ? kept.slice(1) : kept;
+  return {
+    columns: header?.isHeader ? withNotes(header.columns) : HEADERLESS,
+    // Trimmed first: a stray indent or trailing tab on the first line doesn't make a table.
+    cardLines: cardLines[0]?.content.trim().includes('\t') ? joinContinued(cardLines) : cardLines,
+  };
+}
+
+// Later tab lines follow the header's order, as a .tsv does; a 3rd column it doesn't name stays
+// notes, as with no header.
+const withNotes = (columns: Columns): Columns =>
+  Object.values(columns).includes(NOTES_COLUMN) ? columns : { notes: NOTES_COLUMN, ...columns };
+
+/** Each line without a tab joined to the line above (the first line holds a tab). */
+function joinContinued(cardLines: Line[]): Line[] {
+  const joined: Line[] = [];
+  for (const { line, content } of cardLines) {
+    const above = joined.at(-1);
+    if (above && !content.includes('\t')) {
+      // Only spaces trimmed above: a trailing tab still marks an empty last column.
+      above.content = `${above.content.replace(/ +$/, '')} ${content.trim()}`;
+      above.joined = [...(above.joined ?? []), line];
+    } else {
+      joined.push({ line, content });
+    }
+  }
+  return joined;
+}
 
 function earliestPasteSeparator(content: string): Separator | undefined {
   const found = PASTE_SEPARATORS.map((separator) => ({

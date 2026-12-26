@@ -633,6 +633,11 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       paused…"; the next day, a word added there isn't in the Today card until Spanish is switched
       back on.
 - [ ] Milestone 10: Paste a list into a new deck name: the words show under that deck on Decks.
+- [ ] Milestone 17, a real Quizlet set: on quizlet.com, open a set you made with a definition that
+      runs onto a second line, then Export, keep Tab and New line, Copy text; in Ripple, Paste a
+      list and paste it: every term is one card with its whole definition (the second line joined
+      with a space), and the count matches the set. The report lists each second line under
+      "Added to the line above": that is expected.
 - [ ] Milestone 10: after picking a file, the **Add to a deck** step fits at 320 pt: the Deck field,
       the **Your decks** buttons (wrapping), Import and Cancel, in light and dark mode.
 - [ ] Milestone 10: with VoiceOver, the deck step reads the file and word count, "Deck, text

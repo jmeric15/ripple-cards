@@ -1,6 +1,7 @@
 import {
   parseCards,
   type DuplicateKey,
+  type JoinedLine,
   type ParsedCard,
   type SkippedRow,
 } from '../cards/parseCards';
@@ -16,6 +17,8 @@ export interface ImportResult {
   duplicates: DuplicateKey[];
   /** The file wasn't UTF-8 and was read as Windows text (Excel for Mac's plain CSV). */
   fallback: boolean;
+  /** A paste's lines without a tab added to the line above (see `pasteJoins`). */
+  joined?: JoinedLine[];
 }
 
 const UTF16_BOMS = [

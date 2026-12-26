@@ -165,6 +165,10 @@ function PasteCard(props: ImportViewProps) {
         />
       </label>
       <p class="muted">Put a dash, =, : or a tab between the word and its meaning.</p>
+      {/* Not Comma: Quizlet quotes nothing, so a comma in a definition would split it. */}
+      <p class="muted">
+        From Quizlet: Export → keep Tab and New line → Copy text, then paste here.
+      </p>
       <DeckField value={deck} decks={decks} busy={busy} onInput={onPasteDeck} />
       <button
         type="button"
@@ -193,7 +197,7 @@ const NOTHING_FOUND: Record<ImportSource, string> = {
 
 function Report(props: ImportViewProps & { result: ImportResult; source: ImportSource }) {
   const { result, source, archivedCount, persistence, onArchive, state } = props;
-  const { summary, skipped, duplicates, fallback } = result;
+  const { summary, skipped, duplicates, fallback, joined = [] } = result;
   const deck = state.status === 'done' ? state.deck : undefined;
   const decks = state.status === 'done' ? (state.read?.decks ?? []) : [];
   // Only with two or more decks does "Not in this file" need to say whose words it checked.
@@ -223,6 +227,11 @@ function Report(props: ImportViewProps & { result: ImportResult; source: ImportS
       {skipped.length > 0 && (
         <ReportList title="Skipped rows">
           {skipped.map(({ line, reason }) => `Line ${line}: ${reason}`)}
+        </ReportList>
+      )}
+      {joined.length > 0 && (
+        <ReportList title="Added to the line above">
+          {joined.map(({ line, onto }) => `Line ${line}: added to line ${onto}`)}
         </ReportList>
       )}
       {duplicates.length > 0 && (
