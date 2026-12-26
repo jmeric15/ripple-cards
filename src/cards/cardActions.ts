@@ -29,6 +29,8 @@ function refusalMessage(refusal: Exclude<SaveResult, { status: 'saved' }>): stri
       return 'This word was changed somewhere else. Go back and open it again.';
     case 'bad-deck':
       return DECK_RULE;
+    case 'bad-picture':
+      return "Ripple can't keep this picture. Choose another.";
   }
 }
 
@@ -45,6 +47,19 @@ export async function saveWord(
     return from ? { ok: true, card, from } : { ok: true, card };
   } catch (error) {
     return { ok: false, message: describeError('save the word', error) };
+  }
+}
+
+/**
+ * The stored picture of the word with `key`, for the edit form; undefined when it has none. A failed
+ * read gives undefined too: the form then shows none, and a Save that leaves the picture alone keeps
+ * the stored one.
+ */
+export async function loadPicture(key: string): Promise<ArrayBuffer | undefined> {
+  try {
+    return (await (await getDb()).get('pictures', key))?.bytes;
+  } catch {
+    return undefined;
   }
 }
 

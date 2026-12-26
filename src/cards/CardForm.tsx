@@ -6,7 +6,7 @@ import { DEFAULT_DECK, deckKey, deckOf, isDeckName, isListedDeck } from '../deck
 import { readSettings } from '../settings/settings';
 import { saveWord } from './cardActions';
 
-type FormFields = Required<Omit<CardFields, 'deck'>>;
+type FormFields = Required<Omit<CardFields, 'deck' | 'picture'>>;
 type FieldName = keyof FormFields;
 
 interface CardFormViewProps {
