@@ -1,6 +1,6 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { shareFile } from '../backup/shareFile';
-import { archiveWord, renameDeckAction } from '../cards/cardActions';
+import { archiveWord, loadPictureKeys, renameDeckAction } from '../cards/cardActions';
 import { CardFormScreen } from '../cards/CardForm';
 import {
   deckNames,
@@ -51,11 +51,14 @@ interface WordListViewProps {
   onDecks: () => void;
   /** Paused decks: their words say "Paused" in place of a next review. */
   paused?: string[];
+  /** Keys of the words that have a picture: their rows show a mark (never the picture itself). */
+  pictured?: ReadonlySet<string>;
 }
 
 /** The Word list for a given search and toast; `WordListScreen` holds the state. */
 export function WordListView(props: WordListViewProps) {
   const { cards, day, now, query, onQuery, toast, error, onEdit, onUndo, onUnarchive } = props;
+  const { pictured = new Set<string>() } = props;
   const { active, archived } = searchWords(cards, query);
   const today = listDay(day, cards, now);
   return (
@@ -105,7 +108,17 @@ export function WordListView(props: WordListViewProps) {
                 data-key={card.key}
                 onClick={() => onEdit(card.key)}
               >
-                <span class="word-row__front">{card.front}</span>
+                <span class="word-row__front">
+                  {card.front}
+                  {pictured.has(card.key) && (
+                    <>
+                      <span class="word-row__picture">
+                        <Icon name="image" />
+                      </span>
+                      <span class="visually-hidden">, has a picture</span>
+                    </>
+                  )}
+                </span>
                 <span class="word-row__back">{card.back}</span>
                 <span class="word-row__next">{nextReview(card, today, now, props.paused)}</span>
                 <span class="visually-hidden">Level </span>
@@ -198,6 +211,10 @@ export function WordListScreen({
   const [reverse, setReverse] = useState(() => readSettings().reverseDecks);
   // The Decks screen's own alert (a pause or share that failed), apart from the Word list's.
   const [decksError, setDecksError] = useState<string>();
+  const [pictured, setPictured] = useState<ReadonlySet<string>>(new Set());
+  // Keys only; read on open and after each Save, since an edit can add, remove or re-key one.
+  const readPictured = () => void loadPictureKeys().then(setPictured);
+  useEffect(readPictured, []);
   const root = useRef<HTMLDivElement>(null);
   const focus = listFocus(view);
   useFocusOnChange(root, focus.key, focus.selector);
@@ -286,6 +303,7 @@ export function WordListScreen({
           decks={deckNames(cards)}
           onSaved={(card, from) => {
             setCards((current) => withSaved(current, card, from));
+            readPictured();
             if (from) {
               setDay((current) => current && rekeyDay(current, new Map([[from, card.key]])));
               onEdited(from, card.key);
@@ -304,6 +322,7 @@ export function WordListScreen({
           day={day}
           now={now}
           paused={paused}
+          pictured={pictured}
           query={query}
           onQuery={setQuery}
           toast={view.toast}
