@@ -151,8 +151,8 @@ archiving or pausing, Back to front, a re-key); nothing answered is lost. Each r
 circle in its level's colour holding its mark (1, 2, ⇄ for Sort, 3, 4, 5), then the round's name, **Recognise**, over its games in play order, in short words ("Choice ·
 Pick the word · Swipe"; a More new words round names its one game, such as "Matching"), and on the
 right its cards and their time at your own pace (above) in whole minutes, rounded up: "10 · 2 min"
-(VoiceOver: "10 cards · 2 min"). The Today line's minutes add up the rows' minutes, so the
-two agree. A finished round's circle is a green ✓ and its right side says, in green, how many cards
+(VoiceOver: "10 cards · 2 min"). The Today line's minutes are the whole day's time rounded up
+once, so they can be under the rows' sum: three 20-second rounds read 1 min each, and 1 min in all. A finished round's circle is a green ✓ and its right side says, in green, how many cards
 were right first time, like "9 of 11 right"; the round to do now has a coral ring and **Start ›** in
 place of its count (a More new words round shows its game's icon on New words' grey). Tap a row to
 start or continue its round; VoiceOver reads it as one button, "Start Recognise — Choice · Swipe, 10
@@ -237,7 +237,9 @@ the next stop past it). Back returns to Today.
   Typing.
 - **Fill the gap** (Recall words whose example holds the word): the example with the word blanked
   wherever it appears exactly as written as a whole word ("Un _____ ve otro _____."), the meaning
-  under it, and a box for the word. VoiceOver reads the blank as "blank". It is checked against the
+  under it, and a box for the word. If the word is also there in another case, as a capital
+  starting a sentence ("Собака лает. Моя собака…"), no blank could hide it, so the word plays its
+  level's other game. VoiceOver reads the blank as "blank". It is checked against the
   word as Typing checks the meaning (slips, accents setting): a right answer counts as known and one
   slip as known but hard, as with a hint. An example edited so it no longer holds the word plays typing with a hint.
 - **Spell the word** (Build words): the card shows the meaning, and you tap the word's letter tiles
@@ -343,8 +345,8 @@ card waits, or while a word not yet met will bring one. Three days before they r
 new cards still to come would last 3 days or fewer at your goal's typical day: about 4, 6 or 9 new
 words for a 10, 15 or 20-minute goal), the note says "Spanish basics runs out of new words in 2
 days." instead, with the deck in bold. The New words row then says "8 left in Spanish basics" in
-place of its games or why its words fit; while overdue cards wait for a catch-up share there's no
-such warning. **Add words** repeats the note's line and offers its rows. **Next 50 common words**
+place of its games or why its words fit; while overdue cards wait for a catch-up share, or while
+reviews fill your goal (no new words come on those days), there's no such warning. **Add words** repeats the note's line and offers its rows. **Next 50 common words**
 (tagged Best next step) adds the next 50 words you don't have yet from a list of 250 common Russian
 words built into the app, into your Russian deck: the open deck whose words are mostly Russian, the
 biggest if there are several (shown while such a deck has list words left). Its status then says
