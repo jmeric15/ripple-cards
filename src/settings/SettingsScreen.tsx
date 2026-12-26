@@ -24,7 +24,7 @@ export function SettingsView({ settings, onChange, onBack, addError }: SettingsV
         Settings
       </h2>
       <ul class="settings-list">
-        <li class="settings-row">
+        <li class="settings-row settings-row--stack">
           <div class="settings-row__text">
             <span id="daily-goal-label">Daily goal</span>
             {/* A shorter goal keeps today's words: only a longer one reaches today (addNewToday). */}

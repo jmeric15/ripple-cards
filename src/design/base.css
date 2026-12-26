@@ -144,6 +144,13 @@ h3 {
   outline-offset: 3px;
 }
 
+/* A full-width button spans main, which has no side padding, and .screens clips sideways: the ring
+   goes inside the button, as the welcome's goal cards draw theirs (app.css). */
+.btn--block:focus-visible,
+.btn--block:has(:focus-visible) {
+  outline-offset: -6px;
+}
+
 /* Headings and lines that only receive focus on a screen change (useFocusOnChange): not controls. */
 [tabindex='-1']:focus {
   outline: none;
