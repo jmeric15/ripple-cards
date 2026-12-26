@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { simulateReviews, simulateSteps } from '../welcome/forecast';
+import { simulateReviews, simulateSteps } from './forecast';
 import { journey, OCEAN_EVERY, stopAt, STOPS } from './journey';
 
 // Acceptance, plan.md Step 1 (journey.ts; simulateSteps beside simulateReviews).

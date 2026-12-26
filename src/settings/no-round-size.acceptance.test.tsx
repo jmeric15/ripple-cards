@@ -80,6 +80,7 @@ describe('Settings screen (plan step 2, request.md:25)', () => {
     vi.stubGlobal('localStorage', fakeStore(OLD));
     const html = renderToString(<SettingsScreen onBack={() => {}} />);
     expect(html).not.toContain('Cards per round');
-    expect(html.match(/class="settings-row"/g)).toHaveLength(4);
+    // 17.0: rows counted by their settings-row class token (the Daily goal row adds a modifier).
+    expect(html.match(/class="settings-row( [^"]*)?"/g)).toHaveLength(4);
   });
 });

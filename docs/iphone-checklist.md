@@ -81,8 +81,8 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 7: other screens' cards stand off the light grey page (Round, Stats, Import,
       Backup, Settings, Word list, Journey).
 - [ ] Milestone 7: the Today card looks right in light and dark: the large **Today** with "N cards left
-      · N min" (Milestone 14: over the card, outside it; the rows' minutes added up; "N cards done"
-      once the day is done), then the card of rows and the shortcuts: no big Start button.
+      · N min" (Milestone 14: over the card, outside it; Milestone 17: the day's time rounded up
+      once, so it can be under the rows' minutes added together; "N cards done" once the day is done), then the card of rows and the shortcuts: no big Start button.
 - [ ] The coral ring and "Start ›" are on the new words row ("5 new words") on a fresh day with new
       words, "Continue ›" on
       Recognise part-way through it (Milestone 14); on Day complete the confetti bursts from the
@@ -238,6 +238,10 @@ mode (Settings → Display & Brightness).
       status.
 - [ ] Milestone 16: Add with AI's paste route: lines like "кот – cat" pasted at Import or paste a
       list, choosing the deck in its Deck field, join that deck as new words.
+- [ ] Milestone 17: the Today line's minutes are the day's time rounded up once, so they are never
+      more than the rows' minutes added together: three rows of "1 min" each read 3 min at most.
+- [ ] Milestone 17: on a day whose reviews fill your goal ("No new words today — Reviews fill your
+      15-min goal"), there's no "runs out of new words in N days" note, even with a deck running low.
 
 ## Journey
 
@@ -258,6 +262,9 @@ mode (Settings → Display & Brightness).
 - [ ] Tapping a button presses it in: its bottom edge disappears while your finger is down.
 - [ ] Icons are crisp in light and dark.
 - [ ] **Replace everything** (Backup → Restore) is red.
+- [ ] Milestone 17: with a keyboard (Full Keyboard Access or a Bluetooth keyboard), Tab to a
+      full-width button such as Settings' **Back**: the focus ring is whole on all four sides,
+      inside the button, in light and dark.
 
 ## A round
 
@@ -428,6 +435,9 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Milestone 13: with VoiceOver, a Russian word's tiles read clearly, such as "Letter ж".
 - [ ] Milestone 13: a Recall word whose example has 2–8 words plays Sentence builder (or, when its
       example also holds the word, Fill the gap on some days); a Build word never does.
+- [ ] Milestone 17: a word whose example starts a sentence with it in capitals ("Собака лает. Моя
+      собака большая." for собака) never shows that capital word as the answer: at Recall it never
+      plays Fill the gap, and at Recognise it plays multiple choice or swipe, never Pick the word.
 - [ ] Milestone 9: a Build word plays unscramble at 320 pt: a word of 7 letters or more wraps inside
       the card (no sideways scroll), a two-word answer shows its space, and the tiles are easy to tap.
 - [ ] Milestone 9: unscramble in dark mode: the slots, tiles and violet border (Build's colour,
@@ -703,6 +713,8 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] The switch knob slides smoothly, and its off state (the knob's edge) is visible in light and
       dark.
 - [ ] A changed setting is still set after force-quitting and reopening the app.
+- [ ] Milestone 17: Settings at 320 pt (iPhone SE, or Display Zoom): the Daily goal stepper sits
+      under its text, which reads in a few lines; at 390 pt they sit side by side.
 
 ## Sounds
 

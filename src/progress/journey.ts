@@ -9,7 +9,7 @@ export interface Stop {
   readonly steps: number;
 }
 
-// Tuned with simulateSteps (welcome/forecast): at 10 new words a day, 1 answer in 10 wrong, the
+// Tuned with simulateSteps (progress/forecast): at 10 new words a day, 1 answer in 10 wrong, the
 // first stop comes on day 3 and the next every 2–6 days for three months (journey tests pin it).
 const NAMED: readonly [string, number][] = [
   ['Drop', 20],

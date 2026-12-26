@@ -1198,7 +1198,7 @@ textarea.field-input {
 /* The round's bar: one track, one easing. */
 .round-progress {
   height: 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-track);
   overflow: hidden;
 }
@@ -2030,6 +2030,15 @@ textarea.field-input {
 
 .settings-row + .settings-row {
   border-top: 1px solid var(--color-divider);
+}
+
+/* At 320 pt the Daily goal's two hint lines beside its stepper ran to ~11 lines: below 24rem the
+   stepper goes under the text. */
+@media (max-width: 24rem) {
+  .settings-row--stack {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 .settings-row__text {
