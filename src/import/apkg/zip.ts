@@ -22,8 +22,7 @@ const FLAG_ENCRYPTED = 1;
 const STORED = 0;
 const DEFLATED = 8;
 
-export const NOT_A_ZIP =
-  "This file isn't an Anki package: Ripple can't find the list of files inside it.";
+const NOT_A_ZIP = "This file isn't an Anki package: Ripple can't find the list of files inside it.";
 const missing = (name: string) => `This package has no "${name}" inside.`;
 const encrypted = (name: string) =>
   `"${name}" in this package is password-protected, so Ripple can't read it.`;
@@ -34,11 +33,15 @@ const damaged = (name?: string) =>
     ? 'Part of this package is damaged.'
     : `Part of this package is damaged ("${name}").`;
 
-type ZipFile = Pick<Blob, 'size' | 'slice'>;
+/** The package as picked: only its size and slices are read. */
+type PackageFile = Pick<Blob, 'size' | 'slice'>;
 
 export interface Zip {
   names: ReadonlySet<string>;
-  /** One entry's bytes, read with Blob.slice. Throws ApkgRefusal for a missing name. */
+  /**
+   * One entry's bytes, read with Blob.slice. Throws ApkgRefusal for a missing name, an encrypted
+   * entry, compression other than stored or deflate, or a damaged entry.
+   */
   read(name: string): Promise<Uint8Array>;
 }
 
@@ -59,11 +62,10 @@ interface Directory {
 const viewOf = (bytes: Uint8Array) => new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
 const decoder = new TextDecoder();
 
-/** `length` bytes from `start`, refused as damaged when the file ends first. */
-async function bytesAt(file: ZipFile, start: number, length: number, name?: string) {
-  const bytes = new Uint8Array(await file.slice(start, start + length).arrayBuffer());
-  if (bytes.length !== length) throw new ApkgRefusal(damaged(name));
-  return bytes;
+/** `length` bytes from `start`, refused as damaged before reading when the file ends first. */
+async function bytesAt(file: PackageFile, start: number, length: number, name?: string) {
+  if (start + length > file.size) throw new ApkgRefusal(damaged(name));
+  return new Uint8Array(await file.slice(start, start + length).arrayBuffer());
 }
 
 /** A zip64 u64 field as a number, refused past what a number holds exactly. */
@@ -73,7 +75,7 @@ function safe(value: bigint): number {
 }
 
 /** The zip64 end record's counts, when a locator sits just before the end record at `endAt`. */
-async function zip64Directory(file: ZipFile, endAt: number): Promise<Directory | undefined> {
+async function zip64Directory(file: PackageFile, endAt: number): Promise<Directory | undefined> {
   if (endAt < LOCATOR_LENGTH) return undefined;
   const locator = viewOf(await bytesAt(file, endAt - LOCATOR_LENGTH, LOCATOR_LENGTH));
   if (locator.getUint32(0, true) !== ZIP64_LOCATOR) return undefined;
@@ -89,7 +91,7 @@ async function zip64Directory(file: ZipFile, endAt: number): Promise<Directory |
 
 // Always checks for the zip64 locator, not only behind 0xFFFF sentinels: Python's writer keeps the
 // real counts in the old end record.
-async function findDirectory(file: ZipFile): Promise<Directory> {
+async function findDirectory(file: PackageFile): Promise<Directory> {
   const tailAt = Math.max(0, file.size - END_LENGTH - MAX_COMMENT);
   const tail = await bytesAt(file, tailAt, file.size - tailAt);
   const view = viewOf(tail);
@@ -117,7 +119,7 @@ function zip64Values(extra: Uint8Array): number[] {
   return [];
 }
 
-async function readDirectory(file: ZipFile, directory: Directory): Promise<Map<string, Entry>> {
+async function readDirectory(file: PackageFile, directory: Directory): Promise<Map<string, Entry>> {
   const bytes = await bytesAt(file, directory.offset, directory.size);
   const view = viewOf(bytes);
   const entries = new Map<string, Entry>();
@@ -143,9 +145,13 @@ async function readDirectory(file: ZipFile, directory: Directory): Promise<Map<s
     const size = field(24);
     const compressedSize = field(20);
     const offset = field(42);
+    const flags = view.getUint16(at + 8, true);
     entries.set(name, {
-      ...{ flags: view.getUint16(at + 8, true), method: view.getUint16(at + 10, true) },
-      ...{ size, compressedSize, offset },
+      flags,
+      method: view.getUint16(at + 10, true),
+      size,
+      compressedSize,
+      offset,
     });
     at = next;
   }
@@ -153,11 +159,13 @@ async function readDirectory(file: ZipFile, directory: Directory): Promise<Map<s
 }
 
 async function inflate(body: Uint8Array<ArrayBuffer>, name: string): Promise<Uint8Array> {
+  // Made outside the try: a browser without it is a bug to report, not a damaged package.
+  const inflater = new DecompressionStream('deflate-raw');
   try {
-    const stream = new Blob([body]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    const stream = new Blob([body]).stream().pipeThrough(inflater);
     return new Uint8Array(await new Response(stream).arrayBuffer());
   } catch {
-    throw new ApkgRefusal(damaged(name)); // any failure here means the bytes aren't valid deflate
+    throw new ApkgRefusal(damaged(name)); // the stream fails only on bytes that aren't deflate
   }
 }
 
@@ -166,7 +174,7 @@ async function inflate(body: Uint8Array<ArrayBuffer>, name: string): Promise<Uin
  * never reads the rest (a deck can hold hundreds of MB of audio). Throws ApkgRefusal for a file
  * that isn't a zip or is damaged.
  */
-export async function openZip(file: ZipFile): Promise<Zip> {
+export async function openZip(file: PackageFile): Promise<Zip> {
   const entries = await readDirectory(file, await findDirectory(file));
   return {
     names: new Set(entries.keys()),

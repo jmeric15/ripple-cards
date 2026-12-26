@@ -1,0 +1,94 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ApkgRefusal } from './refusal';
+import { END_RECORD_LENGTH, zipBytes } from './testZip';
+import { openZip } from './zip';
+
+// 19.1a code review r1: damaged sizes and offsets are refused before reading, and only as an
+// ApkgRefusal (a RangeError from a DataView would be a bug); a browser without
+// DecompressionStream is a bug to report, not a damaged package.
+const viewOf = (bytes: Uint8Array) => new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+const TWO_MB = 2 * 1024 * 1024;
+const SLICED_LIMIT = 100 * 1024;
+const CENTRAL_LENGTH = 46;
+
+/** A Blob of `bytes` that counts how many bytes its slices hold. */
+function counted(bytes: Uint8Array<ArrayBuffer>) {
+  const blob = new Blob([bytes]);
+  const file = {
+    sliced: 0,
+    size: blob.size,
+    slice(start?: number, end?: number) {
+      const part = blob.slice(start, end);
+      file.sliced += part.size;
+      return part;
+    },
+  };
+  return file;
+}
+
+describe('damaged sizes are refused before anything big is read', () => {
+  it('refuses a directory size larger than the file without slicing the file', async () => {
+    const bytes = zipBytes([{ name: 'audio.mp3', data: new Uint8Array(TWO_MB) }]);
+    const end = bytes.length - END_RECORD_LENGTH;
+    viewOf(bytes).setUint32(end + 12, 0xfffffff0, true);
+    viewOf(bytes).setUint32(end + 16, 0, true);
+    const file = counted(bytes);
+    await expect(openZip(file)).rejects.toThrow(ApkgRefusal);
+    expect(file.sliced).toBeLessThan(SLICED_LIMIT);
+  });
+
+  it('refuses an entry whose compressed size runs past the file without reading on', async () => {
+    const bytes = zipBytes([
+      { name: 'bad', data: 'x', compressedSize: 0xffffffef },
+      { name: 'audio.mp3', data: new Uint8Array(TWO_MB) },
+    ]);
+    const file = counted(bytes);
+    const zip = await openZip(file);
+    file.sliced = 0;
+    await expect(zip.read('bad')).rejects.toThrow(ApkgRefusal);
+    expect(file.sliced).toBeLessThan(SLICED_LIMIT);
+  });
+});
+
+describe('only ApkgRefusal, never a DataView RangeError', () => {
+  it('refuses an entry whose local header would start in the last few bytes', async () => {
+    const bytes = zipBytes([{ name: 'a', data: 'x' }], 'PK\u0003\u0004 tail');
+    const end = bytes.length - END_RECORD_LENGTH - 'PK\u0003\u0004 tail'.length;
+    const directory = viewOf(bytes).getUint32(end + 16, true);
+    viewOf(bytes).setUint32(directory + 42, bytes.length - 9, true);
+    const zip = await openZip(new Blob([bytes]));
+    await expect(zip.read('a')).rejects.toThrow(ApkgRefusal);
+  });
+
+  it('refuses an end record counting more entries than the directory holds', async () => {
+    const bytes = zipBytes([{ name: 'a', data: 'x' }]);
+    viewOf(bytes).setUint16(bytes.length - END_RECORD_LENGTH + 10, 2, true);
+    await expect(openZip(new Blob([bytes]))).rejects.toThrow(ApkgRefusal);
+  });
+
+  it('refuses a central entry cut short by the end of the directory', async () => {
+    const bytes = zipBytes([{ name: 'a', data: 'x' }]);
+    const end = bytes.length - END_RECORD_LENGTH;
+    viewOf(bytes).setUint32(end + 12, CENTRAL_LENGTH - 1, true);
+    await expect(openZip(new Blob([bytes]))).rejects.toThrow(ApkgRefusal);
+  });
+});
+
+describe('a browser without DecompressionStream', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('fails a deflated entry as a bug, not damage; stored ones still read', async () => {
+    const zip = await openZip(
+      new Blob([
+        zipBytes([
+          { name: 'collection.anki21', data: 'кошка\tcat\n'.repeat(20), deflate: true },
+          { name: 'media', data: '{}' },
+        ]),
+      ]),
+    );
+    vi.stubGlobal('DecompressionStream', undefined);
+    const failure = await zip.read('collection.anki21').catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(TypeError);
+    expect(new TextDecoder().decode(await zip.read('media'))).toBe('{}');
+  });
+});
