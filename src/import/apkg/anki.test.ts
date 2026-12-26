@@ -26,11 +26,8 @@ const fronts = async (format: 'latest' | 'legacy', sql?: string) =>
 describe.each(['latest', 'legacy'] as const)('a %s package', (format) => {
   // rslib scheduler/filtered/card.rs: move_into_filtered_deck keeps due in original_due
   it('orders a new card in a filtered deck by its home position (odue)', async () => {
-    expect(await fronts(format, 'UPDATE cards SET odue = 1 WHERE id = 12')).toEqual([
-      'word2',
-      'word1',
-      'word3',
-    ]);
+    const homeFirst = 'UPDATE cards SET odue = 1 WHERE id = 12';
+    expect(await fronts(format, homeFirst)).toEqual(['word2', 'word1', 'word3']);
   });
 
   // 19.1b Gate 1 item 8: a row id past 2^53 is refused, not rounded onto another note's id

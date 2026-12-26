@@ -113,13 +113,7 @@ export function pasteJoins(text: string): JoinedLine[] {
 }
 
 /** A row already split into fields, as an Anki deck's notes are. */
-export interface CardRow {
-  line: number;
-  front: string;
-  back: string;
-  notes: string;
-  tags: string[];
-}
+export type CardRow = Required<Pick<ParsedCard, 'line' | 'front' | 'back' | 'notes' | 'tags'>>;
 
 /** Cards from rows already split into fields, skipped and repeated by parseCards' own rules. */
 export function cardsFromRows(rows: CardRow[]): ParseResult {

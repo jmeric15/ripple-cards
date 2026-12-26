@@ -101,14 +101,13 @@ describe('an entry that inflates past its listed size', () => {
   it('stops reading the inflated stream and refuses it as damaged', async () => {
     const zip = await openZip(new Blob([zipBytes([{ name: 'big', data: 'a', deflate: true }])]));
     let pulled = 0;
-    const CHUNKS = 1000;
     // A stand-in inflater that would give 1,000 chunks of 64 KiB for any input
     class Endless {
       writable = new WritableStream();
       readable = new ReadableStream<Uint8Array>({
         pull(output) {
           pulled += 1;
-          if (pulled > CHUNKS) output.close();
+          if (pulled > 1000) output.close();
           else output.enqueue(new Uint8Array(64 * 1024));
         },
       });
