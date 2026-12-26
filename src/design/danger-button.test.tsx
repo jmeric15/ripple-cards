@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BackupView } from '../backup/BackupScreen';
 import fixture from '../backup/fixtures/v1-backup.json';
 import type { Backup } from '../backup/format';
+import { countsOf } from '../backup/RestoreSection';
 import { contrast } from './contrast';
 import { palette } from './tokens';
 import { tokensToCss } from './tokensToCss';
@@ -65,7 +66,7 @@ describe('restore confirm uses the danger button (request.md:100)', () => {
     <BackupView
       {...{ save: undefined, lastBackupAt: undefined, saving: false, result: undefined }}
       {...{ onSave: () => {}, onDownload: () => {}, onBack: () => {} }}
-      {...{ installed: true, snapshot: V1, restore: { status: 'confirm', backup: V1 } }}
+      {...{ installed: true, snapshot: countsOf(V1), restore: { status: 'confirm', backup: V1 } }}
       {...{ onPickBackup: () => {}, onReplace: () => {}, onCancelRestore: () => {} }}
     />,
   );

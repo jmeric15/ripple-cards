@@ -4,11 +4,15 @@ import { describeError } from '../import/importActions';
 import { plural } from '../import/ImportScreen';
 import { isInstalledApp } from '../pwa/isInstalledApp';
 import { applyRestore, readBackup, readBackupFile } from './backupActions';
-import { chooseSave, MAX_BACKUP_BYTES, type Backup, type SaveChoice } from './format';
+import { chooseSave, MAX_BACKUP_BYTES, type SaveChoice } from './format';
 import { readLastBackupAt } from './lastBackup';
 import {
+  checkedState,
+  countsOf,
   formatDay,
   RestoreSection,
+  restoredState,
+  type BackupCounts,
   type RestoreSectionProps,
   type RestoreState,
 } from './RestoreSection';
@@ -138,7 +142,8 @@ export function BackupView(props: BackupViewProps) {
 // Builds the Save choice's file on open, so a tap can share it before anything is awaited, and
 // again after a restore (`restores`), so Save never shares the data the restore replaced.
 export function BackupScreen({ onBack }: { onBack: () => void }) {
-  const [snapshot, setSnapshot] = useState<Backup>();
+  // Counts only: the read backup, every picture's bytes included, is freed once the file is built.
+  const [snapshot, setSnapshot] = useState<BackupCounts>();
   const [save, setSave] = useState<SaveChoice>();
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<SaveResult>();
@@ -152,7 +157,7 @@ export function BackupScreen({ onBack }: { onBack: () => void }) {
     readBackup(now).then(
       (backup) => {
         if (!current) return;
-        setSnapshot(backup);
+        setSnapshot(countsOf(backup));
         setSave(chooseSave(backup, now));
       },
       (error: unknown) =>
@@ -173,22 +178,16 @@ export function BackupScreen({ onBack }: { onBack: () => void }) {
   // The picker only shows while idle or invalid, so no second check can start before this ends.
   const pickBackup = (picked: File) => {
     setRestore({ status: 'checking' });
-    void readBackupFile(picked).then((parsed) =>
-      setRestore(
-        parsed.ok
-          ? { status: 'confirm', backup: parsed.backup }
-          : { status: 'invalid', message: parsed.message },
-      ),
-    );
+    void readBackupFile(picked).then((parsed) => setRestore(checkedState(parsed)));
   };
   const replace = () => {
     // Preact re-renders between taps, so a second tap meets 'restoring' and a disabled button.
     if (restore.status !== 'confirm') return;
     const { backup } = restore;
-    setRestore({ status: 'restoring', backup });
+    setRestore({ ...restore, status: 'restoring' });
     applyRestore(backup, { now: Date.now() }).then(
       () => {
-        setRestore({ status: 'restored', count: backup.cards.length });
+        setRestore(restoredState(backup));
         setResult(undefined);
         setRestores((n) => n + 1);
       },
