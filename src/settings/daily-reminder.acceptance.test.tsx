@@ -365,11 +365,11 @@ describe('code review round 1', () => {
         }),
       ),
     ).some((b) => flat(b) === OPEN);
-  it.each<[string, Partial<Props>, boolean]>([
-    ['a browser tab (badge tab)', { badge: 'tab' }, true],
-    ['the Home Screen app with a badge (app)', { badge: 'app' }, false],
-    ['the Home Screen app without one (none)', { badge: 'none' }, false],
-  ])('with no installed prop, in %s, Open the file shown is %s', (_, props, shown) => {
+  it.each<[string, boolean, Partial<Props>]>([
+    ['a browser tab (badge tab)', true, { badge: 'tab' }],
+    ['the Home Screen app with a badge (app)', false, { badge: 'app' }],
+    ['the Home Screen app without one (none)', false, { badge: 'none' }],
+  ])('with no installed prop, in %s, Open the file shown is %s', (_, shown, props) => {
     expect(openShown(props)).toBe(shown);
   });
 
