@@ -108,8 +108,30 @@ function fromBase64(data: string): ArrayBuffer {
   return bytes.buffer;
 }
 
-/** The largest file read as a backup; a year of daily use is well under 5 MB. */
+/** The largest file read or saved as a backup; a year of daily use is well under 5 MB. */
 export const MAX_BACKUP_BYTES = 50_000_000;
+
+/** What Save can offer: the whole file, the file without its pictures, or nothing. */
+export type SaveChoice =
+  | { kind: 'whole'; file: File; pictures: number }
+  | { kind: 'withoutPictures'; file: File; pictures: number; wholeBytes: number }
+  | { kind: 'tooBig'; bytes: number };
+
+/**
+ * The file Save offers, never one restore would refuse: the whole backup if it fits in
+ * MAX_BACKUP_BYTES, else the backup without its pictures if that fits, else none (`bytes` is
+ * then the smallest file there could be). Sizes first, so no picture is encoded for nothing.
+ */
+export function chooseSave(backup: Backup, now: number): SaveChoice {
+  const pictures = backup.pictures?.length ?? 0;
+  const wholeBytes = backupBytes(backup);
+  if (wholeBytes <= MAX_BACKUP_BYTES)
+    return { kind: 'whole', file: backupFile(backup, now), pictures };
+  const lighter: Backup = { ...backup, pictures: [], picturesLeftOut: pictures };
+  const bytes = backupBytes(lighter);
+  if (bytes > MAX_BACKUP_BYTES) return { kind: 'tooBig', bytes };
+  return { kind: 'withoutPictures', file: backupFile(lighter, now), pictures, wholeBytes };
+}
 const NOT_A_BACKUP = "This isn't a Ripple backup.";
 const NEWER_VERSION =
   'This backup was made by a newer version of Ripple. Update the app and try again.';
