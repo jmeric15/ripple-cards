@@ -603,8 +603,10 @@ and not at all if a backup was saved in the last 7 days. Restoring a backup coun
 the date the backup was made, so restoring an old one can bring the card up.
 
 To restore, open **Backup** (or **Restore a backup** on an empty Today) in the installed app and
-choose **Restore from a backup**. Ripple checks the file, shows what it holds next to what the
-phone holds now, and replaces everything only after you tap **Replace everything**. A backup saved by an
+choose **Restore from a backup**. Ripple checks the file, shows what it holds (its cards, days of
+history and how many pictures) next to what the phone holds now, and replaces everything only after
+you tap **Replace everything**. A picture Ripple can't use is left out, and the confirm step says
+how many; a file saved without pictures says so before you restore it. A backup saved by an
 older version of Ripple still restores; restoring any older backup puts your progress back to
 what it was then. A backup keeps the game each of the day's reviews plays, so a restored day
 plays as it did; one saved by a newer version of Ripple is refused until the app updates.
