@@ -336,3 +336,19 @@ describe("Settings' reviews line on a heavy level (IL2 plan Step 3)", () => {
     );
   });
 });
+
+// IL2 code round 1 C1-F1: above the stepper, the estimate wrapping differently or the reviews line
+// appearing at Intense moved the stepper 21–46px under the finger (a second tap on + missed it). So
+// the label and hint come before the stepper, and the lines that change with the goal after it.
+describe('Daily goal: what changes with the goal sits under the stepper (IL2 plan Step 3)', () => {
+  it.each([
+    [15, ['daily-goal-estimate']],
+    [45, ['daily-goal-estimate', 'daily-goal-reviews']],
+  ] as const)('at %i minutes: the hint, then the stepper, then %j', (minutes, below) => {
+    const row = elements(byClass(render(minutes).tree, 'settings-row')[0]);
+    const at = (pick: (el: ElementNode) => boolean) => row.findIndex(pick);
+    const stepper = at((el) => attr(el, 'role') === 'group');
+    expect(at((el) => attr(el, 'id') === 'daily-goal-hint')).toBeLessThan(stepper);
+    for (const id of below) expect(at((el) => attr(el, 'id') === id)).toBeGreaterThan(stepper);
+  });
+});

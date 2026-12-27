@@ -114,15 +114,6 @@ export function SettingsView({
               Reviews come first; new words fill the time left. A longer goal adds new words to
               today straight away.
             </p>
-            <p id="daily-goal-estimate" class="settings-row__hint">
-              {GOAL_ESTIMATES[settings.dailyGoal.minutes]}
-            </p>
-            {reviews && (
-              <p id="daily-goal-reviews" class="settings-row__hint settings-row__reviews">
-                <Icon name="trend-up" />
-                {reviews}
-              </p>
-            )}
           </div>
           <Stepper
             labelledBy="daily-goal-label"
@@ -133,6 +124,19 @@ export function SettingsView({
             name={(minutes) => GOAL_LEVELS[minutes].name}
             onChange={(minutes) => onChange({ ...settings, dailyGoal: { minutes } })}
           />
+          {/* The lines that change with the goal sit under the stepper: above it, a line wrapping
+              differently or the reviews line appearing would move the stepper under the finger. */}
+          <div class="settings-row__text">
+            <p id="daily-goal-estimate" class="settings-row__hint">
+              {GOAL_ESTIMATES[settings.dailyGoal.minutes]}
+            </p>
+            {reviews && (
+              <p id="daily-goal-reviews" class="settings-row__hint settings-row__reviews">
+                <Icon name="trend-up" />
+                {reviews}
+              </p>
+            )}
+          </div>
         </li>
         <li class="settings-row">
           <div class="settings-row__text">
