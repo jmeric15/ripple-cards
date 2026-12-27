@@ -803,9 +803,10 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       min"; it announces the new value ("Keen 20 min") after a tap, though not the reviews line that
       appears at Intense. At Ultralight 5 min and Hardcore 45 min the end button reads dimmed and
       keeps focus.
-- [ ] Intensity ladder: + from Keen to Intense adds the reviews line under the estimate ("Reviews
-      grow to about 120 a day within 3 months", bold, with its rising-arrow icon), Hardcore says 190,
-      and − back to Keen removes it; in light and dark.
+- [ ] Intensity ladder: + from Keen to Intense adds the reviews line under the estimate, below the
+      stepper ("Reviews grow to about 120 a day within 3 months", bold, with its rising-arrow icon),
+      Hardcore says 190, and − back to Keen removes it; in light and dark. Tapping + twice quickly
+      from Keen lands both taps on + (the stepper doesn't move).
 - [ ] Intensity ladder: at large text, the Daily goal row's text, the stepper's name over its
       minutes and the reviews line wrap with nothing clipped.
 - [ ] Milestone 15: the estimate under Daily goal ("About 6 new words a day · 1,350 words in 6
@@ -826,8 +827,9 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       dark.
 - [ ] A changed setting is still set after force-quitting and reopening the app.
 - [ ] Milestone 17, updated for the intensity ladder: Settings at 320 pt (iPhone SE, or Display
-      Zoom), 390 and 430 pt: the Daily goal stepper sits under its text at every width, the text
-      reads in a few lines, and the stepper keeps its width from Ultralight to Hardcore.
+      Zoom), 390 and 430 pt: the Daily goal stepper sits under its text (the hint) at every width,
+      with the estimate under it; the text reads in a few lines, and the stepper keeps its width
+      from Ultralight to Hardcore.
 - [ ] Milestone 17, the app icon count (check with cards still left on Today, Badges on in iPhone
       Settings → Notifications → Ripple, and no Focus on): in the Home Screen app, turn on **Count
       on the app icon**, read the reason, tap **Continue**, then **Allow** on iPhone's prompt; leave

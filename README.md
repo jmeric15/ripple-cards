@@ -605,9 +605,9 @@ in [docs/starter-decks.md](docs/starter-decks.md).
 
 **Settings** on Today sets the **Daily goal**, one of six levels: Ultralight 5, Light 10, Regular
 15 (the default), Keen 20, Intense 30 or Hardcore 45 min, with − and +. The stepper shows the
-level's name over its minutes and sits under the row's text at every width; the row shows the
-goal's estimate and, on Intense and Hardcore, that reviews grow to about 120 or 190 a day within 3
-months (see the day's queue above). It also sets whether accents must match in typed answers (an on/off switch,
+level's name over its minutes and sits under the row's hint at every width; under it, the row
+shows the goal's estimate and, on Intense and Hardcore, that reviews grow to about 120 or 190 a day
+within 3 months (see the day's queue above), so changing the goal doesn't move the stepper. It also sets whether accents must match in typed answers (an on/off switch,
 default off). **Sounds** (off
 by default) plays a short tone with each right or wrong answer and at the end of a round, and a
 sample as it's turned on; every result is still shown on screen. Tones are meant to follow the
