@@ -194,6 +194,7 @@ describe("the Today's job card (plan Step 2)", () => {
   it('the round list sits inside the job card', () => {
     const card = jobCard(html(OPEN_THREE));
     expect(elements(card, 'round-list')).toHaveLength(1);
-    expect(rowsOf(card)).toHaveLength(3);
+    // Level practice LP1b: 3 rounds, then grey Build and Recall rows (these cards have no schedule).
+    expect(rowsOf(card)).toHaveLength(5);
   });
 });

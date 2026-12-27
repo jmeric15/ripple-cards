@@ -67,10 +67,12 @@ describe('rows stay, plain, in one list (plan Step 2)', () => {
     expect(rowLeads(list).filter((l) => ROW_ACTION.test(l))).toEqual(want);
   });
 
+  // Level practice LP1b: each list also holds grey Build, Recall and Master rows (these cards have
+  // no schedule), plain round rows too: 2 + 3.
   it.each([
-    ['open', OPEN, 2],
-    ['complete', COMPLETE, 2],
-    ['extra round open', EXTRA_OPEN, 2],
+    ['open', OPEN, 5],
+    ['complete', COMPLETE, 5],
+    ['extra round open', EXTRA_OPEN, 5],
   ])('%s day: the list holds only round rows', (_, state, rows) => {
     const [list] = elements(html(state), 'round-list');
     const items = [...list.matchAll(/<li\b[^>]*class="([^"]*)"/g)].map((m) => m[1].split(' '));
@@ -79,10 +81,13 @@ describe('rows stay, plain, in one list (plan Step 2)', () => {
     expect(labels(list).filter((l) => !ROW_ACTION.test(l))).toEqual([]);
   });
 
-  it('complete day: the rows read Recognise, Sort, each done, and nothing after', () => {
+  // Level practice LP1b: then the grey level rows, and nothing after them.
+  it('complete day: the rows read Recognise, Sort, each done, then the grey levels', () => {
     const [list] = elements(html(COMPLETE), 'round-list');
     expect(elements(list, 'round-row--done')).toHaveLength(2);
-    expect(shown(list)).toMatch(/^✓ Recognise — .*, done, .*✓ Sort — .*, done, [^—]*$/);
+    expect(shown(list)).toMatch(
+      /^✓ Recognise — .*, done, .*✓ Sort — .*, done, [^—]* 3 Build — No words here yet 4 Recall — No words here yet 5 Master — No words here yet$/,
+    );
   });
 
   it('nothing-due day: no round list', () => {

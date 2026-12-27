@@ -46,7 +46,10 @@ const decode = (s: string) =>
 const voice = (row: string) => decode(voiced(row));
 const text = (markup: string) => decode(shown(markup));
 
-const rowsOf = (markup: string) => elements(markup, 'round-row').filter((r) => r.startsWith('<li'));
+// Level practice LP1b: the levels with no round show grey "No words here yet" rows (these cards
+// have no schedule); the rows here are the rounds', so the grey ones are left out.
+const rowsOf = (markup: string) =>
+  elements(markup, 'round-row').filter((r) => r.startsWith('<li') && !r.includes('round-row--off'));
 const statusOf = (row: string) => {
   const found = elements(row, 'round-row__status');
   expect(found, `one .round-row__status in ${row}`).toHaveLength(1);

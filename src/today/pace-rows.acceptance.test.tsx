@@ -181,7 +181,10 @@ describe("Today's view reads state.pace (plan Step 4)", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toContain(row);
     expect(elements(markup, 'today-job__count').map(shown)).toEqual([line]);
-    const off = elements(markup, 'round-row--off');
+    // Level practice LP1b: levels with no words are grey too; the reason is New words' off row's.
+    const off = elements(markup, 'round-row--off').filter((el) =>
+      el.includes('No new words today'),
+    );
     expect(off.map((el) => shown(elements(el, 'round-row__meta')[0] ?? ''))).toEqual(reason);
   });
 
