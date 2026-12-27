@@ -5,7 +5,7 @@ import { isReverseKey } from '../cards/reverse';
 import { DEFAULT_DECK, deckKey, deckOf, isListedDeck, studiable } from '../decks/deck';
 import { progressDecks } from '../decks/DeckChips';
 import { plural } from '../import/ImportScreen';
-import { GOAL_NEW_WORDS_A_DAY, type Goal } from '../schedule/goal';
+import { GOAL_LEVELS, type Goal } from '../schedule/goal';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { waitingNew } from './rounds';
 
@@ -51,7 +51,7 @@ export function newWordsOut(
 
 /**
  * The open decks running low: the new cards still to come last LOW_DAYS or fewer of `goal`'s typical
- * days (GOAL_NEW_WORDS_A_DAY), and at least one is left. Undefined otherwise, and with no day.
+ * days (GOAL_LEVELS' newWordsADay), and at least one is left. Undefined otherwise, and with no day.
  */
 export function deckLow(
   day: DayRecord | undefined,
@@ -61,7 +61,7 @@ export function deckLow(
 ): DeckLow | undefined {
   if (!day) return undefined;
   const toCome = cardsToCome(day, open, reverseDecks);
-  const perDay = GOAL_NEW_WORDS_A_DAY[goal.minutes];
+  const perDay = GOAL_LEVELS[goal.minutes].newWordsADay;
   if (toCome.length === 0 || toCome.length > LOW_DAYS * perDay) return undefined;
   const days = Math.ceil(toCome.length / perDay);
   return { left: toCome.length, days, decks: progressDecks(toCome) };

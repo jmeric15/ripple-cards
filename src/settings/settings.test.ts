@@ -109,8 +109,9 @@ describe('settings', () => {
 describe('the goal list and its default (15.5b plan Step 1)', () => {
   // design :43 "Daily goal: 10, 15 or 20 minutes (default 15)"; request.md:49-51 the three goals;
   // plan.md:20-23 GOAL_MINUTES, DEFAULT_GOAL, isGoal ("an object whose minutes is one of GOAL_MINUTES")
-  it('GOAL_MINUTES is 10, 15, 20 and DEFAULT_GOAL is 15 minutes', () => {
-    expect([...GOAL_MINUTES]).toEqual([10, 15, 20]);
+  // Intensity ladder IL1: six levels (feat__goal-levels request.md:13-14), 15 still the default.
+  it('GOAL_MINUTES is 5, 10, 15, 20, 30, 45 and DEFAULT_GOAL is 15 minutes', () => {
+    expect([...GOAL_MINUTES]).toEqual([5, 10, 15, 20, 30, 45]);
     expect(DEFAULT_GOAL).toEqual({ minutes: 15 });
   });
 
@@ -119,9 +120,10 @@ describe('the goal list and its default (15.5b plan Step 1)', () => {
     expect(isGoal(value)).toBe(true);
   });
 
-  // Acceptance, 15.5b plan Step 1: plan.md:40-41 bad shapes, plus 30 (design :43 "30 dropped")
-  // (Each row wrapped, so the [] row is passed as [] rather than as no argument.)
-  it.each([[{ minutes: 25 }], [{ minutes: '15' }], [{ minutes: 30 }], [15], [null], [[]], [{}]])(
+  // Acceptance, 15.5b plan Step 1: plan.md:40-41 bad shapes. 30 was rejected here until the
+  // intensity ladder made it Intense; 25 is no level. (Each row wrapped, so the [] row is passed as []
+  // rather than as no argument.)
+  it.each([[{ minutes: 25 }], [{ minutes: '15' }], [15], [null], [[]], [{}]])(
     'isGoal rejects %j',
     (value) => {
       expect(isGoal(value)).toBe(false);

@@ -6,7 +6,7 @@ import { askToShow, badgeSupport, permissionNow, showCount, type BadgeSupport } 
 import { ReminderRow, useReminder, type ReminderRowProps } from '../reminder/ReminderRow';
 import { appAudio, playCue } from '../sound/sound';
 import { localDayKey } from '../schedule/day';
-import { GOAL_ESTIMATES, GOAL_MINUTES } from '../schedule/goal';
+import { GOAL_ESTIMATES, OFFERED_GOAL_MINUTES } from '../schedule/goal';
 import { addNewToday, refreshBadge } from '../today/todayActions';
 import { readSettings, saveSettings, type Settings } from './settings';
 
@@ -121,7 +121,7 @@ export function SettingsView({
             labelledBy="daily-goal-label"
             describedBy="daily-goal-hint daily-goal-estimate"
             value={settings.dailyGoal.minutes}
-            values={GOAL_MINUTES}
+            values={OFFERED_GOAL_MINUTES}
             unit="min"
             onChange={(minutes) => onChange({ ...settings, dailyGoal: { minutes } })}
           />

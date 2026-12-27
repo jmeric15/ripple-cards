@@ -3,9 +3,9 @@ import { useFocusOnChange } from '../design/focus';
 import { Pip } from '../design/Pip';
 import {
   GOAL_ESTIMATES,
-  GOAL_MINUTES,
-  NEW_WORDS_A_DAY_MAX,
+  GOAL_LEVELS,
   NEW_WORDS_BATCH,
+  OFFERED_GOAL_MINUTES,
   type GoalMinutes,
 } from '../schedule/goal';
 import { readSettings, saveSettings } from '../settings/settings';
@@ -44,7 +44,7 @@ function GoalChoice({ minutes, onGoal }: Pick<WelcomeViewProps, 'minutes' | 'onG
       <p>How long you'd like to practise each day.</p>
       <fieldset class="welcome__goals">
         <legend class="visually-hidden">Daily goal</legend>
-        {GOAL_MINUTES.map((option) => (
+        {OFFERED_GOAL_MINUTES.map((option) => (
           <label
             key={option}
             class={`welcome__goal${option === minutes ? ' welcome__goal--chosen' : ''}`}
@@ -67,7 +67,7 @@ function GoalChoice({ minutes, onGoal }: Pick<WelcomeViewProps, 'minutes' | 'onG
         <h2>How it works</h2>
         <p class="muted">
           Reviews always come first. New words fill the time left, {NEW_WORDS_BATCH} at a time, up
-          to {NEW_WORDS_A_DAY_MAX} a day.
+          to {GOAL_LEVELS[minutes].newWordsMax} a day.
         </p>
         <p class="muted">
           Words you already know in Test it first don't take a place. A word you keep missing comes
