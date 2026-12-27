@@ -83,16 +83,14 @@ function widthCapped(css: string): { capPx: number; body: string }[] {
 }
 const STACK = '.settings-row--stack';
 const onStack = (s: string) => s.includes(STACK);
-// plan Step 4 "at 320 pt" and "Below 24rem wide" (24rem = 384 px): the cap stacks the row at 320.
-const NARROW_PX = 320;
-const BELOW_PX = 384;
-const narrowBlocks = () =>
-  widthCapped(APP).filter(({ capPx }) => capPx >= NARROW_PX && capPx <= BELOW_PX);
 /** The stylesheet with every width-capped @media block cut out. */
 const wideOnly = (css: string) =>
   widthCapped(css).reduce((rest, { body }) => rest.replace(body, ''), css);
 
-describe("Settings' Daily goal row stacks below 24rem (plan Step 4)", () => {
+// IL2 (intensity ladder), plan v2 F4: the row stacks at every width, as the OK'd mockup (was below
+// 24rem only): the six-level stepper ("Ultralight" over "45 min") and a third hint line squeeze the
+// text beside it to ~12 lines at 390 pt. So the column is set outside any width-capped @media.
+describe("Settings' Daily goal row stacks at every width (plan Step 4; IL2)", () => {
   // plan Step 4 "A modifier class on that row (`settings-row--stack`)"; "the switch rows are
   // unchanged"
   it('only the Daily goal row carries settings-row--stack', () => {
@@ -106,31 +104,30 @@ describe("Settings' Daily goal row stacks below 24rem (plan Step 4)", () => {
     for (const row of rows.slice(1)) expect(classes(row)).not.toContain('settings-row--stack');
   });
 
-  // plan Step 4 "Below 24rem wide the row stacks: text first, the stepper under it": a width
-  // @media in app.css that applies at 320 pt and not past 24rem sets the row to a column (not
-  // column-reverse, which would put the stepper first)
-  it('a media query below 24rem sets the stacked row to flex-direction: column', () => {
-    const directions = narrowBlocks().flatMap(({ body }) =>
-      decls(parse(body), onStack).filter(([p]) => p === 'flex-direction'),
-    );
+  // plan Step 4 "the row stacks: text first, the stepper under it" (not column-reverse, which
+  // would put the stepper first); IL2: outside any width-capped @media (was one below 24rem)
+  it('the stacked row is a flex-direction: column at every width', () => {
+    const directions = decls(parse(wideOnly(APP)), onStack).filter(([p]) => p === 'flex-direction');
     expect(directions.map(([, v]) => v)).toContain('column');
     expect(directions.map(([, v]) => v)).not.toContain('column-reverse');
   });
 
-  // plan Step 4 "the stepper under it, aligned to the start"
+  // plan Step 4 "the stepper under it, aligned to the start"; IL2: at every width
   it('the stacked row aligns the stepper to the start', () => {
-    const aligns = narrowBlocks().flatMap(({ body }) =>
-      decls(parse(body), onStack).filter(([p]) => p === 'align-items' || p === 'align-self'),
+    const aligns = decls(parse(wideOnly(APP)), onStack).filter(
+      ([p]) => p === 'align-items' || p === 'align-self',
     );
     expect(aligns.map(([, v]) => v)).toEqual(
       expect.arrayContaining([expect.stringMatching(/^(flex-)?start$/)]),
     );
   });
 
-  // plan Step 4 "Below 24rem wide": wider than that the row keeps text and stepper side by side.
-  it('outside that media query the row is not a column', () => {
-    const wide = decls(parse(wideOnly(APP)), onStack).filter(([p]) => p === 'flex-direction');
-    expect(wide.map(([, v]) => v).filter((v) => v.startsWith('column'))).toEqual([]);
+  // IL2: no width-capped @media turns the row back into a row (was: wider than 24rem it is one)
+  it('no width-capped media query sets the stacked row to anything but a column', () => {
+    const directions = widthCapped(APP).flatMap(({ body }) =>
+      decls(parse(body), onStack).filter(([p]) => p === 'flex-direction'),
+    );
+    expect(directions.filter(([, v]) => v !== 'column')).toEqual([]);
   });
 });
 

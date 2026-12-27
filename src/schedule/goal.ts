@@ -9,34 +9,45 @@ export const GOAL_MINUTES = [5, 10, 15, 20, 30, 45] as const;
 /** A daily goal's minutes: one of GOAL_MINUTES. */
 export type GoalMinutes = (typeof GOAL_MINUTES)[number];
 
-/**
- * The goals the first run and Settings offer until feat/goal-levels-screens names all six levels
- * and deletes this.
- */
-export const OFFERED_GOAL_MINUTES = [10, 15, 20] as const satisfies readonly GoalMinutes[];
-
-/** What a goal level gives a model learner, and the most new words it lets in a day. */
+/** A goal level: its name, what it gives a model learner, and the most new words it lets in a day. */
 export interface GoalLevel {
+  /** As the first run and Settings show it, Ultralight to Hardcore. */
+  readonly name: string;
   /** Its typical day's new words: GOAL_ESTIMATES shows it; Today's running-low notice counts by it. */
   readonly newWordsADay: number;
   /** New words in its first 6 months. */
   readonly wordsIn6Months: number;
   /** At most this many new words a day, however much of the goal reviews leave: whole boards. */
   readonly newWordsMax: number;
+  /** Reviews a day 3 months in, for the levels heavy enough to warn about them. */
+  readonly reviewsIn3Months?: number;
 }
 
 /**
  * Each level's estimates and maximum. Estimates from a model learner (default FSRS, guessed seconds
- * per game), not measurements: 5, 30 and 45 minutes from simulateGoal (progress/forecast.ts, its
- * test pins them); 10, 15 and 20 are the design's, which ran 6–12% above it and are kept as shown.
+ * per game), not measurements: 5, 30 and 45 minutes from simulateGoal (progress/forecast.ts;
+ * goal-simulation.acceptance.test.ts checks this table against it); 10, 15 and 20 are the design's,
+ * which ran 6–12% above it and are kept as shown.
  */
 export const GOAL_LEVELS: Readonly<Record<GoalMinutes, GoalLevel>> = {
-  5: { newWordsADay: 2, wordsIn6Months: 400, newWordsMax: 5 },
-  10: { newWordsADay: 4, wordsIn6Months: 900, newWordsMax: 10 },
-  15: { newWordsADay: 6, wordsIn6Months: 1350, newWordsMax: 10 },
-  20: { newWordsADay: 9, wordsIn6Months: 1700, newWordsMax: 10 },
-  30: { newWordsADay: 12, wordsIn6Months: 2300, newWordsMax: 15 },
-  45: { newWordsADay: 19, wordsIn6Months: 3600, newWordsMax: 25 },
+  5: { name: 'Ultralight', newWordsADay: 2, wordsIn6Months: 400, newWordsMax: 5 },
+  10: { name: 'Light', newWordsADay: 4, wordsIn6Months: 900, newWordsMax: 10 },
+  15: { name: 'Regular', newWordsADay: 6, wordsIn6Months: 1350, newWordsMax: 10 },
+  20: { name: 'Keen', newWordsADay: 9, wordsIn6Months: 1700, newWordsMax: 10 },
+  30: {
+    name: 'Intense',
+    newWordsADay: 12,
+    wordsIn6Months: 2300,
+    newWordsMax: 15,
+    reviewsIn3Months: 120,
+  },
+  45: {
+    name: 'Hardcore',
+    newWordsADay: 19,
+    wordsIn6Months: 3600,
+    newWordsMax: 25,
+    reviewsIn3Months: 190,
+  },
 };
 
 // en-GB, not the phone's region: a phone set to Germany would show "1.350".
@@ -47,6 +58,14 @@ const estimate = ({ newWordsADay, wordsIn6Months }: GoalLevel): string =>
 export const GOAL_ESTIMATES = Object.fromEntries(
   GOAL_MINUTES.map((minutes) => [minutes, estimate(GOAL_LEVELS[minutes])]),
 ) as Readonly<Record<GoalMinutes, string>>;
+
+/** A heavy level's warning, as the first run and Settings show it; none for the lighter levels. */
+export const goalReviewsLine = (minutes: GoalMinutes): string | undefined => {
+  const reviews = GOAL_LEVELS[minutes].reviewsIn3Months;
+  return reviews === undefined
+    ? undefined
+    : `Reviews grow to about ${reviews} a day within 3 months`;
+};
 
 /**
  * How long a day of Ripple should take. A record, not a number, so a caller still passing New

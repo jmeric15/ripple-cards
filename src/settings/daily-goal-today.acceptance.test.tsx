@@ -247,29 +247,31 @@ describe('Daily goal in Settings: upgrade, ends, retry and the saved old count (
   // Acceptance, 15.5b plan Step 3: request.md:49-51 "0–4 → 10 min, 5–10 → 15 min, 11+ → 20 min";
   // 15.5b plan.md:14-15 "Someone who set New cards per day keeps the goal it already gives";
   // plan.md:80-81 the row shows "15 min" (design :43 "(default 15)" for a fresh install)
+  // IL2 (intensity ladder): the row shows the level's name first, "Regular 15 min" (was "15 min")
   it.each([
-    ['an old count of 0', '10 min', { newPerDay: 0 }],
-    ['an old count of 4', '10 min', { newPerDay: 4 }],
-    ['an old count of 5', '15 min', { newPerDay: 5 }],
-    ['an old count of 7', '15 min', { newPerDay: 7 }],
-    ['an old count of 10', '15 min', { newPerDay: 10 }],
-    ['an old count of 11', '20 min', { newPerDay: 11 }],
-    ['an old count of 50', '20 min', { newPerDay: 50 }],
-    ['a fresh install', '15 min', undefined],
+    ['an old count of 0', 'Light 10 min', { newPerDay: 0 }],
+    ['an old count of 4', 'Light 10 min', { newPerDay: 4 }],
+    ['an old count of 5', 'Regular 15 min', { newPerDay: 5 }],
+    ['an old count of 7', 'Regular 15 min', { newPerDay: 7 }],
+    ['an old count of 10', 'Regular 15 min', { newPerDay: 10 }],
+    ['an old count of 11', 'Keen 20 min', { newPerDay: 11 }],
+    ['an old count of 50', 'Keen 20 min', { newPerDay: 50 }],
+    ['a fresh install', 'Regular 15 min', undefined],
   ])('after updating, %s shows "%s"', (_, shown, stored) => {
     startWith(stored && { ...REST, ...stored });
     expect(shownGoal(render({ onBack: () => {}, addNew: vi.fn() }))).toBe(shown);
   });
 
   // Acceptance, 15.5b plan Step 3: plan.md:83 "+ at 20 does nothing" (no addNew, nothing saved)
-  it('+ at 20 minutes calls nothing and saves nothing', () => {
-    const before = { ...REST, dailyGoal: { minutes: 20 }, newPerDay: 11 };
+  // IL2: the last level is Hardcore, 45 minutes (+ at 20 now steps to 30)
+  it('+ at 45 minutes calls nothing and saves nothing', () => {
+    const before = { ...REST, dailyGoal: { minutes: 45 }, newPerDay: 11 };
     startWith(before);
     const addNew = vi.fn<AddNew>(async () => ({ ok: true }));
     tap(render({ onBack: () => {}, addNew }), 'Increase');
     expect(addNew).not.toHaveBeenCalled();
     expect(storedJson()).toEqual(before);
-    expect(shownGoal(render({ onBack: () => {}, addNew }))).toBe('20 min');
+    expect(shownGoal(render({ onBack: () => {}, addNew }))).toBe('Hardcore 45 min');
   });
 
   // Acceptance, 15.5b plan Step 3: plan.md:77-78 "after a failed add, − then + retries"; the alert

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Goal } from '../schedule/goal';
+import { GOAL_LEVELS, type Goal } from '../schedule/goal';
 import { simulateGoal } from './forecast';
 
 // Acceptance, intensity ladder IL1 plan v2 Step 0 (src/progress/forecast.ts); lands with Step 1 (it
@@ -110,6 +110,33 @@ describe("simulateGoal pins the new levels' estimates (plan Step 0)", () => {
     '%i minutes: reviews grow to about %i a day within 3 months (days 84–90, to the nearest 10)',
     (minutes, reviews) => {
       expect(Math.round(mean(thirdMonthEnd(run(minutes))) / 10) * 10).toBe(reviews);
+    },
+    SLOW,
+  );
+});
+
+// IL1 code round 1 C1-N1, folded into IL2 plan Step 1: the table the screens show is the
+// simulation's, so an editor who moves the literals above to a new simulation can't leave
+// GOAL_LEVELS behind.
+describe('GOAL_LEVELS shows the simulation for 5, 30 and 45 minutes (IL2 plan Step 1)', () => {
+  it.each<Goal['minutes']>([5, 30, 45])(
+    "%i minutes: the table's new words a day and in 6 months",
+    (minutes) => {
+      const days = run(minutes);
+      expect(Math.round(mean(afterFirstMonth(days)))).toBe(GOAL_LEVELS[minutes].newWordsADay);
+      expect(Math.round(total(days.map((day) => day.newWords)) / 50) * 50).toBe(
+        GOAL_LEVELS[minutes].wordsIn6Months,
+      );
+    },
+    SLOW,
+  );
+
+  it.each<Goal['minutes']>([30, 45])(
+    "%i minutes: the table's reviews a day within 3 months",
+    (minutes) => {
+      expect(Math.round(mean(thirdMonthEnd(run(minutes))) / 10) * 10).toBe(
+        GOAL_LEVELS[minutes].reviewsIn3Months,
+      );
     },
     SLOW,
   );

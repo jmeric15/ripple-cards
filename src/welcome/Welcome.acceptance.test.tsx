@@ -86,10 +86,15 @@ const GOAL_LINE =
 const flat = (s: string) => s.replace(/\s+/g, ' ').trim();
 const words = (s: string) => flat(s).replace(/’/g, "'");
 // The mock-up's goal page; design :44-45; plan Step 1 "each label '10 minutes' over its estimate"
+// IL2 (intensity ladder): the six levels, lightest first (was 10, 15 and 20 minutes)
+const LEVELS = [5, 10, 15, 20, 30, 45] as const;
 const OPTIONS = [
+  ['5 minutes', 'About 2 new words a day · 400 words in 6 months'],
   ['10 minutes', 'About 4 new words a day · 900 words in 6 months'],
   ['15 minutes', 'About 6 new words a day · 1,350 words in 6 months'],
   ['20 minutes', 'About 9 new words a day · 1,700 words in 6 months'],
+  ['30 minutes', 'About 12 new words a day · 2,300 words in 6 months'],
+  ['45 minutes', 'About 19 new words a day · 3,600 words in 6 months'],
 ] as const;
 // The mock-up's How it works card; plan Step 1 "heading + the mock-up's two sentences"
 const HOW_IT_WORKS = [
@@ -253,8 +258,8 @@ describe('step 2, the daily goal (15.6 plan Step 1)', () => {
   });
 
   // plan Step 1: "a `<fieldset>` with a visually hidden legend "Daily goal" and three native radio
-  // inputs (`name="daily-goal"`)"
-  it('holds three radios named daily-goal in a fieldset whose hidden legend is "Daily goal"', () => {
+  // inputs (`name="daily-goal"`)"; IL2: six radios, one per level (was three)
+  it('holds six radios named daily-goal in a fieldset whose hidden legend is "Daily goal"', () => {
     const fieldset = goalStep().find((el) => el.type === 'fieldset');
     expect(fieldset, 'a <fieldset>').toBeDefined();
     const inner = elements(fieldset!.props.children);
@@ -262,16 +267,16 @@ describe('step 2, the daily goal (15.6 plan Step 1)', () => {
     expect(flat(text(legend?.props.children))).toBe('Daily goal');
     expect(classes(legend!)).toContain('visually-hidden');
     const radios = radiosIn(inner);
-    expect(radios).toHaveLength(3);
-    expect(radios.map((radio) => radio.props.name)).toEqual(Array(3).fill('daily-goal'));
+    expect(radios).toHaveLength(6);
+    expect(radios.map((radio) => radio.props.name)).toEqual(Array(6).fill('daily-goal'));
   });
 
   // The mock-up's three options; design :43-45; plan Step 1 "one per GOAL_MINUTES, each label
-  // '10 minutes' over its estimate"; milestone plan :143
-  it('labels the radios 10, 15 and 20 minutes, in that order, each over its estimate', () => {
+  // '10 minutes' over its estimate"; milestone plan :143. IL2: the six levels (was three)
+  it('labels the radios 5 to 45 minutes, in that order, each over its estimate', () => {
     const els = goalStep();
     const named = radiosIn(els).map((radio) => flat(text(labelFor(els, radio))));
-    expect(named).toHaveLength(3);
+    expect(named).toHaveLength(6);
     OPTIONS.forEach(([goal, estimate], i) => {
       expect(named[i]).toContain(goal);
       expect(named[i]).toContain(estimate);
@@ -284,7 +289,7 @@ describe('step 2, the daily goal (15.6 plan Step 1)', () => {
     'with minutes %i, only that radio is checked',
     (minutes) => {
       const checked = radiosIn(goalStep({ minutes })).map((radio) => radio.props.checked === true);
-      expect(checked).toEqual([10, 15, 20].map((goal) => goal === minutes));
+      expect(checked).toEqual(LEVELS.map((goal) => goal === minutes));
     },
   );
 
@@ -295,16 +300,16 @@ describe('step 2, the daily goal (15.6 plan Step 1)', () => {
     (minutes) => {
       const els = goalStep({ minutes });
       const chosen = radiosIn(els).map((radio) => isChosen(labelFor(els, radio)));
-      expect(chosen).toEqual([10, 15, 20].map((goal) => goal === minutes));
+      expect(chosen).toEqual(LEVELS.map((goal) => goal === minutes));
     },
   );
 
-  // plan Step 1: `onGoal(minutes)`
+  // plan Step 1: `onGoal(minutes)`; IL2: 20 and 10 are the fourth and second of six (were third and first)
   it("choosing 20, then 10, calls onGoal with each one's minutes", () => {
     const onGoal = vi.fn();
     const radios = radiosIn(goalStep({ onGoal }));
-    choose(radios[2]);
-    choose(radios[0]);
+    choose(radios[3]);
+    choose(radios[1]);
     expect(onGoal.mock.calls).toEqual([[20], [10]]);
   });
 
@@ -512,19 +517,19 @@ describe('WelcomeScreen: the goal step (15.6 plan Step 1)', () => {
     const shown = shownOnScreen();
     expect(shown).toContain('Your daily goal');
     expect(shown).toContain('2 of 5');
-    expect(radiosIn(elements(screen()))).toHaveLength(3);
+    expect(radiosIn(elements(screen()))).toHaveLength(6); // IL2: six levels (was three)
   });
 
   // Design :43 "(default 15)"; plan Step 1 readSettings().dailyGoal; request.md:49 (plan gate
-  // answer 3) "0–4 → 10 min"
+  // answer 3) "0–4 → 10 min". IL2: checked among the six levels (was three)
   it.each([
-    ['a fresh install', undefined, [false, true, false]],
-    ['a stored 20-minute goal', { dailyGoal: { minutes: 20 } }, [false, false, true]],
-    ['an old New cards per day of 3', { newPerDay: 3 }, [true, false, false]],
-  ] as const)('over %s, the goal step checks the goal it gives', (_, stored, checked) => {
+    ['a fresh install', undefined, 15],
+    ['a stored 20-minute goal', { dailyGoal: { minutes: 20 } }, 20],
+    ['an old New cards per day of 3', { newPerDay: 3 }, 10],
+  ] as const)('over %s, the goal step checks the goal it gives', (_, stored, minutes) => {
     startWith(stored);
     tapNext();
-    expect(checkedOnScreen()).toEqual(checked);
+    expect(checkedOnScreen()).toEqual(LEVELS.map((goal) => goal === minutes));
   });
 
   // plan Step 1 "on each choice saves `saveSettings({ ...readSettings(), dailyGoal: { minutes }
@@ -540,12 +545,13 @@ describe('WelcomeScreen: the goal step (15.6 plan Step 1)', () => {
     };
     startWith({ dailyGoal: { minutes: 15 }, ...others });
     tapNext();
-    choose(radiosIn(elements(screen()))[2]);
+    // IL2: 20 and 10 are the fourth and second of six levels (were third and first of three)
+    choose(radiosIn(elements(screen()))[3]);
     expect(saved()).toMatchObject({ dailyGoal: { minutes: 20 }, ...others });
-    expect(checkedOnScreen()).toEqual([false, false, true]);
-    choose(radiosIn(elements(screen()))[0]);
+    expect(checkedOnScreen()).toEqual(LEVELS.map((goal) => goal === 20));
+    choose(radiosIn(elements(screen()))[1]);
     expect(saved()).toMatchObject({ dailyGoal: { minutes: 10 }, ...others });
-    expect(checkedOnScreen()).toEqual([true, false, false]);
+    expect(checkedOnScreen()).toEqual(LEVELS.map((goal) => goal === 10));
   });
 
   // plan Step 1 "Next without a change keeps it"

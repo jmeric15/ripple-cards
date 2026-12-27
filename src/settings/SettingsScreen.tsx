@@ -6,7 +6,7 @@ import { askToShow, badgeSupport, permissionNow, showCount, type BadgeSupport } 
 import { ReminderRow, useReminder, type ReminderRowProps } from '../reminder/ReminderRow';
 import { appAudio, playCue } from '../sound/sound';
 import { localDayKey } from '../schedule/day';
-import { GOAL_ESTIMATES, OFFERED_GOAL_MINUTES } from '../schedule/goal';
+import { GOAL_ESTIMATES, GOAL_LEVELS, GOAL_MINUTES, goalReviewsLine } from '../schedule/goal';
 import { addNewToday, refreshBadge } from '../today/todayActions';
 import { readSettings, saveSettings, type Settings } from './settings';
 
@@ -99,6 +99,7 @@ export function SettingsView({
   badge,
   reminder,
 }: SettingsViewProps) {
+  const reviews = goalReviewsLine(settings.dailyGoal.minutes);
   return (
     <section class="settings" aria-labelledby="settings-title">
       <h2 id="settings-title" class="screen-title" data-focus="screen" tabIndex={-1}>
@@ -113,18 +114,29 @@ export function SettingsView({
               Reviews come first; new words fill the time left. A longer goal adds new words to
               today straight away.
             </p>
-            <p id="daily-goal-estimate" class="settings-row__hint">
-              {GOAL_ESTIMATES[settings.dailyGoal.minutes]}
-            </p>
           </div>
           <Stepper
             labelledBy="daily-goal-label"
-            describedBy="daily-goal-hint daily-goal-estimate"
+            describedBy={`daily-goal-hint daily-goal-estimate${reviews ? ' daily-goal-reviews' : ''}`}
             value={settings.dailyGoal.minutes}
-            values={OFFERED_GOAL_MINUTES}
+            values={GOAL_MINUTES}
             unit="min"
+            name={(minutes) => GOAL_LEVELS[minutes].name}
             onChange={(minutes) => onChange({ ...settings, dailyGoal: { minutes } })}
           />
+          {/* The lines that change with the goal sit under the stepper: above it, a line wrapping
+              differently or the reviews line appearing would move the stepper under the finger. */}
+          <div class="settings-row__text">
+            <p id="daily-goal-estimate" class="settings-row__hint">
+              {GOAL_ESTIMATES[settings.dailyGoal.minutes]}
+            </p>
+            {reviews && (
+              <p id="daily-goal-reviews" class="settings-row__hint settings-row__reviews">
+                <Icon name="trend-up" />
+                {reviews}
+              </p>
+            )}
+          </div>
         </li>
         <li class="settings-row">
           <div class="settings-row__text">

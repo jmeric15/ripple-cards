@@ -9,7 +9,6 @@ import {
   GOAL_MINUTES,
   isGoal,
   newWordsFor,
-  OFFERED_GOAL_MINUTES,
   queueFor,
   type Goal,
 } from './goal';
@@ -30,7 +29,8 @@ import { NEW_PER_DAY_MAX } from './queue';
 //   about 20 or more. New words still come 5 at a time (one Matching board)." Maximums plan.md:15-20.
 // - request.md:27-29 check everything that reads the goal (the running-low notice, moreWordsRules).
 // - request.md:35-36 "The goal lives in settings"; request.md:52-54 "The stored goal only gains new
-//   allowed values"; plan.md:155-157 OFFERED_GOAL_MINUTES keeps the pickers on 10, 15 and 20 in IL1.
+//   allowed values"; plan.md:155-157 OFFERED_GOAL_MINUTES kept the pickers on 10, 15 and 20 in IL1
+//   (IL2 deleted it, and its test, once both pickers offered all six).
 // Seconds worked by hand: a goal of 5 / 30 / 45 minutes is 300 / 1,800 / 2,700 s; a new word is 20 s
 // (SECONDS.new), so one board of 5 is 100 s, three 300 s, five 500 s.
 
@@ -234,16 +234,6 @@ describe("queueFor on a fresh deck: the level's maximum of new words (plan Step 
       newCards: cards.slice(0, n).map((card) => card.key),
       games: {},
     });
-  });
-});
-
-describe('the pickers still offer 10, 15 and 20 minutes until IL2 (plan Step 1)', () => {
-  // plan.md:126-127 "the pickers still offer 10, 15 and 20"; plan.md:155-157 OFFERED_GOAL_MINUTES =
-  // [10, 15, 20] for the first run and Settings. (The screens: Welcome.acceptance.test.tsx:265-279 and
-  // settings-list.test.tsx:112-146 already require three options, ending at 10 and 20.)
-  it('OFFERED_GOAL_MINUTES is 10, 15 and 20, each a goal', () => {
-    expect([...OFFERED_GOAL_MINUTES]).toEqual([10, 15, 20]);
-    for (const minutes of OFFERED_GOAL_MINUTES) expect(isGoal({ minutes })).toBe(true);
   });
 });
 

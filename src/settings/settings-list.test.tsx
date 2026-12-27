@@ -35,6 +35,8 @@ const ESTIMATES = {
   15: 'About 6 new words a day · 1,350 words in 6 months',
   20: 'About 9 new words a day · 1,700 words in 6 months',
 } as const;
+// IL2 (intensity ladder): the stepper shows the level's name over its minutes
+const NAMES = { 10: 'Light', 15: 'Regular', 20: 'Keen' } as const;
 
 const attr = (el: { props: unknown }, name: string) => (el.props as Record<string, unknown>)[name];
 const render = (minutes: Goal['minutes'] = 15, accentsMustMatch = false) => {
@@ -92,7 +94,10 @@ describe('Settings as a grouped list', () => {
       // describedBy becomes "daily-goal-hint daily-goal-estimate" (was: the one id)
       const descriptions = describedBy(group).map((id) => flat(text(byId(all, id))));
       expect(descriptions.some((d) => d.includes(HINT_GOAL))).toBe(true);
-      expect(flat(text(all.find((el) => el.type === 'output')))).toBe(`${minutes} min`);
+      // IL2: "Regular 15 min" (was "15 min")
+      expect(flat(text(all.find((el) => el.type === 'output')))).toBe(
+        `${NAMES[minutes]} ${minutes} min`,
+      );
     },
   );
 
@@ -162,9 +167,10 @@ describe('Settings as a grouped list', () => {
 
   // Acceptance, 15.5b plan Step 3: plan.md:72 "− and + … dim at the first and last"; plan.md:81
   // "ends 10 and 20": the end button is aria-disabled and a tap there reports nothing
+  // IL2: the ends are Ultralight, 5 minutes, and Hardcore, 45 (were 10 and 20)
   it.each([
-    [10, 'Decrease'],
-    [20, 'Increase'],
+    [5, 'Decrease'],
+    [45, 'Increase'],
   ] as const)('at a %i-minute goal, %s is dimmed and reports nothing', (minutes, label) => {
     const { tree, onChange } = render(minutes);
     const end = buttons(tree).find((b) => attr(b, 'aria-label') === label)!;
@@ -309,5 +315,40 @@ describe('screen titles', () => {
   // plan step 3: Settings and Backup leave the centred column (full width, stretch)
   it.each(['.settings', '.backup'])('%s stretches its content', (selector) => {
     expect(values(APP, selector, 'align-items').at(-1)).toBe('stretch');
+  });
+});
+
+// IL2 plan Step 3, Gate 1 Unsettled 3 (mockup/Settings.dc.html:27: bold, no muted colour): a heavy
+// level's reviews line keeps the hint's size but is bold and in the text colour, so the warning
+// isn't missed. Same specificity as .settings-row__hint, so its rule must come after the hint's.
+describe("Settings' reviews line on a heavy level (IL2 plan Step 3)", () => {
+  it('is a hint line made bold and in the text colour, beside its icon', () => {
+    const line = byId(render(45).all, 'daily-goal-reviews')!;
+    expect(classes(line)).toEqual(
+      expect.arrayContaining(['settings-row__hint', 'settings-row__reviews']),
+    );
+    expect(values(APP, '.settings-row__reviews', 'font-weight').at(-1)).toBe('700');
+    expect(values(APP, '.settings-row__reviews', 'color').at(-1)).toBe('var(--color-text)');
+    expect(values(APP, '.settings-row__reviews', 'display').at(-1)).toBe('flex');
+    const order = APP.map((rule) => rule.selectors.join(','));
+    expect(order.lastIndexOf('.settings-row__reviews')).toBeGreaterThan(
+      order.lastIndexOf('.settings-row__hint'),
+    );
+  });
+});
+
+// IL2 code round 1 C1-F1: above the stepper, the estimate wrapping differently or the reviews line
+// appearing at Intense moved the stepper 21–46px under the finger (a second tap on + missed it). So
+// the label and hint come before the stepper, and the lines that change with the goal after it.
+describe('Daily goal: what changes with the goal sits under the stepper (IL2 plan Step 3)', () => {
+  it.each([
+    [15, ['daily-goal-estimate']],
+    [45, ['daily-goal-estimate', 'daily-goal-reviews']],
+  ] as const)('at %i minutes: the hint, then the stepper, then %j', (minutes, below) => {
+    const row = elements(byClass(render(minutes).tree, 'settings-row')[0]);
+    const at = (pick: (el: ElementNode) => boolean) => row.findIndex(pick);
+    const stepper = at((el) => attr(el, 'role') === 'group');
+    expect(at((el) => attr(el, 'id') === 'daily-goal-hint')).toBeLessThan(stepper);
+    for (const id of below) expect(at((el) => attr(el, 'id') === id)).toBeGreaterThan(stepper);
   });
 });
