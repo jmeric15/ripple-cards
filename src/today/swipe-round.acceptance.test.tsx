@@ -12,8 +12,12 @@ import type { ReviewGame } from '../schedule/stage';
 import { getDb } from '../storage/connection';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { askedCard } from './choice';
-import { elements as markupOf, props as todayProps, shown as shownText } from './fixtures';
-import { stripVisuallyHidden } from './fixtures';
+import {
+  elements as markupOf,
+  props as todayProps,
+  shown as shownText,
+  stripVisuallyHidden,
+} from './fixtures';
 import { Round } from './Round';
 import { openCards, roundAt, levelRounds } from './rounds';
 import type { Stage } from './session';

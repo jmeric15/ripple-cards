@@ -86,8 +86,9 @@ number Stats' Your week calls learnt (none shown when it's 0). Then the **Today*
 (below) on a row of its own under it, sits over the card of the rounds' rows (below). On Day complete
 a card under the Today line says **Day complete!** and confetti bursts from it. Under the rows, three
 shortcuts open Words (the Word list), Add (a word) and Stats. On a day with nothing due the Today line
-holds just "Today" and the streak, over a card where a sleepy Pip says **Nothing due today**, and the
-shortcuts sit under it (and under Since you started, once a word has been met). Once a right answer starts a run, the card says **Best run so far: N** under the rows:
+holds just "Today" and the streak, over a card where a sleepy Pip says **Nothing due today**, then the
+card of the level rows (below; none when no level has open words), and the shortcuts sit under it (and under Since you started, once a
+word has been met). Once a right answer starts a run, the card says **Best run so far: N** under the rows:
 the longest run of right first answers today, in the order given. Lower down, once a word has been
 met, **Since you started** (a teal card, dated from the first
 day record: "SINCE YOU STARTED · 13 DEC") shows the words met in large type, three tiles (right
@@ -127,11 +128,16 @@ choice, then Pick the word, then Swipe true or false, then Spell the word, then 
 
 The rounds card lists Recognise, Build, Recall and Master every day, in that order, whatever is
 queued (with Sort only when Recognise splits, and New words as above), so each level is always in
-the same place. A level with a round reads as that round. A level with nothing due reads
-"Nothing due · N words" (its open words: not archived, not in a paused deck) with **Practise ›**; a
-level whose few due cards joined another level's round still offers **Practise ›** and says where
-they went ("2 due in Build · 9 words", then "Done in Build · 9 words"), and those cards stay in
-that round. A level with no words is a grey "No words here yet" row, not a button; one whose every
+the same place. On a day with nothing due the rows show too, under the Nothing due card, so every
+level can still be practised; they're left out only when no level has open words (every reviewed
+word archived or in a paused deck). A level with a round reads as that round until it's done; then
+it keeps its green ✓ and reads "Done · 11 of 12 right" in its games' place, and when the level has
+words it becomes a button with **Practise ›** (Sort's done row reads the same but never practises:
+its words are Recognise's). A level with nothing due reads "Nothing due · N words" with
+**Practise ›**, N counting its open words (not archived, not in a paused deck) less any with a card
+still waiting in today's rounds; a level whose few due cards joined another level's round still
+offers **Practise ›** and says where they went ("2 due in Build · 4 words"; the count grows as those
+cards are answered, to "Done in Build · 6 words"), and those cards stay in that round. A level with no words is a grey "No words here yet" row, not a button; one whose every
 word has a card (either direction) still waiting in today's rounds reads "Words in today's rounds",
 not a button, until they're answered. **Practise ›** plays up to 10 of the level's words, the
 hardest picked as Practise weak words picks them (slipping words first, then the least stable),
@@ -140,7 +146,8 @@ Review ahead deals them, in the games' order. Practice saves nothing: no schedul
 Stats, steps or Journey change, and it never counts towards cards left, minutes, Day complete or
 the streak. A practice row shows no minutes and never gets the coral up-next ring, and a note under
 the rows says practice saves nothing. VoiceOver reads each row as one phrase: "Practise Recall —
-nothing due, 9 words", "Master — no words here yet".
+nothing due, 9 words", "Practise Recognise — done, 11 of 12 right", "Master — no words here yet".
+
 Every card that falls due today stays in the day; after time away, at most 50 overdue cards join
 each day, most overdue first, and the rest wait for the days after by the same rule. While any
 wait, no new words come: not in the day's queue, not by a longer daily goal, and not as extra
@@ -179,8 +186,9 @@ circle in its level's colour holding its mark (1, 2, ⇄ for Sort, 3, 4, 5), the
 Pick the word · Swipe"; a More new words round names its one game, such as "Matching"), and on the
 right its cards and their time at your own pace (above) in whole minutes, rounded up: "10 · 2 min"
 (VoiceOver: "10 cards · 2 min"). The Today line's minutes are the whole day's time rounded up
-once, so they can be under the rows' sum: three 20-second rounds read 1 min each, and 1 min in all. A finished round's circle is a green ✓ and its right side says, in green, how many cards
-were right first time, like "9 of 11 right"; the round to do now has a coral ring and **Start ›** in
+once, so they can be under the rows' sum: three 20-second rounds read 1 min each, and 1 min in all. A finished round's circle is a green ✓ and it says, in green, how many cards
+were right first time: New words' on the right, "9 of 11 right"; a level's in its games' place,
+"Done · 9 of 11 right" (above); the round to do now has a coral ring and **Start ›** in
 place of its count (a More new words round shows its game's icon on New words' grey). Tap a row to
 start or continue its round; VoiceOver reads it as one button, "Start Recognise — Choice · Swipe, 10
 cards · 2 min", adding ", up next" for the round to do now. The New words row says why it holds what
