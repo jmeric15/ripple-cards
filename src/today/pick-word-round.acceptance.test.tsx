@@ -25,6 +25,7 @@ import {
   elements as markupOf,
   props as todayProps,
   shown as shownText,
+  stripVisuallyHidden,
   stylesheets,
 } from './fixtures';
 import { Round } from './Round';
@@ -429,9 +430,15 @@ describe('names (plan.md step 1)', () => {
     const html = renderToString(<TodayView {...todayProps(stateOf(MIXED))} />);
     // M13 13.7c-2: собака and дом swipe on this day (see above). M14 14.3a-2: стол, the one new
     // word, is its own row, played as Multiple choice (under 4 words).
-    expect(markupOf(html, 'round-row__meta').map(shownText)).toEqual([
+    // Level practice LP1b: then every review level, as the eye reads it (hidden words left out):
+    // Build's one due card joined Recognise's round, and Recall and Master have no words.
+    const metas = markupOf(html, 'round-row__meta').map((m) => shownText(stripVisuallyHidden(m)));
+    expect(metas).toEqual([
       '6 left in Russian', // 15.7: the New words row's line in its games' place; 16.8: what's left
       'Choice · Pick the word · Swipe',
+      '1 due in Recognise',
+      'No words here yet',
+      'No words here yet',
     ]);
   });
 });

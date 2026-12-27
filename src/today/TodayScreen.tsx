@@ -105,9 +105,11 @@ import {
   mixUpsAt,
   mixUpStages,
   type Game,
+  todayRows,
   type ReviewLevel,
   type RoundLevel,
   type TodayRound,
+  type TodayRow,
 } from './rounds';
 import type { MixUp } from './mixUps';
 import {
@@ -148,6 +150,8 @@ interface TodayViewProps {
   onLearnMore?: () => void;
   /** Keep going's practice round, over up to PRACTICE_SIZE weak words. */
   onPractise?: () => void;
+  /** A level row's Practise: opens that level's practice round. */
+  onPractiseLevel?: (level: ReviewLevel) => void;
   /** Keep going's Review ahead: opens its round over the keys its tile picked. */
   onReviewAhead?: (keys: string[]) => void;
   /** The pairs of words the user mixes up (readMixUps), once read: Keep going's last tile. */
@@ -279,6 +283,7 @@ function ReadyDay(props: ReadyDayProps) {
   const prompt = props.backupPrompt ?? [];
   const { goal = DEFAULT_GOAL } = props;
   const { onStartExtra = () => {}, onLearnMore = () => {}, onPractise = () => {} } = props;
+  const { onPractiseLevel = () => {} } = props;
   const { onReviewAhead = () => {}, onMixUps = () => {}, onMoreWords = () => {} } = props;
   const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
   const { onWords = () => {}, onJourney = () => {}, onDecks = () => {} } = props;
@@ -311,6 +316,7 @@ function ReadyDay(props: ReadyDayProps) {
           onStartExtra={onStartExtra}
           onLearnMore={onLearnMore}
           onPractise={onPractise}
+          onPractiseLevel={onPractiseLevel}
           onReviewAhead={onReviewAhead}
           mixUps={props.mixUps ?? []}
           onMixUps={onMixUps}
@@ -457,6 +463,7 @@ interface TodayBodyProps {
   onStartExtra: (index: number) => void;
   onLearnMore: () => void;
   onPractise: () => void;
+  onPractiseLevel: (level: ReviewLevel) => void;
   onReviewAhead: (keys: string[]) => void;
   mixUps: MixUp[];
   onMixUps: (pairs: MixUp[]) => void;
@@ -615,6 +622,9 @@ function TodayBody(props: TodayBodyProps) {
         onClick: () => onMixUps(mixUps),
       },
   ]);
+  // Every review level in order, whatever is queued: its round, or its words to practise.
+  const rows = day ? todayRows(day, rounds, open) : [];
+  const offersPractice = rows.some((row) => row.kind === 'practise' && row.words.length > 0);
   // The round to do now (its circle ringed coral); a Keep going one only once the day is done.
   const nowAt = nowRound(rounds);
   const extraNowAt = nowRound(extras);
@@ -656,14 +666,16 @@ function TodayBody(props: TodayBodyProps) {
           <ul class="round-list">
             {why === 'reviewsFill' && whyRow(`Reviews fill your ${goal.minutes}-min goal`)}
             {why === 'catchingUp' && whyRow(NEW_WORDS_WAIT)}
-            {rounds.map((round, index) =>
-              roundRow({
-                key: `round-${index}`,
-                round,
-                row: todayRow(round, newWordsReason),
-                onStart: () => onStart(index),
-                now: index === nowAt,
-              }),
+            {rows.map((row) =>
+              row.kind === 'round'
+                ? roundRow({
+                    key: `round-${row.index}`,
+                    round: rounds[row.index],
+                    row: todayRow(rounds[row.index], newWordsReason),
+                    onStart: () => onStart(row.index),
+                    now: row.index === nowAt,
+                  })
+                : levelRow(row, props.onPractiseLevel),
             )}
             {extras.map((round, index) =>
               roundRow({
@@ -675,6 +687,7 @@ function TodayBody(props: TodayBodyProps) {
               }),
             )}
           </ul>
+          {offersPractice && <p class="round-list__note">{PRACTICE_NOTE}</p>}
           {run > 0 && <p class="today-job__run">{`Best run so far: ${run}`}</p>}
           {shortcuts(false)}
         </div>
@@ -843,17 +856,89 @@ function todayRow(round: LevelRound, reason?: string): RowLook {
  * The inactive first row when words wait to be learnt but the day has none: "No new words today"
  * over `reason`. Not a round: not a button, not counted, never the one to do now.
  */
-function whyRow(reason: string) {
+const whyRow = (reason: string) => offRow('why', LEVEL_MARKS.new, 'No new words today', reason);
+
+/** A grey row that isn't a button: its mark in a grey circle, its name over why it's off. */
+function offRow(key: string, mark: string, name: string, reason: string) {
   return (
-    <li key="why" class="round-row round-row--off">
+    <li key={key} class="round-row round-row--off">
       <span class="round-row__circle" aria-hidden="true">
-        {LEVEL_MARKS.new}
+        {mark}
       </span>
       <span class="round-row__text">
-        <span class="round-row__name">No new words today</span>
+        <span class="round-row__name">{name}</span>
         <span class="visually-hidden"> — </span>
         <span class="round-row__meta">{reason}</span>
       </span>
+    </li>
+  );
+}
+
+/** Under the rows while any level offers Practise (the mockup's note). */
+const PRACTICE_NOTE =
+  'A level with nothing due still opens: Practise plays its words in its own games. ' +
+  'Practice saves nothing, so your schedule, streak and Stats stay as they are.';
+
+/** What a level row says is due: "Nothing due", "2 due in Build", "Done in Build". */
+function levelDue({ joined, words }: Extract<TodayRow, { kind: 'practise' }>): string {
+  if (joined) {
+    const into = ROUND_NAMES[joined.into];
+    return joined.left > 0 ? `${joined.left} due in ${into}` : `Done in ${into}`;
+  }
+  // Every word has a card waiting in today's rounds (either direction): nothing to play yet.
+  return words.length > 0 ? 'Nothing due' : "Words in today's rounds";
+}
+
+/**
+ * A review level's row when it has no round of its own. With words to practise, one button
+ * ("Practise Recall — nothing due, 9 words"), never ringed and with no minutes, as practice counts
+ * for nothing; with none (its due cards joined another round, or its words wait in today's
+ * rounds), the same row, not a button; with no open words, grey "No words here yet".
+ */
+function levelRow(
+  row: Exclude<TodayRow, { kind: 'round' }>,
+  onPractise: (level: ReviewLevel) => void,
+) {
+  const key = `level-${row.level}`;
+  const name = ROUND_NAMES[row.level];
+  if (row.kind === 'empty') return offRow(key, LEVEL_MARKS[row.level], name, 'No words here yet');
+  const due = levelDue(row);
+  const words = row.words.length > 0 ? plural(row.words.length, 'word') : undefined;
+  // The eye reads "Nothing due · 9 words"; VoiceOver "nothing due, 9 words", after the name.
+  const spoken = due.charAt(0).toLowerCase() + due.slice(1) + (words ? `, ${words}` : '');
+  const circle = (
+    <span class={`round-row__circle round-row__circle--${row.level}`} aria-hidden="true">
+      {LEVEL_MARKS[row.level]}
+    </span>
+  );
+  const text = (
+    <span class="round-row__text">
+      <span class="round-row__name">{name}</span>
+      <span class="visually-hidden"> — </span>
+      <span class="round-row__meta">
+        <span aria-hidden="true">{words ? `${due} · ${words}` : due}</span>
+        <span class="visually-hidden">{spoken}</span>
+      </span>
+    </span>
+  );
+  if (!words) {
+    return (
+      <li key={key} class="round-row">
+        {circle}
+        {text}
+      </li>
+    );
+  }
+  return (
+    <li key={key} class="round-row">
+      <button type="button" class="round-row__button" onClick={() => onPractise(row.level)}>
+        {circle}
+        <span class="visually-hidden">Practise </span>
+        {text}
+        <span class="round-row__status round-row__status--practise" aria-hidden="true">
+          Practise ›
+        </span>
+      </button>
     </li>
   );
 }
@@ -1683,6 +1768,26 @@ export function TodayScreen() {
         autoAdvance={settings.autoAdvance}
       />
     );
+  } else if (shown.name === 'levelPractice') {
+    const settings = readSettings();
+    // Only its stages: the round's own done/right count today's answers (practice plays them anew).
+    screen = (
+      <Round
+        day={shown.practice.day}
+        stages={shown.practice.round.stages}
+        pool={shown.practice.pool}
+        fronts={shown.practice.fronts}
+        words={shown.practice.words}
+        title={shown.practice.title}
+        practice
+        onExit={exitRound}
+        onEdited={editedInRound}
+        decks={decks}
+        accentsMustMatch={settings.accentsMustMatch}
+        sound={settings.sound}
+        autoAdvance={settings.autoAdvance}
+      />
+    );
   } else if (shown.name === 'mixUps') {
     const settings = readSettings();
     screen = (
@@ -1788,6 +1893,7 @@ export function TodayScreen() {
         onStartExtra={(index) => setMode(throughTest(state, { screen: 'extra', index }))}
         onLearnMore={() => day && void learnMore(day)}
         onPractise={() => setMode({ screen: 'practice' })}
+        onPractiseLevel={(level) => setMode({ screen: 'levelPractice', level })}
         onReviewAhead={(keys) => setMode({ screen: 'ahead', keys })}
         mixUps={mixUps}
         onMixUps={(pairs) => setMode({ screen: 'mixUps', pairs })}

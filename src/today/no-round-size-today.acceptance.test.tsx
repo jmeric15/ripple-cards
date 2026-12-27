@@ -88,9 +88,12 @@ const settle = async () => {
   return render();
 };
 const lefts = async () =>
-  elements(renderToString((await settle()).screen), 'round-row').map(
-    (row) => /\d+ cards/.exec(shown(row))?.[0], // M4: rows say "6 cards" before they start
-  );
+  elements(renderToString((await settle()).screen), 'round-row')
+    // Level practice LP1b: levels with no round show grey rows (these cards have no schedule).
+    .filter((row) => !row.includes('round-row--off'))
+    .map(
+      (row) => /\d+ cards/.exec(shown(row))?.[0], // M4: rows say "6 cards" before they start
+    );
 
 beforeEach(() => {
   hooks.slots = [];

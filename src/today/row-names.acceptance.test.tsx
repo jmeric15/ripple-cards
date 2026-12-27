@@ -40,9 +40,12 @@ describe("Today's rows show their games in words (Step 1)", () => {
   // request.md:152 design rows; M14 14.3a-2: a row per level, New words showing its game
   it('a round per level: "Matching", "Choice · Swipe", then "Typing"', () => {
     // 15.7: the New words row says why ("Fits your 15-min goal") in its games' place
+    // Level practice LP1b: Build and Recall listed between, grey (these cards have no schedule).
     expect(metas(OPEN_THREE).map(shown)).toEqual([
       'Fits your 15-min goal',
       'Choice · Swipe',
+      'No words here yet',
+      'No words here yet',
       'Typing',
     ]);
   });
@@ -50,7 +53,11 @@ describe("Today's rows show their games in words (Step 1)", () => {
   // request.md:138 a round of reviews shows its games' short names (M13 13.7c-2: about half the
   // Recognise words swipe, drawn by day and word)
   it('a single round of reviews: "Choice · Swipe"', () => {
-    expect(metas(ready(deck(11), keys(2))).map(shown)).toEqual(['Choice · Swipe']);
+    // Level practice LP1b: then Build, Recall and Master, grey (these cards have no schedule).
+    expect(metas(ready(deck(11), keys(2))).map(shown)).toEqual([
+      'Choice · Swipe',
+      ...Array<string>(3).fill('No words here yet'),
+    ]);
   });
 
   // request.md:140 "replacing the icon strip and its hidden names"

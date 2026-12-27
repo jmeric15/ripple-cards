@@ -406,12 +406,17 @@ function wordsAt(open: StoredCard[], level: ReviewLevel): StoredCard[] {
   return weakCards(words, words.length);
 }
 
-/** The words with a card (either direction) still waiting in the day for an answer. */
-const waitingWords = (day: DayRecord): Set<string> =>
+/**
+ * The words with a card (either direction) still waiting in today's rounds for an answer: live in
+ * `open` as levelRounds reads them, so a reverse card left in the day after Back to front is
+ * switched off holds no word back.
+ */
+const waitingWords = (day: DayRecord, open: StoredCard[]): Set<string> =>
   new Set(
-    dayKeys(day)
-      .filter((key) => !(key in day.answered))
-      .map(baseKeyOf),
+    liveCards(
+      dayKeys(day).filter((key) => !(key in day.answered)),
+      open,
+    ).map((card) => baseKeyOf(card.key)),
   );
 
 /**
@@ -420,7 +425,7 @@ const waitingWords = (day: DayRecord): Set<string> =>
  * PRACTICE_SIZE.
  */
 export function levelWords(day: DayRecord, open: StoredCard[], level: ReviewLevel): StoredCard[] {
-  const waiting = waitingWords(day);
+  const waiting = waitingWords(day, open);
   return wordsAt(open, level).filter((card) => !waiting.has(card.key));
 }
 

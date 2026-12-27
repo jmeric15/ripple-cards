@@ -13,6 +13,7 @@ import { getDb } from '../storage/connection';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { askedCard } from './choice';
 import { elements as markupOf, props as todayProps, shown as shownText } from './fixtures';
+import { stripVisuallyHidden } from './fixtures';
 import { Round } from './Round';
 import { openCards, roundAt, levelRounds } from './rounds';
 import type { Stage } from './session';
@@ -277,12 +278,16 @@ describe('over many words (plan step 1; properties, no draw recomputed)', () => 
 describe('Swipe on Today and in Round (plan step 1)', () => {
   it("8. Today's row names Swipe among the round's games", () => {
     const html = renderToString(<TodayView {...todayProps(stateOf(MAIN))} />);
-    const rows = markupOf(html, 'round-row__meta').map(shownText);
+    // Level practice LP1b: as the eye reads them (hidden words left out).
+    const rows = markupOf(html, 'round-row__meta').map((m) => shownText(stripVisuallyHidden(m)));
     // M14 14.3a-2: стол, the one new word, is its own row (Multiple choice, under 4 words)
     // 15.7: the New words row's line in its games' place; 16.8: what's left while the deck runs low
+    // Level practice LP1b: then Build, Recall and Master, whose one due card each joined
+    // Recognise's round (rounds under 4 cards merge).
     expect(rows).toEqual([
       '7 left in Russian',
       'Choice · Pick the word · Swipe · Spell · Hint · Typing',
+      ...Array<string>(3).fill('1 due in Recognise'),
     ]);
   });
 

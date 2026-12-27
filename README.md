@@ -120,11 +120,27 @@ page in Safari. Android and computers get no card.
 The checklist is a learning path: the game depends on how well each card is known. Today's cards
 make a round for each level, in this order: New words, Recognise, Sort, Build, Recall and Master,
 started in any order. Sort holds the Recognise words that swipe, split off when Recognise has over
-15 cards and each part at least 4; a level with nothing due has no round, and a round of under 4
-reviews joins the review round before it (never Sort), or, if it comes first, the next one, whose
-name it takes. Inside a round each game is a stage: multiple
+15 cards and each part at least 4, and a round of under 4 reviews joins the review round before
+it (never Sort), or, if it comes first, the next one, whose name it takes. Inside a round each game is a stage: multiple
 choice, then Pick the word, then Swipe true or false, then Spell the word, then Sentence builder, then typing with a hint, then Fill the gap, then typing, and a card such as
 **Next: Spell the word** or **Next: Typing** marks each change.
+
+The rounds card lists Recognise, Build, Recall and Master every day, in that order, whatever is
+queued (with Sort only when Recognise splits, and New words as above), so each level is always in
+the same place. A level with a round reads as that round. A level with nothing due reads
+"Nothing due · N words" (its open words: not archived, not in a paused deck) with **Practise ›**; a
+level whose few due cards joined another level's round still offers **Practise ›** and says where
+they went ("2 due in Build · 9 words", then "Done in Build · 9 words"), and those cards stay in
+that round. A level with no words is a grey "No words here yet" row, not a button; one whose every
+word has a card (either direction) still waiting in today's rounds reads "Words in today's rounds",
+not a button, until they're answered. **Practise ›** plays up to 10 of the level's words, the
+hardest picked as Practise weak words picks them (slipping words first, then the least stable),
+leaving out any word with a card waiting in today's rounds; each plays in the level's own games as
+Review ahead deals them, in the games' order. Practice saves nothing: no schedule, answer log,
+Stats, steps or Journey change, and it never counts towards cards left, minutes, Day complete or
+the streak. A practice row shows no minutes and never gets the coral up-next ring, and a note under
+the rows says practice saves nothing. VoiceOver reads each row as one phrase: "Practise Recall —
+nothing due, 9 words", "Master — no words here yet".
 Every card that falls due today stays in the day; after time away, at most 50 overdue cards join
 each day, most overdue first, and the rest wait for the days after by the same rule. While any
 wait, no new words come: not in the day's queue, not by a longer daily goal, and not as extra

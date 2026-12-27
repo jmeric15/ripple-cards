@@ -10,7 +10,10 @@ import { TodayView } from './TodayScreen';
 // (request.md:86-87): rows' minutes rounded up, header their sum; only "Pick" → "Pick the word".
 // Seconds a card (rounds.ts SECONDS): a review 8, typed 15. Non-breaking spaces read as spaces.
 const html = (state: TodayState) => renderToString(<TodayView {...props(state)} />);
-const rowsOf = (markup: string) => elements(markup, 'round-row').filter((r) => r.startsWith('<li'));
+// Level practice LP1b: levels with no round show grey "No words here yet" rows (these cards have
+// no schedule); the rows read here are the rounds', so the grey ones are left out.
+const rowsOf = (markup: string) =>
+  elements(markup, 'round-row').filter((r) => r.startsWith('<li') && !r.includes('round-row--off'));
 const plain = (markup: string) => shown(markup.replace(/&nbsp;|&#160;|&#xa0;/gi, ' '));
 const status = (row: string) => elements(row, 'round-row__status')[0] ?? '';
 /** What the eye reads: visually-hidden words left out. */

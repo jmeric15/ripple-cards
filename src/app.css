@@ -1939,6 +1939,19 @@ textarea.field-input {
   font-weight: 800;
 }
 
+/* A level's Practise: the row's action, in text colour (practice is never the one up next). */
+.round-row__status--practise {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* Under the rows while a level offers Practise: what practice does, quietly. */
+.round-list__note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
 /* Stats: tiles, the 7-day forecast and the 12-week heatmap, on card surfaces. */
 .stat-tiles {
   display: grid;

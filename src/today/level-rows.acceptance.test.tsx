@@ -69,12 +69,16 @@ describe("Today's rows are the level rounds (plan step 1)", () => {
   });
 
   // M14 14.3b-3: a mark is its level's, not the row's place, so the rows after a gap keep theirs.
-  it("a level whose cards are all archived has no row, and the rows after it keep their level's mark", () => {
+  // Level practice LP1b changed (request: "lists Recognise, Build, Recall and Master every day";
+  // "A level with no words shows a grey 'No words here yet' row"): Build keeps its place, grey.
+  it("a level whose cards are all archived keeps its place as a grey row, with its level's mark", () => {
     const cards = FULL.cards.map((card) => ({ ...card, archived: card.key.startsWith('b') }));
     const rows = rowsOf({ ...FULL, cards });
     // 15.7 changed (plan v2 Step 2): ROWS, the first named "5 new words".
-    expect(rows.map(part('round-row__name'))).toEqual(ROWS.filter((name) => name !== 'Build'));
-    expect(rows.map(part('round-row__circle'))).toEqual(['1', '2', '4', '5']);
+    expect(rows.map(part('round-row__name'))).toEqual(ROWS);
+    expect(rows.map(part('round-row__circle'))).toEqual(['1', '2', '3', '4', '5']);
+    expect(rows[2]).toContain('round-row--off');
+    expect(part('round-row__meta')(rows[2])).toBe('No words here yet');
   });
 
   it('ROUND_NAMES gives each level its name', () => {
@@ -185,7 +189,9 @@ const view = (state: TodayState, minutes: Minutes = 15) =>
   renderToString(<TodayView {...props(state)} goal={{ minutes }} />);
 const lis = (markup: string) =>
   elements(markup, 'round-row').filter((row) => row.startsWith('<li'));
-const offRows = (markup: string) => elements(markup, 'round-row--off');
+// Level practice LP1b: a level with no words is grey too; the off row here is New words'.
+const offRows = (markup: string) =>
+  elements(markup, 'round-row--off').filter((row) => row.includes('No new words today'));
 const seen = (markup: string) => shown(stripVisuallyHidden(markup));
 const decode = (text: string) => text.replace(/&#39;|&apos;|&#x27;/g, "'").replace(/&amp;/g, '&');
 // What VoiceOver reads for a row; a trailing pause comma (roundRow's hidden ",") is not words.
@@ -310,7 +316,8 @@ describe('the off row: "No new words today" and why (15.7 plan v2 Step 2; mock-u
     expect(circle).toMatch(/^<\w+\b[^>]*\baria-hidden="true"/);
     expect(shown(circle)).toBe('1');
     expect(seen(off)).toBe('1 No new words today Reviews fill your 15-min goal');
-    expect(rows.slice(1).map(part('round-row__name'))).toEqual(['Recognise']);
+    // Level practice LP1b: then Build, Recall and Master, grey (only Recognise has words).
+    expect(rows.slice(1).map(part('round-row__name'))).toEqual(FIVE.slice(1));
   });
 
   // plan v2 Step 2: "not a button"; "never "now"".
@@ -387,7 +394,8 @@ describe('the off row: "No new words today" and why (15.7 plan v2 Step 2; mock-u
     const state = withWaiting(today({ r: 120 }, ks('r', 120), ks('x', 5)), 5);
     const markup = view(state);
     expect(offRows(markup)).toEqual([]);
-    expect(lis(markup).map(part('round-row__name'))).toEqual(['Recognise', 'More new words']);
+    // Level practice LP1b: Build, Recall and Master listed too, grey (only Recognise has words).
+    expect(lis(markup).map(part('round-row__name'))).toEqual([...FIVE.slice(1), 'More new words']);
   });
 
   // plan v2 Step 1 branch 3 "nothing waits → undefined (running out is M16's)".

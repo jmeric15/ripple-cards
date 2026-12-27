@@ -66,7 +66,11 @@ describe('the Today line and the rows (plan Step 3)', () => {
   const html = (state: TodayState) => renderToString(<TodayView {...props(state)} />);
   const page = html(ready(deck(13), [], { typing: keys(13).slice(8) }));
   const plain = (markup: string) => shown(markup.replace(/&nbsp;|&#160;|&#xa0;/gi, ' '));
-  const rows = elements(page, 'round-row').filter((row) => row.startsWith('<li'));
+  // Level practice LP1b: Build and Recall show grey rows (these cards have no schedule); the rows
+  // read here are the rounds', so the grey ones are left out.
+  const rows = elements(page, 'round-row').filter(
+    (row) => row.startsWith('<li') && !row.includes('round-row--off'),
+  );
   const rowMinutes = (row: string) =>
     Number(/(\d+) min\b/.exec(voiced(elements(row, 'round-row__status')[0] ?? ''))?.[1]);
 

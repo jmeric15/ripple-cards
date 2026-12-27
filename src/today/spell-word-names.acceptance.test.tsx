@@ -3,7 +3,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
 import { JourneyScreen } from '../progress/JourneyScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { elements as markupOf, props, shown } from './fixtures';
+import { elements as markupOf, props, shown, stripVisuallyHidden } from './fixtures';
 import { Round } from './Round';
 import { GAME_NAMES, GAME_SHORT_NAMES, STAGE_LINES } from './rounds';
 import type { Stage } from './session';
@@ -137,7 +137,14 @@ describe("Today's row (plan step 2)", () => {
     };
     const state: TodayState = { status: 'ready', day, cards: CARDS, streak: 0 };
     const metas = markupOf(renderToString(<TodayView {...props(state)} />), 'round-row__meta');
-    expect(metas.map(shown)).toEqual(['Choice · Spell']);
+    // Level practice LP1b: then Build, whose 2 due cards joined this round (rounds under 4 cards
+    // merge), and Recall and Master, grey; as the eye reads them (hidden words left out).
+    expect(metas.map((m) => shown(stripVisuallyHidden(m)))).toEqual([
+      'Choice · Spell',
+      '2 due in Recognise',
+      'No words here yet',
+      'No words here yet',
+    ]);
   });
 });
 
