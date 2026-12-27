@@ -2363,14 +2363,42 @@ textarea.field-input {
 
 .welcome__goal-text {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
   font-size: var(--text-sm);
 }
 
-.welcome__goal-minutes {
+/* The name, then the minutes; at large text the minutes wrap under the name. */
+.welcome__goal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+}
+
+.welcome__goal-name {
   font-size: var(--text-lg);
   font-weight: 700;
+}
+
+.welcome__goal-minutes {
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+/* A heavy level's warning: in the text colour, not muted, so it isn't missed. */
+.welcome__goal-reviews {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  font-weight: 700;
+}
+
+.welcome__goal-reviews .icon {
+  margin-top: 0.1em;
 }
 
 .welcome__how {

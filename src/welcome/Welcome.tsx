@@ -1,11 +1,13 @@
 import { useRef, useState } from 'preact/hooks';
 import { useFocusOnChange } from '../design/focus';
+import { Icon } from '../design/Icon';
 import { Pip } from '../design/Pip';
 import {
   GOAL_ESTIMATES,
   GOAL_LEVELS,
+  GOAL_MINUTES,
   NEW_WORDS_BATCH,
-  OFFERED_GOAL_MINUTES,
+  goalReviewsLine,
   type GoalMinutes,
 } from '../schedule/goal';
 import { readSettings, saveSettings } from '../settings/settings';
@@ -37,31 +39,51 @@ const TITLES: Record<Step, string> = {
   done: WALKTHROUGH.done.title,
 };
 
-/** The goal step: a choice of goal, each with its estimate, then how new words fit it. */
+/** Unseen, so VoiceOver reads a card's lines as one phrase: "Hardcore, 45 minutes, About …". */
+const pause = () => <span class="visually-hidden">, </span>;
+
+/** The goal step: a choice of the six levels, each with its estimate, then how new words fit it. */
 function GoalChoice({ minutes, onGoal }: Pick<WelcomeViewProps, 'minutes' | 'onGoal'>) {
   return (
     <>
       <p>How long you'd like to practise each day.</p>
       <fieldset class="welcome__goals">
         <legend class="visually-hidden">Daily goal</legend>
-        {OFFERED_GOAL_MINUTES.map((option) => (
-          <label
-            key={option}
-            class={`welcome__goal${option === minutes ? ' welcome__goal--chosen' : ''}`}
-          >
-            <input
-              type="radio"
-              name="daily-goal"
-              value={option}
-              checked={option === minutes}
-              onChange={() => onGoal(option)}
-            />
-            <span class="welcome__goal-text">
-              <span class="welcome__goal-minutes">{option} minutes</span>
-              <span class="muted">{GOAL_ESTIMATES[option]}</span>
-            </span>
-          </label>
-        ))}
+        {GOAL_MINUTES.map((option) => {
+          const reviews = goalReviewsLine(option);
+          return (
+            <label
+              key={option}
+              class={`welcome__goal${option === minutes ? ' welcome__goal--chosen' : ''}`}
+            >
+              <input
+                type="radio"
+                name="daily-goal"
+                value={option}
+                checked={option === minutes}
+                onChange={() => onGoal(option)}
+              />
+              <span class="welcome__goal-text">
+                <span class="welcome__goal-head">
+                  <span class="welcome__goal-name">{GOAL_LEVELS[option].name}</span>
+                  {pause()}
+                  <span class="welcome__goal-minutes muted">{option} minutes</span>
+                </span>
+                {pause()}
+                <span class="muted">{GOAL_ESTIMATES[option]}</span>
+                {reviews && (
+                  <>
+                    {pause()}
+                    <span class="welcome__goal-reviews">
+                      <Icon name="trend-up" />
+                      {reviews}
+                    </span>
+                  </>
+                )}
+              </span>
+            </label>
+          );
+        })}
       </fieldset>
       <div class="welcome__how">
         <h2>How it works</h2>
