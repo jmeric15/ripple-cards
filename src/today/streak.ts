@@ -1,5 +1,5 @@
 import { addDays, daysBetween, localKeyStart } from '../schedule/day';
-import { NEW_WORDS_A_DAY_MAX } from '../schedule/goal';
+import { NEW_WORDS_BATCH } from '../schedule/goal';
 import { buildDailyQueue } from '../schedule/queue';
 import { queueKeys, type DayRecord, type DaysCursor, type StoredCard } from '../storage/db';
 import { liveCards, todayProgress } from './session';
@@ -18,14 +18,14 @@ export function dayComplete(day: DayRecord, cards: StoredCard[]): boolean {
  * Empty, complete records for the days between the latest record before `todayKey` and today
  * that had nothing due or new, each judged by its own queue; a day with something left stays
  * without a record (missed). Those are the gap's first days: a day's reviews only grow with the
- * day, and its new cards are the same each day (a day with no reviews leaves every goal room for
- * NEW_WORDS_A_DAY_MAX), so an idle day is one with nothing due and no new word left, which takes
- * reviews. Call it only when building today's record: nothing has been answered since the last
- * record, so the cards' schedules are still what they were on those days. (An answer given on a
- * gap day without a fresh load, the app left open past midnight, can make that day look idle; so
- * can Review ahead, by design: a day whose cards were all answered ahead had nothing due.)
- * Cards imported before today's first load count as new there, and a long idle gap writes one
- * small record per day.
+ * day, and its new cards are the same each day (a day with no reviews leaves every goal level room
+ * for at least one board, NEW_WORDS_BATCH, and any cap from 1 gives new cards exactly when a word
+ * is left), so an idle day is one with nothing due and no new word left, which takes reviews. Call
+ * it only when building today's record: nothing has been answered since the last record, so the
+ * cards' schedules are still what they were on those days. (An answer given on a gap day without a
+ * fresh load, the app left open past midnight, can make that day look idle; so can Review ahead, by
+ * design: a day whose cards were all answered ahead had nothing due.) Cards imported before today's
+ * first load count as new there, and a long idle gap writes one small record per day.
  */
 export async function idleGapDays(
   days: DaysCursor,
@@ -36,7 +36,7 @@ export async function idleGapDays(
   if (!last) return [];
   const gap: DayRecord[] = [];
   for (let key = addDays(last.key, 1); key < todayKey; key = addDays(key, 1)) {
-    const { reviews, newCards } = buildDailyQueue(cards, localKeyStart(key), NEW_WORDS_A_DAY_MAX);
+    const { reviews, newCards } = buildDailyQueue(cards, localKeyStart(key), NEW_WORDS_BATCH);
     if (reviews.length > 0 || newCards.length > 0) break;
     gap.push({ day: key, reviews: [], newCards: [], answered: {}, complete: true });
   }
