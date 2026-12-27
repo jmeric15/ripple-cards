@@ -399,28 +399,36 @@ export function levelRounds(day: DayRecord, cards: StoredCard[], pace: OwnPace =
   ].filter((round) => round.cards.length > 0);
 }
 
-/**
- * The open words at `level` now (their review game's level), hardest first as Practise weak words
- * orders them (weakCards), less any word with a card (either direction) still waiting in the day for
- * an answer, so practice never shows a due card's pair before its review. Forward, unarchived and
- * reviewed only.
- */
-export function levelWords(day: DayRecord, open: StoredCard[], level: ReviewLevel): StoredCard[] {
-  const waiting = new Set(
+/** The open words at `level` now (their review game's level), hardest first as weakCards orders
+ * them: forward, unarchived and reviewed only. */
+function wordsAt(open: StoredCard[], level: ReviewLevel): StoredCard[] {
+  const words = open.filter((card) => GAME_LEVELS[reviewGame(card)] === level);
+  return weakCards(words, words.length);
+}
+
+/** The words with a card (either direction) still waiting in the day for an answer. */
+const waitingWords = (day: DayRecord): Set<string> =>
+  new Set(
     dayKeys(day)
       .filter((key) => !(key in day.answered))
       .map(baseKeyOf),
   );
-  const words = open.filter(
-    (card) => !waiting.has(baseKeyOf(card.key)) && GAME_LEVELS[reviewGame(card)] === level,
-  );
-  return weakCards(words, words.length);
+
+/**
+ * The open words at `level` (wordsAt) less any still waiting in the day (waitingWords), so practice
+ * never shows a due card's pair before its review. A Practise row's words; practice plays the first
+ * PRACTICE_SIZE.
+ */
+export function levelWords(day: DayRecord, open: StoredCard[], level: ReviewLevel): StoredCard[] {
+  const waiting = waitingWords(day);
+  return wordsAt(open, level).filter((card) => !waiting.has(card.key));
 }
 
 /**
  * A row of Today's rounds card: one of the day's rounds (its index in levelRounds), a review level
- * with no round of its own and its words to practise, or a level with no words. `joined`: the
- * level's due cards sit in another level's round (mergeSmall), `left` of them not yet answered.
+ * with no round of its own and its words to practise (none while every one waits in the day), or a
+ * level with no open words. `joined`: the level's due cards sit in another level's round
+ * (mergeSmall), `left` of them not yet answered.
  */
 export type TodayRow =
   | { kind: 'round'; index: number }
@@ -436,8 +444,8 @@ export type TodayRow =
  * Today's rows in level order, whatever is queued: New words' round, then each review level's
  * round (Recognise's followed by Sort's), or, for a level with none, its practise row (levelWords;
  * `joined` when its due cards joined another round, read from the day's stored games, so a chain of
- * joins is followed too), else an empty row. Never an empty row for a joined level: its cards are
- * in the day even with no word to practise.
+ * joins is followed too), else an empty row. Empty only with no open words at the level: a joined
+ * level's cards, or words held out while they wait, are still there.
  */
 export function todayRows(day: DayRecord, rounds: LevelRound[], open: StoredCard[]): TodayRow[] {
   const games = dayGames(day);
@@ -447,11 +455,13 @@ export function todayRows(day: DayRecord, rounds: LevelRound[], open: StoredCard
     reviews.has(card.key) ? GAME_LEVELS[storedGame(games, card.key)] : undefined;
   const roundRows = (level: RoundLevel): TodayRow[] =>
     rounds.flatMap((round, index) => (round.level === level ? [{ kind: 'round', index }] : []));
+  const waiting = waitingWords(day);
   const levelRow = (level: ReviewLevel): TodayRow => {
-    const words = levelWords(day, open, level);
+    const all = wordsAt(open, level);
+    const words = all.filter((card) => !waiting.has(card.key));
     const into = rounds.find((round) => round.cards.some((card) => dealtTo(card) === level));
     if (!into)
-      return words.length > 0 ? { kind: 'practise', level, words } : { kind: 'empty', level };
+      return all.length > 0 ? { kind: 'practise', level, words } : { kind: 'empty', level };
     const left = into.cards.filter(
       (card) => dealtTo(card) === level && !(card.key in day.answered),
     ).length;
