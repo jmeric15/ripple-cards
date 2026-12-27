@@ -455,13 +455,14 @@ export function todayRows(day: DayRecord, rounds: LevelRound[], open: StoredCard
     reviews.has(card.key) ? GAME_LEVELS[storedGame(games, card.key)] : undefined;
   const roundRows = (level: RoundLevel): TodayRow[] =>
     rounds.flatMap((round, index) => (round.level === level ? [{ kind: 'round', index }] : []));
-  const waiting = waitingWords(day);
   const levelRow = (level: ReviewLevel): TodayRow => {
-    const all = wordsAt(open, level);
-    const words = all.filter((card) => !waiting.has(card.key));
+    const words = levelWords(day, open, level);
     const into = rounds.find((round) => round.cards.some((card) => dealtTo(card) === level));
-    if (!into)
-      return all.length > 0 ? { kind: 'practise', level, words } : { kind: 'empty', level };
+    // Empty only with no open words at all: words held out while they wait are still the level's.
+    if (!into) {
+      const empty = words.length === 0 && wordsAt(open, level).length === 0;
+      return empty ? { kind: 'empty', level } : { kind: 'practise', level, words };
+    }
     const left = into.cards.filter(
       (card) => dealtTo(card) === level && !(card.key in day.answered),
     ).length;
