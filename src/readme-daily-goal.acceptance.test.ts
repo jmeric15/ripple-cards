@@ -63,6 +63,11 @@ describe("README: the day's queue paragraph (plan Step 5)", () => {
     // IL2: each level's most (5 for Ultralight … 25 for Hardcore), not 10 for every goal
     expect(queue).toMatch(/up to the goal's most a day/i);
     expect(queue).toMatch(/\b10 for Light, Regular and Keen\b/);
+    // IL3 code round 1 F2: each level's own most, as the list of levels beside it would satisfy a
+    // looser name-near-number check (README "5 for Ultralight … 25 for Hardcore")
+    expect(queue).toMatch(/\b5 for Ultralight\b/);
+    expect(queue).toMatch(/\b15 for Intense\b/);
+    expect(queue).toMatch(/\b25\s+for Hardcore\b/);
     expect(queue).not.toMatch(/backlog/i);
   });
 

@@ -66,7 +66,7 @@ order that fit a daily time goal. Reviews come first, each timed at your own pac
 (below), else a guess by game (8 to 15 seconds); new words fill the minutes they leave, 5 at a time (one Matching board, about 20 seconds a word),
 up to the goal's most a day (5 for Ultralight, 10 for Light, Regular and Keen, 15 for Intense, 25
 for Hardcore), and none when the reviews fill the goal or while overdue cards wait. On Ultralight
-that's one board of 5 every two or three days. The goal is set in Settings, one of six levels:
+that's 5 a day at first, then, as reviews grow, about one board of 5 every two or three days. The goal is set in Settings, one of six levels:
 Ultralight 5, Light 10, Regular 15 (the default), Keen 20, Intense 30 or Hardcore 45 minutes; an
 earlier New cards per day carries over as its goal (0–4 → 10 min, 5–10 → 15, 11 or more → 20), and is no longer kept once Settings saves
 anything. With words left to learn, a day away counts
