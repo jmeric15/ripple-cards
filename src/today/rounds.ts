@@ -784,6 +784,25 @@ export function aheadRoundAt(
     : undefined;
 }
 
+/**
+ * A level's practice: up to PRACTICE_SIZE of its words (levelWords) from the open cards, dealt as
+ * Review ahead deals them, titled "Recall practice"; undefined before load, with no day, or with no
+ * word to practise. Played as practice, it saves nothing.
+ */
+export function levelPracticeAt(
+  state: TodayState | undefined,
+  level: ReviewLevel,
+): RunningRound | undefined {
+  if (state?.status !== 'ready' || !state.day) return undefined;
+  const open = openCards(state);
+  const keys = levelWords(state.day, open, level)
+    .slice(0, PRACTICE_SIZE)
+    .map((card) => card.key);
+  if (keys.length === 0) return undefined;
+  const round = aheadRound(state.day, open, keys, state.pace);
+  return { day: state.day, round, title: `${ROUND_NAMES[level]} practice`, ...poolsOf(state) };
+}
+
 /** A practice round over today's weak words, or undefined before load or with none. */
 export function practiceAt(state: TodayState | undefined, size: number) {
   if (state?.status !== 'ready' || !state.day) return undefined;
