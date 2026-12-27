@@ -26,7 +26,8 @@ const section = (markdown: string, heading: string) => {
 };
 const FIFTEEN_MINUTES = /\b15[ -]minutes?\b/;
 // 15.6: "10, 15 or 20 minutes" (or min), in that order (readme-daily-goal's THREE_GOALS)
-const THREE_GOALS = /\b10\b[^.]*\b15\b[^.]*\b20[- ]?min/i;
+// IL2 (intensity ladder): the six levels, 5 to 45 minutes in that order (was 10, 15 or 20)
+const SIX_GOALS = /\b5\b[^.]*\b10\b[^.]*\b15\b[^.]*\b20\b[^.]*\b30\b[^.]*\b45[- ]?min/i;
 
 describe('README: First run (plan step 5; 15.5b-1 plan Step 2; 15.6 plan Step 3)', () => {
   // plan step 5: 'README "First run" paragraph (in ## Today)'
@@ -67,10 +68,10 @@ describe('README: First run (plan step 5; 15.5b-1 plan Step 2; 15.6 plan Step 3)
 
   // Acceptance, 15.6 plan Step 3: "hello, then a **Daily goal** of 10, 15 or 20 minutes (default
   // 15)"; design :43; handoff-15.5b/readme-first-run-cases.ts.txt (first case)
-  it('asks for a **Daily goal** of 10, 15 or 20 minutes, default 15', () => {
+  it('asks for a **Daily goal** of 5 to 45 minutes, default 15', () => {
     const text = firstRun();
     expect(text).toContain('**Daily goal**');
-    expect(text).toMatch(THREE_GOALS);
+    expect(text).toMatch(SIX_GOALS);
     expect(text).toMatch(/\bdefault\b[^.;)]*\b15\b/i);
   });
 
@@ -180,11 +181,11 @@ describe('iPhone checklist: First run (plan step 5; 15.5b-1 plan Step 2; 15.6 pl
 
   // Acceptance, 15.6 plan Step 3: "a 320pt check that the three cards and How it works fit with no
   // clipped text"
-  it('a 320-point check: the three goal cards and How it works fit with no clipped text', () => {
+  it('a 320-point check: the six goal cards and How it works fit with no clipped text', () => {
     const narrow = checkWith(/\b320\b/);
     expect(narrow, 'a check at 320').not.toBe('');
     expect(narrow).toMatch(/How it works/);
-    expect(narrow).toMatch(/\b(three|3)\b/i);
+    expect(narrow).toMatch(/\b(six|6)\b/i); // IL2: six goal cards (was three)
     expect(narrow).toMatch(/clip/i);
   });
 
