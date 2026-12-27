@@ -524,10 +524,20 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       its 5 steps looks right in light and dark.
 - [ ] Milestone 15: with VoiceOver, the first step reads its heading, then "1 of 5", "Pip the brain,
       happy", then the intro.
-- [ ] Milestone 15: with VoiceOver, the second step ("Your daily goal") reads each goal as a radio
-      button with its estimate, 15 minutes announced as chosen, then How it works.
-- [ ] Milestone 15: at 320 points wide (iPhone SE), the three goal cards and How it works fit with
-      no clipped text, and choosing another goal moves nothing below them.
+- [ ] Intensity ladder: with VoiceOver, the second step ("Your daily goal") reads each of the six
+      levels as one radio button and one phrase with its estimate, such as "Hardcore, 45 minutes,
+      About 19 new words a day · 3,600 words in 6 months, Reviews grow to about 190 a day within 3
+      months", with Regular, 15 minutes announced as chosen, then How it works; a card's parts
+      aren't read again on the next swipe.
+- [ ] Intensity ladder: at 320 points wide (iPhone SE), the six goal cards (Ultralight to
+      Hardcore) and How it works fit with no clipped text, scrolling to reach them all, and choosing
+      another goal moves nothing below them.
+- [ ] Intensity ladder: at large text (an Accessibility size in Display & Text Size → Larger Text),
+      each goal card's name and minutes wrap onto two lines and nothing is clipped.
+- [ ] Intensity ladder: in dark mode, the goal cards, and the Intense and Hardcore reviews line with
+      its rising-arrow icon, read clearly; the icon is the text's colour.
+- [ ] Intensity ladder: with Reduce Motion on, choosing a goal animates nothing; only the coral ring
+      moves to the chosen card.
 - [ ] Milestone 5: **Skip** (or **Pick your words**) lands on the empty Today with focus on its
       heading; after closing and reopening the app (a reload), the welcome doesn't come back.
 - [ ] Milestone 15: after the welcome, Settings shows a Daily goal of 15 minutes, and the first
@@ -788,9 +798,17 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 ## Settings
 
 - [ ] The screen titles on Settings, Import and Stats look clearly bigger than the "Ripple" bar.
-- [ ] VoiceOver reads "Daily goal, group" with its hint, then the goal's estimate, "Decrease,
-      button" and "Increase, button", and "15 min"; it announces the new value after a tap. At 10
-      and 20 min the end button reads dimmed and keeps focus.
+- [ ] VoiceOver reads "Daily goal, group" with its hint, then the goal's estimate (and on Intense
+      and Hardcore the reviews line), "Decrease, button" and "Increase, button", and "Regular 15
+      min"; it announces the new value ("Keen 20 min") after a tap, though not the reviews line that
+      appears at Intense. At Ultralight 5 min and Hardcore 45 min the end button reads dimmed and
+      keeps focus.
+- [ ] Intensity ladder: + from Keen to Intense adds the reviews line under the estimate, below the
+      stepper ("Reviews grow to about 120 a day within 3 months", bold, with its rising-arrow icon),
+      Hardcore says 190, and − back to Keen removes it; in light and dark. Tapping + twice quickly
+      from Keen lands both taps on + (the stepper doesn't move).
+- [ ] Intensity ladder: at large text, the Daily goal row's text, the stepper's name over its
+      minutes and the reviews line wrap with nothing clipped.
 - [ ] Milestone 15: the estimate under Daily goal ("About 6 new words a day · 1,350 words in 6
       months" at 15 min) changes with − and +.
 - [ ] Milestone 15: the Daily goal from 15 → 20 min and going Back adds new words on Today at once
@@ -808,8 +826,10 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] The switch knob slides smoothly, and its off state (the knob's edge) is visible in light and
       dark.
 - [ ] A changed setting is still set after force-quitting and reopening the app.
-- [ ] Milestone 17: Settings at 320 pt (iPhone SE, or Display Zoom): the Daily goal stepper sits
-      under its text, which reads in a few lines; at 390 pt they sit side by side.
+- [ ] Milestone 17, updated for the intensity ladder: Settings at 320 pt (iPhone SE, or Display
+      Zoom), 390 and 430 pt: the Daily goal stepper sits under its text (the hint) at every width,
+      with the estimate under it; the text reads in a few lines, and the stepper keeps its width
+      from Ultralight to Hardcore.
 - [ ] Milestone 17, the app icon count (check with cards still left on Today, Badges on in iPhone
       Settings → Notifications → Ripple, and no Focus on): in the Home Screen app, turn on **Count
       on the app icon**, read the reason, tap **Continue**, then **Allow** on iPhone's prompt; leave

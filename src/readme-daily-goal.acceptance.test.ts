@@ -48,17 +48,26 @@ const allItems = () =>
 const has = (list: string[], ...patterns: RegExp[]) =>
   list.filter((item) => patterns.every((p) => p.test(item)));
 /** "10, 15 or 20 minutes" (or min), in that order. */
-const THREE_GOALS = /\b10\b[^.]*\b15\b[^.]*\b20[- ]?min/i;
+// IL2 (intensity ladder): the six levels, "5, 10, 15, 20, 30 or 45 min" in that order (was 10, 15
+// or 20)
+const SIX_GOALS = /\b5\b[^.]*\b10\b[^.]*\b15\b[^.]*\b20\b[^.]*\b30\b[^.]*\b45[- ]?min/i;
 
 describe("README: the day's queue paragraph (plan Step 5)", () => {
   const queue = paragraph('first time Ripple opens each day');
 
   // plan.md:97 "goal fills, 5 at a time, at most 10, no backlog"; design :48
-  it('says new words fill the goal 5 at a time, at most 10, with no review backlog rule', () => {
+  it("says new words fill the goal 5 at a time, up to the goal's most, with no review backlog rule", () => {
     expect(queue).not.toBe('');
     expect(queue).toMatch(/goal/i);
     expect(queue).toMatch(/\b(5|five) at a time/i);
-    expect(queue).toMatch(/(at most|up to) (10|ten)\b/i);
+    // IL2: each level's most (5 for Ultralight … 25 for Hardcore), not 10 for every goal
+    expect(queue).toMatch(/up to the goal's most a day/i);
+    expect(queue).toMatch(/\b10 for Light, Regular and Keen\b/);
+    // IL3 code round 1 F2: each level's own most, as the list of levels beside it would satisfy a
+    // looser name-near-number check (README "5 for Ultralight … 25 for Hardcore")
+    expect(queue).toMatch(/\b5 for Ultralight\b/);
+    expect(queue).toMatch(/\b15 for Intense\b/);
+    expect(queue).toMatch(/\b25\s+for Hardcore\b/);
     expect(queue).not.toMatch(/backlog/i);
   });
 
@@ -117,10 +126,10 @@ describe('README: the Daily goal setting (15.5b plan Step 5)', () => {
 
   // Acceptance, 15.5b plan Step 5: plan.md:105-107 "Settings (:451-467) describes Daily goal (10,
   // 15 or 20 min, − and +) …, a shorter one keeping them"
-  it("Settings describes Daily goal (10, 15 or 20 min, − and +), and a shorter goal keeps today's words", () => {
+  it("Settings describes Daily goal (5 to 45 min, − and +), and a shorter goal keeps today's words", () => {
     const settings = paragraph('**Settings**');
     expect(settings).toMatch(/Daily goal/);
-    expect(settings).toMatch(THREE_GOALS);
+    expect(settings).toMatch(SIX_GOALS);
     expect(settings).toMatch(/− and \+/);
     expect(settings).toMatch(/shorter[^.]*keeps/i);
     expect(settings).not.toMatch(/New cards per day \(0–50/);
@@ -159,10 +168,18 @@ describe('iPhone checklist (plan Step 5)', () => {
 describe('iPhone checklist: the Daily goal (15.5b plan Step 5)', () => {
   // Acceptance, 15.5b plan Step 5: plan.md:109 "the VoiceOver check reads 'Daily goal, group' and
   // '15 min', ends at 10 and 20"
-  it('Settings: VoiceOver reads "Daily goal, group" and "15 min", with the ends at 10 and 20', () => {
+  // IL2: the value reads "Regular 15 min" and the ends are Ultralight 5 and Hardcore 45 (were "15
+  // min", 10 and 20)
+  it('Settings: VoiceOver reads "Daily goal, group" and "Regular 15 min", with the ends at 5 and 45', () => {
     const settings = items('Settings');
     expect(
-      has(settings, /VoiceOver/, /"Daily goal, group"/, /"15 min"/, /\b10\b[^.]*\b20\b/),
+      has(
+        settings,
+        /VoiceOver/,
+        /"Daily goal, group"/,
+        /"Regular 15 min"/,
+        /Ultralight 5 min[^.]*Hardcore 45 min/,
+      ),
     ).not.toEqual([]);
     expect(has(settings, /"New cards per day, group"/)).toEqual([]);
   });

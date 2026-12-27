@@ -50,9 +50,12 @@ Shared components live in `src/design`. UI icons are copied from Phosphor (MIT l
 ## Today
 
 **First run**: the first time Ripple opens with no words, it says hello, then asks for a **Daily
-goal** of 10, 15 or 20 minutes (default 15). Each goal shows its estimate of new words a day and
-words in 6 months (estimates from a model learner; the app learns your own pace as you go), over **How it works**: reviews come first, and
-new words fill the time left. Settings can change the goal later. Three short screens follow:
+goal**, one of six levels: Ultralight 5, Light 10, Regular 15, Keen 20, Intense 30 or Hardcore 45
+minutes (default Regular, 15). Each level shows its name, its minutes and its estimate of new words
+a day and words in 6 months, and Intense and Hardcore say how far reviews grow within 3 months
+(estimates from a model learner; the app learns your own pace as you go), over **How it
+works**: reviews come first, and new words fill the time left, up to the chosen level's most a day.
+VoiceOver reads each level as one phrase ("Hardcore, 45 minutes, About 19 new words a day …"). Settings can change the goal later. Three short screens follow:
 rounds by level, the levels' games and "done for today", the first two with **Skip**; **Pick your
 words** ends on the empty Today, with the starter decks, Paste a list, Add a word, Restore a backup and Import cards.
 It's shown only once, finished or skipped.
@@ -61,9 +64,11 @@ The first time Ripple opens each day (local midnight to midnight), it fixes that
 every card due today (after time away, at most 50 of the overdue ones), then new words in import
 order that fit a daily time goal. Reviews come first, each timed at your own pace for its game
 (below), else a guess by game (8 to 15 seconds); new words fill the minutes they leave, 5 at a time (one Matching board, about 20 seconds a word),
-at most 10 a day, and none when the reviews fill the goal or while overdue cards wait. The goal is
-set in Settings (10, 15 or 20 minutes, default 15); an earlier New cards per day carries over as
-its goal (0–4 → 10 min, 5–10 → 15, 11 or more → 20), and is no longer kept once Settings saves
+up to the goal's most a day (5 for Ultralight, 10 for Light, Regular and Keen, 15 for Intense, 25
+for Hardcore), and none when the reviews fill the goal or while overdue cards wait. On Ultralight
+that's 5 a day at first, then, as reviews grow, about one board of 5 every two or three days. The goal is set in Settings, one of six levels:
+Ultralight 5, Light 10, Regular 15 (the default), Keen 20, Intense 30 or Hardcore 45 minutes; an
+earlier New cards per day carries over as its goal (0–4 → 10 min, 5–10 → 15, 11 or more → 20), and is no longer kept once Settings saves
 anything. With words left to learn, a day away counts
 as missed for the streak. Cards imported later that day wait until tomorrow, so a finished
 checklist stays finished; the one exception is a first import into an empty app, which gets
@@ -346,7 +351,7 @@ Recall plays the hint), timed at your own pace. Each answer is saved like any ot
 so it counts in Stats, Today so far and the best run, and a card answered ahead is not asked again
 today. The day stays done, with no second celebration, and the tile shows while catching up too.
 Tomorrow then has fewer reviews and usually fewer minutes: the daily goal may spend some of the
-time they free on new words (in fives, at most 10 a day, none while catching up). Leave the round
+time they free on new words (in fives, up to the goal's most a day, none while catching up). Leave the round
 with Stop or a reload and the tile picks again: the cards not yet answered, soonest first, topped up
 to 10, so a miss waiting to be asked again isn't kept. Answering ahead can leave tomorrow with
 nothing due, though new words, a card you missed or cards held back while catching up still fill
@@ -378,8 +383,8 @@ Nothing due today), with an **Add words** button: "You have no new words left." 
 "Spanish has no new words left." for one other deck, or "Your decks have no new words left.".
 Paused decks aren't counted, and a deck with Back to front on isn't out while a back-to-front
 card waits, or while a word not yet met will bring one. Three days before they run out (when the
-new cards still to come would last 3 days or fewer at your goal's typical day: about 4, 6 or 9 new
-words for a 10, 15 or 20-minute goal), the note says "Spanish basics runs out of new words in 2
+new cards still to come would last 3 days or fewer at your goal's typical day: about 2, 4, 6, 9, 12
+or 19 new words for a 5, 10, 15, 20, 30 or 45-minute goal), the note says "Spanish basics runs out of new words in 2
 days." instead, with the deck in bold. The New words row then says "8 left in Spanish basics" in
 place of its games or why its words fit; while overdue cards wait for a catch-up share, or while
 reviews fill your goal (no new words come on those days), there's no such warning. **Add words** repeats the note's line and offers its rows. **Next 50 common words**
@@ -598,9 +603,12 @@ in [docs/starter-decks.md](docs/starter-decks.md).
 
 ## Settings
 
-**Settings** on Today sets the **Daily goal** (10, 15 or 20 min, default 15, with − and +; the row
-shows the chosen goal's estimate; see the day's queue above) and whether accents must match in typed answers (an on/off switch, default
-off). **Sounds** (off
+**Settings** on Today sets the **Daily goal**, one of six levels: Ultralight 5, Light 10, Regular
+15 (the default), Keen 20, Intense 30 or Hardcore 45 min, with − and +. The stepper shows the
+level's name over its minutes and sits under the row's hint at every width; under it, the row
+shows the goal's estimate and, on Intense and Hardcore, that reviews grow to about 120 or 190 a day
+within 3 months (see the day's queue above), so changing the goal doesn't move the stepper. It also sets whether accents must match in typed answers (an on/off switch,
+default off). **Sounds** (off
 by default) plays a short tone with each right or wrong answer and at the end of a round, and a
 sample as it's turned on; every result is still shown on screen. Tones are meant to follow the
 iPhone's silent switch on iOS 17 and later. **Move on after a right answer** (on by default) lets a
