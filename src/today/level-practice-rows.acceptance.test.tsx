@@ -1,5 +1,6 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it, vi } from 'vitest';
+import { reverseKey } from '../cards/reverse';
 import { decls, parse, splitReducedMotion, values } from '../design/testReading';
 import type { StoredCard } from '../storage/db';
 import { deck, elements, props, ready, shown, stripVisuallyHidden, stylesheets } from './fixtures';
@@ -7,6 +8,7 @@ import { voiced } from './fixtures';
 import { fresh, JOINED, keysOf, MORNING, MORNING_CARDS, MORNING_DONE } from './levelFixtures';
 import { MORNING_DUE, ONLY_MASTER, today, word, type Ready } from './levelFixtures';
 import { JOINED_ALONE, JOINED_DONE, JOINED_ONE, JOINED_RISEN } from './levelFixtures';
+import { DUE_TODAY, schedule, words } from './levelFixtures';
 import { buttons, spoken } from './testVnodes';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
@@ -32,6 +34,9 @@ import { TodayView } from './TodayScreen';
 // - Gate 1 (:175-207, each "accepted your recommendation"): G1 the joined row's text, G2 the grey
 //   row's, G3 the mockup's note, G5 a joined level with no word, G10 waiting cards not counted,
 //   and "1 word" in the singular; each quoted where tested.
+// - LP1b Gate 1 (:217-226, "accepted your recommendation"): G12, a level whose every word waits
+//   in today's rounds, and plan round 2's CONSIDERs (a waiting card holds its word out only while
+//   still live; G12 tested); plan v5 :20, :114-121, :175-182.
 // The model's cases (Sort, chains) are Step 1's tests; LP2's rows (a nothing-due day, done rows
 // that practise) are not tested here.
 
@@ -362,5 +367,80 @@ describe('designed dark mode and Reduce Motion (plan Step 2)', () => {
       /^(animation|transition)/.test(p),
     );
     expect(moving).toEqual([]);
+  });
+});
+
+// LP1b Gate 1 G12 (request.md:220-223): "A level whose open words are all held out because a card
+// of each waits in today's rounds, none joined: what does its row show? … Picked: "Words in today's
+// rounds", not a button". Plan G12 (plan.md:175-181): never "No words here yet" (it has words),
+// never "Practise" (nothing to play until they're answered); VoiceOver "Master — words in today's
+// rounds". Plan round 2's CONSIDERs (request.md:224-226, "adopt both"; plan Step 2 :118-121): a
+// waiting card holds its word out only while it is still live in today's rounds, so Back to front
+// switched off mid-day frees the words. The day: Back to front on for Spanish; Master's 4 words are
+// all Spanish, none due, and each one's reverse card waits in Recognise's round (those 4 cards, its
+// own round); Build has 5 due; Recall has no word.
+const SPANISH = 'Spanish';
+const MASTER_ES: StoredCard[] = Array.from({ length: 4 }, (_, i) => ({
+  ...word(`es${i}`, 'master', { deck: SPANISH, stability: i + 1 }),
+  reverse: { schedule: schedule('recognise', DUE_TODAY) },
+}));
+const REVERSES = MASTER_ES.map((card) => ({ ...card, key: reverseKey(card.key) }));
+const BUILD_DUE = words('build', 5, 'b', DUE_TODAY);
+/** The G12 day with `answered` answered and Back to front on for `reverseDecks`. */
+const reverseDay = (answered: string[] = [], reverseDecks = [SPANISH]) =>
+  today(
+    { recognise: REVERSES, build: BUILD_DUE },
+    [...BUILD_DUE, ...MASTER_ES],
+    { answered },
+    { reverseDecks },
+  );
+const HELD = reverseDay();
+const IN_ROUNDS = "Words in today's rounds";
+const metaOf = (state: TodayState, name: string) =>
+  seen(one(rowNamed(state, name), 'round-row__meta'));
+const wordedPractise = (row: string) => /practise/i.test(`${seen(row)} | ${voiced(row)}`);
+
+describe("a level whose every word waits in today's rounds (LP1b Gate 1 G12)", () => {
+  it(`Master reads "${IN_ROUNDS}", not a button, never Practise, Nothing due or No words here yet`, () => {
+    // The premise: Master's 4 reverse cards are Recognise's own round.
+    expect(voiced(rowNamed(HELD, 'Recognise'))).toMatch(/^Start Recognise — .*\b4 cards\b/);
+    const row = rowNamed(HELD, 'Master');
+    expect(metaOf(HELD, 'Master')).toBe(IN_ROUNDS);
+    expect(row).not.toContain('<button');
+    expect(`${seen(row)} | ${voiced(row)}`).not.toMatch(/practise|nothing due|no words here yet/i);
+  });
+
+  it(`VoiceOver reads the row as "Master — words in today's rounds"`, () => {
+    expect(voiced(rowNamed(HELD, 'Master'))).toBe("Master — words in today's rounds");
+  });
+
+  // Gate 1 G3 (request.md:186-187): the note shows "while any row offers Practise". Here none does:
+  // Recognise and Build are rounds, Recall grey, Master G12's row.
+  it('with no other row offering Practise, the note is left out', () => {
+    expect(metaOf(HELD, 'Master')).toBe(IN_ROUNDS);
+    expect(rowsOf(HELD).filter(wordedPractise).map(nameOf)).toEqual([]);
+    expect(seen(html(HELD))).not.toContain('Practise plays its words');
+  });
+
+  // Plan G12 (plan.md:178-179): "nothing to play until they're answered"; once they are, Master's
+  // 4 words are its to practise again, read by request.md:17's and :29's patterns.
+  it('once the 4 reverse cards are answered, Master reads "Nothing due · 4 words", "Practise ›"', () => {
+    const state = reverseDay(keysOf(REVERSES));
+    const row = rowNamed(state, 'Master');
+    expect(elements(row, 'round-row__button')).toHaveLength(1);
+    expect(metaOf(state, 'Master')).toBe('Nothing due · 4 words');
+    expect(seen(one(row, 'round-row__status'))).toBe('Practise ›');
+    expect(voiced(row)).toBe('Practise Master — nothing due, 4 words');
+  });
+
+  // Plan round 2's first CONSIDER (request.md:224-225, "Back to front switched off mid-day"): Spanish
+  // off, the 4 rev: keys still in the day's lists, unanswered, but no round deals them any more.
+  it('Back to front switched off, the rev: keys still in the day: "Nothing due · 4 words"', () => {
+    const state = reverseDay([], []);
+    expect(state.day?.reviews).toEqual(expect.arrayContaining(keysOf(REVERSES)));
+    const row = rowNamed(state, 'Master');
+    expect(elements(row, 'round-row__button')).toHaveLength(1);
+    expect(metaOf(state, 'Master')).toBe('Nothing due · 4 words');
+    expect(seen(one(row, 'round-row__status'))).toBe('Practise ›');
   });
 });
