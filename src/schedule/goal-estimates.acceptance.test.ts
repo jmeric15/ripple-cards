@@ -8,8 +8,10 @@ import { GOAL_ESTIMATES } from './goal';
 // the first run and Settings show them; · is the middle dot they hold. A regression guard: it
 // passes before and after the change.
 describe('the goal estimates (plan.md:51-53)', () => {
+  // Intensity ladder IL1: three more levels join (goal-levels.acceptance.test.ts pins all six);
+  // these three keep their text.
   it('keep their text byte for byte', () => {
-    expect(GOAL_ESTIMATES).toEqual({
+    expect(GOAL_ESTIMATES).toMatchObject({
       10: 'About 4 new words a day · 900 words in 6 months',
       15: 'About 6 new words a day · 1,350 words in 6 months',
       20: 'About 9 new words a day · 1,700 words in 6 months',

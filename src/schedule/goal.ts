@@ -4,26 +4,49 @@ import { SECONDS, type OwnPace } from './pace';
 import { assertNewPerDay, buildDailyQueue, type DailyQueue } from './queue';
 import { storedGame, type ReviewGame } from './stage';
 
-/** The daily goals Ripple offers, in minutes, shortest first. */
-export const GOAL_MINUTES = [10, 15, 20] as const;
+/** The daily goal levels, in minutes, shortest first. */
+export const GOAL_MINUTES = [5, 10, 15, 20, 30, 45] as const;
 /** A daily goal's minutes: one of GOAL_MINUTES. */
 export type GoalMinutes = (typeof GOAL_MINUTES)[number];
 
 /**
- * The new words a day each goal is expected to give: its typical day, as GOAL_ESTIMATES shows it and
- * Today's running-low notice counts days by. From the design's simulation, not measurements.
+ * The goals the first run and Settings offer until feat/goal-levels-screens names all six levels
+ * and deletes this.
  */
-export const GOAL_NEW_WORDS_A_DAY: Readonly<Record<GoalMinutes, number>> = { 10: 4, 15: 6, 20: 9 };
+export const OFFERED_GOAL_MINUTES = [10, 15, 20] as const satisfies readonly GoalMinutes[];
+
+/** What a goal level gives a model learner, and the most new words it lets in a day. */
+export interface GoalLevel {
+  /** Its typical day's new words: GOAL_ESTIMATES shows it; Today's running-low notice counts by it. */
+  readonly newWordsADay: number;
+  /** New words in its first 6 months. */
+  readonly wordsIn6Months: number;
+  /** At most this many new words a day, however much of the goal reviews leave: whole boards. */
+  readonly newWordsMax: number;
+}
 
 /**
- * What each goal is expected to give, as the first run and Settings show it. Estimates from the
- * design's simulation of a model learner (default FSRS, guessed seconds per game), not measurements.
+ * Each level's estimates and maximum. Estimates from a model learner (default FSRS, guessed seconds
+ * per game), not measurements: 5, 30 and 45 minutes from simulateGoal (progress/forecast.ts, its
+ * test pins them); 10, 15 and 20 are the design's, which ran 6–12% above it and are kept as shown.
  */
-export const GOAL_ESTIMATES: Readonly<Record<GoalMinutes, string>> = {
-  10: `About ${GOAL_NEW_WORDS_A_DAY[10]} new words a day · 900 words in 6 months`,
-  15: `About ${GOAL_NEW_WORDS_A_DAY[15]} new words a day · 1,350 words in 6 months`,
-  20: `About ${GOAL_NEW_WORDS_A_DAY[20]} new words a day · 1,700 words in 6 months`,
+export const GOAL_LEVELS: Readonly<Record<GoalMinutes, GoalLevel>> = {
+  5: { newWordsADay: 2, wordsIn6Months: 400, newWordsMax: 5 },
+  10: { newWordsADay: 4, wordsIn6Months: 900, newWordsMax: 10 },
+  15: { newWordsADay: 6, wordsIn6Months: 1350, newWordsMax: 10 },
+  20: { newWordsADay: 9, wordsIn6Months: 1700, newWordsMax: 10 },
+  30: { newWordsADay: 12, wordsIn6Months: 2300, newWordsMax: 15 },
+  45: { newWordsADay: 19, wordsIn6Months: 3600, newWordsMax: 25 },
 };
+
+// en-GB, not the phone's region: a phone set to Germany would show "1.350".
+const estimate = ({ newWordsADay, wordsIn6Months }: GoalLevel): string =>
+  `About ${newWordsADay} new words a day · ${wordsIn6Months.toLocaleString('en-GB')} words in 6 months`;
+
+/** What each goal is expected to give, as the first run and Settings show it (GOAL_LEVELS). */
+export const GOAL_ESTIMATES = Object.fromEntries(
+  GOAL_MINUTES.map((minutes) => [minutes, estimate(GOAL_LEVELS[minutes])]),
+) as Readonly<Record<GoalMinutes, string>>;
 
 /**
  * How long a day of Ripple should take. A record, not a number, so a caller still passing New
@@ -44,8 +67,6 @@ export const isGoal = (value: unknown): value is Goal =>
 
 /** New words come in batches of one Matching board: BOARD_MAX in today/matching.ts reads this. */
 export const NEW_WORDS_BATCH = 5;
-/** At most this many new words a day, however much of the goal reviews leave. */
-export const NEW_WORDS_A_DAY_MAX = 10;
 // The old New cards per day setting's mapping (plan gate answer 3): up to 4 → 10 min, up to 10
 // (the old default) → 15 min, more → 20 min.
 const SHORT_GOAL_UP_TO = 4;
@@ -53,8 +74,8 @@ const DEFAULT_GOAL_UP_TO = 10;
 
 /**
  * How many new words fit `goal` after `reviewSeconds` of reviews: whole batches of NEW_WORDS_BATCH
- * (SECONDS.new each) in the time left, at most NEW_WORDS_A_DAY_MAX; none when reviews fill the goal.
- * Throws a RangeError unless `reviewSeconds` is a finite number from 0.
+ * (SECONDS.new each) in the time left, at most the goal level's newWordsMax; none when reviews fill
+ * the goal. Throws a RangeError unless `reviewSeconds` is a finite number from 0.
  */
 export function newWordsFor(reviewSeconds: number, goal: Goal): number {
   if (!Number.isFinite(reviewSeconds) || reviewSeconds < 0) {
@@ -62,7 +83,7 @@ export function newWordsFor(reviewSeconds: number, goal: Goal): number {
   }
   const left = goal.minutes * 60 - reviewSeconds;
   const batches = Math.max(0, Math.floor(left / (NEW_WORDS_BATCH * SECONDS.new)));
-  return Math.min(batches * NEW_WORDS_BATCH, NEW_WORDS_A_DAY_MAX);
+  return Math.min(batches * NEW_WORDS_BATCH, GOAL_LEVELS[goal.minutes].newWordsMax);
 }
 
 /**

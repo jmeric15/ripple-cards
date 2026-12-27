@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  goalFromNewPerDay,
-  newWordsFor,
-  NEW_WORDS_A_DAY_MAX,
-  NEW_WORDS_BATCH,
-  type Goal,
-} from './goal';
+import { GOAL_LEVELS, goalFromNewPerDay, newWordsFor, NEW_WORDS_BATCH, type Goal } from './goal';
 
 // Acceptance, M15 15.3 plan step 2 (the goal engine in `schedule/goal.ts`). Design
 // (.git/ripple-m13-16-design.md:42-52) "How many new words: a daily time goal": ":43 Daily goal: 10,
@@ -24,9 +18,13 @@ import {
 
 describe('new words come 5 at a time, at most 10 a day (plan step 2)', () => {
   // design :48 "5 at a time (one Matching board), at most 10 a day"
-  it('a batch is 5 words and a day holds at most 10', () => {
+  // Intensity ladder IL1: the maximum is per level; these three goals keep 10 (feat__goal-levels
+  // request.md:20 "Light, Regular and Keen behave exactly as now, at most 10 new words a day").
+  it('a batch is 5 words and a 10, 15 or 20-minute day holds at most 10', () => {
     expect(NEW_WORDS_BATCH).toBe(5);
-    expect(NEW_WORDS_A_DAY_MAX).toBe(10);
+    expect(
+      [10, 15, 20].map((minutes) => GOAL_LEVELS[minutes as Goal['minutes']].newWordsMax),
+    ).toEqual([10, 10, 10]);
   });
 });
 
@@ -116,15 +114,16 @@ describe('a goal is a record, not a number (plan step 2)', () => {
   // stale numeric callers fail to compile"; design :43-44 "10, 15 or 20 minutes … (30 dropped …)".
   // vitest doesn't type-check: `npm run build` (tsc covers tests, milestone plan :203) fails if a
   // line marked @ts-expect-error compiles.
-  it('a number, or a 30-minute goal, fails to compile; a goal is never a number', () => {
+  // Intensity ladder IL1: 30 minutes became Intense, so the no-level case moves to 25.
+  it('a number, or a 25-minute goal, fails to compile; a goal is never a number', () => {
     // @ts-expect-error a number (minutes, or an old New cards per day) is not a Goal
     const staleCaller = () => newWordsFor(100, 15);
-    // @ts-expect-error 30 minutes was dropped: a goal is 10, 15 or 20
-    const thirty: Goal = { minutes: 30 };
+    // @ts-expect-error 25 minutes is no level: a goal is 5, 10, 15, 20, 30 or 45
+    const noLevel: Goal = { minutes: 25 };
     const goal = goalFromNewPerDay(10);
     // @ts-expect-error a Goal can't be read as a number of minutes
     const minutes: number = goal;
     expect(minutes).not.toBeTypeOf('number');
-    expect([staleCaller, thirty]).toHaveLength(2); // used, never called: tsc makes the checks
+    expect([staleCaller, noLevel]).toHaveLength(2); // used, never called: tsc makes the checks
   });
 });
