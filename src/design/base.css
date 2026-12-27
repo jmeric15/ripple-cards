@@ -376,11 +376,13 @@ h3 {
 .stepper {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   border: 2px solid var(--color-border);
   border-radius: var(--radius-pill);
 }
 
 .stepper__button {
+  flex: none;
   width: 44px;
   height: 44px;
   border: 0;
@@ -406,8 +408,10 @@ h3 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* Wide enough for "Ultralight", so the pill keeps its width from one value to the next. */
-  min-width: 6.5em;
+  /* Wide enough for "Ultralight", so the pill keeps its width from one value to the next; a
+     preferred width, not a minimum, so at large text on a 320 pt phone it narrows to the name
+     instead of pushing + past the row's edge. */
+  width: 6.5em;
   line-height: 1.2;
   text-align: center;
   font-weight: 800;

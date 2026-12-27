@@ -237,8 +237,11 @@ describe("the Daily goal row's CSS (IL2 plan Step 3)", () => {
 
   // mockup/Settings.dc.html:35 the output is `min-width: 6.5em`, so the pill doesn't jump from
   // "Light" to "Ultralight"; plan Step 3 "min-width 6.5em"
-  it('.stepper__value is at least 6.5em wide', () => {
-    expect(last(CSS, '.stepper__value', 'min-width')).toBe('6.5em');
+  // Implementer, local check 10: a 6.5em floor plus the two 44px buttons is 248px at a 24px root
+  // font, wider than the row at 320 pt (224px), and pushed + past its edge; so 6.5em is the
+  // preferred width, which narrows only when the row is too narrow (was: min-width 6.5em)
+  it('.stepper__value is 6.5em wide', () => {
+    expect(last(CSS, '.stepper__value', 'width')).toBe('6.5em');
   });
 
   // mockup/Settings.dc.html:35-37 the name on its own line over the minutes, centred: the output a
