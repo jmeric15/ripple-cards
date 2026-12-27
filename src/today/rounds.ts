@@ -1,4 +1,4 @@
-import { isReverseKey, openCardsOf } from '../cards/reverse';
+import { baseKeyOf, isReverseKey, openCardsOf } from '../cards/reverse';
 import { addDays, localKeyStart } from '../schedule/day';
 import { newCapFor, type Goal } from '../schedule/goal';
 import { SECONDS, type OwnPace } from '../schedule/pace';
@@ -36,7 +36,7 @@ import type { TodayState } from './todayActions';
 
 /** New words Keep going's Learn more words adds a tap. */
 export const LEARN_MORE_SIZE = 5;
-/** Weak words Keep going's Practise asks. */
+/** Words a practice asks at most: Keep going's Practise weak words, and a level's Practise. */
 export const PRACTICE_SIZE = 10;
 /** Cards Keep going's Review ahead asks a tap. */
 export const AHEAD_SIZE = 10;
@@ -401,13 +401,18 @@ export function levelRounds(day: DayRecord, cards: StoredCard[], pace: OwnPace =
 
 /**
  * The open words at `level` now (their review game's level), hardest first as Practise weak words
- * orders them (weakCards), less the day's cards still waiting for an answer, so practice never
- * shows a due card, answer and all, before its review. Forward, unarchived and reviewed only.
+ * orders them (weakCards), less any word with a card (either direction) still waiting in the day for
+ * an answer, so practice never shows a due card's pair before its review. Forward, unarchived and
+ * reviewed only.
  */
 export function levelWords(day: DayRecord, open: StoredCard[], level: ReviewLevel): StoredCard[] {
-  const waiting = new Set(dayKeys(day).filter((key) => !(key in day.answered)));
+  const waiting = new Set(
+    dayKeys(day)
+      .filter((key) => !(key in day.answered))
+      .map(baseKeyOf),
+  );
   const words = open.filter(
-    (card) => !waiting.has(card.key) && GAME_LEVELS[reviewGame(card)] === level,
+    (card) => !waiting.has(baseKeyOf(card.key)) && GAME_LEVELS[reviewGame(card)] === level,
   );
   return weakCards(words, words.length);
 }
@@ -437,17 +442,18 @@ export type TodayRow =
 export function todayRows(day: DayRecord, rounds: LevelRound[], open: StoredCard[]): TodayRow[] {
   const games = dayGames(day);
   const reviews = new Set(day.reviews);
-  const isLevel = (card: StoredCard, level: ReviewLevel) =>
-    reviews.has(card.key) && GAME_LEVELS[storedGame(games, card.key)] === level;
+  // The level the day dealt a review to (its stored game), not the level it is at now.
+  const dealtTo = (card: StoredCard) =>
+    reviews.has(card.key) ? GAME_LEVELS[storedGame(games, card.key)] : undefined;
   const roundRows = (level: RoundLevel): TodayRow[] =>
     rounds.flatMap((round, index) => (round.level === level ? [{ kind: 'round', index }] : []));
   const levelRow = (level: ReviewLevel): TodayRow => {
     const words = levelWords(day, open, level);
-    const into = rounds.find((round) => round.cards.some((card) => isLevel(card, level)));
+    const into = rounds.find((round) => round.cards.some((card) => dealtTo(card) === level));
     if (!into)
       return words.length > 0 ? { kind: 'practise', level, words } : { kind: 'empty', level };
     const left = into.cards.filter(
-      (card) => isLevel(card, level) && !(card.key in day.answered),
+      (card) => dealtTo(card) === level && !(card.key in day.answered),
     ).length;
     return { kind: 'practise', level, words, joined: { into: into.level, left } };
   };
@@ -785,22 +791,20 @@ export function aheadRoundAt(
 }
 
 /**
- * A level's practice: up to PRACTICE_SIZE of its words (levelWords) from the open cards, dealt as
- * Review ahead deals them, titled "Recall practice"; undefined before load, with no day, or with no
- * word to practise. Played as practice, it saves nothing.
+ * A level's practice: up to PRACTICE_SIZE of its words (levelWords) from the open cards, as Review
+ * ahead's round over them (aheadRoundAt), titled "<Level> practice" ("Recall practice"); undefined
+ * before load, with no day, or with no word to practise. Played as practice, it saves nothing.
  */
 export function levelPracticeAt(
   state: TodayState | undefined,
   level: ReviewLevel,
 ): RunningRound | undefined {
   if (state?.status !== 'ready' || !state.day) return undefined;
-  const open = openCards(state);
-  const keys = levelWords(state.day, open, level)
+  const keys = levelWords(state.day, openCards(state), level)
     .slice(0, PRACTICE_SIZE)
     .map((card) => card.key);
-  if (keys.length === 0) return undefined;
-  const round = aheadRound(state.day, open, keys, state.pace);
-  return { day: state.day, round, title: `${ROUND_NAMES[level]} practice`, ...poolsOf(state) };
+  const ahead = aheadRoundAt(state, keys);
+  return ahead && { ...ahead, title: `${ROUND_NAMES[level]} practice` };
 }
 
 /** A practice round over today's weak words, or undefined before load or with none. */
