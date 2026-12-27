@@ -263,6 +263,20 @@ mode (Settings → Display & Brightness).
       more than the rows' minutes added together: three rows of "1 min" each read 3 min at most.
 - [ ] Milestone 17: on a day whose reviews fill your goal ("No new words today — Reviews fill your
       15-min goal"), there's no "runs out of new words in N days" note, even with a deck running low.
+- [ ] Level practice: the rounds card lists Recognise, Build, Recall and Master every day, in that
+      order, whatever is queued (Sort only when Recognise splits). A level with nothing due reads
+      "Nothing due · N words" with **Practise ›** in text colour, bold; one whose due cards joined
+      another round reads "2 due in Build · N words" with Practise ›; one with no words is a grey
+      "No words here yet" row that isn't a button. No practice row is ringed coral or shows minutes.
+- [ ] Level practice: tap Practise › on Recall: "Recall practice · N left" plays up to 10 of its
+      words in Recall's games, "Practice — nothing is saved" shows, and after Round done Today has
+      the same cards left, minutes, streak and Stats: nothing is saved.
+- [ ] Level practice: VoiceOver reads each level row as one phrase, "Practise Recall — nothing due,
+      9 words" or "Master — no words here yet", without "›".
+- [ ] Level practice: the level rows and the note under them look right in designed dark mode, with
+      Reduce Motion on (nothing on them moves), at 320 pt wide ("2 due in Build · 9 words" and
+      Practise › fit without clipping), and with large text (Dynamic Type at its largest: the meta
+      wraps, the row grows).
 
 ## Journey
 
