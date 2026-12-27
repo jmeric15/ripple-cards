@@ -141,18 +141,22 @@ describe('the Today section on a nothing-due day (Decision 2)', () => {
     expect([seen(h2), heard(h2)]).toEqual(['Today', "Today's job"]);
   });
 
-  it('no count, no card of rows, no rows', () => {
+  // Level practice LP2 changed (request: "On a day with nothing due, the rows show too"; G15):
+  // still no count, but its 11 Recognise words give a card of level rows.
+  it('no count; a card of the level rows, as its words have levels', () => {
     const body = section(html(NOTHING_DUE));
-    for (const cls of ['today-job__count', 'today-job__card', 'round-list']) {
-      expect(elements(body, cls), `.${cls}`).toEqual([]);
+    expect(elements(body, 'today-job__count')).toEqual([]);
+    for (const cls of ['today-job__card', 'round-list']) {
+      expect(elements(body, cls), `.${cls}`).toHaveLength(1);
     }
     expect(shown(body)).not.toMatch(/cards? (left|done)/);
   });
 
-  it('the section ends with the Nothing due card: sleepy Pip and "Nothing due today"', () => {
+  // Level practice LP2 changed (G15): the Nothing due card is followed by the card of rows.
+  it('the Nothing due card, sleepy Pip and "Nothing due today", then the card of rows', () => {
     const body = section(html(NOTHING_DUE));
     const card = one(body, 'today-hero');
-    expect(body.endsWith(`${card}</section>`)).toBe(true);
+    expect(body.endsWith(`${card}${one(body, 'today-job__card')}</section>`)).toBe(true);
     expect(card).toContain('aria-label="Pip the brain, sleepy"');
     expect(shown(card)).toMatch(/^Nothing due today\b/);
   });
@@ -191,9 +195,11 @@ describe("the Today section's parts, in order (Decisions 2, 3, 5, 6)", () => {
     ['a part-done day, streak 6', PART, false, [HEAD, STREAK, ROWS]],
     ['a complete day, streak 7', COMPLETE, false, [HEAD, STREAK, HERO, ROWS]],
     ['a complete day celebrating, streak 7', COMPLETE, true, [HEAD, STREAK, HERO, ROWS]],
-    ['a nothing-due day, streak 6', NOTHING_DUE, false, [HEAD, STREAK, HERO]],
+    // Level practice LP2 changed (G15): a nothing-due day whose words have levels ends with rows.
+    ['a nothing-due day, streak 6', NOTHING_DUE, false, [HEAD, STREAK, HERO, ROWS]],
     ['a complete day, streak 0', fresh(DONE_DAY), false, [HEAD, HERO, ROWS]],
-    ['a nothing-due day, streak 0', fresh(record({ reviews: [] })), false, [HEAD, HERO]],
+    // Level practice LP2 changed (G15), as above.
+    ['a nothing-due day, streak 0', fresh(record({ reviews: [] })), false, [HEAD, HERO, ROWS]],
     // Passes at base too: an open day without a streak already reads head, card of rows.
     ['[guard] an open day, streak 0', fresh(record()), false, [HEAD, ROWS]],
   ] as [string, Ready, boolean, string[]][])('%s', (_, s, celebrate, parts) => {

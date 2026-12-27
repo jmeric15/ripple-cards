@@ -73,7 +73,9 @@ describe('done and Keep going rows: no minutes (design:34; plan "Keep going … 
 
   // M14 14.3b-3: the open Keep going row is the round to do now, so its "4 left" is heard.
   it('a done row "2 of 2 right", a Keep going row "4 left"', () => {
-    expect(rowsOf(html(state)).map(heard)).toEqual(['done, 2 of 2 right', '4 left, up next']);
+    // Level practice LP2 changed (G13): the done Recognise row's "done, 2 of 2 right" is its meta.
+    const said = (row: string) => voiced(elements(row, 'round-row__meta--done')[0] ?? status(row));
+    expect(rowsOf(html(state)).map(said)).toEqual(['done, 2 of 2 right', '4 left, up next']);
   });
 });
 

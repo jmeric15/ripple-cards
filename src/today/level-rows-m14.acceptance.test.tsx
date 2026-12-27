@@ -144,15 +144,17 @@ describe('the round to do now, done rounds and Keep going (plan step 1)', () => 
     expect([seen(status), voiced(status).includes('›')]).toEqual([cue, false]);
   });
 
-  it('a done round is no button: a hidden ✓ circle--done and "9 of 11 right" status--done', () => {
+  // Level practice LP2 changed (request: a done level "keeps its ✓ and 'Done · R of T right'"; G13):
+  // a review level's done row says it in its games' place, meta--done; no button with no words.
+  it('a done round is no button: a hidden ✓ circle--done and "Done · 9 of 11 right" meta--done', () => {
     const [row] = rowsOf(NINE_OF_11);
-    const [circle, status] = [one(row, 'round-row__circle'), one(row, 'round-row__status')];
+    const [circle, meta] = [one(row, 'round-row__circle'), one(row, 'round-row__meta')];
     expect(row).not.toContain('<button');
     expect([classOf(circle), shown(circle), ariaHidden(circle)]).toEqual([
       ...['round-row__circle round-row__circle--done', '✓', true],
     ]);
-    expect([classOf(status), seen(status)]).toEqual([
-      ...['round-row__status round-row__status--done', '9 of 11 right'],
+    expect([classOf(meta), seen(meta)]).toEqual([
+      ...['round-row__meta round-row__meta--done', 'Done · 9 of 11 right'],
     ]);
   });
 

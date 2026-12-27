@@ -127,15 +127,16 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads only the label of each shortcut ("Stats, button"), not its icon.
 - [ ] Milestone 7: Today's rounds are rows on the Today card in light and dark, each starting
       with its circle: done green with a ✓, the round to do now in a coral ring, a card-coloured gap
-      inside it (Milestone 14); the right side "11 · 2 min", "3 of 8 left · 1 min" or, once done,
-      "9 of 11 right" in green (Milestone 14); on a 320 pt phone or at large text, "· 2 min" never
+      inside it (Milestone 14); the right side "11 · 2 min", "3 of 8 left · 1 min" or, once New
+      words' round is done, "9 of 11 right" in green (Milestone 14; a done level instead reads "Done
+      · 9 of 11 right" under its name, level practice); on a 320 pt phone or at large text, "· 2 min" never
       sits alone on a line.
 - [ ] Milestone 14: tapping anywhere on a row opens its round; with Reduce Motion it doesn't dip.
 - [ ] Milestone 7: on a 320pt-wide phone (and at large text) a row's status on the right and a long
       "More new words" name both fit, wrapping onto more lines without truncating.
 - [ ] Milestone 14: VoiceOver reads a round as one button, "Start Recognise — Choice · Swipe, 6 cards
-      · 1 min" (", up next" on the coral one; "Recognise — Choice · Swipe, done, 9 of 11 right" once
-      done), the games as separate words with a pause between them (not run together, and no "dot"
+      · 1 min" (", up next" on the coral one; once done, "Recognise — done, 9 of 11 right", or
+      "Practise Recognise — done, 9 of 11 right" when it can practise), the games as separate words with a pause between them (not run together, and no "dot"
       read out), with "Start" and "Recognise", and "6" and "cards", never run together.
 - [ ] With Keep going's extra rounds, their rows follow the day's, each circle New words' grey with
       its game's icon in white (Milestone 14).
@@ -273,6 +274,16 @@ mode (Settings → Display & Brightness).
       the same cards left, minutes, streak and Stats: nothing is saved.
 - [ ] Level practice: VoiceOver reads each level row as one phrase, "Practise Recall — nothing due,
       9 words" or "Master — no words here yet", without "›".
+- [ ] Level practice: once a level's round is done its row keeps the green ✓ and reads "Done · R of T
+      right" in green where its games were; with words to practise it is one button with Practise
+      › (Sort's done row and New words' never practise). Tap it: that level's practice opens and
+      saves nothing.
+- [ ] Level practice: VoiceOver reads a done level row as "Practise Recognise — done, 11 of 12
+      right" (or "Recognise — done, 11 of 12 right" when it has no words to practise).
+- [ ] Level practice: on a day with nothing due, under the sleepy Pip's Nothing due today card, the
+      rows card lists Recognise, Build, Recall and Master ("Nothing due · N words" with Practise ›,
+      or grey "No words here yet") and the note; with every word in a paused deck there's no rows
+      card.
 - [ ] Level practice: the level rows and the note under them look right in designed dark mode, with
       Reduce Motion on (nothing on them moves), at 320 pt wide ("2 due in Build · 9 words" and
       Practise › fit without clipping), and with large text (Dynamic Type at its largest: the meta

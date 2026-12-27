@@ -1934,7 +1934,9 @@ textarea.field-input {
   text-align: end;
 }
 
-.round-row__status--done {
+/* A done round's "9 of 11 right", on the right or (a level's done row) in its games' place. */
+.round-row__status--done,
+.round-row__meta--done {
   color: var(--color-success);
   font-weight: 800;
 }

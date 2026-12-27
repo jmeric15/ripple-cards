@@ -106,6 +106,7 @@ import {
   mixUpStages,
   type Game,
   todayRows,
+  practiceWords,
   type ReviewLevel,
   type RoundLevel,
   type TodayRound,
@@ -540,6 +541,10 @@ function TodayBody(props: TodayBodyProps) {
     : undefined;
   const noteLine = low ? lowLine(low) : outText && { text: outText };
   const moreWordsNote = noteLine && <MoreWordsNote {...noteLine} onMoreWords={props.onMoreWords} />;
+  // Every review level in order, whatever is queued: its round, or its words to practise.
+  const rows = day ? todayRows(day, rounds, open) : [];
+  const offersPractice = rows.some((row) => practiceWords(row).length > 0);
+  const practiceNote = offersPractice && <p class="round-list__note">{PRACTICE_NOTE}</p>;
   if (rounds.length === 0) {
     return (
       <>
@@ -552,6 +557,17 @@ function TodayBody(props: TodayBodyProps) {
               <p class="muted">{nothingDueNote(open, now, goal, pace)}</p>
             </div>
           </div>
+          {/* Every level can still be practised; a card of grey rows alone isn't shown. */}
+          {offersPractice && (
+            <div class="card today-job__card">
+              <ul class="round-list">
+                {rows.flatMap((row) =>
+                  row.kind === 'round' ? [] : [levelRow(row, props.onPractiseLevel)],
+                )}
+              </ul>
+              {practiceNote}
+            </div>
+          )}
         </TodaySection>
         {moreWordsNote}
         <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
@@ -622,9 +638,14 @@ function TodayBody(props: TodayBodyProps) {
         onClick: () => onMixUps(mixUps),
       },
   ]);
-  // Every review level in order, whatever is queued: its round, or its words to practise.
-  const rows = day ? todayRows(day, rounds, open) : [];
-  const offersPractice = rows.some((row) => row.kind === 'practise' && row.words.length > 0);
+  // A review level's done round (Sort's too) reads "Done · R of T right"; with words, it practises.
+  const doneLook = (row: Extract<TodayRow, { kind: 'round' }>) => {
+    const round = rounds[row.index];
+    if (!round.complete || round.level === 'new') return undefined;
+    const level = row.practise?.level;
+    const practise = level && practiceWords(row).length > 0;
+    return { onPractise: practise ? () => props.onPractiseLevel(level) : undefined };
+  };
   // The round to do now (its circle ringed coral); a Keep going one only once the day is done.
   const nowAt = nowRound(rounds);
   const extraNowAt = nowRound(extras);
@@ -674,6 +695,7 @@ function TodayBody(props: TodayBodyProps) {
                     row: todayRow(rounds[row.index], newWordsReason),
                     onStart: () => onStart(row.index),
                     now: row.index === nowAt,
+                    done: doneLook(row),
                   })
                 : levelRow(row, props.onPractiseLevel),
             )}
@@ -687,7 +709,7 @@ function TodayBody(props: TodayBodyProps) {
               }),
             )}
           </ul>
-          {offersPractice && <p class="round-list__note">{PRACTICE_NOTE}</p>}
+          {practiceNote}
           {run > 0 && <p class="today-job__run">{`Best run so far: ${run}`}</p>}
           {shortcuts(false)}
         </div>
@@ -903,35 +925,60 @@ function levelRow(
   const name = ROUND_NAMES[row.level];
   if (row.kind === 'empty') return offRow(key, LEVEL_MARKS[row.level], name, 'No words here yet');
   const due = levelDue(row);
-  const words = row.words.length > 0 ? plural(row.words.length, 'word') : undefined;
-  // The eye reads "Nothing due · 9 words"; VoiceOver "nothing due, 9 words", after the name.
-  const spoken = due.charAt(0).toLowerCase() + due.slice(1) + (words ? `, ${words}` : '');
-  const circle = (
-    <span class={`round-row__circle round-row__circle--${row.level}`} aria-hidden="true">
-      {LEVEL_MARKS[row.level]}
-    </span>
-  );
+  const words = practiceWords(row);
+  const count = words.length > 0 ? plural(words.length, 'word') : undefined;
+  return levelLookRow({
+    key,
+    name,
+    circle: (
+      <span class={`round-row__circle round-row__circle--${row.level}`} aria-hidden="true">
+        {LEVEL_MARKS[row.level]}
+      </span>
+    ),
+    // The eye reads "Nothing due · 9 words"; VoiceOver "nothing due, 9 words", after the name.
+    seen: count ? `${due} · ${count}` : due,
+    heard: due.charAt(0).toLowerCase() + due.slice(1) + (count ? `, ${count}` : ''),
+    onPractise: count ? () => onPractise(row.level) : undefined,
+  });
+}
+
+/**
+ * A row that opens a level's practice when given `onPractise`: its circle, its name over a meta
+ * the eye reads as `seen` and VoiceOver as `heard`, then "Practise ›" ("Practise Recall — nothing
+ * due, 9 words"); without it, the same row, not a button. `done`: a done round's green meta.
+ */
+function levelLookRow(props: {
+  key: string;
+  name: string;
+  circle: ComponentChildren;
+  seen: string;
+  heard: string;
+  done?: boolean;
+  onPractise?: () => void;
+}) {
+  const { key, name, circle, done, onPractise } = props;
   const text = (
     <span class="round-row__text">
       <span class="round-row__name">{name}</span>
       <span class="visually-hidden"> — </span>
-      <span class="round-row__meta">
-        <span aria-hidden="true">{words ? `${due} · ${words}` : due}</span>
-        <span class="visually-hidden">{spoken}</span>
+      <span class={done ? 'round-row__meta round-row__meta--done' : 'round-row__meta'}>
+        <span aria-hidden="true">{props.seen}</span>
+        <span class="visually-hidden">{props.heard}</span>
       </span>
     </span>
   );
-  if (!words) {
+  const li = done ? 'round-row round-row--done' : 'round-row';
+  if (!onPractise) {
     return (
-      <li key={key} class="round-row">
+      <li key={key} class={li}>
         {circle}
         {text}
       </li>
     );
   }
   return (
-    <li key={key} class="round-row">
-      <button type="button" class="round-row__button" onClick={() => onPractise(row.level)}>
+    <li key={key} class={li}>
+      <button type="button" class="round-row__button" onClick={onPractise}>
         {circle}
         <span class="visually-hidden">Practise </span>
         {text}
@@ -957,8 +1004,10 @@ function extraRow(round: TodayRound): RowLook {
 
 /**
  * A round's row: one button that opens it, holding its circle, its name over its games, and what's
- * left ("Start ›" on the round to do now); once done, a green ✓ and "9 of 11 right", not a button.
- * A plain function, not a component, so the list holds its keyed <li> directly.
+ * left ("Start ›" on the round to do now); once done, a green ✓ and "9 of 11 right", not a button,
+ * or, given `done` (a review level's done round, or Sort's), "Done · 9 of 11 right" in its games' place,
+ * opening its level's practice when `done.onPractise` is given. A plain function, not a component,
+ * so the list holds its keyed <li> directly.
  */
 function roundRow(props: {
   key: string;
@@ -967,8 +1016,25 @@ function roundRow(props: {
   onStart: () => void;
   /** The round to do now: a coral ring, and "Start ›" for its status. */
   now: boolean;
+  done?: { onPractise?: () => void };
 }) {
-  const { key, round, row, onStart, now } = props;
+  const { key, round, row, onStart, now, done } = props;
+  const right = `${round.right} of ${round.total} right`;
+  if (done) {
+    return levelLookRow({
+      key,
+      name: row.name,
+      circle: (
+        <span class="round-row__circle round-row__circle--done" aria-hidden="true">
+          ✓
+        </span>
+      ),
+      seen: `Done · ${right}`,
+      heard: `done, ${right}`,
+      done: true,
+      onPractise: done.onPractise,
+    });
+  }
   // The hidden lead, dash and comma make an open row one phrase for VoiceOver: "Start Recognise —
   // Choice · Pick the word, 11 cards · 2 min".
   const text = (
@@ -988,7 +1054,7 @@ function roundRow(props: {
         {text}
         <span class="round-row__status round-row__status--done">
           <span class="visually-hidden">done, </span>
-          {`${round.right} of ${round.total} right`}
+          {right}
         </span>
       </li>
     );
