@@ -2117,13 +2117,11 @@ textarea.field-input {
   border-top: 1px solid var(--color-divider);
 }
 
-/* At 320 pt the Daily goal's two hint lines beside its stepper ran to ~11 lines: below 24rem the
-   stepper goes under the text. */
-@media (max-width: 24rem) {
-  .settings-row--stack {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+/* The Daily goal's hint lines beside its stepper ("Ultralight" over "45 min") ran to ~11 lines at
+   320 pt and ~12 at 390: the stepper goes under the text at every width. */
+.settings-row--stack {
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .settings-row__text {
@@ -2137,6 +2135,19 @@ textarea.field-input {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: 400;
+}
+
+/* A heavy level's warning: in the text colour, not muted, so it isn't missed. */
+.settings-row__reviews {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.settings-row__reviews .icon {
+  margin-top: 0.1em;
 }
 
 /* Count on the app icon's reason for iPhone's prompt: a full line under the row's text and switch. */

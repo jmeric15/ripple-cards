@@ -9,12 +9,6 @@ export const GOAL_MINUTES = [5, 10, 15, 20, 30, 45] as const;
 /** A daily goal's minutes: one of GOAL_MINUTES. */
 export type GoalMinutes = (typeof GOAL_MINUTES)[number];
 
-/**
- * The goals the first run and Settings offer until feat/goal-levels-screens names all six levels
- * and deletes this.
- */
-export const OFFERED_GOAL_MINUTES = [10, 15, 20] as const satisfies readonly GoalMinutes[];
-
 /** A goal level: its name, what it gives a model learner, and the most new words it lets in a day. */
 export interface GoalLevel {
   /** As the first run and Settings show it, Ultralight to Hardcore. */

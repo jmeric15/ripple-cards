@@ -17,6 +17,8 @@ const BASE = parse(readFileSync(new URL('./base.css', import.meta.url), 'utf8'))
 
 const GOALS = [10, 15, 20] as const;
 type Minutes = (typeof GOALS)[number];
+// IL2 (intensity ladder): the Stepper takes a required `name`, shown over the value
+const NAMES: Record<Minutes, string> = { 10: 'Light', 15: 'Regular', 20: 'Keen' };
 const render = (value: Minutes, onChange = vi.fn()) => ({
   tree: Stepper({
     labelledBy: 'goal-label',
@@ -24,6 +26,7 @@ const render = (value: Minutes, onChange = vi.fn()) => ({
     value,
     values: GOALS,
     unit: 'min',
+    name: (minutes) => NAMES[minutes],
     onChange,
   }),
   onChange,
@@ -39,6 +42,7 @@ describe('Stepper', () => {
   // plan step 1: div.stepper[role=group] named by its label, the value in output.stepper__value
   // (aria-live polite), "Decrease" and "Increase" buttons
   // 15.5b plan Step 3: the output shows "15 min" (was the bare number, "10")
+  // IL2: the value's name comes first, "Regular 15 min" (was "15 min")
   it('is a named group showing the value between Decrease and Increase', () => {
     const { tree } = render(15);
     const group = elements(tree).find((el) => attr(el, 'role') === 'group') as ElementNode;
@@ -48,7 +52,7 @@ describe('Stepper', () => {
     const output = outputOf(tree) as ElementNode;
     expect(String(output.props.class ?? output.props.className)).toMatch(/\bstepper__value\b/);
     expect(attr(output, 'aria-live')).toBe('polite');
-    expect(shownValue(tree)).toBe('15 min');
+    expect(shownValue(tree)).toBe('Regular 15 min');
     expect(buttons(tree).map((b) => attr(b, 'aria-label'))).toEqual(['Decrease', 'Increase']);
     buttons(tree).forEach((b) => expect(attr(b, 'type')).toBe('button'));
   });
@@ -91,11 +95,12 @@ describe('Stepper', () => {
 
 // Acceptance, 15.5b plan Step 3
 describe('Stepper over a list of values (15.5b plan Step 3)', () => {
-  // plan.md:71 "unit shown after the value inside the live output ("15 min")"
-  it.each(GOALS)('shows %i with its unit inside the live output', (value) => {
+  // plan.md:71 "unit shown after the value inside the live output ("15 min")"; IL2: after the
+  // value's name ("Regular 15 min", was "15 min")
+  it.each(GOALS)('shows %i with its name and unit inside the live output', (value) => {
     const { tree } = render(value);
     expect(attr(outputOf(tree)!, 'aria-live')).toBe('polite');
-    expect(shownValue(tree)).toBe(`${value} min`);
+    expect(shownValue(tree)).toBe(`${NAMES[value]} ${value} min`);
   });
 
   // plan.md:70-72 "steps through a list, values: readonly T[] … − and + move to the neighbouring
@@ -113,6 +118,7 @@ describe('Stepper over a list of values (15.5b plan Step 3)', () => {
       value,
       values: [1, 3, 6, 10] as const,
       unit: 's',
+      name: (value) => `step ${value}`, // IL2: name is required
       onChange,
     });
     named(tree, label)?.props.onClick?.();
@@ -132,6 +138,7 @@ describe('Stepper over a list of values (15.5b plan Step 3)', () => {
         value,
         values: [1, 3, 6, 10] as const,
         unit: 's',
+        name: (value) => `step ${value}`, // IL2: name is required
         onChange: vi.fn(),
       });
       const dimmed = ['Decrease', 'Increase'].map((label) =>
