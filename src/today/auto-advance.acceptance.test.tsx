@@ -377,9 +377,10 @@ describe('Today passes autoAdvance to every round (plan Design)', () => {
     .slice(1)
     .map((s) => s.slice(0, s.indexOf('/>')));
 
-  // M16 16.6b: Words you mix up's round is a third, after practice's.
-  it('the day round, the practice round and the Words you mix up round all get it', () => {
-    expect(rounds).toHaveLength(3);
+  // M16 16.6b: Words you mix up's round is a third, after practice's. Level practice LP1b: a
+  // level's practice round is a fourth, between them.
+  it('the day round, both practice rounds and the Words you mix up round all get it', () => {
+    expect(rounds).toHaveLength(4);
     for (const round of rounds) expect(round).toContain('autoAdvance={settings.autoAdvance}');
   });
 

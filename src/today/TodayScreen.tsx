@@ -1768,6 +1768,26 @@ export function TodayScreen() {
         autoAdvance={settings.autoAdvance}
       />
     );
+  } else if (shown.name === 'levelPractice') {
+    const settings = readSettings();
+    // Only its stages: the round's own done/right count today's answers (practice plays them anew).
+    screen = (
+      <Round
+        day={shown.practice.day}
+        stages={shown.practice.round.stages}
+        pool={shown.practice.pool}
+        fronts={shown.practice.fronts}
+        words={shown.practice.words}
+        title={shown.practice.title}
+        practice
+        onExit={exitRound}
+        onEdited={editedInRound}
+        decks={decks}
+        accentsMustMatch={settings.accentsMustMatch}
+        sound={settings.sound}
+        autoAdvance={settings.autoAdvance}
+      />
+    );
   } else if (shown.name === 'mixUps') {
     const settings = readSettings();
     screen = (
@@ -1873,6 +1893,7 @@ export function TodayScreen() {
         onStartExtra={(index) => setMode(throughTest(state, { screen: 'extra', index }))}
         onLearnMore={() => day && void learnMore(day)}
         onPractise={() => setMode({ screen: 'practice' })}
+        onPractiseLevel={(level) => setMode({ screen: 'levelPractice', level })}
         onReviewAhead={(keys) => setMode({ screen: 'ahead', keys })}
         mixUps={mixUps}
         onMixUps={(pairs) => setMode({ screen: 'mixUps', pairs })}
