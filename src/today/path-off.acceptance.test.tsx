@@ -85,8 +85,10 @@ describe('rows stay, plain, in one list (plan Step 2)', () => {
   it('complete day: the rows read Recognise, Sort, each done, then the grey levels', () => {
     const [list] = elements(html(COMPLETE), 'round-list');
     expect(elements(list, 'round-row--done')).toHaveLength(2);
+    // Level practice LP2 changed (G13, G14): each done row reads "Done · R of T right" in its
+    // games' place (seen, then heard), not a button (these cards have no words to practise).
     expect(shown(list)).toMatch(
-      /^✓ Recognise — .*, done, .*✓ Sort — .*, done, [^—]* 3 Build — No words here yet 4 Recall — No words here yet 5 Master — No words here yet$/,
+      /^✓ Recognise — Done · [^—]* right done, [^—]* right ✓ Sort — Done · [^—]* right done, [^—]* right 3 Build — No words here yet 4 Recall — No words here yet 5 Master — No words here yet$/,
     );
   });
 

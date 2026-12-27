@@ -170,8 +170,10 @@ describe('extra rows (D6)', () => {
     const markup = html(state);
     const [list] = elements(markup, 'round-list');
     // M14 14.3b-3: as VoiceOver reads it; the open extra is the round to do now, one button.
+    // Level practice LP2 changed (G13): Recognise's done row reads "done, 2 of 2 right" in its
+    // games' place (no word to practise here, so not a button).
     expect(shown(stripAriaHidden(list))).toMatch(
-      /Recognise — Choice , done, .*More new words — Matching , done, .*Start More new words — Choice , 2 left, up next$/,
+      /Recognise — done, 2 of 2 right .*More new words — Matching , done, .*Start More new words — Choice , 2 left, up next$/,
     );
     expect(elements(markup, 'round-row__button')).toHaveLength(1);
     expect(shown(markup)).toContain('Day complete!');

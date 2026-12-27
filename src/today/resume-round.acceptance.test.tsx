@@ -323,7 +323,8 @@ describe('Today rows: Start, Continue or done (plan step 1, D1)', () => {
   // D1 "complete unchanged"
   it('a complete round has no button', () => {
     const markup = html(ready(deck(4), ['k0', 'k1', 'k2', 'k3']));
-    expect(shown(markup)).toContain(`Recognise — ${MC} , done,`);
+    // Level practice LP2 changed (G13): "done, 4 of 4 right" in its games' place.
+    expect(shown(stripAriaHidden(markup))).toContain('Recognise — done, 4 of 4 right');
     expect(rowButtons(markup)).toEqual([]);
   });
 });
@@ -436,8 +437,10 @@ describe('TodayScreen keeps re-asks for the day (plan step 1, D2, D4, D5)', () =
   it('a round with every card answered is done, with no Continue, despite kept re-asks', async () => {
     const back = await stopRound(['k0'], today(['k0', 'k1', 'k2', 'k3']));
     const markup = todayHtml(back.screen);
-    expect(shown(markup)).toContain('Recognise — Choice , done,');
-    expect(rowButtons(markup)).toEqual([]);
+    // Level practice LP2 changed (G13): the done row reads "done, …" in its games' place and, its
+    // words being reviewed, opens Recognise's practice; still no Start or Continue (D5).
+    expect(shown(stripAriaHidden(markup))).toContain('Recognise — done,');
+    expect(rowButtons(markup)).toEqual(['Practise Recognise']);
   });
 
   // D4 "Practice is excluded: its Round gets no reasks and its exit ignores the argument"

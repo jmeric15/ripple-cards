@@ -430,13 +430,14 @@ export function levelWords(day: DayRecord, open: StoredCard[], level: ReviewLeve
 }
 
 /**
- * A row of Today's rounds card: one of the day's rounds (its index in levelRounds), a review level
- * with no round of its own and its words to practise (none while every one waits in the day), or a
- * level with no open words. `joined`: the level's due cards sit in another level's round
- * (mergeSmall), `left` of them not yet answered.
+ * A row of Today's rounds card: one of the day's rounds (its index in levelRounds; a review level's
+ * done round with its level's words to practise), a review level with no round of its own and its
+ * words to practise (none while every one waits in the day), or a level with no open words.
+ * `joined`: the level's due cards sit in another level's round (mergeSmall), `left` of them not yet
+ * answered.
  */
 export type TodayRow =
-  | { kind: 'round'; index: number }
+  | { kind: 'round'; index: number; practise?: { level: ReviewLevel; words: StoredCard[] } }
   | {
       kind: 'practise';
       level: ReviewLevel;
@@ -444,6 +445,10 @@ export type TodayRow =
       joined?: { into: RoundLevel; left: number };
     }
   | { kind: 'empty'; level: ReviewLevel };
+
+/** The words a row's Practise plays: a practise row's, a done review round's; none for the rest. */
+export const practiceWords = (row: TodayRow): StoredCard[] =>
+  (row.kind === 'practise' && row.words) || (row.kind === 'round' && row.practise?.words) || [];
 
 /**
  * Today's rows in level order, whatever is queued: New words' round, then each review level's
@@ -460,6 +465,13 @@ export function todayRows(day: DayRecord, rounds: LevelRound[], open: StoredCard
     reviews.has(card.key) ? GAME_LEVELS[storedGame(games, card.key)] : undefined;
   const roundRows = (level: RoundLevel): TodayRow[] =>
     rounds.flatMap((round, index) => (round.level === level ? [{ kind: 'round', index }] : []));
+  // A review level's own round; once done, its row offers the level's practice.
+  const ownRows = (level: ReviewLevel): TodayRow[] =>
+    rounds.flatMap((round, index) => {
+      if (round.level !== level) return [];
+      if (!round.complete) return [{ kind: 'round', index }];
+      return [{ kind: 'round', index, practise: { level, words: levelWords(day, open, level) } }];
+    });
   const levelRow = (level: ReviewLevel): TodayRow => {
     const words = levelWords(day, open, level);
     const into = rounds.find((round) => round.cards.some((card) => dealtTo(card) === level));
@@ -476,7 +488,7 @@ export function todayRows(day: DayRecord, rounds: LevelRound[], open: StoredCard
   return [
     ...roundRows('new'),
     ...REVIEW_LEVELS.flatMap((level) => {
-      const own = roundRows(level);
+      const own = ownRows(level);
       const sort = level === 'recognise' ? roundRows('sort') : [];
       return [...(own.length > 0 ? own : [levelRow(level)]), ...sort];
     }),

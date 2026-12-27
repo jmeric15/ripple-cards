@@ -50,11 +50,6 @@ const text = (markup: string) => decode(shown(markup));
 // have no schedule); the rows here are the rounds', so the grey ones are left out.
 const rowsOf = (markup: string) =>
   elements(markup, 'round-row').filter((r) => r.startsWith('<li') && !r.includes('round-row--off'));
-const statusOf = (row: string) => {
-  const found = elements(row, 'round-row__status');
-  expect(found, `one .round-row__status in ${row}`).toHaveLength(1);
-  return text(found[0]);
-};
 /** The status as seen: its visually-hidden words ("done, ", the now row's count) left out. */
 const seenStatus = (row: string) =>
   text(stripVisuallyHidden(elements(row, 'round-row__status')[0] ?? ''));
@@ -122,9 +117,9 @@ describe('rows: mark, text, status (plan Step 2)', () => {
     ['an extra row, done', EXTRA_DONE],
   ])('%s: DOM order is the circle, then the text, then the status', (_, state) => {
     for (const row of rowsOf(html(state))) {
-      const at = ['round-row__circle', 'round-row__text', 'round-row__status'].map((c) =>
-        row.indexOf(c),
-      );
+      // Level practice LP2 (G13): a review level's done row with no word to practise has no status.
+      const parts = ['round-row__circle', 'round-row__text', 'round-row__status'];
+      const at = parts.map((c) => row.indexOf(c)).filter((i, n) => i > -1 || n < 2);
       expect(
         at.every((i) => i > -1),
         row,
@@ -138,9 +133,12 @@ describe('rows: mark, text, status (plan Step 2)', () => {
     ['every answer wrong', ZERO, '0 of 11 right'],
     ['every answer slow or typo', SLOW_TYPO, '11 of 11 right'],
     ['a wrong card archived after answering', ARCHIVED_AFTER, '9 of 10 right'],
+    // Level practice LP2 changed (request: a done level "keeps its ✓ and 'Done · R of T right'"; G13):
+    // a review level's done row says it in its games' place.
   ])('a done row, %s: its N of M right status', (_, state, expected) => {
     const [row] = rowsOf(html(state));
-    expect(seenStatus(row)).toBe(expected);
+    const meta = text(stripVisuallyHidden(elements(row, 'round-row__meta')[0] ?? ''));
+    expect(meta).toBe(`Done · ${expected}`);
   });
 
   // M14 14.3a-3: open rows add their minutes, rounded up (13 × 8 s = 104 s; 8 × 15 s = 120 s)
@@ -179,9 +177,10 @@ describe('rows: mark, text, status (plan Step 2)', () => {
     expect(seenStatus(rows.at(-1)!)).toBe('3 of 4 right');
   });
 
+  // Level practice LP2 changed (G13): VoiceOver hears the done row's meta as "done, 9 of 11 right".
   it('a done row\'s status starts with a hidden "done, "', () => {
     const [row] = rowsOf(html(MIXED));
-    expect(statusOf(row).replace(/\s+,/g, ',')).toBe('done, 9 of 11 right');
+    expect(voice(elements(row, 'round-row__meta')[0] ?? '')).toBe('done, 9 of 11 right');
   });
 });
 
