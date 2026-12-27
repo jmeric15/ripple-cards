@@ -10,6 +10,7 @@ import {
   learntGap,
   LEVEL_NAMES,
   REVIEW_GAMES,
+  reviewGame,
   reviewGames,
   storedGame,
   type ReviewGame,
@@ -278,6 +279,9 @@ const reviewStages = (reviewed: StoredCard[], played: Map<string, Game>, choice:
 /** A round of the day by level, easiest first; Sort is the Recognise level's Swipe words. */
 export type RoundLevel = 'new' | 'recognise' | 'sort' | 'build' | 'recall' | 'master';
 
+/** A level a review can be at: every round level but New words and Sort (Recognise's Swipe words). */
+export type ReviewLevel = Exclude<RoundLevel, 'new' | 'sort'>;
+
 /** A round of the day by level (levelRounds): a merged round has the level of the one it joined. */
 export interface LevelRound extends TodayRound {
   level: RoundLevel;
@@ -295,12 +299,14 @@ export const ROUND_NAMES: Record<RoundLevel, string> = {
 };
 
 /** The round each stored game's reviews are dealt to: a review's stored game is its level. */
-const GAME_LEVELS: Record<ReviewGame, RoundLevel> = {
+const GAME_LEVELS: Record<ReviewGame, ReviewLevel> = {
   choice: 'recognise',
   unscramble: 'build',
   hint: 'recall',
   typing: 'master',
 };
+/** The review levels, easiest first: Today lists a row for each, every day. */
+const REVIEW_LEVELS = REVIEW_STAGES.map((game) => GAME_LEVELS[game]);
 /** Recognise splits into Recognise and Sort (its Swipe words) over this many cards (Q5). */
 const SORT_SPLIT_OVER = 15;
 /** A review round under this many cards joins the one before it (the first joins the next). */
@@ -391,6 +397,68 @@ export function levelRounds(day: DayRecord, cards: StoredCard[], pace: OwnPace =
       ...liveRound(day, reviewStages(group.cards, played, choice), pace),
     })),
   ].filter((round) => round.cards.length > 0);
+}
+
+/**
+ * The open words at `level` now (their review game's level), hardest first as Practise weak words
+ * orders them (weakCards), less the day's cards still waiting for an answer, so practice never
+ * shows a due card, answer and all, before its review. Forward, unarchived and reviewed only.
+ */
+export function levelWords(day: DayRecord, open: StoredCard[], level: ReviewLevel): StoredCard[] {
+  const waiting = new Set(dayKeys(day).filter((key) => !(key in day.answered)));
+  const words = open.filter(
+    (card) => !waiting.has(card.key) && GAME_LEVELS[reviewGame(card)] === level,
+  );
+  return weakCards(words, words.length);
+}
+
+/**
+ * A row of Today's rounds card: one of the day's rounds (its index in levelRounds), a review level
+ * with no round of its own and its words to practise, or a level with no words. `joined`: the
+ * level's due cards sit in another level's round (mergeSmall), `left` of them not yet answered.
+ */
+export type TodayRow =
+  | { kind: 'round'; index: number }
+  | {
+      kind: 'practise';
+      level: ReviewLevel;
+      words: StoredCard[];
+      joined?: { into: RoundLevel; left: number };
+    }
+  | { kind: 'empty'; level: ReviewLevel };
+
+/**
+ * Today's rows in level order, whatever is queued: New words' round, then each review level's
+ * round (Recognise's followed by Sort's), or, for a level with none, its practise row (levelWords;
+ * `joined` when its due cards joined another round, read from the day's stored games, so a chain of
+ * joins is followed too), else an empty row. Never an empty row for a joined level: its cards are
+ * in the day even with no word to practise.
+ */
+export function todayRows(day: DayRecord, rounds: LevelRound[], open: StoredCard[]): TodayRow[] {
+  const games = dayGames(day);
+  const reviews = new Set(day.reviews);
+  const isLevel = (card: StoredCard, level: ReviewLevel) =>
+    reviews.has(card.key) && GAME_LEVELS[storedGame(games, card.key)] === level;
+  const roundRows = (level: RoundLevel): TodayRow[] =>
+    rounds.flatMap((round, index) => (round.level === level ? [{ kind: 'round', index }] : []));
+  const levelRow = (level: ReviewLevel): TodayRow => {
+    const words = levelWords(day, open, level);
+    const into = rounds.find((round) => round.cards.some((card) => isLevel(card, level)));
+    if (!into)
+      return words.length > 0 ? { kind: 'practise', level, words } : { kind: 'empty', level };
+    const left = into.cards.filter(
+      (card) => isLevel(card, level) && !(card.key in day.answered),
+    ).length;
+    return { kind: 'practise', level, words, joined: { into: into.level, left } };
+  };
+  return [
+    ...roundRows('new'),
+    ...REVIEW_LEVELS.flatMap((level) => {
+      const own = roundRows(level);
+      const sort = level === 'recognise' ? roundRows('sort') : [];
+      return [...(own.length > 0 ? own : [levelRow(level)]), ...sort];
+    }),
+  ];
 }
 
 /**
