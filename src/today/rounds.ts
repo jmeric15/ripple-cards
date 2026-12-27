@@ -1,4 +1,4 @@
-import { isReverseKey, openCardsOf } from '../cards/reverse';
+import { baseKeyOf, isReverseKey, openCardsOf } from '../cards/reverse';
 import { addDays, localKeyStart } from '../schedule/day';
 import { newCapFor, type Goal } from '../schedule/goal';
 import { SECONDS, type OwnPace } from '../schedule/pace';
@@ -10,6 +10,7 @@ import {
   learntGap,
   LEVEL_NAMES,
   REVIEW_GAMES,
+  reviewGame,
   reviewGames,
   storedGame,
   type ReviewGame,
@@ -35,7 +36,7 @@ import type { TodayState } from './todayActions';
 
 /** New words Keep going's Learn more words adds a tap. */
 export const LEARN_MORE_SIZE = 5;
-/** Weak words Keep going's Practise asks. */
+/** Words a practice asks at most: Keep going's Practise weak words, and a level's Practise. */
 export const PRACTICE_SIZE = 10;
 /** Cards Keep going's Review ahead asks a tap. */
 export const AHEAD_SIZE = 10;
@@ -278,6 +279,9 @@ const reviewStages = (reviewed: StoredCard[], played: Map<string, Game>, choice:
 /** A round of the day by level, easiest first; Sort is the Recognise level's Swipe words. */
 export type RoundLevel = 'new' | 'recognise' | 'sort' | 'build' | 'recall' | 'master';
 
+/** A level a review can be at: every round level but New words and Sort (Recognise's Swipe words). */
+export type ReviewLevel = Exclude<RoundLevel, 'new' | 'sort'>;
+
 /** A round of the day by level (levelRounds): a merged round has the level of the one it joined. */
 export interface LevelRound extends TodayRound {
   level: RoundLevel;
@@ -295,12 +299,14 @@ export const ROUND_NAMES: Record<RoundLevel, string> = {
 };
 
 /** The round each stored game's reviews are dealt to: a review's stored game is its level. */
-const GAME_LEVELS: Record<ReviewGame, RoundLevel> = {
+const GAME_LEVELS: Record<ReviewGame, ReviewLevel> = {
   choice: 'recognise',
   unscramble: 'build',
   hint: 'recall',
   typing: 'master',
 };
+/** The review levels, easiest first: Today lists a row for each, every day. */
+const REVIEW_LEVELS = REVIEW_STAGES.map((game) => GAME_LEVELS[game]);
 /** Recognise splits into Recognise and Sort (its Swipe words) over this many cards (Q5). */
 const SORT_SPLIT_OVER = 15;
 /** A review round under this many cards joins the one before it (the first joins the next). */
@@ -391,6 +397,85 @@ export function levelRounds(day: DayRecord, cards: StoredCard[], pace: OwnPace =
       ...liveRound(day, reviewStages(group.cards, played, choice), pace),
     })),
   ].filter((round) => round.cards.length > 0);
+}
+
+/** The open words at `level` now (their review game's level), hardest first as weakCards orders
+ * them: forward, unarchived and reviewed only. */
+function wordsAt(open: StoredCard[], level: ReviewLevel): StoredCard[] {
+  const words = open.filter((card) => GAME_LEVELS[reviewGame(card)] === level);
+  return weakCards(words, words.length);
+}
+
+/** The words with a card (either direction) still waiting in the day for an answer. */
+const waitingWords = (day: DayRecord): Set<string> =>
+  new Set(
+    dayKeys(day)
+      .filter((key) => !(key in day.answered))
+      .map(baseKeyOf),
+  );
+
+/**
+ * The open words at `level` (wordsAt) less any still waiting in the day (waitingWords), so practice
+ * never shows a due card's pair before its review. A Practise row's words; practice plays the first
+ * PRACTICE_SIZE.
+ */
+export function levelWords(day: DayRecord, open: StoredCard[], level: ReviewLevel): StoredCard[] {
+  const waiting = waitingWords(day);
+  return wordsAt(open, level).filter((card) => !waiting.has(card.key));
+}
+
+/**
+ * A row of Today's rounds card: one of the day's rounds (its index in levelRounds), a review level
+ * with no round of its own and its words to practise (none while every one waits in the day), or a
+ * level with no open words. `joined`: the level's due cards sit in another level's round
+ * (mergeSmall), `left` of them not yet answered.
+ */
+export type TodayRow =
+  | { kind: 'round'; index: number }
+  | {
+      kind: 'practise';
+      level: ReviewLevel;
+      words: StoredCard[];
+      joined?: { into: RoundLevel; left: number };
+    }
+  | { kind: 'empty'; level: ReviewLevel };
+
+/**
+ * Today's rows in level order, whatever is queued: New words' round, then each review level's
+ * round (Recognise's followed by Sort's), or, for a level with none, its practise row (levelWords;
+ * `joined` when its due cards joined another round, read from the day's stored games, so a chain of
+ * joins is followed too), else an empty row. Empty only with no open words at the level: a joined
+ * level's cards, or words held out while they wait, are still there.
+ */
+export function todayRows(day: DayRecord, rounds: LevelRound[], open: StoredCard[]): TodayRow[] {
+  const games = dayGames(day);
+  const reviews = new Set(day.reviews);
+  // The level the day dealt a review to (its stored game), not the level it is at now.
+  const dealtTo = (card: StoredCard) =>
+    reviews.has(card.key) ? GAME_LEVELS[storedGame(games, card.key)] : undefined;
+  const roundRows = (level: RoundLevel): TodayRow[] =>
+    rounds.flatMap((round, index) => (round.level === level ? [{ kind: 'round', index }] : []));
+  const levelRow = (level: ReviewLevel): TodayRow => {
+    const words = levelWords(day, open, level);
+    const into = rounds.find((round) => round.cards.some((card) => dealtTo(card) === level));
+    // Empty only with no open words at all: words held out while they wait are still the level's.
+    if (!into) {
+      const empty = words.length === 0 && wordsAt(open, level).length === 0;
+      return empty ? { kind: 'empty', level } : { kind: 'practise', level, words };
+    }
+    const left = into.cards.filter(
+      (card) => dealtTo(card) === level && !(card.key in day.answered),
+    ).length;
+    return { kind: 'practise', level, words, joined: { into: into.level, left } };
+  };
+  return [
+    ...roundRows('new'),
+    ...REVIEW_LEVELS.flatMap((level) => {
+      const own = roundRows(level);
+      const sort = level === 'recognise' ? roundRows('sort') : [];
+      return [...(own.length > 0 ? own : [levelRow(level)]), ...sort];
+    }),
+  ];
 }
 
 /**
@@ -714,6 +799,23 @@ export function aheadRoundAt(
   return round.cards.length > 0
     ? { day: state.day, round, title: 'Review ahead', ...poolsOf(state) }
     : undefined;
+}
+
+/**
+ * A level's practice: up to PRACTICE_SIZE of its words (levelWords) from the open cards, as Review
+ * ahead's round over them (aheadRoundAt), titled "<Level> practice" ("Recall practice"); undefined
+ * before load, with no day, or with no word to practise. Played as practice, it saves nothing.
+ */
+export function levelPracticeAt(
+  state: TodayState | undefined,
+  level: ReviewLevel,
+): RunningRound | undefined {
+  if (state?.status !== 'ready' || !state.day) return undefined;
+  const keys = levelWords(state.day, openCards(state), level)
+    .slice(0, PRACTICE_SIZE)
+    .map((card) => card.key);
+  const ahead = aheadRoundAt(state, keys);
+  return ahead && { ...ahead, title: `${ROUND_NAMES[level]} practice` };
 }
 
 /** A practice round over today's weak words, or undefined before load or with none. */

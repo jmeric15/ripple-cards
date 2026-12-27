@@ -85,6 +85,7 @@ import {
   openCards,
   openExtraRound,
   practiceAt,
+  levelPracticeAt,
   weakCards,
   roundAt,
   NEW_WORDS_WAIT,
@@ -104,6 +105,7 @@ import {
   mixUpsAt,
   mixUpStages,
   type Game,
+  type ReviewLevel,
   type RoundLevel,
   type TodayRound,
 } from './rounds';
@@ -1342,6 +1344,8 @@ type Mode =
   | { screen: 'test'; then: RoundMode }
   // Keep going's practice, over the weakest words.
   | { screen: 'practice' }
+  // A level's practice, from its row on Today (saves nothing).
+  | { screen: 'levelPractice'; level: ReviewLevel }
   // Keep going's Review ahead, over the cards its tile picked (in memory, so Stop or a reload
   // leaves it).
   | { screen: 'ahead'; keys: string[] }
@@ -1411,6 +1415,11 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
   if (mode.screen === 'practice') {
     const practice = practiceAt(state, PRACTICE_SIZE);
     if (practice) return { name: 'practice', practice } as const;
+  }
+  // Not `running`: practice keeps no re-asks for the day and comes back without celebrating.
+  if (mode.screen === 'levelPractice') {
+    const practice = levelPracticeAt(state, mode.level);
+    if (practice) return { name: 'levelPractice', practice } as const;
   }
   if (mode.screen === 'mixUps') {
     const mixUps = mixUpsAt(state, mode.pairs);
