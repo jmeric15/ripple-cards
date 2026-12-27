@@ -541,6 +541,10 @@ function TodayBody(props: TodayBodyProps) {
     : undefined;
   const noteLine = low ? lowLine(low) : outText && { text: outText };
   const moreWordsNote = noteLine && <MoreWordsNote {...noteLine} onMoreWords={props.onMoreWords} />;
+  // Every review level in order, whatever is queued: its round, or its words to practise.
+  const rows = day ? todayRows(day, rounds, open) : [];
+  const offersPractice = rows.some((row) => practiceWords(row).length > 0);
+  const practiceNote = offersPractice && <p class="round-list__note">{PRACTICE_NOTE}</p>;
   if (rounds.length === 0) {
     return (
       <>
@@ -553,6 +557,17 @@ function TodayBody(props: TodayBodyProps) {
               <p class="muted">{nothingDueNote(open, now, goal, pace)}</p>
             </div>
           </div>
+          {/* Every level can still be practised; a card of grey rows alone isn't shown. */}
+          {offersPractice && (
+            <div class="card today-job__card">
+              <ul class="round-list">
+                {rows.flatMap((row) =>
+                  row.kind === 'round' ? [] : [levelRow(row, props.onPractiseLevel)],
+                )}
+              </ul>
+              {practiceNote}
+            </div>
+          )}
         </TodaySection>
         {moreWordsNote}
         <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
@@ -623,9 +638,6 @@ function TodayBody(props: TodayBodyProps) {
         onClick: () => onMixUps(mixUps),
       },
   ]);
-  // Every review level in order, whatever is queued: its round, or its words to practise.
-  const rows = day ? todayRows(day, rounds, open) : [];
-  const offersPractice = rows.some((row) => practiceWords(row).length > 0);
   // A review level's done round (Sort's too) reads "Done · R of T right"; with words, it practises.
   const doneLook = (row: Extract<TodayRow, { kind: 'round' }>) => {
     if (rounds[row.index].level === 'new') return undefined;
@@ -696,7 +708,7 @@ function TodayBody(props: TodayBodyProps) {
               }),
             )}
           </ul>
-          {offersPractice && <p class="round-list__note">{PRACTICE_NOTE}</p>}
+          {practiceNote}
           {run > 0 && <p class="today-job__run">{`Best run so far: ${run}`}</p>}
           {shortcuts(false)}
         </div>
