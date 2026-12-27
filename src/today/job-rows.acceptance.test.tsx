@@ -119,7 +119,8 @@ describe('rows: mark, text, status (plan Step 2)', () => {
     for (const row of rowsOf(html(state))) {
       // Level practice LP2 (G13): a review level's done row with no word to practise has no status.
       const parts = ['round-row__circle', 'round-row__text', 'round-row__status'];
-      const at = parts.map((c) => row.indexOf(c)).filter((i, n) => i > -1 || n < 2);
+      const done = row.includes('round-row--done');
+      const at = parts.map((c) => row.indexOf(c)).filter((i, n) => i > -1 || n < 2 || !done);
       expect(
         at.every((i) => i > -1),
         row,
@@ -133,9 +134,8 @@ describe('rows: mark, text, status (plan Step 2)', () => {
     ['every answer wrong', ZERO, '0 of 11 right'],
     ['every answer slow or typo', SLOW_TYPO, '11 of 11 right'],
     ['a wrong card archived after answering', ARCHIVED_AFTER, '9 of 10 right'],
-    // Level practice LP2 changed (request: a done level "keeps its ✓ and 'Done · R of T right'"; G13):
-    // a review level's done row says it in its games' place.
-  ])('a done row, %s: its N of M right status', (_, state, expected) => {
+    // Level practice LP2 changed (request :18, G13): a done level row says it in its games' place.
+  ])('a done row, %s: its "Done · N of M right" meta', (_, state, expected) => {
     const [row] = rowsOf(html(state));
     const meta = text(stripVisuallyHidden(elements(row, 'round-row__meta')[0] ?? ''));
     expect(meta).toBe(`Done · ${expected}`);
@@ -178,7 +178,7 @@ describe('rows: mark, text, status (plan Step 2)', () => {
   });
 
   // Level practice LP2 changed (G13): VoiceOver hears the done row's meta as "done, 9 of 11 right".
-  it('a done row\'s status starts with a hidden "done, "', () => {
+  it('a done row\'s meta is heard as "done, N of M right"', () => {
     const [row] = rowsOf(html(MIXED));
     expect(voice(elements(row, 'round-row__meta')[0] ?? '')).toBe('done, 9 of 11 right');
   });

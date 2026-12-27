@@ -640,7 +640,8 @@ function TodayBody(props: TodayBodyProps) {
   ]);
   // A review level's done round (Sort's too) reads "Done · R of T right"; with words, it practises.
   const doneLook = (row: Extract<TodayRow, { kind: 'round' }>) => {
-    if (rounds[row.index].level === 'new') return undefined;
+    const round = rounds[row.index];
+    if (!round.complete || round.level === 'new') return undefined;
     const level = row.practise?.level;
     const practise = level && practiceWords(row).length > 0;
     return { onPractise: practise ? () => props.onPractiseLevel(level) : undefined };
@@ -924,8 +925,9 @@ function levelRow(
   const name = ROUND_NAMES[row.level];
   if (row.kind === 'empty') return offRow(key, LEVEL_MARKS[row.level], name, 'No words here yet');
   const due = levelDue(row);
-  const count = row.words.length > 0 ? plural(row.words.length, 'word') : undefined;
-  return practiseLine({
+  const words = practiceWords(row);
+  const count = words.length > 0 ? plural(words.length, 'word') : undefined;
+  return levelLookRow({
     key,
     name,
     circle: (
@@ -945,7 +947,7 @@ function levelRow(
  * the eye reads as `seen` and VoiceOver as `heard`, then "Practise ›" ("Practise Recall — nothing
  * due, 9 words"); without it, the same row, not a button. `done`: a done round's green meta.
  */
-function practiseLine(props: {
+function levelLookRow(props: {
   key: string;
   name: string;
   circle: ComponentChildren;
@@ -1003,7 +1005,7 @@ function extraRow(round: TodayRound): RowLook {
 /**
  * A round's row: one button that opens it, holding its circle, its name over its games, and what's
  * left ("Start ›" on the round to do now); once done, a green ✓ and "9 of 11 right", not a button,
- * or, given `done` (a review level's round, or Sort's), "Done · 9 of 11 right" in its games' place,
+ * or, given `done` (a review level's done round, or Sort's), "Done · 9 of 11 right" in its games' place,
  * opening its level's practice when `done.onPractise` is given. A plain function, not a component,
  * so the list holds its keyed <li> directly.
  */
@@ -1018,8 +1020,8 @@ function roundRow(props: {
 }) {
   const { key, round, row, onStart, now, done } = props;
   const right = `${round.right} of ${round.total} right`;
-  if (round.complete && done) {
-    return practiseLine({
+  if (done) {
+    return levelLookRow({
       key,
       name: row.name,
       circle: (
