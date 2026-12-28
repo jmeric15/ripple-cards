@@ -15,7 +15,7 @@ const LEVELS = {
   levelBuild: '#8b5cf6',
   levelRecall: TEAL,
 } as const;
-// White on the level tiles' colours (3:1 or more), the same in both themes.
+// White on the level colours (3:1 or more), the same in both themes.
 const ON_TILE = { onTile: WHITE } as const;
 // Gold deep enough for 3:1 on white: Pip's sparkles and the light Master level.
 const SPARKLE_LIGHT = '#b07d00';
@@ -73,8 +73,6 @@ export const palette = {
     successSoft: '#e6f6ec',
     // Round done's "levelled up" box; body ink stays 4.5:1 on it.
     goldSoft: '#fff4d6',
-    // Gold text (Words mastered's "+N this week"): AA where sparkle is 3.6:1 on white.
-    goldInk: '#5c4300',
     dangerSoft: '#fdeaea',
     // Gold is 1.6:1 on white; Pip's sparkles sit on the page, so they need a deeper gold.
     sparkle: SPARKLE_LIGHT,
@@ -121,7 +119,6 @@ export const palette = {
     dangerEdge: '#c9555a',
     successSoft: '#173a2a',
     goldSoft: '#3a3014',
-    goldInk: '#ffcf5c',
     dangerSoft: '#3d1d22',
     sparkle: GOLD,
     heat0: '#3d4a78',

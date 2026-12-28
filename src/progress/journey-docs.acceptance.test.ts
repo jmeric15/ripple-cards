@@ -27,7 +27,8 @@ describe('docs (plan Step 2; r1 C2, N2)', () => {
   });
 
   it.each([
-    ['opens from the Your words button', /Your words[^.]*open|open[^.]*Your words/i],
+    // LT3: Your words went; Your journey › sits on Words mastered.
+    ['opens from Words mastered', /Words mastered[^.]*open|open[^.]*Words mastered/i],
     ["Back returns to Today's top", /Back[^.]*Today/],
     ['light and dark', /light and dark/i],
     ['VoiceOver order', /VoiceOver[^.]*title[^.]*steps[^.]*levels[^.]*stops[^.]*Back/i],

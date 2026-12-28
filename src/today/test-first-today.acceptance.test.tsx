@@ -7,7 +7,8 @@ import { TestFirst } from './TestFirstScreen';
 import { markShown } from './testFirst';
 import { undoAnswer, type TodayState } from './todayActions';
 import { screenFor, throughTest, TodayScreen } from './TodayScreen';
-import { trackWeekMastered } from '../stats/statsActions';
+// LT3: trackWeekMastered became trackWeekLog (one log read for every deck's count).
+import { trackWeekLog } from '../stats/statsActions';
 
 // Acceptance, 15.2 plan Step 3 "Today goes through the test". Sources:
 // - milestone plan (.git/ripple-m13-16-plan.md:121-127, 15.2): "Before a New words round (and a Keep
@@ -77,7 +78,7 @@ vi.mock('./todayActions', async (importOriginal) => ({
 }));
 vi.mock('../stats/statsActions', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../stats/statsActions')>()),
-  trackWeekMastered: vi.fn(() => () => {}),
+  trackWeekLog: vi.fn(() => () => {}),
 }));
 vi.mock('../design/haptics', () => ({ celebrateHaptic: vi.fn() }));
 
@@ -317,12 +318,12 @@ describe('leaving Test it first (plan Step 3)', () => {
   // re-reads the log only for new cards or a new day, not for every answer.
   it('answers in the test do not re-read the week log', async () => {
     await start(0);
-    const reads = vi.mocked(trackWeekMastered).mock.calls.length;
+    const reads = vi.mocked(trackWeekLog).mock.calls.length;
     testScreen().onDay({ ...OPEN_DAY, answered: known(['k4']) });
     render();
     testScreen().onDay({ ...OPEN_DAY, answered: known(['k4', 'k5']) });
     render();
-    expect(trackWeekMastered).toHaveBeenCalledTimes(reads);
+    expect(trackWeekLog).toHaveBeenCalledTimes(reads);
   });
 
   // :124-126 the Round's intro would show words the test hasn't reached without keeping them as

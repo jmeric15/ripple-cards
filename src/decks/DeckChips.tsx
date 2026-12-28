@@ -1,4 +1,4 @@
-// Choosing a deck: progress chips (Today's Your words, Stats) and the deck field (Import, Paste,
+// Choosing a deck: progress chips (Today's Words mastered, Stats) and the deck field (Import, Paste,
 // the card form). No hooks here: the screens that own state hold the choice, and view tests call
 // these components outside a render.
 import type { StoredCard } from '../storage/db';

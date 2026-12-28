@@ -24,7 +24,7 @@ const props = (state: TodayState, over: Partial<Props> = {}): Props => ({
   ...over,
 });
 const navButtons = (state: TodayState, over: Partial<Props> = {}) =>
-  buttons(byClass(TodayView(props(state, over)), 'today-nav'));
+  buttons(byClass(TodayView(props(state, over)), 'today-links'));
 const ACTIVE = [card('perro', false), card('gato', true)];
 const ARCHIVED = [card('perro', true), card('gato', true)];
 
@@ -49,7 +49,7 @@ describe('the Word list tile (plan step 5)', () => {
     const [first, second] = navButtons(ready(ARCHIVED), { onWords } as Partial<Props>);
     expect(text(first).trim()).toBe('Add a word');
     expect(text(second).trim()).toBe('Word list');
-    expect(classes(second as never)).toContain('btn--tile');
+    expect(classes(second as never)).toContain('today-links__link');
     second.props.onClick?.();
     expect(onWords).toHaveBeenCalledTimes(1);
   });

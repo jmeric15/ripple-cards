@@ -36,8 +36,8 @@ describe('the other game-colour readers take level colours', () => {
   it.each([
     // plan.md:19, :44 Spell the word and Sentence builder's filled slot is Build's violet
     ['.unscramble__slot--filled', 'border-color', 'level-build'],
-    // plan.md:21, :49 Meet's tiles and chips
-    ['.level-tile__count--meet', 'background', 'level-meet'],
+    // plan.md:21, :49 Meet's tiles and chips (LT3: the tiles became Words mastered's swatches)
+    ['.level-swatch--meet', 'background', 'level-meet'],
     ['.level-chip--meet .level-chip__dot', 'background', 'level-meet'],
     // plan.md:23, :45 the Words and Stats icons keep their hexes, now read from the levels
     ['.btn--shortcut--words .btn--shortcut__icon', 'color', 'level-recognise'],
