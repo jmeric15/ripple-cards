@@ -34,9 +34,7 @@ light and dark mode. A Vite plugin (`src/design/themePlugin.ts`) writes them int
 CSS variables and as the theme-color tags, and the web manifest reads the same palette, so a
 colour change is a one-file edit (`public/icon.svg` is the one exception: an SVG file can't read
 the tokens). `src/design/tokens.test.ts` checks every text and graphic colour pair against the
-WCAG contrast minimums in both modes. The `growth*` tones (a teal tint, its edge, ink and line) are the
-Since you started card's progress colours; `src/design/growth-tokens.acceptance.test.ts` checks
-their pairs.
+WCAG contrast minimums in both modes.
 
 Type uses `ui-rounded`, which is SF Pro Rounded on iPhone, so there is no web font to download.
 Dark mode has its own palette, designed rather than inverted.
@@ -92,22 +90,8 @@ number Stats' Your week calls learnt (none shown when it's 0). Then the **Today*
 a card under the Today line says **Day complete!** and confetti bursts from it. Under the rows, three
 shortcuts open Words (the Word list), Add (a word) and Stats. On a day with nothing due the Today line
 holds just "Today" and the streak, over a card where a sleepy Pip says **Nothing due today**, then the
-card of the level rows (below; none when no level has open words), and the shortcuts sit under it (and under Since you started, once a
-word has been met). Once a right answer starts a run, the card says **Best run so far: N** under the rows:
-the longest run of right first answers today, in the order given. Lower down, once a word has been
-met, **Since you started** (a teal card, dated from the first
-day record: "SINCE YOU STARTED · 13 DEC") shows the words met in large type, three tiles (right
-answers, mastered words and the best streak), and, once two full weeks have passed, a growth line of
-the words met by the end of each week (VoiceOver reads it as one sentence, "Words met by week since
-13 December: 4 in week 1, 30 in week 3"). Then, once the day has
-an answer, **Today so far** shows the cards answered today, the right answers, the steps today
-(Journey's "+N today") and the best run (in coral). Then **This week** draws a bar for
-each of the last 7 days, today's in coral, with "N cards in the last 7 days" (VoiceOver reads one
-sentence, "Cards per day, last 7 days: Thu 12, …, Today 9"); the bars grow in once, not with Reduce
-Motion. Once a calendar week (Monday to Sunday) is complete, a gold line under the bars sets this
-week's cards since Monday against the best week: "40 cards since Monday; 107 more for your best week
-yet (record: 146)", then "Best week yet: 147 cards since Monday." On a day with nothing due neither
-card shows. At the bottom are plain tiles: Backup, which says when this phone last saved one ("saved N
+card of the level rows (below; none when no level has open words), and the shortcuts sit under it.
+At the bottom are plain tiles: Backup, which says when this phone last saved one ("saved N
 days ago", or "never saved"), Import cards and Settings. With no words yet, or every word archived,
 there are no shortcuts; the tiles are Add a word, Word list (with archived words), Restore a backup,
 Import cards and Settings, and the short last row is centred.
@@ -329,11 +313,11 @@ Finishing the round that completes the day shows "Day complete!": confetti burst
 day's card and the streak number pops as it ticks up, plus a short buzz where the browser can
 vibrate (Chrome on Android; iPhone Safari can't). With Reduce Motion on there is no confetti, pop or
 buzz.
-Under "Day complete!", a line counts the new words answered today, Keep going's included: "3 new
-words met today": met means answered, Test it first's known words included; Stats calls a word learnt once its gap
-reaches 21 days. A **Tomorrow** card under the day's job (and under Keep going) says how many cards
-tomorrow's queue would hold as things stand, reviews due by then plus its new words: "About 12
-cards", or "Nothing due tomorrow".
+Under "Day complete!", one line counts the new words answered today, Keep going's included, then
+how many cards tomorrow's queue would hold as things stand, reviews due by then plus its new words:
+"3 new words met today · about 12 cards tomorrow" ("About 12 cards tomorrow" when none was met,
+"nothing due tomorrow" when nothing would be). Met means answered, Test it first's known words
+included; Stats calls a word learnt once its gap reaches 21 days.
 
 **Keep going**: once the day is complete, a card under the rows offers tiles, each saying what it
 does and its minutes. **Learn 5 more words** (up to 5, or as many as are left) takes new words beyond
@@ -348,7 +332,7 @@ Its **Review N cards ahead** tile comes first: up to 10 cards due by the end of 
 today's lists don't hold, soonest due first, in both directions. Each plays its level's game
 (back to front, or for a word that makes no puzzle, Build plays multiple choice; back to front,
 Recall plays the hint), timed at your own pace. Each answer is saved like any other,
-so it counts in Stats, Today so far and the best run, and a card answered ahead is not asked again
+so it counts in Stats, and a card answered ahead is not asked again
 today. The day stays done, with no second celebration, and the tile shows while catching up too.
 Tomorrow then has fewer reviews and usually fewer minutes: the daily goal may spend some of the
 time they free on new words (in fives, up to the goal's most a day, none while catching up). Leave the round
