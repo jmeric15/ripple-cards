@@ -24,7 +24,7 @@ export function dayComplete(day: DayRecord, cards: StoredCard[]): boolean {
  * it only when building today's record: nothing has been answered since the last record, so the
  * cards' schedules are still what they were on those days. (An answer given on a gap day without a
  * fresh load, the app left open past midnight, can make that day look idle; so could the old Review
- * ahead's answers, given on a later day.) Cards imported before today's
+ * ahead's, given the day before a card fell due.) Cards imported before today's
  * first load count as new there, and a long idle gap writes one small record per day.
  */
 export async function idleGapDays(

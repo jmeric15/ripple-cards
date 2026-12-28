@@ -300,7 +300,7 @@ adds nothing, and a line beside the streak says so ("1 missed day forgiven", or 
 yesterday's miss is forgiven" while that still depends on today). Two missed days in a row end it.
 
 Every round ends with its result (the round summary): "RECOGNISE DONE" (a round of the day's name;
-extras and practice say "Round done"), the score in large coral type, **9 / 11** right first time
+extra new-word rounds say "Round done", a level's practice "Recall practice done"), the score in large coral type, **9 / 11** right first time
 (practice counts answers), and how long it took. Up to three tiles follow, each only when it
 happened: **6 right in a row** (the round's longest run of right first answers, coral), **2 new
 words met** (teal) and **4 words levelled up** (purple); the numbers pop in once (not with Reduce

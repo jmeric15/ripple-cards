@@ -219,7 +219,7 @@ export function questionKey(
   if (!head) return undefined;
   if (swipeStage !== undefined) return `swipe|${swipeStage}`;
   if (match && match.step.board.length > 0) return `board|${match.step.board.join(' ')}`;
-  // A practice round asks each card twice, so its game is part of which question this is.
+  // A round of several stages can ask a card in more than one game, so its game is part of which question this is.
   return head.game
     ? `q|${head.card.key}|${head.game}|${head.reask}`
     : `q|${head.card.key}|${head.reask}`;

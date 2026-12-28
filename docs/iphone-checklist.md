@@ -282,9 +282,9 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads "Round progress, 1 of 6 done" and "Stop, button".
 - [ ] The page doesn't scroll during a round, and nothing sits under the notch or Home indicator.
 - [ ] Each question slides in.
-- [ ] VoiceOver announces the screen heading, "Recognise · N left" (in Keep going and Practise, "N
-      left") and the card's front.
-- [ ] Milestone 4: in Practise, after the last multiple-choice word, a **Next: Typing** card shows
+- [ ] VoiceOver announces the screen heading, "Recognise · N left" (in Keep going, "N left"; in a
+      level's practice, "Recall practice · N left") and the card's front.
+- [ ] Milestone 4: in a day round that changes game, after the last multiple-choice word, a **Next: Typing** card shows
       ("Type the answer for each word." and how many words) with Start, in light and dark; a missed
       word comes back before it, not after the typed words.
 - [ ] Milestone 4: VoiceOver lands on "Next: Typing" (a heading), then reads the line and Start;
@@ -391,7 +391,7 @@ mode (Settings → Display & Brightness).
       Undo asks that card again with no answer shown; after a miss, the word isn't asked again at the
       end of the round. VoiceOver reads "Undo last answer", and after the tap lands on the question.
       Stats is unchanged after Undo and the same answer given again. No Undo on a matching board or
-      in Keep going's practice.
+      in a level's practice.
 - [ ] Milestone 8: on Round done, **Undo last answer** sits under Back to today. A quick double tap
       on the last Next doesn't undo; a tap after brings that card back, and answering it again shows
       Round done with the new counts.
@@ -407,8 +407,8 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 16: in multiple choice, a typed answer or Spell the word (not Swipe true or false,
       Matching or flip cards), a word's 4th miss (after its first answer) shows "This is your 4th
       miss of this word" in a coral-bordered card, with Fix this word and Next side by side from
-      375 pt, and Fix this word over Next at 320 pt. On a typed miss at 320 pt (Practise is the
-      quickest way to one for a stuck word) the status, I was right, the note and both buttons fit
+      375 pt, and Fix this word over Next at 320 pt. On a typed miss at 320 pt (a Build or Recall
+      round is the quickest way to one) the status, I was right, the note and both buttons fit
       without crowding, in light and dark. Fix this word opens the word's form.
 - [ ] Milestone 16: with VoiceOver, after a stuck word's miss focus lands on Next, which reads the
       result and then the note.
@@ -562,7 +562,7 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       Next. If saving the answer failed, Cancel asks the edited word again, on its question.
 - [ ] An answer that raises a word's level shows the chip "Meet → Recognise · +1 step" (or similar) in the
       answer panel, in light and dark; VoiceOver on Next reads "… to …, +1 step" after the result.
-- [ ] No level chip after a wrong answer, on a word asked again after a miss, or in a Keep going
+- [ ] No level chip after a wrong answer, on a word asked again after a miss, or in a level's
       practice round.
 - [ ] A right pick, a right typed answer and a typo each move on by themselves after about 1 s
       (about 2 s when a level chip shows, long enough to read it), in a day round and in practice.
@@ -602,9 +602,8 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       tomorrow", counting each Keep going word once it's answered; the next morning's Today holds
       about M cards (more if you add words in between). At 320 pt and large text the line wraps
       without cutting off, in light and dark, and VoiceOver reads it as one phrase.
-- [ ] Practise: each weak word is asked as multiple choice, then typed (the keyboard opens for
-      the typed pass); "Practice — nothing is saved" shows above the count, and Round done says
-      answers. Back on Today the streak and the deck counts haven't moved.
+- [ ] A level row's **Practise ›**: each word plays in the level's game; "Practice — nothing is
+      saved" shows above the count, and Round done says answers. Back on Today the streak and the deck counts haven't moved.
 
 ## Stats
 

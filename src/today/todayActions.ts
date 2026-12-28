@@ -207,7 +207,6 @@ export async function loadToday(
   }
 }
 
-/** Which cards a save takes on a day, and what its refusal says of any other, before the day. */
 /** recordAnswer's arguments. */
 type SaveArgs = [
   dayKey: string,
