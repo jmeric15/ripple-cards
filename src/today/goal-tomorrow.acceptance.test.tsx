@@ -96,7 +96,8 @@ const DONE: DayRecord = {
   answered: { t0: 'right' },
 };
 const COMPLETE: TodayState = { status: 'ready', day: DONE, cards: CARDS, streak: 1 };
-const tomorrow = (markup: string) => elements(markup, 'today-tomorrow').map(shown);
+// LT1: tomorrow's count is the line under Day complete (no word met here, so it reads alone).
+const tomorrow = (markup: string) => elements(markup, 'today-complete__note').map(shown);
 
 beforeEach(() => {
   vi.stubEnv('TZ', 'UTC');
@@ -119,7 +120,7 @@ describe("Tomorrow's count follows the goal (plan Step 3)", () => {
     [20, 'About 110 cards'],
   ])('a %i-minute goal: "%s"', (minutes, line) => {
     const markup = renderToString(<TodayView {...props(COMPLETE)} goal={{ minutes }} />);
-    expect(tomorrow(markup)).toEqual([`Tomorrow ${line}`]);
+    expect(tomorrow(markup)).toEqual([`${line} tomorrow`]);
   });
 });
 
@@ -185,7 +186,7 @@ describe('Today reads the goal from the saved New cards per day, by band (plan S
       setItem: () => {},
     });
     loaded = COMPLETE;
-    expect(tomorrow(renderToString(await settle()))).toEqual([`Tomorrow ${line}`]);
+    expect(tomorrow(renderToString(await settle()))).toEqual([`${line} tomorrow`]);
   });
 
   // 15.7 plan v2 Step 4 fold-in (handoff-15.5b, 15.5b-2 Step 2): new here; tests merged code, so
@@ -212,7 +213,7 @@ describe('Today reads the goal from the saved New cards per day, by band (plan S
         setItem: () => {},
       });
       loaded = COMPLETE;
-      expect(tomorrow(renderToString(await settle()))).toEqual([`Tomorrow ${line}`]);
+      expect(tomorrow(renderToString(await settle()))).toEqual([`${line} tomorrow`]);
     },
   );
 });

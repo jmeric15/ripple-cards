@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { metByWeek } from '../progress/history';
 import type { Schedule } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { newWordsAnswered, openCards, weakCards } from './rounds';
@@ -35,21 +34,6 @@ describe('weakCards', () => {
       reverse('1', 1),
     ];
     expect(weakCards(cards, 5).map((c) => c.key)).toEqual(['id:1']);
-  });
-});
-
-describe('metByWeek', () => {
-  it('counts a word once, never its reverse answers', () => {
-    const rec = (day: string, answered: DayRecord['answered']): DayRecord => ({
-      ...{ day, reviews: [], newCards: [] },
-      answered,
-    });
-    const days = [
-      rec('2026-03-01', { a: 'right', 'rev:a': 'right' }),
-      rec('2026-03-09', { 'rev:b': 'right', b: 'right', 'rev:c': 'wrong' }),
-      rec('2026-03-15', {}),
-    ];
-    expect(metByWeek(days, '2026-03-15')).toEqual([1, 2]);
   });
 });
 

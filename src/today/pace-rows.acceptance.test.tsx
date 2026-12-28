@@ -206,10 +206,11 @@ describe("Today's view reads state.pace (plan Step 4)", () => {
     ],
   };
   it.each<[string, OwnPace | undefined, string]>([
-    ['no pace (the defaults; passes before the change)', undefined, 'Tomorrow About 60 cards'],
-    ['a measured 15 s a choice review', SLOW, 'Tomorrow About 55 cards'],
+    ['no pace (the defaults; passes before the change)', undefined, 'About 60 cards tomorrow'],
+    ['a measured 15 s a choice review', SLOW, 'About 55 cards tomorrow'],
   ])('%s (%j): Tomorrow says "%s"', (_, pace, line) => {
-    expect(elements(view(withPace(done, pace)), 'today-tomorrow').map(shown)).toEqual([line]);
+    // LT1: the count is the line under Day complete.
+    expect(elements(view(withPace(done, pace)), 'today-complete__note').map(shown)).toEqual([line]);
   });
 
   // A day with nothing to do (built before 72 cards came: they wait for tomorrow), so Today shows

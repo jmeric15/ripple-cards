@@ -31,7 +31,9 @@ describe('Day complete says "met" (Step 2)', () => {
   // request.md:141 "N new words met today"; 3 = k3, k4, k5 answered
   it('shows "3 new words met today"', () => {
     const markup = page(day(keys(6)));
-    expect(elements(markup, 'today-complete__note').map(shown)).toEqual(['3 new words met today']);
+    // LT1: tomorrow's count follows on the same line.
+    const [line] = elements(markup, 'today-complete__note').map(shown);
+    expect(line).toMatch(/^3 new words met today · /);
     expect(shown(markup)).not.toMatch(/learnt today/);
   });
 

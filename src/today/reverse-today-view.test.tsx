@@ -65,23 +65,16 @@ describe('the streak readers with back-to-front cards', () => {
   const yesterday = day({ reviews: ['k0', 'rev:k0'], answered: ['k0'] }, '2026-03-09');
   const today = day({ newCards: ['k1'], answered: [] });
   const days = [before, yesterday, today];
-  const bestStreak = (s: Ready) =>
-    shown(
-      elements(renderToString(<TodayView {...props(s)} />), 'stat-tile').find((t) =>
-        t.includes('best streak'),
-      ) ?? '',
-    );
+  // LT1: Since you started's best-streak tile went; the forgiven line is the view's streak reader.
 
   it('judge yesterday missed while its reverse review is unanswered', () => {
     const listed = state(today, LISTED, days);
     expect(page(listed)).toContain("Finish today and yesterday's miss is forgiven");
-    expect(bestStreak(listed)).toBe('1 best streak');
   });
 
   it('judge yesterday complete with no deck listed', () => {
     const unlisted = state(today, undefined, days);
     expect(page(unlisted)).not.toContain('miss is forgiven');
-    expect(bestStreak(unlisted)).toBe('2 best streak');
   });
 });
 

@@ -73,7 +73,7 @@ export const palette = {
     successSoft: '#e6f6ec',
     // Round done's "levelled up" box; body ink stays 4.5:1 on it.
     goldSoft: '#fff4d6',
-    // This week's best-week line: AA on goldSoft (8.5:1), where sparkle is 3.6:1 on white.
+    // Gold text (Words mastered's "+N this week"): AA where sparkle is 3.6:1 on white.
     goldInk: '#5c4300',
     dangerSoft: '#fdeaea',
     // Gold is 1.6:1 on white; Pip's sparkles sit on the page, so they need a deeper gold.
@@ -90,12 +90,6 @@ export const palette = {
     levelMeet: '#6b7280',
     levelSort: '#c026d3',
     levelMaster: SPARKLE_LIGHT,
-    // Since you started: a teal tint card (progress), its ink and line 4.5:1 / 3:1 on the tint; the
-    // edge is decoration.
-    growthTint: '#e8f6f4',
-    growthEdge: '#cdeae6',
-    growthInk: TEAL_EDGE,
-    growthLine: TEAL,
   },
   // Designed, not inverted: a lighter surface and a divider edge show depth; shadows are black,
   // so nothing glows.
@@ -141,10 +135,6 @@ export const palette = {
     levelMeet: '#80879a',
     levelSort: '#d04ae0',
     levelMaster: GOLD,
-    growthTint: '#13292b',
-    growthEdge: '#1d4442',
-    growthInk: '#5fd4c8',
-    growthLine: '#4fd1c5',
   },
 } as const;
 

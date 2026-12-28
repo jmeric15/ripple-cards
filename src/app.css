@@ -369,8 +369,7 @@ main {
 }
 
 /* A pill on the card colour with a hairline edge (decoration, so no 3:1 needed); ink text. */
-.today-streak,
-.today-job__run {
+.today-streak {
   flex: none;
   margin: 0;
   padding: var(--space-1) var(--space-2);
@@ -380,11 +379,6 @@ main {
   border-radius: var(--radius-pill);
   font-size: var(--text-sm);
   font-weight: 700;
-}
-
-/* The day's best run, a pill under the rows: as wide as its words, not the card. */
-.today-job__run {
-  align-self: flex-start;
 }
 
 /* Inline boxes ignore transforms, so the pop needs a box of its own. */
@@ -1455,7 +1449,6 @@ textarea.field-input {
 }
 
 .keep-going__title,
-.today-tomorrow__title,
 .deck-progress__title {
   margin: 0;
   font-size: var(--text-lg);
@@ -1463,19 +1456,6 @@ textarea.field-input {
 }
 
 .keep-going p {
-  margin: 0;
-}
-
-/* Day complete's Tomorrow card: a title over one line, as wide as the page's other cards. */
-.today-tomorrow {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  gap: var(--space-1);
-  text-align: left;
-}
-
-.today-tomorrow p {
   margin: 0;
 }
 
@@ -1603,87 +1583,6 @@ textarea.field-input {
   background: var(--color-level-master);
 }
 
-/* Since you started: progress on a teal tint, under the rows. */
-.since {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  gap: var(--space-2);
-  text-align: start;
-  background: var(--color-growth-tint);
-  border: 2px solid var(--color-growth-edge);
-  border-radius: var(--radius-lg);
-}
-
-.since__kicker {
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-growth-ink);
-}
-
-/* The count and the line share a row; at 320 pt or a 4-digit count the line wraps below. */
-.since__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.since__met {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 700;
-}
-
-.since__count {
-  font-size: var(--text-3xl);
-  font-weight: 900;
-  line-height: 1;
-  color: var(--color-growth-ink);
-}
-
-/* 160px: GROWTH_VIEWBOX's width at 1:1 (history.ts). */
-.since__line {
-  flex: 0 1 160px;
-  max-width: 100%;
-  height: auto;
-}
-
-.since__area {
-  fill: var(--color-growth-line);
-  fill-opacity: 0.16;
-}
-
-.since__stroke {
-  fill: none;
-  stroke: var(--color-growth-line);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.since__tiles .stat-tile {
-  padding: var(--space-2) var(--space-1);
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
-}
-
-.since__tiles .stat-tile__value {
-  font-size: var(--text-lg);
-  font-weight: 900;
-}
-
-.since__tiles .stat-tile__label {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-
 /* The count wraps under the title at large text rather than squeezing it. */
 .today-job__head,
 .card-head {
@@ -1694,12 +1593,6 @@ textarea.field-input {
   gap: var(--space-1) var(--space-3);
 }
 
-.card-head__title {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 800;
-}
-
 /* The Today line's word, large as the mock-up's. */
 .today-job__title {
   margin: 0;
@@ -1707,91 +1600,8 @@ textarea.field-input {
   font-weight: 800;
 }
 
-.today-job__count,
-.card-head__count {
+.today-job__count {
   color: var(--color-text-muted);
-}
-
-/* Today so far and This week: plain cards under the job, sharing its head. */
-.today-so-far,
-.week {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  gap: var(--space-3);
-  text-align: left;
-}
-
-/* Seven columns; each track has a fixed height so a fill's percentage height resolves, and the
- * count sits on top of its fill. Height is static: only the grow-in animates (transform). */
-.week__bars {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: var(--space-2);
-}
-
-.week__bar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.week__track {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: stretch;
-  align-self: stretch;
-  height: 7rem;
-  gap: 2px;
-}
-
-.week__count {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  text-align: center;
-}
-
-.week__fill {
-  height: calc(var(--h) * (100% - 1.5rem));
-  border-radius: 4px 4px 0 0;
-  background: var(--color-border);
-  transform-origin: bottom;
-  animation: week-grow var(--motion-slow) var(--motion-ease-out) both;
-}
-
-.week__fill--today {
-  background: var(--color-primary);
-}
-
-.week__day {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-@keyframes week-grow {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .week__fill {
-    animation: none;
-  }
-}
-
-.week__record {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-gold-soft);
-  color: var(--color-gold-ink);
-  font-weight: 700;
 }
 
 /* Today's rounds: one row each, its circle, its name over its games, then its status. */
@@ -1977,11 +1787,6 @@ textarea.field-input {
   font-weight: 700;
   /* "14 days" on one line: a two-tile card is about 113px a tile on a 320pt phone. */
   white-space: nowrap;
-}
-
-/* A run, in coral as on the round result: large text, so 3:1 on the card is enough. */
-.stat-tile--run .stat-tile__value {
-  color: var(--color-primary);
 }
 
 .forecast {

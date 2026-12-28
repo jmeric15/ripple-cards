@@ -2,9 +2,9 @@ import 'fake-indexeddb/auto';
 import { IDBFactory, forceCloseDatabase } from 'fake-indexeddb';
 import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bestStreak } from '../progress/history';
 import { localDayKey, localKeyStart } from '../schedule/day';
 import { getDb } from '../storage/connection';
+import { completeRuns } from './streak';
 import { openRippleDb, type DayRecord, type StoredCard } from '../storage/db';
 import { loadToday } from './todayActions';
 
@@ -101,7 +101,8 @@ describe('loadToday: gap days judged one by one (plan step 1)', () => {
     const state = await loadToday(NOW);
     expect(state).toMatchObject({ status: 'ready', streak: 4 });
     if (state.status !== 'ready' || !state.days) throw new Error('not ready');
-    expect(bestStreak(state.days, state.cards, TODAY)).toBe(4);
+    // LT1: bestStreak went with Since you started; the longest completeRuns run is what it read.
+    expect(Math.max(...completeRuns(state.days, state.cards, TODAY).map((r) => r.length))).toBe(4);
   });
 
   // plan.md:45-46: London's 23 h day 03-29. Today 03-29 12:00 BST, gap 03-27, 03-28 after a

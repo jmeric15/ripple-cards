@@ -73,40 +73,17 @@ const page = (answered: string[], cards = CARDS) => {
   const state: TodayState = { status: 'ready', day, cards, streak: 0 };
   return renderToString(<TodayView {...props(state)} />);
 };
-const tomorrow = (markup: string) => elements(markup, 'today-tomorrow');
+// LT1: the Tomorrow card went; its count is the line under Day complete
+// (day-complete-line.acceptance holds the rest). Its Gate 1 wording stays: 0 → "nothing due".
+const note = (markup: string) => elements(markup, 'today-complete__note').map(shown);
 
-describe('the Tomorrow card on Today (Step 3)', () => {
-  // request.md:143 "Day complete: ..."; 151 h2 "Tomorrow", line "About 12 cards"
-  it('on Day complete: a section with h2 "Tomorrow" and "About 5 cards"', () => {
-    const [card, ...rest] = tomorrow(page(keys(5)));
-    expect(rest).toEqual([]);
-    expect(card).toMatch(/^<section\b/);
-    expect(card).toMatch(/<h2\b[^>]*>\s*Tomorrow\s*<\/h2>/);
-    expect(shown(card)).toBe('Tomorrow About 5 cards');
-  });
-
-  // request.md:143 only on Day complete: k2–k4 unanswered
-  it('before the day is complete: no Tomorrow card', () => {
-    const markup = page(keys(2));
-    expect(markup).not.toContain('Day complete!');
-    expect(tomorrow(markup)).toEqual([]);
-  });
-
-  // request.md:151 design order: Tomorrow comes after the day's other cards (Keep going)
-  it('comes after Keep going', () => {
-    const markup = page(keys(5));
-    expect(markup).toContain('keep-going');
-    expect(markup.indexOf('today-tomorrow')).toBeGreaterThan(markup.lastIndexOf('keep-going'));
-  });
-
-  // request.md:158-159 Gate 1: 0 → "Nothing due tomorrow", 1 → "About 1 card". All 7 cards scheduled
-  // (no new words): due the day after, except k0 due tomorrow in the second case.
+describe("tomorrow's count under Day complete (LT1)", () => {
   const dueOn = (tomorrowKeys: string[]) =>
     deck(7).map((c) => sched(c.key, MAR(tomorrowKeys.includes(c.key) ? 11 : 12, 8)));
   it.each([
-    ['0 cards', dueOn([]), 'Tomorrow Nothing due tomorrow'],
-    ['1 card', dueOn(['k0']), 'Tomorrow About 1 card'],
+    ['0 cards', dueOn([]), '2 new words met today · nothing due tomorrow'],
+    ['1 card', dueOn(['k0']), '2 new words met today · about 1 card tomorrow'],
   ])('worded for %s', (_, cards, expected) => {
-    expect(tomorrow(page(keys(5), cards)).map(shown)).toEqual([expected]);
+    expect(note(page(keys(5), cards))).toEqual([expected]);
   });
 });

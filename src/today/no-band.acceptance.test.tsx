@@ -261,9 +261,11 @@ describe('VoiceOver in the Today section (Decision 6; plan r1 C2)', () => {
   it('a complete day, celebrating: … the forgiven line, "Day complete!" and its note, then the rows', () => {
     const body = section(html(COMPLETE, true));
     const rows = heard(one(body, 'today-job__card'));
+    // LT1: tomorrow's count follows the met count on the one line.
+    const note = heard(one(body, 'today-complete__note'));
+    expect(note).toMatch(/^3 new words met today · (about \d+ cards?|nothing due) tomorrow$/);
     expect(heard(body)).toBe(
-      "Today's job 14 cards done 7-day streak 1 missed day forgiven Day complete! " +
-        `3 new words met today ${rows}`,
+      `Today's job 14 cards done 7-day streak 1 missed day forgiven Day complete! ${note} ${rows}`,
     );
   });
 
@@ -279,7 +281,7 @@ describe('Day complete in the Today section (Decision 5; milestone "Day complete
     const markup = html(COMPLETE, true);
     const card = one(section(markup), 'today-hero');
     expect(shown(one(card, 'today-complete'))).toBe('Day complete!');
-    expect(shown(one(card, 'today-complete__note'))).toBe('3 new words met today');
+    expect(shown(one(card, 'today-complete__note'))).toMatch(/^3 new words met today · /);
     expect(elements(card, 'confetti')).toHaveLength(1);
     expect(elements(markup, 'confetti')).toHaveLength(1);
   });
@@ -311,16 +313,16 @@ const withSpanish = (s: Ready): Ready => ({
 
 describe('the order on Today (Decision 6)', () => {
   // Passes at base too (the band isn't in the list): the rest of the order stays.
-  it('[guard] a complete day: Words mastered, Today, paused line, Keep going, Since you started, Today so far, This week, Tomorrow', () => {
+  it('[guard] a complete day: Words mastered, Today, paused line, Keep going', () => {
     const markup = html(withSpanish(COMPLETE));
-    const order = ['mastered', 'today-job', 'today-paused', 'keep-going', 'since'];
-    const places = [...order, 'today-so-far', 'week', 'today-tomorrow'].map((c) => at(markup, c));
+    const order = ['mastered', 'today-job', 'today-paused', 'keep-going'];
+    const places = order.map((c) => at(markup, c));
     expect(places).toEqual([...places].sort((a, b) => a - b));
   });
 
-  it('a nothing-due day: Words mastered, the Today section, paused line, Since you started, shortcuts', () => {
+  it('a nothing-due day: Words mastered, the Today section, paused line, shortcuts', () => {
     const markup = html(withSpanish(NOTHING_DUE));
-    const order = ['mastered', 'today-job', 'today-paused', 'since', 'today-shortcuts'];
+    const order = ['mastered', 'today-job', 'today-paused', 'today-shortcuts'];
     const places = order.map((cls) => at(markup, cls));
     expect(places).toEqual([...places].sort((a, b) => a - b));
     const mastered = one(markup, 'mastered');
@@ -394,10 +396,5 @@ describe('the date helpers go (Decision 1, B1)', () => {
 
   it('progress/history no longer exports dayNumber', () => {
     expect(Object.keys(history)).not.toContain('dayNumber');
-  });
-
-  // B2: startDay still dates Since you started. Passes at base too.
-  it('[guard] progress/history still exports startDay', () => {
-    expect(Object.keys(history)).toContain('startDay');
   });
 });

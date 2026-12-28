@@ -46,13 +46,14 @@ describe('Day complete line (D4)', () => {
     const markup = page(day(keys(6)));
     const [line] = note(markup);
     expect(line).toMatch(/^<p\b/);
-    expect(shown(line)).toBe('3 new words met today');
+    // LT1: tomorrow's count follows on the same line.
+    expect(shown(line)).toMatch(/^3 new words met today · /);
     expect(markup.indexOf('today-complete__note')).toBeGreaterThan(markup.indexOf('Day complete!'));
   });
 
   it('says "1 new word met today" for one', () => {
     const [line] = note(page(day([...keys(3), 'k3', 'k4'], { newCards: ['k3'], extraRounds: [] })));
-    expect(shown(line)).toBe('1 new word met today');
+    expect(shown(line)).toMatch(/^1 new word met today · /);
   });
 
   // D4 "when the day is complete and N > 0": k2 unanswered, so the day isn't complete
@@ -62,9 +63,10 @@ describe('Day complete line (D4)', () => {
     expect(note(markup)).toEqual([]);
   });
 
-  it('shows no line on a complete day with no new word answered', () => {
+  // LT1: the line stays for tomorrow's count, without a met part.
+  it('names no words met on a complete day with no new word answered', () => {
     const markup = page(day(keys(3), { newCards: [], extraRounds: [] }));
     expect(markup).toContain('Day complete!');
-    expect(note(markup)).toEqual([]);
+    expect(note(markup).map(shown).join()).not.toMatch(/met today/);
   });
 });

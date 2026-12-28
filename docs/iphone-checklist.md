@@ -77,24 +77,6 @@ mode (Settings → Display & Brightness).
       and skips the bar. At 320 pt and large text the head wraps ("+N this week" under the title)
       and a 4-digit count ("1,206 of 2,000 words") fits. With a big review log, Today shows first
       and taps aren't slowed.
-- [ ] Since you started sits under the rows and Keep going (Milestone 14; on a nothing-due day,
-      before the shortcuts), as a teal card in light and dark: the words-met count pops in once (not with
-      Reduce Motion), three white tiles read right answers, mastered and best streak; VoiceOver reads
-      the "Since you started" heading, and the count with "words met" as one phrase ("1,206 words
-      met"), not two stops. At 320 pt a 4-digit count and the line both fit (the line
-      wraps below), nothing cut off.
-- [ ] Today so far appears under the Today card after the first answer of the day (not before), with
-      the cards answered, right answers and steps today; it matches Journey's "+N today".
-- [ ] After a round with right answers in a row, the Today card shows the "Best run so far: N"
-      pill under the rows (as wide as its words, in light and dark), and Today so far's third tile
-      reads N "best run" in coral; both match the longest run in the rounds played today.
-- [ ] This week sits under Today so far, before Tomorrow, in light and dark: seven bars, today's
-      coral and the rest grey, each count sitting right on top of its bar; a day with no answers
-      is flat. The bars grow in once (not with Reduce Motion); VoiceOver reads the bars as one
-      sentence, "Cards per day, last 7 days: …". After a full Monday-to-Sunday week, the gold
-      record line reads clearly with the trophy, and on a nothing-due day neither card shows.
-- [ ] Two full weeks after the first day record, the growth line appears beside the count and
-      VoiceOver reads it as "Words met by week since …".
 - [ ] Milestone 7, light mode: the status-bar area at the top matches the grey page (no white strip
       above it), in the installed app.
 - [ ] Milestone 7: the Day complete card's ledge and the confetti look right on the grey page, in
@@ -116,7 +98,7 @@ mode (Settings → Display & Brightness).
       and 320pt.
 - [ ] Milestone 7: under the rows, the Words, Add and Stats shortcuts sit three across in light and
       dark, each icon in its colour; on a nothing-due day they sit higher, outlined, under Words
-      mastered (and Since you started, once a word has been met; Milestone 14).
+      mastered.
 - [ ] Milestone 7: on a 320 pt phone no shortcut label breaks mid-word, inside the card or not.
 - [ ] Milestone 7: the bottom tiles (Backup "saved N days ago", Import cards, Settings) are plain
       white tiles with a grey edge, 3 columns wide in light and dark, and easy to tap.
@@ -640,10 +622,10 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       the round. Leaving it shows a More new words row and no second celebration or confetti;
       "Day complete!" stays and the streak is unchanged.
 - [ ] Next day, words learnt with Keep going come back as reviews when due.
-- [ ] Day complete shows "N new words met today" under the title, and counts each Keep going
-      word once it's answered.
-- [ ] Day complete shows a Tomorrow card, as wide as the Today card, saying "About N cards"; the
-      next morning's Today holds about that many (more if you add words in between).
+- [ ] Day complete shows one line under the title, "N new words met today · about M cards
+      tomorrow", counting each Keep going word once it's answered; the next morning's Today holds
+      about M cards (more if you add words in between). At 320 pt and large text the line wraps
+      without cutting off, in light and dark, and VoiceOver reads it as one phrase.
 - [ ] Practise: each weak word is asked as multiple choice, then typed (the keyboard opens for
       the typed pass); "Practice — nothing is saved" shows above the count, and Round done says
       answers. Back on Today the streak and the deck counts haven't moved.
