@@ -377,16 +377,16 @@ describe('Today passes autoAdvance to every round (plan Design)', () => {
     .slice(1)
     .map((s) => s.slice(0, s.indexOf('/>')));
 
-  // M16 16.6b: Words you mix up's round is a third, after practice's. Level practice LP1b: a
-  // level's practice round is a fourth, between them.
-  it('the day round, both practice rounds and the Words you mix up round all get it', () => {
-    expect(rounds).toHaveLength(4);
+  // LT2a: Practise weak words and Words you mix up went, leaving the day round and a level's practice.
+  it("the day round and a level's practice both get it", () => {
+    expect(rounds).toHaveLength(2);
     for (const round of rounds) expect(round).toContain('autoAdvance={settings.autoAdvance}');
   });
 
   // M7 T2.3a: only a round of the day is named on its result. M14 14.3a-2: the name comes with the
-  // round (roundAt's title; level-rows.acceptance), so practice still passes none.
-  it('leaves practice unnamed', () => {
-    expect(rounds[1]).not.toContain('title=');
+  // round (roundAt's title; level-rows.acceptance). LT2a: the unnamed Practise weak words round went;
+  // a level's practice is named by its level (levelPracticeAt), so both rounds pass their title.
+  it('names each round by its own title', () => {
+    for (const round of rounds) expect(round).toMatch(/title=\{[a-z.]+\.title\}/);
   });
 });

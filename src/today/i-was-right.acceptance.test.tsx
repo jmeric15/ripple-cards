@@ -61,14 +61,14 @@ type Game = 'choice' | 'typing';
 
 const mount = (game: Game, practice = false) => {
   const day: DayRecord = { day: '2026-12-23', reviews: ['k0', 'k1'], newCards: [], answered: {} };
-  const props = {
-    day,
-    live: TWO,
-    pool: CARDS.map((c) => c.back),
-    game,
-    onExit: () => {},
-    practice,
-  };
+  // LT2a: Round no longer builds practice's two stages itself (Practise weak words went), so they're handed in.
+  const stages = practice
+    ? [
+        { game: 'choice' as const, cards: TWO },
+        { game: 'typing' as const, cards: TWO },
+      ]
+    : [{ game, cards: TWO, intro: false }];
+  const props = { day, stages, pool: CARDS.map((c) => c.back), onExit: () => {}, practice };
   hooks.slots = [];
   return () => {
     hooks.i = 0;

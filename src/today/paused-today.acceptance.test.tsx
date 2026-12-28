@@ -2,7 +2,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { elements, props, shown } from './fixtures';
-import { extraRoundAt, openCards, practiceAt, roundAt } from './rounds';
+import { extraRoundAt, openCards, roundAt } from './rounds';
 import type { TodayState } from './todayActions';
 import { screenFor, TodayView } from './TodayScreen';
 
@@ -57,10 +57,6 @@ describe('openCards and the round helpers (plan step 3)', () => {
   it("a Keep going round leaves out a paused deck's words", () => {
     const day = { ...QUEUED, extraRounds: [['s1', 'f1']] };
     expect(keysOf(extraRoundAt(state(day, CARDS, [FR]), 0)?.round.cards)).toEqual(['s1']);
-  });
-
-  it("practice leaves out a paused deck's words", () => {
-    expect(keysOf(practiceAt(state(QUEUED, CARDS, [SP]), 10)?.cards)).toEqual(['f0', 'f1']);
   });
 });
 

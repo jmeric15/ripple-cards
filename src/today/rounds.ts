@@ -1,5 +1,5 @@
 import { baseKeyOf, isReverseKey, openCardsOf } from '../cards/reverse';
-import { addDays, localKeyStart } from '../schedule/day';
+import { localKeyStart } from '../schedule/day';
 import { newCapFor, type Goal } from '../schedule/goal';
 import { SECONDS, type OwnPace } from '../schedule/pace';
 import { byKey, heldBack, newInImportOrder } from '../schedule/queue';
@@ -9,7 +9,6 @@ import {
   stuckFirst,
   learntGap,
   LEVEL_NAMES,
-  REVIEW_GAMES,
   reviewGame,
   reviewGames,
   storedGame,
@@ -20,13 +19,11 @@ import {
   backPool,
   frontGroups,
   gameFor,
-  sameKey,
   seededRandom,
   suitsPickWord,
   type FrontGroups,
 } from './choice';
 import { MATCH_MIN } from './matching';
-import type { MixUp } from './mixUps';
 import { gapOf } from './gap';
 import { suitsSentence, suitsUnscramble } from './unscramble';
 import { hasFalseMeaning } from './swipe';
@@ -36,10 +33,8 @@ import type { TodayState } from './todayActions';
 
 /** New words Keep going's Learn more words adds a tap. */
 export const LEARN_MORE_SIZE = 5;
-/** Words a practice asks at most: Keep going's Practise weak words, and a level's Practise. */
+/** Words a level's Practise asks at most. */
 export const PRACTICE_SIZE = 10;
-/** Cards Keep going's Review ahead asks a tap. */
-export const AHEAD_SIZE = 10;
 export type Game =
   | 'choice'
   | 'pick'
@@ -510,7 +505,7 @@ export function keepGoingRounds(day: DayRecord, cards: StoredCard[]): TodayRound
 }
 
 /**
- * Review ahead's round over `keys` (picked from aheadCards on the tap): their live cards, each
+ * The round over `keys` (a level's practice words, levelPracticeAt): their live cards, each
  * dealt the review game of its level now (reviewGames, the table a day's reviews are dealt by when
  * the day is built), staged as a day round stages its reviews, stuck words first. No Swipe: that is
  * drawn over a day's Recognise level. The games stay in memory; nothing about the round is stored.
@@ -661,7 +656,7 @@ export function withNewCap(day: DayRecord, cards: StoredCard[], cap: number): Da
   }
   const open = { ...day, newCards: [...day.newCards, ...keys] };
   // A day ticked with none of its own cards answered was ticked for having nothing to do: these
-  // words are its to do (Review ahead's answers are outside its lists). One the user finished (its
+  // words are its to do (answers outside its lists don't count). One the user finished (its
   // cards since archived) keeps the tick it earned.
   if (!dayKeys(day).some((key) => key in day.answered)) delete open.complete;
   return open;
@@ -691,31 +686,6 @@ export const keepGoingPick = (day: DayRecord, cards: StoredCard[], size: number)
   keepGoingOpen(day, cards) ? nextExtraKeys(day, cards, size) : [];
 
 /**
- * Review ahead can take `card` on `day`: it is due from the day's start to the end of the day
- * after (key arithmetic, so a clock change can't shift it), outside the day's lists and not
- * answered (a miss today is due tomorrow and is never rated twice in a day). Overdue cards are
- * catch-up's. Archived cards are left out by the offer (aheadCards), not here, so one archived in
- * another tab mid-round still saves.
- */
-export function isAhead(day: DayRecord, card: StoredCard): boolean {
-  const due = card.schedule?.due;
-  return (
-    due !== undefined &&
-    due >= localKeyStart(day.day) &&
-    due < localKeyStart(addDays(day.day, 2)) &&
-    !dayKeys(day).includes(card.key) &&
-    !(card.key in day.answered)
-  );
-}
-
-/** The open `cards` Review ahead offers on `day`: ahead (isAhead), not archived, soonest due first,
- * ties by key. */
-export const aheadCards = (day: DayRecord, cards: StoredCard[]): StoredCard[] =>
-  cards
-    .filter((card) => !card.archived && isAhead(day, card))
-    .sort((a, b) => a.schedule!.due - b.schedule!.due || byKey(a, b));
-
-/**
  * Today has cards and every one is answered: the checklist's "Day complete!". Every round is then
  * done too.
  */
@@ -742,7 +712,7 @@ const poolsOf = (state: Extract<TodayState, { status: 'ready' }>) => ({
   words: openWords(openCards(state)),
 });
 
-/** A round Today runs, with its day and pools; `title` names it ("Recognise", "Review ahead"). */
+/** A round Today runs, with its day and pools; `title` names it ("Recognise", "Recall practice"). */
 export type RunningRound = { day: DayRecord; round: TodayRound; title?: string } & ReturnType<
   typeof poolsOf
 >;
@@ -767,8 +737,8 @@ const reviewedWords = (cards: StoredCard[]) =>
 
 /**
  * The words that keep slipping: missed SLIP_LAPSES or more times after their first answer, and
- * not learnt since (last gap under 21 days). Stats lists them; Practise weak words starts with
- * them. Most slips first (ties: least stable, then key).
+ * not learnt since (last gap under 21 days). Stats lists them; weakCards puts them first.
+ * Most slips first (ties: least stable, then key).
  */
 export function slippingWords(cards: StoredCard[]): StoredCard[] {
   return reviewedWords(cards)
@@ -804,8 +774,9 @@ export function weakCards(cards: StoredCard[], size: number): StoredCard[] {
 }
 
 /**
- * Review ahead's round over `keys` (aheadRound) from the open cards, the ones its tile counted, with
- * its day and pools; undefined before load, with no day, or with no live card.
+ * The round over `keys` (aheadRound) from the open cards, with its day and pools, as a level's
+ * practice plays it (levelPracticeAt names it); undefined before load, with no day, or with no live
+ * card.
  */
 export function aheadRoundAt(
   state: TodayState | undefined,
@@ -813,14 +784,12 @@ export function aheadRoundAt(
 ): RunningRound | undefined {
   if (state?.status !== 'ready' || !state.day) return undefined;
   const round = aheadRound(state.day, openCards(state), keys, state.pace);
-  return round.cards.length > 0
-    ? { day: state.day, round, title: 'Review ahead', ...poolsOf(state) }
-    : undefined;
+  return round.cards.length > 0 ? { day: state.day, round, ...poolsOf(state) } : undefined;
 }
 
 /**
- * A level's practice: up to PRACTICE_SIZE of its words (levelWords) from the open cards, as Review
- * ahead's round over them (aheadRoundAt), titled "<Level> practice" ("Recall practice"); undefined
+ * A level's practice: up to PRACTICE_SIZE of its words (levelWords) from the open cards, as the round
+ * over them (aheadRoundAt), titled "<Level> practice" ("Recall practice"); undefined
  * before load, with no day, or with no word to practise. Played as practice, it saves nothing.
  */
 export function levelPracticeAt(
@@ -833,49 +802,6 @@ export function levelPracticeAt(
     .map((card) => card.key);
   const ahead = aheadRoundAt(state, keys);
   return ahead && { ...ahead, title: `${ROUND_NAMES[level]} practice` };
-}
-
-/** A practice round over today's weak words, or undefined before load or with none. */
-export function practiceAt(state: TodayState | undefined, size: number) {
-  if (state?.status !== 'ready' || !state.day) return undefined;
-  const cards = weakCards(openCards(state), size);
-  return cards.length > 0 ? { day: state.day, cards, ...poolsOf(state) } : undefined;
-}
-
-/** Words you mix up's round: one Multiple choice stage over the pairs' words. */
-export const mixUpStages = (words: StoredCard[]): Stage[] => [{ game: 'choice', cards: words }];
-
-/**
- * What Words you mix up asks of `pairs` (mixUps) among the `open` cards: the pairs it keeps (both
- * words still open and not archived, as they are now, since pairs are held until the next read;
- * and differing in meaning and in word, so the partner's meaning is a wrong option and the
- * question can be told apart), their words once each in pair order, and
- * each word's partners' meanings in pair order (the options to deal it). Its tile and round read it.
- */
-export function mixUpRound(pairs: MixUp[], open: StoredCard[]) {
-  const byKey = new Map(open.map((card) => [card.key, card]));
-  const kept: MixUp[] = [];
-  const partners: Record<string, string[]> = {};
-  for (const { words, picks } of pairs) {
-    const [a, b] = words.map((word) => byKey.get(word.key));
-    if (!a || !b || a.archived || b.archived) continue;
-    if (sameKey(a.back) === sameKey(b.back) || sameKey(a.front) === sameKey(b.front)) continue;
-    kept.push({ words: [a, b], picks });
-    (partners[a.key] ??= []).push(b.back);
-    (partners[b.key] ??= []).push(a.back);
-  }
-  const cards = [...new Set(kept.flatMap((pair) => pair.words))];
-  return { pairs: kept, cards, partners };
-}
-
-/**
- * Words you mix up's round over the tile's `pairs` (mixUpRound over the open cards), with its day
- * and pools; undefined before load, with no day, or with no pair it keeps.
- */
-export function mixUpsAt(state: TodayState | undefined, pairs: MixUp[]) {
-  if (state?.status !== 'ready' || !state.day) return undefined;
-  const { cards, partners } = mixUpRound(pairs, openCards(state));
-  return cards.length > 0 ? { day: state.day, cards, partners, ...poolsOf(state) } : undefined;
 }
 
 /** An extra round to run, as roundAt gives a day's round, or undefined (see roundAt). */
@@ -904,20 +830,6 @@ export const estimateMinutes = (seconds: number): number => Math.ceil(seconds / 
 
 /** Whole minutes a round's unanswered cards might take, rounded up: its row's "2 min". */
 export const roundMinutes = (round: TodayRound): number => estimateMinutes(round.estimate);
-
-/** `game`'s own pace, when it's a game OwnPace measures (a stored review game). */
-const paceFor = (pace: OwnPace, game: Game): number | undefined =>
-  (REVIEW_GAMES as readonly Game[]).includes(game) ? pace[game as ReviewGame] : undefined;
-
-/**
- * Seconds `stages` might take (practice's, Words you mix up's): every card at the user's `pace` for
- * its stage's game when measured, else the stage's guess. Re-asks aren't counted.
- */
-export const stageSeconds = (stages: Stage[], pace: OwnPace): number =>
-  stages.reduce(
-    (sum, stage) => sum + stage.cards.length * (paceFor(pace, stage.game) ?? secondsFor(stage)),
-    0,
-  );
 
 /** The cards left in `rounds`: the Today line's "N cards left". */
 export const cardsLeft = (rounds: TodayRound[]): number =>

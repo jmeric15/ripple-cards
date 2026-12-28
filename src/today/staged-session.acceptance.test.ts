@@ -2,14 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { StoredCard } from '../storage/db';
 import { nextBoard } from './matching';
 import { GAME_NAMES, KIND_NAMES, stageName } from './rounds';
-import {
-  answer,
-  practiceSession,
-  stagedSession,
-  startSession,
-  type Session,
-  type Stage,
-} from './session';
+import { answer, stagedSession, startSession, type Session, type Stage } from './session';
 
 // Acceptance, plan.md step 1 (session.ts Stage / stagedSession / answer placement, matching.ts
 // nextBoard filter, rounds.ts GAME_NAMES / KIND_NAMES / stageName), with the "Amendments after plan
@@ -148,11 +141,21 @@ describe('answer() places a miss at the end of its stage (plan step 1, C3)', () 
   });
 });
 
-describe('practiceSession is a two-stage session (plan step 1, amendment F2)', () => {
+// LT2a: practiceSession went with Practise weak words; its two stages, staged here, keep the rule.
+describe('a choice-then-typing session (plan step 1, amendment F2)', () => {
   // plan step 3 / Screens changed: "a missed multiple-choice word is asked again before the typed
   // pass"
   it('asks a missed multiple-choice word again before the typed pass', () => {
-    const after = answerAll(practiceSession(cards('k0', 'k1')), ['wrong']);
+    const after = answerAll(
+      stagedSession(
+        [
+          { game: 'choice', cards: cards('k0', 'k1') },
+          { game: 'typing', cards: cards('k0', 'k1') },
+        ],
+        {},
+      ),
+      ['wrong'],
+    );
     expect(items(after)).toEqual([
       ['k1', 'choice', 0, false],
       ['k0', 'choice', 0, true],

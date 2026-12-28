@@ -9,7 +9,7 @@ import { openRippleDb, type DayRecord, type StoredCard } from '../storage/db';
 import { elements, shown } from './fixtures';
 import * as roundsModule from './rounds';
 import { addExtraRound, type TodayState } from './todayActions';
-import { screenFor, TodayView } from './TodayScreen';
+import { TodayView } from './TodayScreen';
 
 // Acceptance, plan.md step 2 (Keep going holds 10). request.md:90 "KEEP_GOING_SIZE 8 → 10":
 // Keep going's Learn N new words and Practise N weak words rounds hold up to 10. Every fixture has
@@ -41,12 +41,6 @@ const ready = (cards: StoredCard[]): TodayState => ({
 });
 /** 13 new words left beyond the day's. */
 const MANY_NEW = [card('r', 1, sched(5)), card('q'), ...W.map((k) => card(k, 6))];
-/** 13 reviewed (weak-word candidates) plus r; q is new. */
-const MANY_WEAK = [
-  card('r', 1, sched(50)),
-  card('q'),
-  ...W.map((k, i) => card(k, 6, sched(i + 1))),
-];
 
 type Props = Parameters<typeof TodayView>[0];
 const html = (state: TodayState) =>
@@ -76,23 +70,7 @@ describe("Keep going's offer holds up to 10 (plan step 2, Today)", () => {
     expect(tileNames(ready(MANY_NEW))).toContain('Learn 5 more words');
   });
 
-  // request.md:90: 14 reviewed words → Practise 10 (16.2 plan Step 1: PRACTICE_SIZE stays 10)
-  it('offers Practise 10 weak words when 14 have been reviewed', () => {
-    // 16.2 plan "Size": read from the tile's name, not the card's whole text
-    expect(tileNames(ready(MANY_WEAK))).toContain('Practise 10 weak words');
-  });
-
-  // request.md:90: the practice round itself holds the 10 weakest
-  it('opens a practice round of the 10 weakest words', () => {
-    const mode = { screen: 'practice' } as unknown as Parameters<typeof screenFor>[0];
-    const open = screenFor(mode, ready(MANY_WEAK)) as {
-      name: string;
-      practice?: { cards: StoredCard[] };
-    };
-    expect(open.name).toBe('practice');
-    expect(open.practice?.cards.map((c) => c.key)).toEqual(W.slice(0, 10));
-  });
-
+  // LT2a: Practise weak words went, with its two cases here; PRACTICE_SIZE stays for a level's Practise.
   // 16.2 plan Step 1 "KEEP_GOING_SIZE (10, rounds.ts:33) splits in two: LEARN_MORE_SIZE = 5 … and
   // PRACTICE_SIZE = 10": two facts, two names, and the shared one goes (one source of truth each).
   it('rounds.ts names the two sizes, Learn 5 and Practise 10, and drops KEEP_GOING_SIZE', () => {

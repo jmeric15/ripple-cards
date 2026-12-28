@@ -314,7 +314,9 @@ const withSpanish = (s: Ready): Ready => ({
 describe('the order on Today (Decision 6)', () => {
   // Passes at base too (the band isn't in the list): the rest of the order stays.
   it('[guard] a complete day: Words mastered, Today, paused line, Keep going', () => {
-    const markup = html(withSpanish(COMPLETE));
+    // LT2a: Practise weak words went, so a new word left brings Keep going (Learn) instead.
+    const extra = { ...deck(1)[0], key: 'n9', front: 'n9' };
+    const markup = html(withSpanish({ ...COMPLETE, cards: [...COMPLETE.cards, extra] }));
     const order = ['mastered', 'today-job', 'today-paused', 'keep-going'];
     const places = order.map((c) => at(markup, c));
     expect(places).toEqual([...places].sort((a, b) => a - b));

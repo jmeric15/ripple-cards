@@ -7,14 +7,14 @@ import { slippingWords } from '../today/rounds';
 export const SLIP_SHOWN = 10;
 
 /**
- * Stats' Words that keep slipping: the words Practise weak words starts with, over `cards` (the
- * deck picked) without a paused deck's, as Practise leaves those out.
+ * Stats' Words that keep slipping (slippingWords), over `cards` (the deck picked) without a paused
+ * deck's.
  */
 export function SlippingWords(props: { title: string; cards: StoredCard[]; paused: string[] }) {
   const words = slippingWords(studiable(props.cards, props.paused));
   let empty = 'No word has slipped twice yet.';
   if (slippingWords(props.cards).length > 0) {
-    empty = 'Words in paused decks are left out, as Practise leaves them out.';
+    empty = 'Words in paused decks are left out.';
   }
   const more = words.length - SLIP_SHOWN;
   return (
@@ -37,10 +37,7 @@ export function SlippingWords(props: { title: string; cards: StoredCard[]; pause
             ))}
           </ol>
           {more > 0 && <p class="muted">{`and ${more} more`}</p>}
-          <p class="muted">
-            A slip is a miss after a word&rsquo;s first answer. Practise weak words starts with
-            these.
-          </p>
+          <p class="muted">A slip is a miss after a word&rsquo;s first answer.</p>
         </>
       )}
     </section>

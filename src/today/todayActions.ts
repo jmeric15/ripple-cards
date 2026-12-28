@@ -37,12 +37,10 @@ import {
   type StoredCard,
   type WrongPick,
 } from '../storage/db';
-import { mixUps, mixUpsFrom, type MixUp } from './mixUps';
 import {
   badgeCount,
   freesPlace,
   goalCap,
-  isAhead,
   LEARN_MORE_SIZE,
   keepGoingPick,
   withKnownReplaced,
@@ -138,18 +136,6 @@ export async function readOwnPace(dayKey: string): Promise<OwnPace> {
 }
 
 /**
- * The words confused with each other up to `dayKey` (mixUps), matched against `cards` (Today's open
- * cards), in its own read-only transaction over the log from the window's start (logFrom). Throws
- * IndexedDB's error.
- */
-export async function readMixUps(dayKey: string, cards: StoredCard[]): Promise<MixUp[]> {
-  const tx = (await getDb()).transaction('reviewLog');
-  tx.done.catch(() => undefined);
-  const entries = await logFrom(tx.objectStore('reviewLog'), mixUpsFrom(dayKey));
-  return mixUps(entries, cards, dayKey);
-}
-
-/**
  * Today's record, every stored card, every day record up to today and the streak. The first open of a day with an active card
  * stores its queue, and later imports don't change it; with none there's no record yet, so a first
  * import still gets today's new cards. A record from before stages gets its `games`, and one
@@ -222,12 +208,7 @@ export async function loadToday(
 }
 
 /** Which cards a save takes on a day, and what its refusal says of any other, before the day. */
-interface SaveRoute {
-  admits: (day: DayRecord, card: StoredCard) => boolean;
-  refusal: string;
-}
-
-/** A save's arguments after its route, as saveAnswer takes them. */
+/** recordAnswer's arguments. */
 type SaveArgs = [
   dayKey: string,
   key: string,
@@ -266,43 +247,20 @@ export async function refreshBadge(dayKey: string): Promise<void> {
 }
 
 /**
- * Saves an answer to a card in `dayKey`'s lists (its queue or an extra round), as saveAnswer
- * describes: schedule, best level, log entry and `answered`, with the rise and an undo token.
- * Refuses a card outside them (Review ahead saves through recordAheadAnswer). Never throws.
- */
-export const recordAnswer = (...args: SaveArgs) =>
-  saveAnswer(
-    {
-      admits: (day, card) => dayKeys(day).includes(card.key),
-      refusal: "isn't in the queue or an extra round for",
-    },
-    ...args,
-  );
-
-/**
- * Review ahead: saves an answer to a card due ahead of `dayKey` (isAhead) as recordAnswer saves
- * one (saveAnswer). The card stays outside the day's lists, so the answer never decides whether
- * the day is done; it may store a tick the day had already earned. Refuses a card that isn't
- * ahead. Never throws.
- */
-export const recordAheadAnswer = (...args: SaveArgs) =>
-  saveAnswer({ admits: isAhead, refusal: "isn't one Review ahead can take on" }, ...args);
-
-/**
  * Saves a card's first answer of the day (schedule, best level, log entry, `answered`), all or
- * nothing, if `route` admits the card; refuses one it doesn't, and a day with no record. A later
+ * nothing, to a card in `dayKey`'s lists (its queue or an extra round); refuses a card outside
+ * them, and a day with no record. A later
  * answer (a second tab, a double tap), or a card re-keyed since (its key no longer stored) or a
  * reverse card no longer offered (studyCardOf), writes nothing. Returns the rise in best level
  * when this save raised it (never for a reverse card: levels are the word's). An answer that
  * finishes the day's open cards (not in a `paused` deck, reverses of `reverseDecks` included)
- * stores its tick then and there (an ahead answer stores a tick the day had already earned).
+ * stores its tick then and there.
  * `picked`, the wrong option a game offered, goes into the log entry. A known word (Test it first)
  * on today's record gives its place to the next new word (withKnownReplaced) in the same write,
  * before the tick is worked out; on an earlier day it is only graded. Never throws: failures
  * become `{ ok: false }`.
  */
-async function saveAnswer(
-  route: SaveRoute,
+export async function recordAnswer(
   ...[
     dayKey,
     key,
@@ -325,10 +283,10 @@ async function saveAnswer(
     const card = studyCardOf(base, key, reverseDecks);
     if (!day) throw new Error(`there's no record for ${dayKey} to save card "${key}" to`);
     // A card re-keyed since the round began writes nothing: its day record has moved with it. An
-    // answered card writes nothing before the route is asked: an ahead card's due has moved on.
+    // answered card writes nothing.
     if (!base || !card || key in day.answered) return { ok: true, day };
-    if (!route.admits(day, card)) {
-      throw new Error(`card "${key}" ${route.refusal} ${dayKey}`);
+    if (!dayKeys(day).includes(card.key)) {
+      throw new Error(`card "${key}" isn't in the queue or an extra round for ${dayKey}`);
     }
     const withAnswer: DayRecord = { ...day, answered: { ...day.answered, [key]: outcome } };
     // Read in this transaction (never getAllCards, which opens its own), so the replacement is
