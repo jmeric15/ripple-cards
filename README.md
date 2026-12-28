@@ -140,8 +140,8 @@ nothing due, 9 words", "Practise Recognise — done, 11 of 12 right", "Master �
 
 Every card that falls due today stays in the day; after time away, at most 50 overdue cards join
 each day, most overdue first, and the rest wait for the days after by the same rule. While any
-wait, no new words come: not in the day's queue, not by a longer daily goal, and not as extra
-words once the day is done (that card says "New words wait until you've caught up."). The Today card
+wait, no new words come: not in the day's queue and not by a longer daily goal (the New words
+place shows "No new words today" over "New words wait until you've caught up"). The Today card
 says how it's going:
 "Catching up: 50 today, the rest over the next 3 days".
 
@@ -173,13 +173,13 @@ Each card's game is fixed when the day's queue is built, so answering a card nev
 another row that day. Between rounds the rows can regroup (an edit, a longer daily goal,
 archiving or pausing, Back to front, a re-key); nothing answered is lost. Each row starts with a
 circle in its level's colour holding its mark (1, 2, ⇄ for Sort, 3, 4, 5), then the round's name, **Recognise**, over its games in play order, in short words ("Choice ·
-Pick the word · Swipe"; a More new words round names its one game, such as "Matching"), and on the
+Pick the word · Swipe"), and on the
 right its cards and their time at your own pace (above) in whole minutes, rounded up: "10 · 2 min"
 (VoiceOver: "10 cards · 2 min"). The Today line's minutes are the whole day's time rounded up
 once, so they can be under the rows' sum: three 20-second rounds read 1 min each, and 1 min in all. A finished round's circle is a green ✓ and it says, in green, how many cards
 were right first time: New words' on the right, "9 of 11 right"; a level's in its games' place,
 "Done · 9 of 11 right" (above); the round to do now has a coral ring and **Start ›** in
-place of its count (a More new words round shows its game's icon on New words' grey). Tap a row to
+place of its count. Tap a row to
 start or continue its round; VoiceOver reads it as one button, "Start Recognise — Choice · Swipe, 10
 cards · 2 min", adding ", up next" for the round to do now. The New words row says why it holds what
 it does: it's named by its count, "5 new words" (Test it first's replacements included), over "Fits
@@ -300,7 +300,7 @@ adds nothing, and a line beside the streak says so ("1 missed day forgiven", or 
 yesterday's miss is forgiven" while that still depends on today). Two missed days in a row end it.
 
 Every round ends with its result (the round summary): "RECOGNISE DONE" (a round of the day's name;
-extra new-word rounds say "Round done", a level's practice "Recall practice done"), the score in large coral type, **9 / 11** right first time
+a level's practice "Recall practice done"), the score in large coral type, **9 / 11** right first time
 (practice counts answers), and how long it took. Up to three tiles follow, each only when it
 happened: **6 right in a row** (the round's longest run of right first answers, coral), **2 new
 words met** (teal) and **4 words levelled up** (purple); the numbers pop in once (not with Reduce
@@ -314,20 +314,11 @@ Finishing the round that completes the day shows "Day complete!": confetti burst
 day's card and the streak number pops as it ticks up, plus a short buzz where the browser can
 vibrate (Chrome on Android; iPhone Safari can't). With Reduce Motion on there is no confetti, pop or
 buzz.
-Under "Day complete!", one line counts the new words answered today, Keep going's included, then
+Under "Day complete!", one line counts the new words answered today, then
 how many cards tomorrow's queue would hold as things stand, reviews due by then plus its new words:
 "3 new words met today · about 12 cards tomorrow" ("About 12 cards tomorrow" when none was met,
 "nothing due tomorrow" when nothing would be). Met means answered, Test it first's known words
 included; Stats calls a word learnt once its gap reaches 21 days.
-
-**Keep going**: once the day is complete, a card under the rows offers a tile saying what it does
-and its minutes. **Learn 5 more words** (up to 5, or as many as are left) takes new words beyond
-the day's cap: it starts Test it first over them, then a round of the words not known, introduced and played like any New words round. It stays on Today as a **More new
-words** row; leave it with some words answered and its Continue picks it up again, and the card comes back once it's
-finished. The day stays done: the streak and "Day complete!" don't change, and leaving
-the round doesn't celebrate again. Each word you learn this way comes back for later reviews like
-any other, so it adds to the days ahead. A day with nothing due has no checklist to finish, so it
-offers no Keep going.
 
 When the open decks have no new words left, Today says so in a note after its rows (or after
 Nothing due today), with an **Add words** button: "You have no new words left." for My words,
@@ -358,9 +349,8 @@ your words by id, keeping their progress, and offers none for archiving. A word 
 added as a second card, but for a word imported without ids the chat's version replaces yours (the
 import lists it under Repeated cards), so check the import's count. If the chat can't send a file,
 ask it for just the new words, one per line like "кот – cat", and paste them at Import or paste a
-list, choosing the deck. Added words join tomorrow's new words, or come today through Keep going's
-**Learn 5 more words** once a day with rounds is done (not on a day with nothing due); while
-overdue cards wait for a catch-up share, new words wait too.
+list, choosing the deck. Added words join tomorrow's new words; while overdue cards wait for a
+catch-up share, new words wait too.
 
 Pip, Ripple's brain mascot (drawn for Ripple), also reacts to each multiple-choice or typed answer: a proud nod when
 it's right, and an encouraging tilt and wave when it's wrong. With Reduce Motion on it keeps the
@@ -530,7 +520,7 @@ the word. Each word you've met gets a back-to-front card with its own schedule a
 already started come with your reviews when due. New ones join a day's list, inside the day's new
 words, only once every word not yet met (in all your open decks) has come up. In time it about
 doubles that deck's reviews, and the Decks screen says so when you switch it on. Today's list is
-kept, and Keep going and extra new words stay with words, so back-to-front cards first come in the
+kept, and extra new words stay with words, so back-to-front cards first come in the
 next day's list; switching it off leaves them out of today.
 The day's work (rounds, cards left, Day complete, the streak, accuracy, the Stats forecast) counts
 both directions, while levels, steps, words met and the Word list count words. Past days are
@@ -566,9 +556,9 @@ iPhone's silent switch on iOS 17 and later. **Move on after a right answer** (on
 right answer move on by itself after a pause; turn it off to wait for Next every time. A web page
 can't tell that VoiceOver is on, so with VoiceOver, turn it off so each result is read in full
 before the next card. Each change is saved as it's made. A longer goal adds to today straight away
-the new words it leaves room for (Keep going's words count towards it): they join today's new
-words and the rounds regroup (a day with nothing due gets them as its round), or come as a **More
-new words** row once the day is done, so the day stays ticked. A shorter goal keeps today's new
+the new words it leaves room for: they join today's new words and the rounds regroup (a day with
+nothing due gets them as its round). On a finished day they open the New words row again: the day
+keeps its tick and streak, and "Day complete!" comes back once they're answered. A shorter goal keeps today's new
 words and applies from the next day. Cards imported later in the day wait for the next day, unless
 a longer goal makes room for them.
 

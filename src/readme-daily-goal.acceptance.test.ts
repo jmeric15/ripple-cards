@@ -186,12 +186,12 @@ describe('iPhone checklist: the Daily goal (15.5b plan Step 5)', () => {
 
   // Acceptance, 15.5b plan Step 5: plan.md:110-111 "10 → 15 on a finished day adds a More new words
   // row"
-  it('Settings: 10 → 15 minutes on a finished day adds a More new words row', () => {
+  it('Settings: 10 → 15 minutes on a finished day opens the New words row again', () => {
     const finished = has(
       items('Settings'),
-      /Milestone 15/,
+      // LT2b (U2): the words open the New words row again (was a More new words row).
       /\b10\s*(→|to)\s*15\b/,
-      /More new words/,
+      /New words row again/,
     );
     expect(finished.filter((item) => !BAND.test(item))).not.toEqual([]);
     expect(has(items('Settings'), /raising New cards per day/i)).toEqual([]);

@@ -115,13 +115,11 @@ mode (Settings → Display & Brightness).
       sits alone on a line.
 - [ ] Milestone 14: tapping anywhere on a row opens its round; with Reduce Motion it doesn't dip.
 - [ ] Milestone 7: on a 320pt-wide phone (and at large text) a row's status on the right and a long
-      "More new words" name both fit, wrapping onto more lines without truncating.
+      name both fit, wrapping onto more lines without truncating.
 - [ ] Milestone 14: VoiceOver reads a round as one button, "Start Recognise — Choice · Swipe, 6 cards
       · 1 min" (", up next" on the coral one; once done, "Recognise — done, 9 of 11 right", or
       "Practise Recognise — done, 9 of 11 right" when it can practise), the games as separate words with a pause between them (not run together, and no "dot"
       read out), with "Start" and "Recognise", and "6" and "cards", never run together.
-- [ ] With Keep going's extra rounds, their rows follow the day's, each circle New words' grey with
-      its game's icon in white (Milestone 14).
 - [ ] Milestone 14: a round's bar fills in its game's level colour, in light and dark: Multiple
       choice, Pick the word and Flip cards blue, Swipe magenta, Spell the word violet, the hint, Fill
       the gap and Sentence builder teal, Typing gold, Matching grey; each is easy to see on its track.
@@ -177,13 +175,9 @@ mode (Settings → Display & Brightness).
       rather than clip it; a 4-digit count may touch the next tile.
 - [ ] Milestone 7: the Your words card ends with a **Your journey** button, in light and dark, and
       it fits at 320 pt and large text; VoiceOver reads it after the level counts.
-- [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
-      VoiceOver reads its title, the line and the **Learn 5 more words** tile.
-- [ ] Milestone 16: the Keep going tiles at 320 and 390 pt, in light and dark: each shows its icon,
-      name, a line on what it does and its minutes ("2 min"); at 320 pt the name and line wrap and
-      the minutes stay on one line. A tap dips the tile; with Reduce Motion it doesn't move.
-- [ ] Milestone 16: VoiceOver reads each Keep going tile as one phrase: name, line, minutes
-      ("Learn 5 more words — Saved and scheduled like any new words, 2 min").
+- [ ] On a finished day, no extra card or extra rounds' rows: inside the Today card, after the rows
+      come only the practice note (if any) and the shortcuts; any new-words notice and the paused
+      line come after the card.
 - [ ] Milestone 16: with every word met, the notice "You have no new words left." and its **Add
       words** button sit after the rows (and after Nothing due today), and the Add words screen
       fits with Add with AI open, at 320 and 390 pt, in light and dark; a one-word deck name of 40
@@ -212,7 +206,7 @@ mode (Settings → Display & Brightness).
       pill wraps under the name, clear of the chevron.
 - [ ] Milestone 16: tap Next 50 common words: the status "Added 50 words to <deck>. …" takes the top
       line's place and the row goes; Back shows Today without the notice. The words come in
-      tomorrow's New words, or today through Keep going's Learn 5 more words once the day is done.
+      tomorrow's New words.
 - [ ] Milestone 16: VoiceOver reads the row as one phrase ("Next 50 common words, Best next step,
       The most-used Russian words …"); after the tap it lands on the Add words title, then reads the
       status.
@@ -282,10 +276,10 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads "Round progress, 1 of 6 done" and "Stop, button".
 - [ ] The page doesn't scroll during a round, and nothing sits under the notch or Home indicator.
 - [ ] Each question slides in.
-- [ ] VoiceOver announces the screen heading, "Recognise · N left" (in Keep going, "N left"; in a
-      level's practice, "Practice — nothing is saved") and the card's front.
+- [ ] VoiceOver announces the screen heading, "Recognise · N left" (in a level's practice,
+      "Practice — nothing is saved") and the card's front.
 - [ ] Milestone 4: in a day round that changes game (fewer than 4 Master words join a round of
-      multiple-choice words), just before the first typed word, a **Next: Typing** card shows
+      multiple-choice words), just before the first Typing word, a **Next: Typing** card shows
       ("Type the answer for each word." and how many words) with Start, in light and dark; a missed
       word comes back before it, not after the typed words.
 - [ ] Milestone 4: VoiceOver lands on "Next: Typing" (a heading), then reads the line and Start;
@@ -364,8 +358,6 @@ mode (Settings → Display & Brightness).
       right"; Show me moves straight on. Then the round shows only the words not known.
 - [ ] Reload (or close and reopen the app) mid-test: words already shown or answered aren't asked
       again; tapping New words carries on with the rest.
-- [ ] Keep going's **Learn 5 more words** starts with Test it first too; every word known goes back
-      to Today.
 - [ ] VoiceOver: the screen opens on "Test it first"; the box reads "Answer for …"; after Check
       focus is on Next with the result read once; after I was right, Next again; each new word's
       front is read as it comes.
@@ -403,8 +395,9 @@ mode (Settings → Display & Brightness).
       two days in a row ends the streak.
 - [ ] Milestone 8: with more than 50 overdue words (e.g. a restored old backup, or weeks away), the
       day takes 50 of them plus today's; the Today card reads "Catching up: N today, the rest over the
-      next D days" (fits at 320 pt, light and dark); no new words, and Keep going says they wait.
-      The word list shows the rest as "Catching up". The next day takes the next 50.
+      next D days" (fits at 320 pt, light and dark); no new words: the New words place is a grey **No new
+      words today** row reading "New words wait until you've caught up". The word list shows the
+      rest as "Catching up". The next day takes the next 50.
 - [ ] Milestone 16: in multiple choice, a typed answer or Spell the word (not Swipe true or false,
       Matching or flip cards), a word's 4th miss (after its first answer) shows "This is your 4th
       miss of this word" in a coral-bordered card, with Fix this word and Next side by side from
@@ -595,12 +588,8 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Confetti colours look right in dark mode.
 - [ ] No vibration and no error (iPhone Safari can't vibrate).
 - [ ] VoiceOver still reads "5-day streak" (or your number) as one phrase.
-- [ ] Keep going: **Learn 5 more words** opens the new words' intro at once; VoiceOver lands in
-      the round. Leaving it shows a More new words row and no second celebration or confetti;
-      "Day complete!" stays and the streak is unchanged.
-- [ ] Next day, words learnt with Keep going come back as reviews when due.
 - [ ] Day complete shows one line under the title, "N new words met today · about M cards
-      tomorrow", counting each Keep going word once it's answered; the next morning's Today holds
+      tomorrow"; the next morning's Today holds
       about M cards (more if you add words in between). At 320 pt and large text the line wraps
       without cutting off, in light and dark, and VoiceOver reads it as one phrase.
 - [ ] A level row's **Practise ›**: each word plays in the level's game; "Practice — nothing is
@@ -772,8 +761,9 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] Milestone 15: the Daily goal from 15 → 20 min and going Back adds new words on Today at once
       when today's reviews leave room in 20 minutes and fewer than 10 new words joined; the rows may
       regroup, and nothing answered is lost. A shorter goal keeps today's words.
-- [ ] Milestone 15: on a finished day, the Daily goal from 10 → 15 min adds a **More new words** row
-      when the longer goal leaves room; "Day complete!" stays and the streak doesn't change.
+- [ ] On a finished day, the Daily goal from 10 → 15 min opens the New words row again when the
+      longer goal leaves room; "Day complete!" waits for those words, the streak doesn't change, and
+      finishing them shows "Day complete!" again.
 - [ ] Milestone 15: after updating, Daily goal shows the goal New cards per day gave (0–4 → 10 min,
       5–10 → 15, 11 or more → 20), and today's rows don't change.
 - [ ] Milestone 4: Settings shows three rows (Daily goal, Accents must match, Sounds);

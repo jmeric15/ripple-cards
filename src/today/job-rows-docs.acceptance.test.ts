@@ -27,9 +27,10 @@ describe('README Today section, rows (plan Step 4)', () => {
 });
 
 describe('iPhone checklist, rows (plan Step 4)', () => {
-  it('at 320 pt a row\'s status and a long "More new words" fit without truncating', () => {
+  // LT2b: the More new words row went; the item checks a long name.
+  it("at 320 pt a row's status and a long name fit without truncating", () => {
     const fits = (i: string) =>
-      /320\s?pt/i.test(i) && /status/i.test(i) && /More new words/.test(i) && /truncat/i.test(i);
+      /320\s?pt/i.test(i) && /status/i.test(i) && /long\s+name/.test(i) && /truncat/i.test(i);
     expect(ITEMS.filter(fits)).not.toEqual([]);
   });
 });
