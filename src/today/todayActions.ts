@@ -37,15 +37,7 @@ import {
   type StoredCard,
   type WrongPick,
 } from '../storage/db';
-import {
-  badgeCount,
-  freesPlace,
-  goalCap,
-  LEARN_MORE_SIZE,
-  keepGoingPick,
-  withKnownReplaced,
-  withNewCap,
-} from './rounds';
+import { badgeCount, freesPlace, goalCap, withKnownReplaced, withNewCap } from './rounds';
 import { currentStreak, dayComplete, idleGapDays } from './streak';
 
 export type TodayState =
@@ -207,17 +199,6 @@ export async function loadToday(
   }
 }
 
-/** recordAnswer's arguments. */
-type SaveArgs = [
-  dayKey: string,
-  key: string,
-  outcome: Outcome,
-  now: number,
-  picked?: WrongPick,
-  paused?: string[],
-  reverseDecks?: string[],
-];
-
 /**
  * The cards left on `dayKey`, as its Today line counts them (cardsLeft over levelRounds): 0 with no
  * record for that day. One read-only transaction; it rejects if storage refuses.
@@ -247,7 +228,7 @@ export async function refreshBadge(dayKey: string): Promise<void> {
 
 /**
  * Saves a card's first answer of the day (schedule, best level, log entry, `answered`), all or
- * nothing, to a card in `dayKey`'s lists (its queue or an extra round); refuses a card outside
+ * nothing, to a card in `dayKey`'s lists (its queue, or an extra round stored before Keep going went); refuses a card outside
  * them, and a day with no record. A later
  * answer (a second tab, a double tap), or a card re-keyed since (its key no longer stored) or a
  * reverse card no longer offered (studyCardOf), writes nothing. Returns the rise in best level
@@ -260,15 +241,13 @@ export async function refreshBadge(dayKey: string): Promise<void> {
  * become `{ ok: false }`.
  */
 export async function recordAnswer(
-  ...[
-    dayKey,
-    key,
-    outcome,
-    now,
-    picked,
-    paused = readSettings().pausedDecks,
-    reverseDecks = readSettings().reverseDecks,
-  ]: SaveArgs
+  dayKey: string,
+  key: string,
+  outcome: Outcome,
+  now: number,
+  picked?: WrongPick,
+  paused = readSettings().pausedDecks,
+  reverseDecks = readSettings().reverseDecks,
 ): Promise<AnswerResult> {
   try {
     const tx = writeTransaction(await getDb(), ['cards', 'days', 'reviewLog']);
@@ -384,37 +363,6 @@ export async function undoAnswer(token: UndoToken): Promise<AnswerResult> {
     return { ok: true, day: next };
   } catch (error) {
     return { ok: false, message: describeError('undo the answer', error) };
-  }
-}
-
-/**
- * Keep going: adds an extra round of up to LEARN_MORE_SIZE new words (nextExtraKeys) to today's record, or
- * leaves it as it is while an extra round is still open (a double tap or a second tab can't stack
- * a second one) or when no new word is left. Refuses a day that isn't today (a tab left open past
- * midnight) and a day with no record. Never throws.
- */
-export async function addExtraRound(
-  dayKey: string,
-  now: number,
-  paused = readSettings().pausedDecks,
-  reverseDecks = readSettings().reverseDecks,
-): Promise<AnswerResult> {
-  try {
-    if (dayKey !== localDayKey(now)) throw new Error(`${dayKey} is no longer today`);
-    const tx = writeTransaction(await getDb(), ['cards', 'days']);
-    const days = tx.objectStore('days');
-    const [day, cards] = await Promise.all([days.get(dayKey), tx.objectStore('cards').getAll()]);
-    if (!day) throw new Error(`there's no record for ${dayKey}`);
-    const keys = keepGoingPick(day, openCardsOf(cards, paused, reverseDecks), LEARN_MORE_SIZE);
-    if (keys.length === 0) {
-      await commitWrites(tx, []);
-      return { ok: true, day };
-    }
-    const next = { ...day, extraRounds: [...(day.extraRounds ?? []), keys] };
-    await commitWrites(tx, [() => days.put(next)]);
-    return { ok: true, day: next };
-  } catch (error) {
-    return { ok: false, message: describeError('add more new words', error) };
   }
 }
 

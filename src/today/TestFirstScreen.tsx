@@ -33,7 +33,7 @@ interface Asking {
 }
 
 interface TestFirstProps {
-  /** The round the test comes before (New words, or a Keep going round), from the latest day. */
+  /** The round the test comes before (New words), from the latest day. */
   round: TodayRound;
   day: DayRecord;
   accentsMustMatch?: boolean;

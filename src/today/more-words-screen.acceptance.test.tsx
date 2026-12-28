@@ -310,10 +310,11 @@ describe('MoreWordsView: the screen (plan v1 Step 2, Interfaces "Exact shown tex
   // plan.md:141-142 (v2 F10) "the Import hint say[s] added words join tomorrow's new words, or today
   // through Keep going's Learn more once the day is done"; :175-176 (v3 N2); :170 (v3 C2) the hints
   // sit on this screen. The wording isn't given, so only its two facts are looked for.
-  it("says added words join tomorrow's new words, or Keep going's Learn more", () => {
+  // LT2b: Keep going's Learn more went, so only tomorrow is named.
+  it("says added words join tomorrow's new words", () => {
     const shown = seenText(view({ aiOpen: true }));
     expect(shown).toMatch(/\btomorrow\b/i);
-    expect(shown).toMatch(/\bKeep going\b|\bLearn (?:5 |N )?more\b/);
+    expect(shown).not.toMatch(/\bKeep going\b|\bLearn (?:5 |N )?more\b/);
   });
 
   // plan.md:32-33, :73 "Footnote as the mock-up"; :210-211 the exact text.

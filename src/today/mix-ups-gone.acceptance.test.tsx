@@ -62,9 +62,10 @@ describe('Words you mix up leaves Today (request.md:20-21)', () => {
   });
 
   // With all three practice extras gone, Keep going's one tile is Learn N more words (:159).
-  it("Keep going's only tile on that day is Learn 1 more word", () => {
+  it('no Keep going tile on that day', () => {
     const markup = renderToString(<TodayView {...props(state)} {...withPair} />);
-    expect(tileNames(markup)).toEqual(['Learn 1 more word']);
+    // LT2b: Learn went too, so no tile at all.
+    expect(tileNames(markup)).toEqual([]);
   });
 });
 

@@ -87,22 +87,21 @@ describe('withNewCap (plan step 2, plan.md:6 Rule)', () => {
     expect(withNewCap(all, DECK, 10)).toBe(all);
   });
 
-  // request.md:26 the ring, the streak and Day complete keep working; plan.md:6 a complete day
-  // gets the words as one more extra round, and stays complete.
-  it('a raise from 2 to 5 on a complete day adds one extra round of 3, and the day stays complete', () => {
+  // LT2b (U2): a complete day takes the words as today's new words, keeping its stored tick (was one
+  // more extra round).
+  it('a raise from 2 to 5 on a complete day adds 3 new words, and the day keeps its tick', () => {
     expect(withNewCap(DONE, DECK, 5)).toEqual({
-      ...{ day: TODAY, reviews: ['r'], newCards: ['c', 'a'], typing: [] },
+      ...{ day: TODAY, reviews: ['r'], newCards: ['c', 'a', 'b', 'd', 'e'], typing: [] },
       ...{ answered: { r: 'right', c: 'right', a: 'right' }, complete: true },
-      extraRounds: [['b', 'd', 'e']],
     });
   });
 
-  // plan.md:6 "Complete day" is dayComplete: every queue card answered counts, flag or not.
-  it('a day with every card answered but no stored flag also gets an extra round', () => {
+  // LT2b (U2): a day with every card answered but no stored flag takes them as new words too.
+  it('a day with every card answered but no stored flag takes them as new words', () => {
     const answeredAll: DayRecord = { ...OPEN, answered: right(['r', 'c', 'a']) };
     const next = withNewCap(answeredAll, DECK, 3);
-    expect(next.newCards).toEqual(['c', 'a']);
-    expect(next.extraRounds).toEqual([['b']]);
+    expect(next.newCards).toEqual(['c', 'a', 'b']);
+    expect(next.extraRounds).toBeUndefined();
   });
 
   // plan.md:6 want = newPerDay − (newCards + Keep going extra keys): extras count toward the cap.
@@ -114,14 +113,17 @@ describe('withNewCap (plan step 2, plan.md:6 Rule)', () => {
   it('with Keep going words b and d already added, a cap of 4 changes nothing', () => {
     expect(withNewCap(kept, DECK, 4)).toBe(kept);
   });
+  // LT2b (U2): an old extra round still counts toward the cap; the word left joins today's new words.
   it('with Keep going words b and d already added, a cap of 5 adds only e', () => {
-    expect(withNewCap(kept, DECK, 5).extraRounds).toEqual([['b', 'd'], ['e']]);
+    const next = withNewCap(kept, DECK, 5);
+    expect([next.newCards, next.extraRounds]).toEqual([['c', 'a', 'e'], [['b', 'd']]]);
   });
 
-  // plan.md:16 "Decided": a raise while a Keep going round is still open pushes another list.
-  it('a raise on a complete day with a Keep going round still open adds a second extra round', () => {
+  // LT2b (U2): an old extra round still open is left as it is; nothing is written to extraRounds.
+  it('a raise on a complete day with an old extra round still open adds the words to newCards', () => {
     const open: DayRecord = { ...DONE, extraRounds: [['b']] };
-    expect(withNewCap(open, DECK, 5).extraRounds).toEqual([['b'], ['d', 'e']]);
+    const next = withNewCap(open, DECK, 5);
+    expect([next.newCards, next.extraRounds]).toEqual([['c', 'a', 'd', 'e'], [['b']]]);
   });
 
   // 15.5a: no backlog throttle (once reviews > 10 × the cap); the goal's cap already counts them.
@@ -205,14 +207,14 @@ describe('addNewToday (plan step 2), fake-indexeddb', () => {
     expect(await storedDays()).toEqual([full]);
   });
 
-  // request.md:26 Day complete stays; plan.md:6 the words come as an extra round.
-  it('a raise on a complete day stores an extra round and keeps the day complete', async () => {
+  // LT2b (U2): the words join today's new words; the stored tick stays.
+  it('a raise on a complete day stores the words as new words and keeps the tick', async () => {
     await seed(DECK, [DONE]);
     expect(await addNewToday(GOAL_15, NOW)).toEqual({ ok: true });
     const [day] = await storedDays();
     expect([day.newCards, day.extraRounds, day.complete]).toEqual([
-      ['c', 'a'],
-      [['b', 'd', 'e', 'f']],
+      ['c', 'a', 'b', 'd', 'e', 'f'],
+      undefined,
       true,
     ]);
   });
@@ -247,16 +249,16 @@ describe('end to end: loadToday, raise, loadToday (request.md:30)', () => {
     expect(await adding).toEqual({ ok: true });
   });
 
-  // request.md:26 Day complete and the streak keep working after a raise on a finished day.
-  it('a finished day raised loads still complete, with the words left in an extra round', async () => {
+  // LT2b (U2): a finished day raised keeps its stored tick and streak, with the words in newCards.
+  it('a finished day raised loads with its tick, the words in its new words', async () => {
     await seed(DECK, [DONE]);
     expect(await addNewToday(GOAL_15, NOW)).toEqual({ ok: true });
     const state = await loadToday(NOW, GOAL_15);
     const day = readyDay(state);
     expect([day.complete, day.newCards, day.extraRounds]).toEqual([
       true,
-      ['c', 'a'],
-      [['b', 'd', 'e', 'f']],
+      ['c', 'a', 'b', 'd', 'e', 'f'],
+      undefined,
     ]);
     expect(state.status === 'ready' && state.streak).toBe(1);
   });

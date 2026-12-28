@@ -5,9 +5,8 @@ import type { DayRecord, StoredCard } from '../storage/db';
 import { stagedSession, type Stage } from './session';
 import { TestFirst } from './TestFirstScreen';
 import { markShown } from './testFirst';
-import { buttons, byClass, text, type ButtonNode } from './testVnodes';
-import { addExtraRound, undoAnswer, type TodayState } from './todayActions';
-import { screenFor, throughTest, TodayScreen, TodayView } from './TodayScreen';
+import { undoAnswer, type TodayState } from './todayActions';
+import { screenFor, throughTest, TodayScreen } from './TodayScreen';
 import { trackWeekMastered } from '../stats/statsActions';
 
 // Acceptance, 15.2 plan Step 3 "Today goes through the test". Sources:
@@ -74,7 +73,6 @@ vi.mock('preact/hooks', async (importOriginal) => {
 vi.mock('./todayActions', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./todayActions')>()),
   loadToday: vi.fn(async () => loaded),
-  addExtraRound: vi.fn(),
   undoAnswer: vi.fn(),
 }));
 vi.mock('../stats/statsActions', async (importOriginal) => ({
@@ -101,11 +99,6 @@ const OPEN_DAY: DayRecord = {
   ...{ day: DAY, reviews: ['k0', 'k1', 'k2', 'k3'], newCards: ['k4', 'k5', 'k6', 'k7'] },
   answered: {},
 };
-// The queue done; k4–k7 are new and in no list yet (Keep going offers them).
-const DONE_DAY: DayRecord = {
-  ...{ day: DAY, reviews: ['k0', 'k1', 'k2', 'k3'], newCards: [] },
-  answered: right(['k0', 'k1', 'k2', 'k3']),
-};
 let loaded: TodayState = stateOf(OPEN_DAY, deckOf(8));
 
 /** An in-memory localStorage (settings read as defaults; readShown and markShown work). */
@@ -118,7 +111,6 @@ const memory = (): KeyValueStore => {
 };
 
 type Shown = VNode<Record<string, unknown>>;
-type Props = Parameters<typeof TodayView>[0];
 type TestProps = Parameters<typeof TestFirst>[0];
 const render = () => {
   hooks.i = 0;
@@ -167,19 +159,10 @@ const lastWord = (day?: DayRecord) => {
   if (day) screen.onDay(day);
   screen.onExit(true);
 };
-/** Today's rows: start round `index` (New words is 0), or Keep going's round `index`. */
+/** Today's rows: start round `index` (New words is 0). */
 const start = async (index: number) => {
   ((await settle()).screen.props.onStart as (i: number) => void)(index);
   return render();
-};
-const startExtra = async (index: number) => {
-  ((await settle()).screen.props.onStartExtra as (i: number) => void)(index);
-  return render();
-};
-const click = (view: Shown, label: (b: ButtonNode) => boolean) => {
-  const found = buttons(TodayView(view.props as unknown as Props)).find(label);
-  if (!found) throw new Error('no such button');
-  found.props.onClick?.();
 };
 /** The words the opened Round asks: its stages less what the day has answered (Round.tsx:896-898). */
 const roundAsks = (screen: Shown) =>
@@ -253,46 +236,15 @@ describe('starting a round goes through Test it first (plan Step 3)', () => {
     expect(screenFor({ screen: 'test', then: { screen: 'round', index: 0 } }, state).name).toBe(
       'test',
     );
-    expect(screenFor({ screen: 'test', then: { screen: 'extra', index: 0 } }, state)).toEqual({
+    // LT2b: the extra mode went with Keep going; a round that doesn't exist stands in for "else".
+    expect(screenFor({ screen: 'test', then: { screen: 'round', index: 9 } }, state)).toEqual({
       name: 'today',
       celebrate: false,
     });
   });
 });
 
-describe('Keep going goes through Test it first (plan Step 3, D3)', () => {
-  // D3 (:260) "Keep going's new words are tested too". M16 16.2 plan Step 1: the tile is "Learn N
-  // more words", found by its name (`.keep-going__tile-name`, plan "Size").
-  it('"Learn N more words" lands in Test it first over the words it added', async () => {
-    loaded = stateOf(DONE_DAY, deckOf(8));
-    vi.mocked(addExtraRound).mockResolvedValue({
-      ok: true,
-      day: { ...DONE_DAY, extraRounds: [['k4', 'k5', 'k6', 'k7']] },
-    });
-    const name = (b: ButtonNode) => text(byClass(b, 'keep-going__tile-name')).trim();
-    click((await settle()).screen, (b) => name(b) === 'Learn 4 more words');
-    const landed = await settle();
-    expect(landed.key).toBe('test');
-    expect(testedKeys()).toEqual(['k4', 'k5', 'k6', 'k7']);
-  });
-
-  // D3 (:260); an earlier Keep going list whose words are all paused drops out of Keep going's
-  // rounds (rounds.ts keepGoingRounds), so the row's index counts the rounds Today shows.
-  it('a Keep going row tests its own words when an earlier list was emptied by a pause', async () => {
-    const cards = [...deckOf(4), word('k8', 'Paused'), word('k9'), word('k10')];
-    const day = { ...DONE_DAY, extraRounds: [['k8'], ['k9', 'k10']] };
-    loaded = stateOf(day, cards, ['Paused']);
-    expect((await startExtra(0)).key).toBe('test');
-    expect(testedKeys()).toEqual(['k9', 'k10']);
-    // After the test (k9 shown, then k10, the last, known), the same Keep going round opens.
-    markShown(DAY, 'k9', store);
-    lastWord({ ...day, answered: { ...day.answered, ...known(['k10']) } });
-    const after = render();
-    expect(after.key).toBe('extra-0');
-    expect(roundAsks(after.screen)).toEqual(['k9']);
-  });
-});
-
+// LT2b: Keep going's rounds went, with their Test it first cases.
 describe('leaving Test it first (plan Step 3)', () => {
   // :123-124 "The Round then opens over the words still unanswered"; design :11 "Then (only for
   // words not known) intro + Matching pairs".
@@ -350,20 +302,6 @@ describe('leaving Test it first (plan Step 3)', () => {
     lastWord(allKnown);
     const back = await settle();
     expect([back.key, back.screen.props.celebrate]).toEqual(['today', true]);
-  });
-
-  // As now (README, Keep going): "leaving the round doesn't celebrate again".
-  it('every word of a Keep going round known: back to Today without celebrating again', async () => {
-    const day = { ...DONE_DAY, extraRounds: [['k4', 'k5']] };
-    loaded = stateOf(day, deckOf(6));
-    expect((await startExtra(0)).key).toBe('test');
-    const allKnown = { ...day, answered: { ...day.answered, ...known(['k4', 'k5']) } };
-    loaded = stateOf(allKnown, deckOf(6));
-    testScreen().onDay({ ...day, answered: { ...day.answered, ...known(['k4']) } });
-    render();
-    lastWord(allKnown);
-    const back = await settle();
-    expect([back.key, back.screen.props.celebrate]).toEqual(['today', false]);
   });
 
   // Added after code review round 1 (F1): Stop is Stop, as in a round, even when the word it left

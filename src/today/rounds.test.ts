@@ -302,13 +302,13 @@ describe('newWordsWhy (15.7 plan v2 Step 1)', () => {
     });
   });
 
-  // Branch 2: "the day has a Keep going round (day.extraRounds non-empty) → undefined (r1 F3:
-  // "More new words" shows below, so "No new words today" would contradict it)".
-  describe('branch 2: a Keep going round (r1 F3)', () => {
+  // Branch 2 was "a Keep going round → undefined" (its "More new words" row showed below). LT2b: an
+  // old extra round shows no row now, so the day's reason shows as for any other day.
+  describe('branch 2: an old Keep going round no longer hides the reason (LT2b)', () => {
     // 15.8 pass-only (plan v2 Step 2: `pace` is required): NO_PACE, the defaults
-    it('reviews filling the goal, words waiting, and a Keep going round → undefined', () => {
+    it("reviews filling the goal, words waiting, and an old Keep going round → 'reviewsFill'", () => {
       const day = reviewDay(FULL, { extraRounds: [nKeys(5)] });
-      expect(newWordsWhy(day, cardsOf(day, 9), STANDARD, NO_PACE)).toBeUndefined();
+      expect(newWordsWhy(day, cardsOf(day, 9), STANDARD, NO_PACE)).toBe('reviewsFill');
     });
 
     // Code review r1 F3: a Keep going round whose words were all archived shows no row, so it
@@ -321,9 +321,9 @@ describe('newWordsWhy (15.7 plan v2 Step 1)', () => {
 
     // Plan order: branch 2 comes before branch 4.
     // 15.8 pass-only (plan v2 Step 2: `pace` is required): NO_PACE, the defaults
-    it('a Keep going round with an overdue card waiting → undefined', () => {
+    it("an old Keep going round with an overdue card waiting → 'catchingUp'", () => {
       const day = reviewDay(LIGHT, { extraRounds: [nKeys(5)] });
-      expect(newWordsWhy(day, cardsOf(day, 9, [HELD_BACK]), STANDARD, NO_PACE)).toBeUndefined();
+      expect(newWordsWhy(day, cardsOf(day, 9, [HELD_BACK]), STANDARD, NO_PACE)).toBe('catchingUp');
     });
   });
 

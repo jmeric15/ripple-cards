@@ -27,7 +27,7 @@ const WALKTHROUGH: Record<Exclude<Step, 'hello' | 'goal'>, { title: string; text
   },
   done: {
     title: 'Done for today',
-    text: "When every round is finished, Today says Day complete! and you're done for today. Keep going adds more new words if you want them; each answer sets when a word comes back.",
+    text: "When every round is finished, Today says Day complete! and you're done for today. Each answer sets when a word comes back.",
   },
 };
 

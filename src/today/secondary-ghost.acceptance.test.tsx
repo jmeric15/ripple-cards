@@ -17,9 +17,9 @@ const sched = (stability: number): Schedule => ({
   ...{ due: DAY, lastReview: DAY - 86_400_000, difficulty: 5, reps: 3 },
   ...{ stability, lapses: 0 },
 });
-/** A finished day over k0, k1, both reviewed (scheduled), and k2 new: Keep going offers Learn.
- * LT2a: was Practise only, which went. */
-const COMPLETE_WITH_LEARN: TodayState = {
+/** A finished day over k0, k1, both reviewed (scheduled), and k2 new. LT2b: Keep going went, so
+ * the page is marked by Day complete. */
+const COMPLETE: TodayState = {
   status: 'ready',
   day: {
     ...{ day: '2026-03-10', reviews: ['k0', 'k1'], newCards: [] },
@@ -34,8 +34,7 @@ const NOTHING_DUE_DAY: DayRecord = {
 };
 const EMPTY: TodayState = { status: 'ready', day: undefined, cards: [], streak: 0 };
 
-const today = (state: TodayState) =>
-  renderToString(<TodayView {...props(state)} onLearnMore={() => {}} />);
+const today = (state: TodayState) => renderToString(<TodayView {...props(state)} />);
 const importIdle = () =>
   renderToString(
     <ImportView
@@ -71,7 +70,7 @@ describe('no Today state renders btn--secondary (plan step 3, P1-9)', () => {
     ['every card archived', ready(deck(3, { archived: true })), 'All your cards are archived.'],
     ['nothing due', { ...ready(deck(3)), day: NOTHING_DUE_DAY }, 'Nothing due today'],
     ['an open day', ready(deck(5)), 'round-list'],
-    ['a complete day with Keep going', COMPLETE_WITH_LEARN, 'Keep going'],
+    ['a complete day', COMPLETE, 'Day complete!'],
   ] as [string, TodayState, string][])('%s', (_, state, marker) => {
     const page = today(state);
     expect(page).toContain(marker);

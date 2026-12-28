@@ -308,18 +308,7 @@ describe('a practice row never gets the coral "up next" ring (plan Step 2)', () 
     expect(ringed(ONLY_MASTER)).toEqual(['Master']);
   });
 
-  // Every round done and a Keep going round open: the ring is the Keep going row's.
-  it('every round done, a Keep going round open: the ring is on More new words', () => {
-    const extra = fresh(4, 'x');
-    const state = today(MORNING_DUE, [...MORNING_CARDS, ...extra], {
-      newCards: keysOf(fresh(5)),
-      answered: keysOf([...MORNING_DUE.recognise, ...MORNING_DUE.build, ...fresh(5)]),
-      extraRounds: [keysOf(extra)],
-    });
-    expect(practiseRows(state).map(nameOf)).toEqual(expect.arrayContaining(BOTH));
-    expect(ringed(state)).toEqual(['More new words']);
-  });
-
+  // LT2b: Keep going's rows went, with their ring case here.
   it('every round done, nothing else open: no ring, while Recall and Master offer Practise', () => {
     expect(practiseRows(MORNING_DONE).map(nameOf)).toEqual(expect.arrayContaining(BOTH));
     expect(ringed(MORNING_DONE)).toEqual([]);

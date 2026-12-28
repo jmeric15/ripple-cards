@@ -51,7 +51,7 @@ export function markShown(dayKey: string, key: string, store?: KeyValueStore): v
 }
 
 /**
- * The words Test it first asks before `round` (New words or a Keep going round): its new words in
+ * The words Test it first asks before `round` (New words): its new words in
  * order, not reverse cards (D3), not answered today and not shown. None for a review round.
  */
 export const testWords = (round: TodayRound, day: DayRecord, shown: string[]): StoredCard[] =>

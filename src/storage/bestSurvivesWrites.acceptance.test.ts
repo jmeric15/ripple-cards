@@ -4,7 +4,7 @@ import { unwrap } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ParsedCard } from '../cards/parseCards';
 import { localDayKey } from '../schedule/day';
-import { addExtraRound, addNewToday, loadToday, recordAnswer } from '../today/todayActions';
+import { addNewToday, loadToday, recordAnswer } from '../today/todayActions';
 import { addCards, addDeckCards, importCards, saveCard, setArchived } from './cards';
 import { getDb } from './connection';
 import { openRippleDb, type DayRecord, type StoredCard } from './db';
@@ -128,12 +128,7 @@ describe('best survives every card write (plan step 4)', () => {
 });
 
 describe('stepsAtStart survives every day write (plan step 4)', () => {
-  it('addExtraRound keeps stepsAtStart 7', async () => {
-    const result = await addExtraRound(TODAY, NOW);
-    expect(result).toMatchObject({ ok: true, day: { extraRounds: [['front:new2']] } });
-    expect(await today()).toMatchObject({ extraRounds: [['front:new2']], stepsAtStart: 7 });
-  });
-
+  // LT2b: addExtraRound went with Keep going, and its case here.
   it('addNewToday keeps stepsAtStart 7', async () => {
     expect(await addNewToday({ minutes: 20 }, NOW)).toEqual({ ok: true });
     expect(await today()).toMatchObject({ newCards: ['front:new2'], stepsAtStart: 7 });

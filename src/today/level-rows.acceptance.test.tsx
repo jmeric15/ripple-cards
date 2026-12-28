@@ -8,7 +8,7 @@ import type { ReviewGame } from '../schedule/stage';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { elements, props, rowLeads, shown, stripVisuallyHidden, stylesheets } from './fixtures';
 import { voiced } from './fixtures';
-import { extraRoundAt, levelRounds, openCards, ROUND_NAMES, roundAt } from './rounds';
+import { levelRounds, openCards, ROUND_NAMES, roundAt } from './rounds';
 import { withKnownReplaced } from './rounds';
 import { buttons, spoken } from './testVnodes';
 import type { TodayState } from './todayActions';
@@ -141,13 +141,10 @@ describe('the round Today runs (plan step 1)', () => {
     });
   });
 
-  it('a Keep going round has no title (its result keeps "Round done"); the day\'s has', () => {
+  // LT2b: Keep going's untitled rounds went; the day's round keeps its title.
+  it("the day's round has a title", () => {
     const state = today({ r: 4 }, ks('r', 4), ks('x', 4));
-    expect(extraRoundAt(state, 0)?.round.cards).toHaveLength(4);
-    expect([roundAt(state, 0)?.title, extraRoundAt(state, 0)?.title]).toEqual([
-      'Recognise',
-      undefined,
-    ]);
+    expect(roundAt(state, 0)?.title).toBe('Recognise');
   });
 });
 
@@ -388,15 +385,7 @@ describe('the off row: "No new words today" and why (15.7 plan v2 Step 2; mock-u
     expect(roundAt(state, 1)?.title).toBe('Build');
   });
 
-  // r1 F3: "no off row with an extra round" ("More new words" shows below). The day's 120 reviews
-  // are done and a Keep going round of 5 is open; more words wait.
-  it('no off row on a day with a Keep going round', () => {
-    const state = withWaiting(today({ r: 120 }, ks('r', 120), ks('x', 5)), 5);
-    const markup = view(state);
-    expect(offRows(markup)).toEqual([]);
-    // Level practice LP1b: Build, Recall and Master listed too, grey (only Recognise has words).
-    expect(lis(markup).map(part('round-row__name'))).toEqual([...FIVE.slice(1), 'More new words']);
-  });
+  // LT2b: Keep going's rows went, with their off-row case here.
 
   // plan v2 Step 1 branch 3 "nothing waits → undefined (running out is M16's)".
   it('no off row when no new word waits', () => {

@@ -1,6 +1,5 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import type { DayRecord } from '../storage/db';
 import { deck, elements, keys, props, ready, shown } from './fixtures';
 import * as rounds from './rounds';
 import type { TodayState } from './todayActions';
@@ -69,14 +68,5 @@ describe("Today's rows show their games in words (Step 1)", () => {
       expect(meta).not.toContain('Multiple choice');
     }
   });
-
-  // request.md:160 Gate 1 "extra rows too": a Keep going round of 4 new words plays matching
-  it('a Keep going row reads "Matching"', () => {
-    const day: DayRecord = {
-      ...{ day: '2026-03-10', reviews: ['k0', 'k1'], newCards: [] },
-      ...{ extraRounds: [['k2', 'k3', 'k4', 'k5']], answered: { k0: 'right', k1: 'right' } },
-    };
-    const state: TodayState = { status: 'ready', day, cards: deck(6), streak: 1 };
-    expect(metas(state).map(shown).at(-1)).toBe('Matching');
-  });
+  // LT2b: Keep going's extra rows went, with their case here.
 });

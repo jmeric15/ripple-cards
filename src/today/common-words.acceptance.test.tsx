@@ -113,8 +113,8 @@ const stored = async () => (await getDb()).getAll('cards');
 const TAG = 'Best next step';
 const LINE = (deck: string) =>
   `The most-used Russian words you don't have yet, from a list built into the app. They go into ${deck}.`;
-const JOIN =
-  "Added words join tomorrow's new words, or Keep going's Learn more once a day with rounds is done.";
+// LT2b: Keep going's Learn more went from the line.
+const JOIN = "Added words join tomorrow's new words.";
 const OUT = 'Your decks have no new words left.'; // 16.7's line over Russian and Spanish (outLine)
 
 // --- reading and tapping ----------------------------------------------------------------------

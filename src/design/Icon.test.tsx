@@ -163,13 +163,11 @@ describe('which buttons carry which icon (plan step 4)', () => {
 });
 
 // GAME_ICONS' icons, a Keep going row's mark (from game-colours.test and unscramble-colour.test).
+// LT2b: list-checks, keyboard, link-simple and tiles went with Keep going's extra rows (their only use).
 describe('game icons', () => {
-  it.each(['list-checks', 'keyboard', 'link-simple', 'cards', 'tiles'] as IconName[])(
-    '%s renders an svg path',
-    (name) => {
-      const html = renderToString(<Icon name={name} />);
-      expect(html).toMatch(/^<svg\b/);
-      expect(html).toMatch(/<path d="M[^"]+"/);
-    },
-  );
+  it.each(['cards'] as IconName[])('%s renders an svg path', (name) => {
+    const html = renderToString(<Icon name={name} />);
+    expect(html).toMatch(/^<svg\b/);
+    expect(html).toMatch(/<path d="M[^"]+"/);
+  });
 });

@@ -118,9 +118,10 @@ const STAGES_TEXT = words(
   Spell the word; Recall, Typing with a hint, Fill the gap or Sentence builder; Master, Typing.`,
 );
 // Acceptance, 15.6 plan v2 Step 2 (r1 F1: Today has had no ring since #79): the done step's text
+// LT2b (U6): "Keep going adds more new words if you want them" went with Keep going.
 const DONE_TEXT = words(
-  `When every round is finished, Today says Day complete! and you're done for today. Keep going
-  adds more new words if you want them; each answer sets when a word comes back.`,
+  `When every round is finished, Today says Day complete! and you're done for today. Each answer
+  sets when a word comes back.`,
 );
 const radiosIn = (els: ElementNode[]) =>
   els.filter((el) => el.type === 'input' && el.props.type === 'radio');

@@ -1439,70 +1439,10 @@ textarea.field-input {
   user-select: text;
 }
 
-/* Keep going, under a finished day's rows: a title, a note and its tiles. */
-.keep-going {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  gap: var(--space-2);
-  text-align: left;
-}
-
-.keep-going__title,
 .deck-progress__title {
   margin: 0;
   font-size: var(--text-lg);
   font-weight: 800;
-}
-
-.keep-going p {
-  margin: 0;
-}
-
-.keep-going__note {
-  color: var(--color-text-muted);
-}
-
-/* Keep going's offers: whole-width tiles, outlined like the shortcuts, an icon, the name over what
-   it does, the minutes on the right (never wrapped, so the text column takes the squeeze). */
-.keep-going__tile {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 3.5rem;
-  padding: var(--space-3) var(--space-4);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.keep-going__tile .icon {
-  color: var(--color-primary);
-}
-
-.keep-going__tile-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.keep-going__tile-name {
-  font-weight: 700;
-}
-
-.keep-going__tile-what {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.keep-going__tile-time {
-  color: var(--color-text-muted);
-  white-space: nowrap;
 }
 
 .journey-title {

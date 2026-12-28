@@ -1,6 +1,5 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import type { DayRecord } from '../storage/db';
 import { deck, elements, keys, props, ready, rowLeads, shown } from './fixtures';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
@@ -13,12 +12,6 @@ import { TodayView } from './TodayScreen';
 const CARDS = deck(20);
 const OPEN = ready(CARDS, ['k0']);
 const COMPLETE = ready(CARDS, keys(20));
-// Queue k0 k1 done; one Keep going round (k2 k3, new) open.
-const EXTRA_DAY: DayRecord = {
-  ...{ day: '2026-03-10', reviews: ['k0', 'k1'], newCards: [], extraRounds: [['k2', 'k3']] },
-  answered: { k0: 'right', k1: 'right' },
-};
-const EXTRA_OPEN: TodayState = { status: 'ready', day: EXTRA_DAY, cards: deck(4), streak: 3 };
 const NOTHING_DUE: TodayState = {
   ...{ status: 'ready', day: { day: '2026-03-10', reviews: [], newCards: [], answered: {} } },
   ...{ cards: deck(6), streak: 0 },
@@ -31,7 +24,6 @@ const ROW_ACTION = /^(Start|Continue) /;
 const DAYS: [string, TodayState][] = [
   ['open', OPEN],
   ['complete', COMPLETE],
-  ['extra round open', EXTRA_OPEN],
   ['nothing due', NOTHING_DUE],
 ];
 
@@ -60,7 +52,7 @@ describe('no path on Today (plan Step 2)', () => {
 describe('rows stay, plain, in one list (plan Step 2)', () => {
   it.each([
     ['open', OPEN, ['Start Recognise', 'Continue Sort']],
-    ['extra round open', EXTRA_OPEN, ['Start More new words']],
+    // LT2b: Keep going's extra rows went, with their case here.
   ])('%s day: the rows’ buttons, in order, inside ul.round-list (guard)', (_, state, want) => {
     const [list] = elements(html(state), 'round-list');
     expect(list).toMatch(/^<ul\b/);
@@ -72,7 +64,6 @@ describe('rows stay, plain, in one list (plan Step 2)', () => {
   it.each([
     ['open', OPEN, 5],
     ['complete', COMPLETE, 5],
-    ['extra round open', EXTRA_OPEN, 5],
   ])('%s day: the list holds only round rows', (_, state, rows) => {
     const [list] = elements(html(state), 'round-list');
     const items = [...list.matchAll(/<li\b[^>]*class="([^"]*)"/g)].map((m) => m[1].split(' '));

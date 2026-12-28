@@ -277,18 +277,11 @@ type Props = Parameters<typeof TodayView>[0];
 type Ready = Extract<TodayState, { status: 'ready' }>;
 const props = (state: TodayState): Props => ({
   ...{ state, onStart: () => {}, onImport: () => {}, onStats: () => {}, onRetry: () => {} },
-  ...{ backupDue: false, onBackup: () => {}, onSettings: () => {}, onLearnMore: () => {} },
+  ...{ backupDue: false, onBackup: () => {}, onSettings: () => {} },
 });
 const html = (state: TodayState) => renderToString(<TodayView {...props(state)} />);
 /** What VoiceOver reads. M14 14.3b-3: a row is one button, its spoken name led by "Start <name>". */
 const heard = (markup: string) => shown(stripAriaHidden(markup));
-/** k0–k3 reviewed and done; k4, k5 new, in one Keep going round with `answered` of them done. */
-const withExtra = (answered: string[]): TodayState => {
-  const base = ready(deck(6), ['k0', 'k1', 'k2', 'k3', ...answered]) as Ready;
-  const day = { ...base.day!, reviews: ['k0', 'k1', 'k2', 'k3'], extraRounds: [['k4', 'k5']] };
-  return { ...base, day };
-};
-
 describe('Today rows: Start, Continue or done (plan step 1, D1)', () => {
   const MC = 'Choice';
   it.each([
@@ -301,19 +294,7 @@ describe('Today rows: Start, Continue or done (plan step 1, D1)', () => {
       `Recognise — ${MC} , 3 of 4 left`,
       'Continue Recognise',
     ],
-    [
-      'an extra round not begun',
-      withExtra([]),
-      `More new words — ${MC} , 2 left`,
-      'Start More new words',
-    ],
-    // D1 "Continue extra round N"
-    [
-      'a part-done extra round',
-      withExtra(['k4']),
-      `More new words — ${MC} , 1 of 2 left`,
-      'Continue More new words',
-    ],
+    // LT2b: Keep going's extra rows went, with their two cases here.
   ])('%s', (_, state, row, label) => {
     const markup = html(state);
     expect(heard(markup)).toContain(row);

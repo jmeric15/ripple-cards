@@ -213,7 +213,8 @@ describe('stage names (plan step 1, C7, amendment F5)', () => {
       typing: 'Typing',
       matching: 'Matching pairs',
     });
-    expect(KIND_NAMES).toEqual({ new: 'New words', extra: 'More new words' }); // M4: no Review rows
+    // M4: no Review rows. LT2b: Keep going's "More new words" rows went.
+    expect(KIND_NAMES).toEqual({ new: 'New words' });
   });
 
   // request.md:21 'A short "Next: Typing" style card'; C7 '"New words" for the intro stage'; B1:

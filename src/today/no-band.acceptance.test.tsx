@@ -313,11 +313,11 @@ const withSpanish = (s: Ready): Ready => ({
 
 describe('the order on Today (Decision 6)', () => {
   // Passes at base too (the band isn't in the list): the rest of the order stays.
-  it('[guard] a complete day: Words mastered, Today, paused line, Keep going', () => {
-    // LT2a: Practise weak words went, so a new word left brings Keep going (Learn) instead.
+  // LT2b: Keep going went; the rest of the order stays.
+  it('[guard] a complete day: Words mastered, Today, paused line', () => {
     const extra = { ...deck(1)[0], key: 'n9', front: 'n9' };
     const markup = html(withSpanish({ ...COMPLETE, cards: [...COMPLETE.cards, extra] }));
-    const order = ['mastered', 'today-job', 'today-paused', 'keep-going'];
+    const order = ['mastered', 'today-job', 'today-paused'];
     const places = order.map((c) => at(markup, c));
     expect(places).toEqual([...places].sort((a, b) => a - b));
   });

@@ -2,7 +2,7 @@ import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { elements, props, shown } from './fixtures';
-import { extraRoundAt, openCards, roundAt } from './rounds';
+import { openCards, roundAt } from './rounds';
 import type { TodayState } from './todayActions';
 import { screenFor, TodayView } from './TodayScreen';
 
@@ -53,11 +53,6 @@ describe('openCards and the round helpers (plan step 3)', () => {
     expect(keysOf(running?.round.cards)).toEqual(['s0', 's1']);
     expect(running?.pool).toContain('back f0');
   });
-
-  it("a Keep going round leaves out a paused deck's words", () => {
-    const day = { ...QUEUED, extraRounds: [['s1', 'f1']] };
-    expect(keysOf(extraRoundAt(state(day, CARDS, [FR]), 0)?.round.cards)).toEqual(['s1']);
-  });
 });
 
 describe('Today with a paused deck (plan step 3)', () => {
@@ -74,16 +69,13 @@ describe('Today with a paused deck (plan step 3)', () => {
     expect(text(html(state(dayOf(['s0']), cards, [FR])), 'today-job__catch-up')).toEqual([]);
   });
 
-  // The open words are done: Day complete, celebrated; Keep going offers n0 only (m0 is paused);
-  // Tomorrow counts n0 alone (f0 due, m0 new: both paused).
-  it('a day whose open words are done is complete; Keep going and Tomorrow skip the pause', () => {
+  // The open words are done: Day complete, celebrated; Tomorrow counts n0 alone (f0 due, m0 new:
+  // both paused). LT2b: Keep going's Learn tile went.
+  it('a day whose open words are done is complete; Tomorrow skips the pause', () => {
     const cards = [due('s0', SP, FAR), due('f0', FR, OLD), card('m0', FR), card('n0', SP)];
     const s = state(dayOf(['s0', 'f0'], { answered: { s0: 'right' } }), cards, [FR]);
     const markup = html(s);
     expect(elements(markup, 'today-complete')).toHaveLength(1);
-    // M16 16.2 plan Steps 1–2: the count moves from the note to the Learn tile's name, "Learn 1
-    // more word" (the note is "Today stays done." alone)
-    expect(text(markup, 'keep-going__tile-name')[0]).toBe('Learn 1 more word');
     expect(shown(markup)).toMatch(/About 1 card(?!s)/);
     expect(screenFor({ screen: 'today', celebrate: true }, s).celebrate).toBe(true);
   });

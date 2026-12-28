@@ -168,11 +168,9 @@ describe('withKnownReplaced (plan Step 2, pure)', () => {
     },
   });
 
-  it('the 10th known word of the day, in a Keep going round, gets the next word in that round', () => {
-    expect(withKnownReplaced(TENTH, 'bok', CARDS)).toEqual({
-      ...TENTH,
-      extraRounds: [['bok', 'vek', 'gol']],
-    });
+  // LT2b: nothing is written to extraRounds now, so a known word in an old extra round frees nothing.
+  it('the 10th known word of the day, in an old Keep going round, gets no replacement', () => {
+    expect(withKnownReplaced(TENTH, 'bok', CARDS)).toBe(TENTH);
   });
 
   it('the 11th known word of the day gets none', () => {
@@ -255,7 +253,8 @@ describe('recordAnswer: a known word frees its place (plan Step 2)', () => {
 
   // milestone plan :119 "to the list it came from (… or a Keep going round)"; D3 "Keep going's new
   // words are tested too". Extra rounds are never part of the queue (db.ts:55-57): the tick stays.
-  it('a known word in a Keep going round gets its replacement in that round', async () => {
+  // LT2b: the answer is saved, but no replacement is written to the old round.
+  it('a known word in an old Keep going round is saved with no replacement', async () => {
     const done = dayOf(['dom'], {
       complete: true,
       extraRounds: [['kot', 'les'], ['mir']],
@@ -263,11 +262,7 @@ describe('recordAnswer: a known word frees its place (plan Step 2)', () => {
     });
     await seed(CARDS, [done]);
     const day = saved(await know('les'));
-    expect(day).toEqual({
-      ...done,
-      extraRounds: [['kot', 'les', 'god'], ['mir']],
-      answered: { ...done.answered, les: 'alreadyKnown' },
-    });
+    expect(day).toEqual({ ...done, answered: { ...done.answered, les: 'alreadyKnown' } });
     expect(await storedDay()).toEqual(day);
   });
 

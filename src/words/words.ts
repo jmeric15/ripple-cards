@@ -31,7 +31,7 @@ export const listDay = (day: DayRecord | undefined, cards: StoredCard[], now: nu
   day ?? { day: localDayKey(now), ...buildDailyQueue(cards, now, 0), answered: {} };
 
 /**
- * When `card` is next asked: "Today" (in `day`'s queue or a Keep going round, not yet answered),
+ * When `card` is next asked: "Today" (in `day`'s queue or an old extra round, not yet answered),
  * "New", else "Catching up" (overdue before the day began and not in it: it waits for a later
  * day's catch-up share), "Tomorrow", "In N days" or a date. A card due today but not in the day
  * (fixed at its first open) only joins tomorrow's.
