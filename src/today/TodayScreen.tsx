@@ -96,7 +96,7 @@ interface TodayViewProps {
   onPromptNotNow?: () => void;
   /** Present in a browser tab on iPhone or iPad: the Add to Home Screen card, above the rounds. */
   installCoach?: { onNotNow: () => void };
-  /** When this phone last saved a backup (epoch ms), for the Backup tile's sub-line. */
+  /** When this phone last saved a backup (epoch ms), for the Backup link's "saved …". */
   lastBackupAt?: number;
   onBackup: () => void;
   onSettings: () => void;
@@ -129,7 +129,7 @@ interface TodayViewProps {
   /** While state reloads: the last day shown, kept on screen (inert) so nothing flashes. */
   previous?: ReadyToday;
   /** Once the log is read (trackWeekLog): the given words newly mastered this week, as Stats counts. */
-  weekMastered?: WeekCount;
+  countWeekMastered?: WeekCount;
 }
 
 /** Of the words given, how many were newly mastered this week. */
@@ -249,7 +249,7 @@ function ReadyDay(props: ReadyDayProps) {
         <TodayBody
           day={state.day}
           cards={state.cards}
-          weekMastered={props.weekMastered}
+          countWeekMastered={props.countWeekMastered}
           chosenDeck={chosenDeck}
           onChooseDeck={onChooseDeck}
           onJourney={onJourney}
@@ -342,7 +342,7 @@ interface TodayBodyProps {
   onAddWord: () => void;
   onStats: () => void;
   onDecks: () => void;
-  weekMastered: WeekCount | undefined;
+  countWeekMastered: WeekCount | undefined;
   chosenDeck: string | undefined;
   onChooseDeck: (deck: string | undefined) => void;
   onJourney: () => void;
@@ -352,7 +352,7 @@ interface TodayBodyProps {
 function TodayBody(props: TodayBodyProps) {
   const { day, cards, active, streak, days, goal, pace, celebrate, onStart } = props;
   // The open day reads unpaused cards with their reverses; the streak every card with its reverses;
-  // steps, words met and Your words the stored words.
+  // steps, words met and Words mastered the stored words.
   const reverseDecks = props.reverseDecks ?? [];
   const open = openCardsOf(cards, props.paused ?? [], reverseDecks);
   const streakCards = withReverses(cards, reverseDecks);
@@ -417,7 +417,7 @@ function TodayBody(props: TodayBodyProps) {
       chosen={props.chosenDeck}
       onChoose={props.onChooseDeck}
       onJourney={props.onJourney}
-      week={props.weekMastered}
+      week={props.countWeekMastered}
     />
   );
   if (rounds.length === 0) {
@@ -1482,7 +1482,7 @@ export function TodayScreen() {
     screen = (
       <TodayView
         state={state}
-        weekMastered={weekLog && ((cards) => weekMastered(weekLog, cards, shownDay))}
+        countWeekMastered={weekLog && ((cards) => weekMastered(weekLog, cards, shownDay))}
         celebrate={celebrate}
         goal={readGoal()}
         onStart={(index) => setMode(throughTest(state, { screen: 'round', index }))}

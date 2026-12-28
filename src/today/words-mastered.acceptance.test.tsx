@@ -27,7 +27,7 @@ import { TodayView } from './TodayScreen';
 // plan's (Decisions 3-4).
 // LT3 (lean Today, Main board): "+N this week" moves onto the count line in success green, the gold
 // bar becomes one bar of the five levels (Master's share is its segment's), VoiceOver hears one
-// phrase with the level counts and Your journey ends the card; `weekMastered` counts any cards.
+// phrase with the level counts and Your journey ends the card; `countWeekMastered` counts any cards.
 const DAY = 86_400_000;
 const TODAY = '2026-03-10';
 type Ready = Extract<TodayState, { status: 'ready' }>;
@@ -98,7 +98,7 @@ describe('the Words mastered card (plan Step 1, Decisions 1, 4, 5)', () => {
   // Decision 4: <section class="card mastered" aria-labelledby="mastered-title"> headed by
   // <h2 id="mastered-title" class="mastered__title">Words mastered</h2>
   it('an open day: one section.card.mastered labelled by its h2 "Words mastered"', () => {
-    const section = card(html(MILESTONE, { weekMastered: () => 21 }));
+    const section = card(html(MILESTONE, { countWeekMastered: () => 21 }));
     const open = section.slice(0, section.indexOf('>') + 1);
     expect(open).toMatch(/^<section\b/);
     expect(open).toMatch(/\bclass="card mastered"/);
@@ -112,7 +112,7 @@ describe('the Words mastered card (plan Step 1, Decisions 1, 4, 5)', () => {
 
   // Milestone entry "412 of 590 words", "+21 this week"; Decision 4 the number in its own span
   it('412 Master of 590 words, 21 this week: "412 of 590 words", the number large, "+21 this week"', () => {
-    const markup = html(MILESTONE, { weekMastered: () => 21 });
+    const markup = html(MILESTONE, { countWeekMastered: () => 21 });
     expect(countLine(markup)).toBe('412 of 590 words +21 this week');
     expect(elements(card(markup), 'mastered__number').map(shown)).toEqual(['412']);
     expect(shown(card(markup))).toContain('+21 this week');
@@ -120,9 +120,9 @@ describe('the Words mastered card (plan Step 1, Decisions 1, 4, 5)', () => {
 
   // LT3 Main board: the kicker, then "84 of 312 words" with "+3 this week" on its line.
   it('the mock-up\'s day: "Words mastered", then "84 of 312 words +3 this week"', () => {
-    const drawn = shown(stripAriaHidden(card(html(MOCK_UP, { weekMastered: () => 3 }))));
+    const drawn = shown(stripAriaHidden(card(html(MOCK_UP, { countWeekMastered: () => 3 }))));
     expect(drawn).toMatch(/^Words mastered\b/);
-    expect(countLine(html(MOCK_UP, { weekMastered: () => 3 }))).toBe(
+    expect(countLine(html(MOCK_UP, { countWeekMastered: () => 3 }))).toBe(
       '84 of 312 words +3 this week',
     );
   });
@@ -130,7 +130,7 @@ describe('the Words mastered card (plan Step 1, Decisions 1, 4, 5)', () => {
   // LT3: VoiceOver reads the heading, then one phrase with the count, the week and the level
   // counts, then Your journey; the drawn count, bar and levels are aria-hidden.
   it('VoiceOver reads the heading, one phrase with the levels, then Your journey', () => {
-    const section = card(html(MILESTONE, { weekMastered: () => 21 }));
+    const section = card(html(MILESTONE, { countWeekMastered: () => 21 }));
     expect(voiced(section)).toBe(
       'Words mastered 412 of 590 words mastered, +21 this week: 0 Meet, 178 Recognise, 0 Build, 0 Recall, 412 Master Your journey',
     );
@@ -186,7 +186,7 @@ describe('the Words mastered card (plan Step 1, Decisions 1, 4, 5)', () => {
   // Decision 2: "Hidden when 0 (no '+0') and until read"
   it.each([
     ['not read yet (unset)', {}],
-    ['0 this week', { weekMastered: () => 0 }],
+    ['0 this week', { countWeekMastered: () => 0 }],
   ])('%s: no "+N this week"', (_, extra) => {
     const section = card(html(MILESTONE, extra));
     expect(shown(section)).not.toContain('this week');
@@ -194,12 +194,12 @@ describe('the Words mastered card (plan Step 1, Decisions 1, 4, 5)', () => {
   });
 
   it('1 this week: "+1 this week"', () => {
-    expect(shown(card(html(MILESTONE, { weekMastered: () => 1 })))).toContain('+1 this week');
+    expect(shown(card(html(MILESTONE, { countWeekMastered: () => 1 })))).toContain('+1 this week');
   });
 
   // Gate 1 Unsettled 5: the usual number format (code review r1 c1).
   it('1,206 this week: "+1,206 this week"', () => {
-    expect(shown(card(html(MILESTONE, { weekMastered: () => 1206 })))).toContain(
+    expect(shown(card(html(MILESTONE, { countWeekMastered: () => 1206 })))).toContain(
       '+1,206 this week',
     );
   });
@@ -207,7 +207,7 @@ describe('the Words mastered card (plan Step 1, Decisions 1, 4, 5)', () => {
   // Decision 3: "the last number stays shown while it is [re-read] (no flicker)": the day shown
   // while Today reloads keeps the card and its "+N".
   it('while Today reloads (the previous day kept on screen): the card keeps "+21 this week"', () => {
-    const section = card(html(undefined, { previous: MILESTONE, weekMastered: () => 21 }));
+    const section = card(html(undefined, { previous: MILESTONE, countWeekMastered: () => 21 }));
     expect(shown(section)).toContain('412 of 590 words');
     expect(shown(section)).toContain('+21 this week');
   });
@@ -217,7 +217,7 @@ describe('where the card shows (plan Step 1, Decisions 1, 7)', () => {
   // Decision 1 "Shown in the job-card branch and the nothing-due branch"
   // M14 14.4b: first on Today (the band went); the Today line, then the shortcuts, follow it.
   it('a nothing-due day: the card shows first; the Today line follows it directly', () => {
-    const markup = html(dayOver(deck(3), []), { weekMastered: () => 2 });
+    const markup = html(dayOver(deck(3), []), { countWeekMastered: () => 2 });
     expect(shown(markup)).toContain('Nothing due today'); // guard: the nothing-due branch
     expect(countLine(markup)).toBe('0 of 3 words +2 this week');
     expect(markup).not.toContain('today-band');
@@ -230,7 +230,7 @@ describe('where the card shows (plan Step 1, Decisions 1, 7)', () => {
     ['every card archived', deck(4, { archived: true })],
     ['no cards', []],
   ])('[guard] %s: no card', (_, stored) => {
-    expect(cards(html(dayOver(stored, []), { weekMastered: () => 3 }))).toEqual([]);
+    expect(cards(html(dayOver(stored, []), { countWeekMastered: () => 3 }))).toEqual([]);
   });
 });
 

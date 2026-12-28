@@ -15,7 +15,7 @@ const LEVELS = {
   levelBuild: '#8b5cf6',
   levelRecall: TEAL,
 } as const;
-// White on the level tiles' colours (3:1 or more), the same in both themes.
+// White on the level colours (3:1 or more), the same in both themes.
 const ON_TILE = { onTile: WHITE } as const;
 // Gold deep enough for 3:1 on white: Pip's sparkles and the light Master level.
 const SPARKLE_LIGHT = '#b07d00';

@@ -1525,8 +1525,7 @@ textarea.field-input {
 }
 
 /* The count wraps under the title at large text rather than squeezing it. */
-.today-job__head,
-.card-head {
+.today-job__head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;

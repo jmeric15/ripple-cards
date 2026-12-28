@@ -9,9 +9,7 @@ import { TodayScreen, TodayView } from './TodayScreen';
 // LT3: TodayScreen reads the log once (trackWeekLog) and hands TodayView a count of any cards'
 // week (weekMastered over the loaded day's key), so the deck chips count their own words. The cases
 // below keep their numbers; the mock hands over a log whose count is its `n`.
-// Acceptance, plan Step 1 (Decision 3): TodayScreen keeps `weekMastered` in state and runs
-// trackWeekMastered(state.cards, state.day?.day ?? localDayKey(Date.now()), setWeekMastered) on
-// each ready state, passing the number to TodayView as `weekMastered`; the log is re-read after
+// Acceptance, plan Step 1 (Decision 3, before LT3: a number read per state): the log is re-read after
 // every reload and the last number stays shown while it is. Milestone entry 14.4a: "+21 this
 // week", "the whole log is read after first paint, as Stats does". TodayScreen is driven through
 // the hooks stand-in of backup-prompt-today.acceptance (effects run when their deps change, inside
@@ -94,7 +92,7 @@ const READY = {
 type ViewProps = Parameters<typeof TodayView>[0];
 type Screen = VNode<ViewProps>;
 const read = (call: number, n: number) => reads.calls[call].onRead({ n });
-const weekOf = (screen: Screen) => screen.props.weekMastered?.(CARDS);
+const weekOf = (screen: Screen) => screen.props.countWeekMastered?.(CARDS);
 const renderScreen = (): Screen => {
   hooks.i = 0;
   hooks.owned = true;
@@ -154,7 +152,7 @@ describe('TodayScreen reads the week for the Words mastered card (plan Step 1, D
   it('before the read lands: TodayView gets no number and the card shows no "+N"', async () => {
     await mount();
     const screen = renderScreen();
-    expect(screen.props.weekMastered).toBeUndefined();
+    expect(screen.props.countWeekMastered).toBeUndefined();
     const [text, ...more] = cardText(screen);
     expect(more).toEqual([]);
     expect(text).toContain('3 of 3 words mastered:');
