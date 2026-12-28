@@ -70,13 +70,18 @@ mode (Settings → Display & Brightness).
       pt); on a nothing-due day the Today line holds "Today" and the pill over the Nothing due card.
 - [ ] Milestone 14: on Day complete the card's ledge clears the rows card below it, in light and
       dark.
-- [ ] Milestone 14: Words mastered sits first on Today, in light and dark: "WORDS MASTERED"
-      with "+N this week" in gold on the right a moment after Today shows (none when 0, and the same
-      number as Stats' Your week "learnt"), "N of M words" with N large, and a gold bar filled N/M that
-      is easy to see on its track; VoiceOver reads the heading, "+N this week", then "N of M words"
-      and skips the bar. At 320 pt and large text the head wraps ("+N this week" under the title)
-      and a 4-digit count ("1,206 of 2,000 words") fits. With a big review log, Today shows first
-      and taps aren't slowed.
+- [ ] Milestone 14: Words mastered sits first on Today, in light and dark: "WORDS MASTERED" with **Your
+      journey ›** on the right; "N of M words" with N large and "+N this week" in green at the line's
+      end a moment after Today shows (none when 0, and the same number as Stats' Your week
+      "learnt"); one bar of the five levels in their colours (grey Meet, blue Recognise, violet
+      Build, teal Recall, gold Master), each as wide as its share, easy to see on its track; under it
+      each level's count with its colour dot over its name. The counts add up to M.
+- [ ] VoiceOver reads Words mastered's heading, then one phrase ("86 of 412 words mastered, +3
+      this week: 120 Meet, 94 Recognise, 70 Build, 42 Recall, 86 Master"), then any deck chips, then
+      "Your journey, button"; it skips the bar and the drawn counts.
+- [ ] At 320 pt and large text Words mastered fits: "+N this week" wraps under the count, no level
+      name is cut off (a long one breaks), and a 4-digit count ("1,206 of 2,000 words") fits. With a
+      big review log, Today shows first and taps aren't slowed.
 - [ ] Milestone 7, light mode: the status-bar area at the top matches the grey page (no white strip
       above it), in the installed app.
 - [ ] Milestone 7: the Day complete card's ledge and the confetti look right on the grey page, in
@@ -100,12 +105,13 @@ mode (Settings → Display & Brightness).
       dark, each icon in its colour; on a nothing-due day they sit higher, outlined, under Words
       mastered.
 - [ ] Milestone 7: on a 320 pt phone no shortcut label breaks mid-word, inside the card or not.
-- [ ] Milestone 7: the bottom tiles (Backup "saved N days ago", Import cards, Settings) are plain
-      white tiles with a grey edge, 3 columns wide in light and dark, and easy to tap.
-- [ ] Milestone 7: VoiceOver reads "Backup, saved 2 days ago, button" (or "Backup, never saved").
-- [ ] On a 320pt-wide phone, a long label like "Restore a backup" wraps inside its tile; a wrapped row
-      may be a little taller than the one above.
-- [ ] With 4 or 5 tiles (no words yet, or all archived) the short last row is centred, with no hole.
+- [ ] At the bottom, one quiet line of grey text links, centred, in light and dark: "Backup · saved
+      N days ago" (or "never saved"), "Import cards", "Settings"; each is easy to tap.
+- [ ] VoiceOver reads "Backup, saved 2 days ago, button" (or "Backup, never saved"), then "Import
+      cards, button", then "Settings, button".
+- [ ] With no words yet, or all archived, the line reads Add a word, (Word list,) Restore a backup,
+      Import cards, Settings; on a 320 pt phone and at large text it wraps onto more lines, centred,
+      and no link breaks mid-word.
 - [ ] VoiceOver reads only the label of each shortcut ("Stats, button"), not its icon.
 - [ ] Milestone 7: Today's rounds are rows on the Today card in light and dark, each starting
       with its circle: done green with a ✓, the round to do now in a coral ring, a card-coloured gap
@@ -123,7 +129,7 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 14: a round's bar fills in its game's level colour, in light and dark: Multiple
       choice, Pick the word and Flip cards blue, Swipe magenta, Spell the word violet, the hint, Fill
       the gap and Sentence builder teal, Typing gold, Matching grey; each is easy to see on its track.
-      Your words' Meet tile and a Meet word's chip take Meet's own grey, the white count clear.
+      Words mastered's Meet segment and dot, and a Meet word's chip, take Meet's own grey.
 - [ ] On a 320pt-wide phone and at large text, each row's words wrap and its circle stays in place.
 - [ ] VoiceOver reads "Today's job", then the day's count, "16 cards left · 3 min", once; the large
       "Today" is heard only as the heading "Today's job", never as a second "Today" heading, and
@@ -165,17 +171,7 @@ mode (Settings → Display & Brightness).
 - [ ] The first open after updating to milestone 3 may regroup today's rows once; they don't change
       again that day.
 - [ ] Pip shows happy on a normal day and sleepy when nothing is due.
-- [ ] Milestone 7: under the rows, the **Your words** card shows five tiles (grey Meet, blue
-      Recognise, purple Build, teal Recall, gold Master), each its count over the level's name, in
-      light and dark; Master's count is dark ink in dark mode (and in light); no name is cut off,
-      and the counts add up to the "N words" beside the title.
-- [ ] VoiceOver reads the title, "N words", then one phrase ("14 Meet, 3 Recognise, 13 Build, 2
-      Recall, 10 Master") and skips the tiles.
-- [ ] On a 320 pt phone, a 4-digit count (1000 words at one level) and large text grow the tile
-      rather than clip it; a 4-digit count may touch the next tile.
-- [ ] Milestone 7: the Your words card ends with a **Your journey** button, in light and dark, and
-      it fits at 320 pt and large text; VoiceOver reads it after the level counts.
-- [ ] On a finished day, no extra card or extra rounds' rows: inside the Today card, after the rows
+- [ ] On a finished day, no extra rounds' card or rows: inside the Today card, after the rows
       come only the practice note (if any) and the shortcuts; any new-words notice and the paused
       line come after the card.
 - [ ] Milestone 16: with every word met, the notice "You have no new words left." and its **Add
@@ -243,12 +239,12 @@ mode (Settings → Display & Brightness).
 
 ## Journey
 
-- [ ] Milestone 7: tapping **Your journey** on the Your words card opens **Your journey**; Back returns
+- [ ] Tapping **Your journey ›** on Words mastered opens **Your journey**; Back returns
       to Today, with VoiceOver starting again at the top of Today (as from Stats).
 - [ ] The screen looks right in light and dark: the steps, the gold bar from the last stop to the
       next with both ends named, the five levels with their coloured chips and counts, and the stops
       (gold ✓ reached, coral ring next, grey ahead) with their stems, green below reached stops.
-- [ ] The counts in Word levels match the Your words card on Today, and the bar's fill matches the
+- [ ] The counts in Word levels match Words mastered's level counts on Today (with All chosen), and the bar's fill matches the
       steps between the two stops.
 - [ ] VoiceOver reads the title, the steps and "N steps to …", the levels, the stops (each one
       item, "Stream, 120 steps · reached"), then Back; it skips the bar and the markers.
@@ -617,9 +613,9 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
 - [ ] VoiceOver reads the heading "Not in this file", then "Show 39 cards, collapsed" (your number);
       a double-tap expands the list.
 - [ ] **Archive these N cards** archives them.
-- [ ] Milestone 10: with two decks, Today's Your words card shows chips (All · each deck) above the
-      tiles, wrapping at 320 pt in light and dark; the chosen chip is filled, the others outlined,
-      and tapping one changes the word count and tiles at once.
+- [ ] With two decks, Words mastered shows chips (All · each deck) under its head, wrapping at 320
+      pt in light and dark; the chosen chip is filled, the others outlined, and tapping one changes
+      the count, the total, the bar, the level counts and "+N this week" to that deck at once.
 - [ ] Milestone 10: VoiceOver reads the chips as a "Deck" group, each "<name>, toggle button",
       with "selected" on the chosen one.
 - [ ] Milestone 10: in Stats, pick a deck: the Cards row and Words learnt change to that deck and
@@ -857,7 +853,7 @@ Turn on Settings → Accessibility → Motion → Reduce Motion, then:
 ## iPhone SE (320 pt wide)
 
 - [ ] The "Ripple" bar fits on Settings and Stats.
-- [ ] Today's tiles and round rows fit.
+- [ ] Today's links line and round rows fit.
 - [ ] Flip grades stack; **Next** and **Continue** are reachable.
 - [ ] No screen scrolls sideways.
 

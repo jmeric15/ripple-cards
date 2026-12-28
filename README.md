@@ -82,19 +82,24 @@ the rows read the same pace, so it doesn't change during the day.
 
 Today has no app bar, so its content starts at the top of the screen; the other screens keep the
 "Ripple" bar, which slides in and out with them. Today opens with **Words mastered**, which shows how many of your words (every deck; archived ones left out)
-are at Master, "412 of 590 words", over a gold bar, and, once the review log is read just after Today
+are at Master, "412 of 590 words", and, on the same line once the review log is read just after Today
 shows, "+21 this week": the words that reached Master since Monday and are still there, the same
-number Stats' Your week calls learnt (none shown when it's 0). Then the **Today** line, "36 cards left
+number Stats' Your week calls learnt (none shown when it's 0). Under it one bar holds every level in
+its colour, each as wide as its share of your words, over each level's count (with its colour dot)
+and name. VoiceOver reads the card as one phrase: "412 of 590 words mastered, +21 this week: 120 Meet,
+94 Recognise, 70 Build, 42 Recall, 412 Master". **Your journey ›**, in the card's head, opens the
+Journey screen. Then the **Today** line, "36 cards left
 · 13 min" ("30 cards done" on Day complete; VoiceOver reads it as "Today's job"), with the streak
 (below) on a row of its own under it, sits over the card of the rounds' rows (below). On Day complete
 a card under the Today line says **Day complete!** and confetti bursts from it. Under the rows, three
 shortcuts open Words (the Word list), Add (a word) and Stats. On a day with nothing due the Today line
 holds just "Today" and the streak, over a card where a sleepy Pip says **Nothing due today**, then the
 card of the level rows (below; none when no level has open words), and the shortcuts sit under it.
-At the bottom are plain tiles: Backup, which says when this phone last saved one ("saved N
-days ago", or "never saved"), Import cards and Settings. With no words yet, or every word archived,
-there are no shortcuts; the tiles are Add a word, Word list (with archived words), Restore a backup,
-Import cards and Settings, and the short last row is centred.
+At the bottom is one quiet line of text links: Backup · saved N days ago (when this phone last
+saved one, or "never saved"; VoiceOver reads "Backup, saved 2 days ago"), Import cards and
+Settings, centred and wrapping onto a second line when they don't fit. With no words yet, or
+every word archived, there are no shortcuts; the links are Add a word, Word list (with archived
+words), Restore a backup, Import cards and Settings.
 
 **Add to Home Screen**: in a Safari tab (or another browser's) on iPhone or iPad, never in the
 installed Home Screen app, Today starts with a card, **Add Ripple to your Home Screen**, above the
@@ -195,14 +200,14 @@ pressed Stop; those are kept for today only, and only while the app stays open. 
 never changes its schedule, so once every card in a round is answered the row is done and any miss
 still waiting is dropped.
 
-Under the rows, **Your words** shows the whole deck (archived cards left out) by level, as five tiles:
-each level's count on its colour over its name. A word's level comes from the gap its last answer gave it:
+Words mastered's levels count the whole deck (archived cards left out). A word's level comes from the gap its last answer gave it:
 **Meet** (never answered), **Recognise** (a gap under 3 days), **Build** (3 days or more), **Recall**
 (7 days or more: the words reviewed by typing with a hint) and **Master** (21 days or more: learnt, the "Mature"
 count in Stats). Build words are reviewed by Spell the word. Master stays at 0 for your first
-three weeks. With two or more decks, chips above the tiles (**All**, then each deck, paused ones
-included) choose whose words the card counts; the chosen chip is filled, and Today keeps the choice
-until the app closes. At the foot of the card, **Your journey** opens the Journey screen.
+three weeks. With two or more decks, chips under the card's head (**All**, then each deck, paused
+ones included) choose whose words Words mastered counts: the count, the total, the bar, the levels
+and "+N this week" all follow the chosen deck; the chosen chip is filled, and Today keeps the choice
+until the app closes.
 
 The journey's stops count steps. A word earns one step for each level it
 reaches above Meet, each level once and only by a right answer (a wrong one never takes a step back),
@@ -212,7 +217,7 @@ Ocean 2, Ocean 3 and on, every 150 steps. At 10 new words a day the first stop c
 and the next every few days. The steps gained since the day began show on **Your journey** as
 **+14 today**, once there are some.
 
-The Your journey button opens **Your journey**, a screen with your steps and a bar from the last stop reached to
+The **Your journey ›** button opens **Your journey**, a screen with your steps and a bar from the last stop reached to
 the next (with "+14 today" once today's answers have gained some), what a step is, the five word
 levels (what each means, the game it plays and how many of your words are at it), and the stops:
 each one reached with a gold ✓, the next with the steps to go, and the rest up to Ocean (or on to
@@ -488,10 +493,10 @@ shows it too, as **Undo last answer** under Back to today: it brings the round b
 New words already shown before their round stay shown. If another tab has changed the card since,
 Undo says so and goes.
 
-**Word list** (Words on Today, or a tile once every word is archived) lists
+**Word list** (Words on Today, or a link once every word is archived) lists
 every word with its meaning, its next review (Today, New, Catching up, Tomorrow, In N days, or a date) and its
 level as a coloured chip under it (Meet, Recognise, Build, Recall or Master). The chip shows the
-level now, as Your words counts it: after a word is forgotten it can be below the best level that
+level now, as Words mastered counts it: after a word is forgotten it can be below the best level that
 already counted for steps. In the Word list a word with a picture shows a small picture mark (an
 icon) after the word, never the picture itself, and VoiceOver reads it as "has a picture".
 Search matches the word or its meaning, ignoring case, accents and punctuation ("cafe" finds
