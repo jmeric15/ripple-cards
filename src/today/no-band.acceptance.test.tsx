@@ -379,9 +379,9 @@ describe('the CSS (Decisions 1, 3, 4, 5, 7)', () => {
     expect(band.map((r) => r.selectors.join(', '))).toEqual([]);
   });
 
-  // Decision 7 (b3): the token, not a literal 999px.
-  it('.mastered__track: border-radius var(--radius-pill)', () => {
-    expect(values(rules, '.mastered__track', 'border-radius')).toEqual(['var(--radius-pill)']);
+  // Decision 7 (b3): the token, not a literal 999px. LT3: the gold track became the levels' bar.
+  it('.mastered__bar: border-radius var(--radius-pill)', () => {
+    expect(values(rules, '.mastered__bar', 'border-radius')).toEqual(['var(--radius-pill)']);
   });
 
   // Decision 3 "The pill keeps its look" and B6: its own rule, no fallback to the band's colour.

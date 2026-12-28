@@ -99,7 +99,7 @@ describe('Today wiring', () => {
     const due = today(ready([card('a')]), true);
     expect(shown(due)).toContain(REMINDER);
     expect(due).toMatch(button('Back up now'));
-    expect(due.indexOf('Back up now')).toBeLessThan(due.indexOf('deck-progress'));
+    expect(due.indexOf('Back up now')).toBeLessThan(due.indexOf('today-links')); // LT3: Your words went; the links line follows
     const notDue = today(ready([card('a')]));
     expect(shown(notDue)).not.toContain(REMINDER);
     expect(notDue).not.toMatch(button('Back up now'));
@@ -112,8 +112,9 @@ describe('Today wiring', () => {
     ['only archived cards', [card('x', true)], 0],
   ])('with %s shows the expected number of Backup buttons', (_, cards, count) => {
     const backupButton = new RegExp(
-      // M7 T1.3: the tile carries a sub-line after a hidden ", " ("Backup, never saved").
-      String.raw`<button\b[^>]*class="[^"]*\bbtn--tile\b[^"]*"[^>]*>\s*${OPTIONAL_ICON}\s*Backup\s*(<span\b[^>]*>[^<]*</span>\s*)*</button>`,
+      // M7 T1.3: a sub-line after a hidden ", " ("Backup, never saved"). LT3: a link in the links
+      // line, " · " drawn and the sub-line as plain text.
+      String.raw`<button\b[^>]*class="[^"]*\btoday-links__link\b[^"]*"[^>]*>\s*${OPTIONAL_ICON}\s*Backup\s*(?:<span\b[^>]*>[^<]*</span>|[^<])*</button>`,
       'g',
     );
     expect(today(ready(cards)).match(backupButton)?.length ?? 0).toBe(count);

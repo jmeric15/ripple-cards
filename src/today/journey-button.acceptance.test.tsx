@@ -29,9 +29,11 @@ const ALL_ARCHIVED: TodayState = {
   streak: 0,
 };
 
-/** A button's accessible name: its aria-label, else its text. */
+/** A button's accessible name: its aria-label, else its text (LT3: less the hidden " ›"). */
 const nameOf = (b: ElementNode) =>
-  String((b.props['aria-label'] as string | undefined) ?? text(b.props.children)).trim();
+  String((b.props['aria-label'] as string | undefined) ?? text(b.props.children))
+    .replace(/\s*›$/, '')
+    .trim();
 const journeyButtons = (root: ReturnType<typeof view>) =>
   (buttons(root) as unknown as ElementNode[]).filter((b) => nameOf(b) === 'Your journey');
 const childrenOf = (el: ElementNode) =>
@@ -42,14 +44,15 @@ const childrenOf = (el: ElementNode) =>
 // plan.md Step 1: "ends with <button type="button" ...>Your journey</button> as the card's last
 // element, after the hidden levels phrase"; plan.md Acceptance: "the Your words card has one
 // 'Your journey' button whose onClick calls onJourney, on a nothing-due day too".
-describe('the Your words card ends with a "Your journey" button (plan Step 1)', () => {
+// LT3: Your words went; Words mastered ends with "Your journey ›" (drawn in its head).
+describe('the Words mastered card ends with a "Your journey" button (plan Step 1; LT3)', () => {
   it.each([
     ['a ready day', READY],
     ['a nothing-due day', NOTHING_DUE],
   ])('%s: one button, type button, the last element of the card', (_, state) => {
     const root = view(state, () => {});
-    const [card] = byClass(root, 'deck-progress');
-    expect(card, '.deck-progress').toBeDefined();
+    const [card] = byClass(root, 'mastered');
+    expect(card, '.mastered').toBeDefined();
     const inCard = (buttons(card) as unknown as ElementNode[]).filter(
       (b) => nameOf(b) === 'Your journey',
     );
@@ -65,7 +68,7 @@ describe('the Your words card ends with a "Your journey" button (plan Step 1)', 
     ['a nothing-due day', NOTHING_DUE],
   ])('%s: its onClick calls onJourney once', (_, state) => {
     const onJourney = vi.fn();
-    const [card] = byClass(view(state, onJourney), 'deck-progress');
+    const [card] = byClass(view(state, onJourney), 'mastered');
     const [button] = (buttons(card) as unknown as ElementNode[]).filter(
       (b) => nameOf(b) === 'Your journey',
     );
@@ -75,9 +78,9 @@ describe('the Your words card ends with a "Your journey" button (plan Step 1)', 
   });
 
   // plan.md Step 1: "The card only shows with an active card (active > 0)". Guard: passes on main.
-  it('every card archived: no Your words card and no "Your journey" button', () => {
+  it('every card archived: no Words mastered card and no "Your journey" button', () => {
     const root = view(ALL_ARCHIVED, () => {});
-    expect(byClass(root, 'deck-progress')).toEqual([]);
+    expect(byClass(root, 'mastered')).toEqual([]);
     expect(journeyButtons(root)).toEqual([]);
   });
 });

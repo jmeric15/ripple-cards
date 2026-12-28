@@ -9,11 +9,12 @@ import { TodayView } from './TodayScreen';
 // side by side in a row"; "Stats, Backup, Import cards, Settings become a 2×2 grid of equal tiles
 // (same button component, icon above label)"; R1-4 "an odd last tile spans both columns"; R1-5
 // div.today-nav. Checks: "Focus order (tab) Start buttons then tiles".
+// LT3: the tiles became one line of text links, nav.today-links (lean Today's Main board).
 
 const html = (state: TodayState) => renderToString(<TodayView {...props(state)} />);
 const nav = (markup: string) => {
-  const found = elements(markup, 'today-nav');
-  expect(found, 'one .today-nav').toHaveLength(1);
+  const found = elements(markup, 'today-links');
+  expect(found, 'one .today-links').toHaveLength(1);
   expect(found[0]).toMatch(/^<nav\b/); // M7 T1.3: a nav labelled "More"
   return found[0];
 };
@@ -35,7 +36,7 @@ describe('secondary tiles (plan.md Step 3)', () => {
       'a ready day',
       deck(9),
       // M7 T1.3: Word list, Add and Stats moved under Start (shortcuts.acceptance).
-      ['Backup, never saved', 'Import cards', 'Settings'],
+      ['Backup · , never saved', 'Import cards', 'Settings'],
     ],
     ['no cards', [], ['Add a word', 'Restore a backup', 'Import cards', 'Settings']],
     [
@@ -43,11 +44,11 @@ describe('secondary tiles (plan.md Step 3)', () => {
       deck(3, { archived: true }),
       ['Add a word', 'Word list', 'Restore a backup', 'Import cards', 'Settings'],
     ],
-  ] as const)('%s: nav.today-nav holds the tiles in order', (_, cards, want) => {
+  ] as const)('%s: nav.today-links holds the links in order', (_, cards, want) => {
     const found = tiles(html(ready([...cards])));
-    // `shown` spaces out tags; VoiceOver joins Backup's hidden ", " to its label.
-    expect(found.map((tile) => shown(tile).replace(' ,', ','))).toEqual(want);
-    for (const tile of found) expect(tile).toMatch(/class="[^"]*\bbtn--tile\b/);
+    // `shown` reads the drawn " · " and the hidden ", " alike; VoiceOver hears only the comma.
+    expect(found.map((tile) => shown(tile))).toEqual(want);
+    for (const tile of found) expect(tile).toMatch(/class="[^"]*\btoday-links__link\b/);
   });
 
   it('Start buttons come before the tiles (focus order)', () => {
@@ -55,7 +56,7 @@ describe('secondary tiles (plan.md Step 3)', () => {
     // M14 14.3b-3: each open round's row is a button.
     const lastStart = page.lastIndexOf('class="round-row__button');
     expect(lastStart).toBeGreaterThan(-1);
-    expect(page.indexOf('class="today-nav')).toBeGreaterThan(lastStart);
+    expect(page.indexOf('class="today-links')).toBeGreaterThan(lastStart);
   });
 });
 
@@ -63,21 +64,16 @@ describe('tile grid CSS (plan.md Step 3)', () => {
   const rules = parse(stylesheets());
   // M7 T1.5b-1a review: .today centres its children, so a card that doesn't stretch shrinks to its
   // text (170 px on a complete day at 390 pt) instead of matching Your words.
-  it.each(['.today-job', '.deck-progress'])('%s stretches to the full width', (sel) => {
+  it.each(['.today-job', '.mastered'])('%s stretches to the full width', (sel) => {
     expect(new Map(decls(rules, (s) => s === sel)).get('align-self')).toBe('stretch');
   });
 
-  // 6.6b: three to a row (flex-wrap), the short last row centred; home-tiles.acceptance pins it.
-  it('.today-nav wraps its tiles', () => {
-    const d = new Map(decls(rules, (s) => s === '.today-nav'));
+  // LT3: one centred line of links that wraps.
+  it('.today-links wraps its links, centred', () => {
+    const d = new Map(decls(rules, (s) => s === '.today-links'));
     expect(d.get('display')).toBe('flex');
     expect(d.get('flex-wrap')).toBe('wrap');
-  });
-
-  // 6.6b: the label is ink on the surface now, so the 20px/800 white-on-colour rule no longer
-  // applies; the --text-sm/700 label is pinned in home-tiles.acceptance.
-  it('.btn--tile stacks icon above label', () => {
-    expect(new Map(decls(rules, (s) => s === '.btn--tile')).get('flex-direction')).toBe('column');
+    expect(d.get('justify-content')).toBe('center');
   });
 });
 

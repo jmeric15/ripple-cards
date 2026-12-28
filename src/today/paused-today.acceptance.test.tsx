@@ -56,10 +56,11 @@ describe('openCards and the round helpers (plan step 3)', () => {
 });
 
 describe('Today with a paused deck (plan step 3)', () => {
-  it('the job line counts only open cards; Your words counts every word', () => {
+  // LT3: Your words went; Words mastered's total counts every word in its place.
+  it('the job line counts only open cards; Words mastered counts every word', () => {
     const markup = html(state(QUEUED, CARDS, [FR]));
     expect(text(markup, 'today-job__count')[0]).toMatch(/^1 card left/);
-    expect(text(markup, 'deck-progress__total')).toEqual(['4 words']);
+    expect(text(markup, 'mastered__count')[0]).toMatch(/of 4 words/);
   });
 
   it("no catch-up line for a paused deck's overdue words", () => {

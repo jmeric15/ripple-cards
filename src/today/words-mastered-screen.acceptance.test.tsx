@@ -6,6 +6,9 @@ import { elements, shown } from './fixtures';
 import type { TodayState } from './todayActions';
 import { TodayScreen, TodayView } from './TodayScreen';
 
+// LT3: TodayScreen reads the log once (trackWeekLog) and hands TodayView a count of any cards'
+// week (weekMastered over the loaded day's key), so the deck chips count their own words. The cases
+// below keep their numbers; the mock hands over a log whose count is its `n`.
 // Acceptance, plan Step 1 (Decision 3): TodayScreen keeps `weekMastered` in state and runs
 // trackWeekMastered(state.cards, state.day?.day ?? localDayKey(Date.now()), setWeekMastered) on
 // each ready state, passing the number to TodayView as `weekMastered`; the log is re-read after
@@ -17,7 +20,8 @@ import { TodayScreen, TodayView } from './TodayScreen';
 const hooks = vi.hoisted(() => ({ slots: [] as { v: unknown }[], i: 0, owned: false }));
 const loaded = vi.hoisted(() => ({ state: undefined as unknown }));
 const reads = vi.hoisted(() => ({
-  calls: [] as { cards: unknown; todayKey: unknown; onRead: (n: number) => void }[],
+  calls: [] as { onRead: (week: unknown) => void }[],
+  counts: [] as { cards: unknown; todayKey: unknown }[],
 }));
 vi.mock('preact/hooks', async (importOriginal) => {
   const real = await importOriginal<typeof import('preact/hooks')>();
@@ -54,11 +58,15 @@ vi.mock('./todayActions', async (importOriginal) => {
 });
 vi.mock('../stats/statsActions', async (importOriginal) => {
   const real = await importOriginal<typeof import('../stats/statsActions')>();
-  const trackWeekMastered = (cards: unknown, todayKey: unknown, onRead: (n: number) => void) => {
-    reads.calls.push({ cards, todayKey, onRead });
+  const trackWeekLog = (onRead: (week: unknown) => void) => {
+    reads.calls.push({ onRead });
     return () => {};
   };
-  return { ...real, trackWeekMastered: vi.fn(trackWeekMastered) };
+  const weekMastered = (week: { n: number }, cards: unknown, todayKey: unknown) => {
+    reads.counts.push({ cards, todayKey });
+    return week.n;
+  };
+  return { ...real, trackWeekLog: vi.fn(trackWeekLog), weekMastered: vi.fn(weekMastered) };
 });
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -84,7 +92,9 @@ const READY = {
 } satisfies TodayState;
 
 type ViewProps = Parameters<typeof TodayView>[0];
-type Screen = VNode<ViewProps & { weekMastered?: number }>;
+type Screen = VNode<ViewProps>;
+const read = (call: number, n: number) => reads.calls[call].onRead({ n });
+const weekOf = (screen: Screen) => screen.props.weekMastered?.(CARDS);
 const renderScreen = (): Screen => {
   hooks.i = 0;
   hooks.owned = true;
@@ -116,6 +126,7 @@ describe('TodayScreen reads the week for the Words mastered card (plan Step 1, D
   beforeEach(() => {
     hooks.slots = [];
     reads.calls = [];
+    reads.counts = [];
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     vi.setSystemTime(NOW);
     vi.stubGlobal('localStorage', fakeStore());
@@ -129,12 +140,14 @@ describe('TodayScreen reads the week for the Words mastered card (plan Step 1, D
     vi.unstubAllGlobals();
   });
 
-  it("a loaded day: trackWeekMastered is called once, with the loaded cards and the loaded day's key", async () => {
+  it("a loaded day: the log is read once; the count takes the loaded cards and the loaded day's key", async () => {
     const screen = await mount();
     expect(screen.type).toBe(TodayView);
     expect(reads.calls).toHaveLength(1);
-    expect(reads.calls[0].cards).toEqual(CARDS);
-    expect(reads.calls[0].todayKey).toBe(LOADED_DAY);
+    read(0, 21);
+    renderToString(renderScreen());
+    expect(reads.counts.at(-1)?.cards).toEqual(CARDS);
+    expect(reads.counts.at(-1)?.todayKey).toBe(LOADED_DAY);
   });
 
   // Decision 2 "Hidden ... until read"
@@ -144,35 +157,46 @@ describe('TodayScreen reads the week for the Words mastered card (plan Step 1, D
     expect(screen.props.weekMastered).toBeUndefined();
     const [text, ...more] = cardText(screen);
     expect(more).toEqual([]);
-    expect(text).toBe('Words mastered 3 of 3 words');
+    expect(text).toContain('3 of 3 words mastered:');
+    expect(text).not.toContain('this week');
   });
 
   // Milestone entry "+21 this week"
-  it('the read gives 21: TodayView gets weekMastered 21 and the card says "+21 this week"', async () => {
+  it('the read gives 21: TodayView counts 21 and the card says "+21 this week"', async () => {
     await mount();
-    reads.calls[0].onRead(21);
+    read(0, 21);
     const screen = renderScreen();
-    expect(screen.props.weekMastered).toBe(21);
-    expect(cardText(screen)).toEqual(['Words mastered +21 this week 3 of 3 words']);
+    expect(weekOf(screen)).toBe(21);
+    expect(cardText(screen)[0]).toContain('3 of 3 words mastered, +21 this week:');
   });
 
   // Decision 3: "the log is re-read after every reload ... and the last number stays shown while it
   // is (no flicker)". Try again reloads the day here, as a round's return or midnight does.
   it('a reload: "+21" stays while the day reloads; the new day is read again and its number shows', async () => {
     await mount();
-    reads.calls[0].onRead(21);
+    read(0, 21);
     renderScreen().props.onRetry();
     const reloading = renderScreen();
-    expect(reloading.props.weekMastered).toBe(21);
-    expect(cardText(reloading)).toEqual(['Words mastered +21 this week 3 of 3 words']);
+    expect(weekOf(reloading)).toBe(21);
+    expect(cardText(reloading)[0]).toContain('+21 this week');
     await settle();
     renderScreen();
     expect(reads.calls).toHaveLength(2);
-    reads.calls[1].onRead(4);
-    expect(renderScreen().props.weekMastered).toBe(4);
+    read(1, 4);
+    expect(weekOf(renderScreen())).toBe(4);
   });
 
-  // Decision 3: `state?.status === 'ready' ? trackWeekMastered(...) : undefined`. Guard: passes
+  // LT3 (U-e): a deck chip counts from the log already read; it never reads it again.
+  it('choosing a deck chip does not re-read the log', async () => {
+    await mount();
+    read(0, 21);
+    renderScreen().props.onChooseDeck?.('Spanish');
+    const screen = renderScreen();
+    expect(screen.props.chosenDeck).toBe('Spanish');
+    expect(reads.calls).toHaveLength(1);
+  });
+
+  // Decision 3: `state?.status === 'ready' ? trackWeekLog(...) : undefined`. Guard: passes
   // at base too (nothing reads the week yet).
   it('[guard] a day that fails to load: no read', async () => {
     loaded.state = { status: 'error', message: 'Could not load today.' } satisfies TodayState;
@@ -182,9 +206,11 @@ describe('TodayScreen reads the week for the Words mastered card (plan Step 1, D
   });
 
   // Decision 3: `state.day?.day ?? localDayKey(Date.now())`: with no day record, the clock's day
-  it("a ready state with no day record: the read uses the clock's day, 2026-12-23", async () => {
+  it("a ready state with no day record: the count uses the clock's day, 2026-12-23", async () => {
     loaded.state = { ...READY, day: undefined } satisfies TodayState;
     await mount();
-    expect(reads.calls.map((call) => call.todayKey)).toEqual(['2026-12-23']);
+    read(0, 1);
+    renderToString(renderScreen());
+    expect(reads.counts.at(-1)?.todayKey).toBe('2026-12-23');
   });
 });

@@ -20,7 +20,7 @@ const props = (state: TodayState, over: Partial<Props> = {}): Props => ({
   ...over,
 });
 const ONE = { key: 'a', front: 'a', back: 'b', tags: [], archived: false, createdAt: 1 };
-const navButtons = (state: TodayState) => buttons(byClass(TodayView(props(state)), 'today-nav'));
+const navButtons = (state: TodayState) => buttons(byClass(TodayView(props(state)), 'today-links'));
 
 describe('Add a word on Today', () => {
   // plan.md:53 "a tile ... first in `.today-nav`, shown with and without cards". M7 T1.3: with
@@ -28,7 +28,7 @@ describe('Add a word on Today', () => {
   it('is the first tile with no cards', () => {
     const [first] = navButtons(ready([]));
     expect(text(first).trim()).toBe('Add a word');
-    expect(classes(first as never)).toContain('btn--tile');
+    expect(classes(first as never)).toContain('today-links__link');
   });
 
   it('is the shortcut "Add", with the plus icon, with cards, and calls onAddWord', () => {

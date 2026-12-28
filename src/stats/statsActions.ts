@@ -26,24 +26,27 @@ export async function loadStats(now: number): Promise<StatsState> {
   }
 }
 
+/** The days and log "+N this week" reads: as loaded for Stats, so the count is Stats' own. */
+export type WeekLog = { days: DayRecord[]; log: ReviewEntry[] };
+
 /**
- * Today's "+N this week": reads the log as Stats does and reports the words learnt (mastered) this
- * week, Stats' own Your week count. An error reports nothing; call the returned function to drop a
- * result that lands later (Today's state reloaded or cleared).
+ * Today's "+N this week" source: reads the days and log as Stats does and hands them over, so Today
+ * can count any deck's words from one read (weekMastered). An error hands over nothing; call the
+ * returned function to drop a result that lands later (Today's state reloaded or cleared).
  */
-export function trackWeekMastered(
-  cards: StoredCard[],
-  todayKey: string,
-  onRead: (mastered: number) => void,
+export function trackWeekLog(
+  onRead: (week: WeekLog) => void,
   load: (now: number) => Promise<StatsState> = loadStats,
 ): () => void {
   let current = true;
   void load(Date.now()).then((loaded) => {
-    if (current && loaded.status === 'ready') {
-      onRead(weekRecap(loaded.days, loaded.log, cards, todayKey).thisWeek.learnt);
-    }
+    if (current && loaded.status === 'ready') onRead({ days: loaded.days, log: loaded.log });
   });
   return () => {
     current = false;
   };
 }
+
+/** Of `cards`, the words newly mastered this week: Stats' Your week "learnt" count (weekRecap). */
+export const weekMastered = (week: WeekLog, cards: StoredCard[], todayKey: string): number =>
+  weekRecap(week.days, week.log, cards, todayKey).thisWeek.learnt;

@@ -25,6 +25,9 @@ import { TodayView } from './TodayScreen';
 // "Words mastered" (upper case), "+3 this week" on the right, "84 of 312 words" with the number
 // large, a gold bar. Markup names (classes, ids, the `weekMastered` prop, `--mastered`) are the
 // plan's (Decisions 3-4).
+// LT3 (lean Today, Main board): "+N this week" moves onto the count line in success green, the gold
+// bar becomes one bar of the five levels (Master's share is its segment's), VoiceOver hears one
+// phrase with the level counts and Your journey ends the card; `weekMastered` counts any cards.
 const DAY = 86_400_000;
 const TODAY = '2026-03-10';
 type Ready = Extract<TodayState, { status: 'ready' }>;
@@ -63,11 +66,16 @@ const countLine = (markup: string) => {
   expect(found, 'one .mastered__count').toHaveLength(1);
   return shown(found[0]);
 };
-/** The bar's fill fraction: the inline `--mastered` custom property (Decision 4). */
+/** Master's share of the bar: its segment's flex-grow over all the segments' (LT3). */
 const fraction = (markup: string) => {
-  const value = /--mastered:\s*([^;"]+)/.exec(card(markup))?.[1];
-  expect(value, 'an inline --mastered').toBeDefined();
-  return Number(value);
+  const segments = [
+    ...card(markup).matchAll(
+      /class="[^"]*\bmastered__segment\b[^"]*level-swatch--(\w+)[^"]*"\s+style="flex-grow:\s*(\d+)/g,
+    ),
+  ];
+  expect(segments.length, 'the bar has segments').toBeGreaterThan(0);
+  const total = segments.reduce((sum, m) => sum + Number(m[2]), 0);
+  return Number(segments.find((m) => m[1] === 'master')?.[2] ?? 0) / total;
 };
 const at = (markup: string, cls: string) => {
   const [found] = elements(markup, cls);
@@ -90,7 +98,7 @@ describe('the Words mastered card (plan Step 1, Decisions 1, 4, 5)', () => {
   // Decision 4: <section class="card mastered" aria-labelledby="mastered-title"> headed by
   // <h2 id="mastered-title" class="mastered__title">Words mastered</h2>
   it('an open day: one section.card.mastered labelled by its h2 "Words mastered"', () => {
-    const section = card(html(MILESTONE, { weekMastered: 21 }));
+    const section = card(html(MILESTONE, { weekMastered: () => 21 }));
     const open = section.slice(0, section.indexOf('>') + 1);
     expect(open).toMatch(/^<section\b/);
     expect(open).toMatch(/\bclass="card mastered"/);
@@ -104,26 +112,30 @@ describe('the Words mastered card (plan Step 1, Decisions 1, 4, 5)', () => {
 
   // Milestone entry "412 of 590 words", "+21 this week"; Decision 4 the number in its own span
   it('412 Master of 590 words, 21 this week: "412 of 590 words", the number large, "+21 this week"', () => {
-    const markup = html(MILESTONE, { weekMastered: 21 });
-    expect(countLine(markup)).toBe('412 of 590 words');
+    const markup = html(MILESTONE, { weekMastered: () => 21 });
+    expect(countLine(markup)).toBe('412 of 590 words +21 this week');
     expect(elements(card(markup), 'mastered__number').map(shown)).toEqual(['412']);
     expect(shown(card(markup))).toContain('+21 this week');
   });
 
-  // The mock-up: the kicker, "+3 this week" on the right (after it in the head), then the count
-  it('the mock-up\'s day: "Words mastered", "+3 this week", then "84 of 312 words"', () => {
-    expect(shown(card(html(MOCK_UP, { weekMastered: 3 })))).toBe(
-      'Words mastered +3 this week 84 of 312 words',
+  // LT3 Main board: the kicker, then "84 of 312 words" with "+3 this week" on its line.
+  it('the mock-up\'s day: "Words mastered", then "84 of 312 words +3 this week"', () => {
+    const drawn = shown(stripAriaHidden(card(html(MOCK_UP, { weekMastered: () => 3 }))));
+    expect(drawn).toMatch(/^Words mastered\b/);
+    expect(countLine(html(MOCK_UP, { weekMastered: () => 3 }))).toBe(
+      '84 of 312 words +3 this week',
     );
   });
 
-  // Decision 5: VoiceOver reads "Words mastered, heading", "+21 this week", "412 of 590 words";
-  // the bar is aria-hidden, since the text says the same.
-  it('VoiceOver reads the heading, "+21 this week" and the count; the bar is aria-hidden', () => {
-    const section = card(html(MILESTONE, { weekMastered: 21 }));
-    expect(voiced(section)).toBe('Words mastered +21 this week 412 of 590 words');
-    expect(section).toContain('--mastered');
-    expect(stripAriaHidden(section)).not.toContain('--mastered');
+  // LT3: VoiceOver reads the heading, then one phrase with the count, the week and the level
+  // counts, then Your journey; the drawn count, bar and levels are aria-hidden.
+  it('VoiceOver reads the heading, one phrase with the levels, then Your journey', () => {
+    const section = card(html(MILESTONE, { weekMastered: () => 21 }));
+    expect(voiced(section)).toBe(
+      'Words mastered 412 of 590 words mastered, +21 this week: 0 Meet, 178 Recognise, 0 Build, 0 Recall, 412 Master Your journey',
+    );
+    expect(section).toContain('mastered__segment');
+    expect(stripAriaHidden(section)).not.toContain('mastered__segment');
   });
 
   // Decision 1: levelCounts over the stored `cards` (every deck, paused included), never `open`
@@ -174,7 +186,7 @@ describe('the Words mastered card (plan Step 1, Decisions 1, 4, 5)', () => {
   // Decision 2: "Hidden when 0 (no '+0') and until read"
   it.each([
     ['not read yet (unset)', {}],
-    ['0 this week', { weekMastered: 0 }],
+    ['0 this week', { weekMastered: () => 0 }],
   ])('%s: no "+N this week"', (_, extra) => {
     const section = card(html(MILESTONE, extra));
     expect(shown(section)).not.toContain('this week');
@@ -182,18 +194,20 @@ describe('the Words mastered card (plan Step 1, Decisions 1, 4, 5)', () => {
   });
 
   it('1 this week: "+1 this week"', () => {
-    expect(shown(card(html(MILESTONE, { weekMastered: 1 })))).toContain('+1 this week');
+    expect(shown(card(html(MILESTONE, { weekMastered: () => 1 })))).toContain('+1 this week');
   });
 
   // Gate 1 Unsettled 5: the usual number format (code review r1 c1).
   it('1,206 this week: "+1,206 this week"', () => {
-    expect(shown(card(html(MILESTONE, { weekMastered: 1206 })))).toContain('+1,206 this week');
+    expect(shown(card(html(MILESTONE, { weekMastered: () => 1206 })))).toContain(
+      '+1,206 this week',
+    );
   });
 
   // Decision 3: "the last number stays shown while it is [re-read] (no flicker)": the day shown
   // while Today reloads keeps the card and its "+N".
   it('while Today reloads (the previous day kept on screen): the card keeps "+21 this week"', () => {
-    const section = card(html(undefined, { previous: MILESTONE, weekMastered: 21 }));
+    const section = card(html(undefined, { previous: MILESTONE, weekMastered: () => 21 }));
     expect(shown(section)).toContain('412 of 590 words');
     expect(shown(section)).toContain('+21 this week');
   });
@@ -203,9 +217,9 @@ describe('where the card shows (plan Step 1, Decisions 1, 7)', () => {
   // Decision 1 "Shown in the job-card branch and the nothing-due branch"
   // M14 14.4b: first on Today (the band went); the Today line, then the shortcuts, follow it.
   it('a nothing-due day: the card shows first; the Today line follows it directly', () => {
-    const markup = html(dayOver(deck(3), []), { weekMastered: 2 });
+    const markup = html(dayOver(deck(3), []), { weekMastered: () => 2 });
     expect(shown(markup)).toContain('Nothing due today'); // guard: the nothing-due branch
-    expect(countLine(markup)).toBe('0 of 3 words');
+    expect(countLine(markup)).toBe('0 of 3 words +2 this week');
     expect(markup).not.toContain('today-band');
     const after = markup.slice(markup.indexOf(card(markup)) + card(markup).length);
     expect(after).toMatch(/^<section\b[^>]*class="[^"]*\btoday-job\b/);
@@ -216,7 +230,7 @@ describe('where the card shows (plan Step 1, Decisions 1, 7)', () => {
     ['every card archived', deck(4, { archived: true })],
     ['no cards', []],
   ])('[guard] %s: no card', (_, stored) => {
-    expect(cards(html(dayOver(stored, []), { weekMastered: 3 }))).toEqual([]);
+    expect(cards(html(dayOver(stored, []), { weekMastered: () => 3 }))).toEqual([]);
   });
 });
 
@@ -310,16 +324,18 @@ describe('the Words mastered card CSS (plan Step 1, Decision 4)', () => {
     ]);
   });
 
-  it('"+N this week" in gold ink', () => {
-    expect(has('color', /^var\(--color-gold-ink\)$/)).toBe(true);
+  // LT3 Main board: "+3 this week" in the success green.
+  it('"+N this week" in success ink', () => {
+    expect(exact('.mastered__week').get('color')).toBe('var(--color-success)');
   });
 
-  it('a 12px round --color-track track; a --color-level-master fill as wide as --mastered', () => {
-    expect(fill(/var\(--color-track\)/)).toBe(true);
-    expect(has('height', /^12px$/)).toBe(true);
-    expect(has('border-radius', /^var\(--radius-pill\)$/)).toBe(true); // 14.4a-1 review b3: the token
-    expect(fill(/var\(--color-level-master\)/)).toBe(true);
-    expect(has('width', /^calc\(var\(--mastered\) \* 100%\)$/)).toBe(true);
+  // LT3: the gold fill became one segment per level, each in its level colour (.level-swatch--*).
+  it('a 12px round --color-track bar of level segments', () => {
+    const bar = exact('.mastered__bar');
+    expect([bar.get('height'), bar.get('border-radius'), bar.get('background')]).toEqual([
+      ...['12px', 'var(--radius-pill)', 'var(--color-track)'],
+    ]);
+    expect(fill(/var\(--color-level-master\)/)).toBe(false);
   });
 
   // Guard: passes at base too (no .mastered rules yet).

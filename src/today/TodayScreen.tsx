@@ -32,14 +32,14 @@ import {
   type Milestone,
 } from '../backup/backupPrompt';
 import { localDayKey, nextLocalMidnight } from '../schedule/day';
-import { trackWeekMastered } from '../stats/statsActions';
+import { trackWeekLog, weekMastered, type WeekLog } from '../stats/statsActions';
 import { DEFAULT_GOAL, queueFor, tomorrowCount, type Goal } from '../schedule/goal';
 import type { OwnPace } from '../schedule/pace';
 import { CATCH_UP_PER_DAY } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readGoal, readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
-import { levelCounts, wordsMastered } from '../stats/stats';
+import { levelCounts } from '../stats/stats';
 import { DeckChips, deckShown } from '../decks/DeckChips';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
@@ -112,11 +112,11 @@ interface TodayViewProps {
   onWords?: () => void;
   /** Opens the Decks screen (the paused-decks line). */
   onDecks?: () => void;
-  /** Opens the Journey screen (the Your journey button on the Your words card). */
+  /** Opens the Journey screen (Your journey on the Words mastered card). */
   onJourney?: () => void;
-  /** The deck Your words shows; undefined = All (see deckShown). */
+  /** The deck Words mastered shows; undefined = All (see deckShown). */
   chosenDeck?: string;
-  /** A deck chip on Your words: the deck's name, or undefined for All. */
+  /** A deck chip on Words mastered: the deck's name, or undefined for All. */
   onChooseDeck?: (deck: string | undefined) => void;
   /** No cards yet: adds a starter deck (see StarterDecksCard). */
   onAddDeck?: (deck: StarterDeck) => void;
@@ -128,9 +128,12 @@ interface TodayViewProps {
   celebrate?: boolean;
   /** While state reloads: the last day shown, kept on screen (inert) so nothing flashes. */
   previous?: ReadyToday;
-  /** Words mastered this week, as Stats counts them, once the log is read (trackWeekMastered). */
-  weekMastered?: number;
+  /** Once the log is read (trackWeekLog): the given words newly mastered this week, as Stats counts. */
+  weekMastered?: WeekCount;
 }
+
+/** Of the words given, how many were newly mastered this week. */
+type WeekCount = (cards: StoredCard[]) => number;
 
 type ReadyToday = Extract<TodayState, { status: 'ready' }>;
 
@@ -247,6 +250,9 @@ function ReadyDay(props: ReadyDayProps) {
           day={state.day}
           cards={state.cards}
           weekMastered={props.weekMastered}
+          chosenDeck={chosenDeck}
+          onChooseDeck={onChooseDeck}
+          onJourney={onJourney}
           paused={state.paused}
           reverseDecks={state.reverseDecks}
           active={active}
@@ -284,83 +290,26 @@ function ReadyDay(props: ReadyDayProps) {
             </div>
           )
         )}
-        {active > 0 && (
-          <DeckProgress
-            cards={state.cards}
-            chosen={chosenDeck}
-            onChoose={onChooseDeck}
-            onJourney={onJourney}
-          />
-        )}
-        <nav class="today-nav" aria-label="More">
-          {active === 0 && <Tile label="Add a word" onClick={onAddWord} />}
+        <nav class="today-links" aria-label="More">
+          {active === 0 && <TextLink label="Add a word" onClick={onAddWord} />}
           {/* Also with every card archived: the list is the only way to bring them back. */}
-          {active === 0 && state.cards.length > 0 && <Tile label="Word list" onClick={onWords} />}
+          {active === 0 && state.cards.length > 0 && (
+            <TextLink label="Word list" onClick={onWords} />
+          )}
           {active > 0 ? (
-            <Tile
+            <TextLink
               label="Backup"
               sub={savedAgo(props.lastBackupAt, Date.now())}
               onClick={onBackup}
             />
           ) : (
-            <Tile label="Restore a backup" onClick={onBackup} />
+            <TextLink label="Restore a backup" onClick={onBackup} />
           )}
-          <Tile label="Import cards" onClick={onImport} />
-          <Tile label="Settings" onClick={onSettings} />
+          <TextLink label="Import cards" onClick={onImport} />
+          <TextLink label="Settings" onClick={onSettings} />
         </nav>
       </section>
     </div>
-  );
-}
-
-/**
- * The words by level (archived cards left out), of every deck or the one chosen by the deck chips
- * (shown with 2+ decks): five tiles from Meet to Master, each the level's count on its colour over
- * its name. VoiceOver skips the tiles and reads one phrase instead. Last, after that phrase, the
- * button that opens the Journey screen.
- */
-function DeckProgress(props: {
-  cards: StoredCard[];
-  chosen: string | undefined;
-  onChoose: (deck: string | undefined) => void;
-  onJourney: () => void;
-}) {
-  const { decks, chosen, shown } = deckShown(props.cards, props.chosen);
-  const counts = levelCounts(shown);
-  const total = counts.reduce((sum, count) => sum + count, 0);
-  const levels = LEVEL_NAMES.map((name, i) => ({
-    name,
-    count: counts[i],
-    css: levelCss((i + 1) as Level),
-  }));
-  return (
-    <section class="card deck-progress" aria-labelledby="deck-progress-title">
-      <div class="deck-progress__head">
-        <h2 id="deck-progress-title" class="deck-progress__title">
-          Your words
-        </h2>
-        <span class="deck-progress__total">{`${total} ${total === 1 ? 'word' : 'words'}`}</span>
-      </div>
-      <DeckChips decks={decks} chosen={chosen} onChoose={props.onChoose} />
-      <div class="deck-progress__tiles" aria-hidden="true">
-        {levels.map(({ name, count, css }) => (
-          <span key={css} class="level-tile">
-            <span class={`level-tile__count level-tile__count--${css}`}>{count}</span>
-            <span class="level-tile__name">{name}</span>
-          </span>
-        ))}
-      </div>
-      <p class="visually-hidden">
-        {levels.map(({ name, count }) => `${count} ${name}`).join(', ')}
-      </p>
-      <button
-        type="button"
-        class="btn btn--ghost btn--block deck-progress__journey"
-        onClick={props.onJourney}
-      >
-        Your journey
-      </button>
-    </section>
   );
 }
 
@@ -393,7 +342,10 @@ interface TodayBodyProps {
   onAddWord: () => void;
   onStats: () => void;
   onDecks: () => void;
-  weekMastered: number | undefined;
+  weekMastered: WeekCount | undefined;
+  chosenDeck: string | undefined;
+  onChooseDeck: (deck: string | undefined) => void;
+  onJourney: () => void;
 }
 
 // Checked in order, so the count only ever sees a day with at least one live card.
@@ -459,10 +411,19 @@ function TodayBody(props: TodayBodyProps) {
   const rows = day ? todayRows(day, rounds, open) : [];
   const offersPractice = rows.some((row) => practiceWords(row).length > 0);
   const practiceNote = offersPractice && <p class="round-list__note">{PRACTICE_NOTE}</p>;
+  const mastered = (
+    <WordsMastered
+      cards={cards}
+      chosen={props.chosenDeck}
+      onChoose={props.onChooseDeck}
+      onJourney={props.onJourney}
+      week={props.weekMastered}
+    />
+  );
   if (rounds.length === 0) {
     return (
       <>
-        <WordsMastered cards={cards} week={props.weekMastered} />
+        {mastered}
         <TodaySection streak={streak} freeze={freeze}>
           <div class="today-hero">
             <Pip pose="sleepy" size={96} />
@@ -513,7 +474,7 @@ function TodayBody(props: TodayBodyProps) {
   const minutes = minutesLeft(rounds);
   return (
     <>
-      <WordsMastered cards={cards} week={props.weekMastered} />
+      {mastered}
       <TodaySection
         streak={streak}
         freeze={freeze}
@@ -950,15 +911,16 @@ function Shortcuts(props: {
   );
 }
 
-/** A tile in Today's bottom grid: its label, and a muted sub-line VoiceOver reads after a comma. */
-function Tile(props: { label: string; sub?: string; onClick: () => void }) {
+/** A link in Today's last line: its label, and any sub-line after a dot VoiceOver hears as a comma. */
+function TextLink(props: { label: string; sub?: string; onClick: () => void }) {
   return (
-    <button type="button" class="btn btn--tile" onClick={props.onClick}>
+    <button type="button" class="today-links__link" onClick={props.onClick}>
       {props.label}
       {props.sub && (
         <>
+          <span aria-hidden="true"> · </span>
           <span class="visually-hidden">, </span>
-          <span class="today-tile__sub">{props.sub}</span>
+          {props.sub}
         </>
       )}
     </button>
@@ -966,30 +928,72 @@ function Tile(props: { label: string; sub?: string; onClick: () => void }) {
 }
 
 /**
- * Words mastered, at the top of Today: how many of the active words (every deck; archived left out)
- * are at Master, over a gold bar, and "+N this week" once the log is read and N is 1 or more. The
- * bar is hidden from VoiceOver: the count says the same.
+ * Words mastered, at the top of Today, of the active words (archived left out): every deck's, or the
+ * one chosen by the deck chips (shown with 2+ decks). How many are at Master, "+N this week" once
+ * the log is read and N is 1 or more, one bar of the five levels in their colours, and each level's
+ * count over its name. VoiceOver hears all that as one phrase (what's drawn is hidden from it), then
+ * the chips, then Your journey, which the card's grid draws in its head.
  */
-function WordsMastered({ cards, week }: { cards: StoredCard[]; week: number | undefined }) {
-  const total = levelCounts(cards).reduce((sum, n) => sum + n, 0);
-  const mastered = wordsMastered(cards);
+function WordsMastered(props: {
+  cards: StoredCard[];
+  chosen: string | undefined;
+  onChoose: (deck: string | undefined) => void;
+  onJourney: () => void;
+  week: WeekCount | undefined;
+}) {
+  const { decks, chosen, shown } = deckShown(props.cards, props.chosen);
+  const counts = levelCounts(shown);
+  const total = counts.reduce((sum, n) => sum + n, 0);
+  const mastered = counts[counts.length - 1];
+  const week = props.week?.(shown) ?? 0;
+  const weekText = week > 0 ? `+${count(week)} this week` : undefined;
+  const ofTotal = `of ${count(total)} ${total === 1 ? 'word' : 'words'}`;
+  const levels = LEVEL_NAMES.map((name, i) => ({
+    name,
+    count: counts[i],
+    css: levelCss((i + 1) as Level),
+  }));
+  const spoken = levels.map((level) => `${count(level.count)} ${level.name}`).join(', ');
   return (
     <section class="card mastered" aria-labelledby="mastered-title">
-      <div class="card-head">
-        <h2 id="mastered-title" class="mastered__title">
-          Words mastered
-        </h2>
-        {week !== undefined && week > 0 && (
-          <span class="mastered__week">{`+${count(week)} this week`}</span>
+      <h2 id="mastered-title" class="mastered__title">
+        Words mastered
+      </h2>
+      <p class="visually-hidden">
+        {`${count(mastered)} ${ofTotal} mastered${weekText ? `, ${weekText}` : ''}: ${spoken}`}
+      </p>
+      <p class="mastered__count" aria-hidden="true">
+        <span class="mastered__number">{count(mastered)}</span>
+        {` ${ofTotal}`}
+        {weekText && <span class="mastered__week">{weekText}</span>}
+      </p>
+      <div class="mastered__bar" aria-hidden="true">
+        {levels.map(
+          (level) =>
+            level.count > 0 && (
+              <span
+                key={level.css}
+                class={`mastered__segment level-swatch--${level.css}`}
+                style={{ flexGrow: level.count }}
+              />
+            ),
         )}
       </div>
-      <p class="mastered__count">
-        <span class="mastered__number">{count(mastered)}</span>
-        {` of ${count(total)} ${total === 1 ? 'word' : 'words'}`}
-      </p>
-      <div class="mastered__track" aria-hidden="true">
-        <span class="mastered__fill" style={{ '--mastered': mastered / total }} />
+      <div class="mastered__levels" aria-hidden="true">
+        {levels.map((level) => (
+          <span key={level.css} class="mastered__level">
+            <span class="mastered__level-count">
+              <span class={`mastered__dot level-swatch--${level.css}`} />
+              {count(level.count)}
+            </span>
+            <span class="mastered__level-name">{level.name}</span>
+          </span>
+        ))}
       </div>
+      <DeckChips decks={decks} chosen={chosen} onChoose={props.onChoose} />
+      <button type="button" class="mastered__journey" onClick={props.onJourney}>
+        Your journey<span aria-hidden="true"> ›</span>
+      </button>
     </section>
   );
 }
@@ -1242,9 +1246,9 @@ export function TodayScreen() {
   // Not now hides the coach at once, even when storage refuses to remember it.
   const [coachHidden, setCoachHidden] = useState(false);
   const [welcomed, setWelcomed] = useState(() => readSettings().welcomed);
-  // Your words' deck chip: kept while Today stays mounted, so a trip to Stats or a round keeps it.
+  // Words mastered's deck chip: kept while Today stays mounted, so a trip to Stats or a round keeps it.
   const [progressDeck, setProgressDeck] = useState<string>();
-  const [weekMastered, setWeekMastered] = useState<number>();
+  const [weekLog, setWeekLog] = useState<WeekLog>();
   const shown = screenFor(mode, state);
   // Display only: decisions below still read `state`, which is cleared on every return so a Start
   // can't act on the day from before a round. An error clears it, so Retry shows no old day.
@@ -1273,13 +1277,13 @@ export function TodayScreen() {
     if (!readyState || !readSettings().appBadge) return;
     showCount(badgeCount(readyState.day, openCards(readyState)));
   }, [readyState]);
-  // After Today shows: the log for "+N this week", re-read on each reload; the last number stays meanwhile.
+  // After Today shows: the log for "+N this week", re-read on each reload; the last log stays meanwhile.
   // Keyed on the cards and the day, not the state: each Test it first answer changes the state.
   const readyCards = state?.status === 'ready' ? state.cards : undefined;
   const readyDay = state?.status === 'ready' ? state.day?.day : undefined;
   useEffect(() => {
     if (!readyCards) return undefined;
-    return trackWeekMastered(readyCards, readyDay ?? localDayKey(Date.now()), setWeekMastered);
+    return trackWeekLog(setWeekLog);
   }, [readyCards, readyDay]);
   // Cleared so a Start tapped before the reload lands can't reuse answers from before the round.
   const backToToday = () => {
@@ -1478,7 +1482,7 @@ export function TodayScreen() {
     screen = (
       <TodayView
         state={state}
-        weekMastered={weekMastered}
+        weekMastered={weekLog && ((cards) => weekMastered(weekLog, cards, shownDay))}
         celebrate={celebrate}
         goal={readGoal()}
         onStart={(index) => setMode(throughTest(state, { screen: 'round', index }))}
