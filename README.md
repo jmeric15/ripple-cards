@@ -141,7 +141,7 @@ nothing due, 9 words", "Practise Recognise â€” done, 11 of 12 right", "Master â€
 Every card that falls due today stays in the day; after time away, at most 50 overdue cards join
 each day, most overdue first, and the rest wait for the days after by the same rule. While any
 wait, no new words come: not in the day's queue and not by a longer daily goal (the New words
-place shows "No new words today" over "New words wait until you've caught up."). The Today card
+place shows "No new words today" over "New words wait until you've caught up"). The Today card
 says how it's going:
 "Catching up: 50 today, the rest over the next 3 days".
 

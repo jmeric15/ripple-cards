@@ -175,8 +175,8 @@ mode (Settings → Display & Brightness).
       rather than clip it; a 4-digit count may touch the next tile.
 - [ ] Milestone 7: the Your words card ends with a **Your journey** button, in light and dark, and
       it fits at 320 pt and large text; VoiceOver reads it after the level counts.
-- [ ] On a finished day, no extra card or extra rows sit between the rows and the shortcuts; the
-      rows end with the day's own rounds, each done with its Practise ›.
+- [ ] On a finished day, no extra card or extra rounds' rows: after the level rows come only the
+      practice note (if any) and the shortcuts.
 - [ ] Milestone 16: with every word met, the notice "You have no new words left." and its **Add
       words** button sit after the rows (and after Nothing due today), and the Add words screen
       fits with Add with AI open, at 320 and 390 pt, in light and dark; a one-word deck name of 40
@@ -394,9 +394,9 @@ mode (Settings → Display & Brightness).
       two days in a row ends the streak.
 - [ ] Milestone 8: with more than 50 overdue words (e.g. a restored old backup, or weeks away), the
       day takes 50 of them plus today's; the Today card reads "Catching up: N today, the rest over the
-      next D days" (fits at 320 pt, light and dark); no new words: the New words place is a grey **No new words today** row
-      reading "New words wait until you've caught up."
-      The word list shows the rest as "Catching up". The next day takes the next 50.
+      next D days" (fits at 320 pt, light and dark); no new words: the New words place is a grey **No new
+      words today** row reading "New words wait until you've caught up". The word list shows the
+      rest as "Catching up". The next day takes the next 50.
 - [ ] Milestone 16: in multiple choice, a typed answer or Spell the word (not Swipe true or false,
       Matching or flip cards), a word's 4th miss (after its first answer) shows "This is your 4th
       miss of this word" in a coral-bordered card, with Fix this word and Next side by side from
