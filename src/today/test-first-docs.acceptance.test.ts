@@ -32,7 +32,6 @@ const bulletOf = (markdown: string, start: string) => {
   return flat(end < 0 ? rest : rest.slice(0, end));
 };
 const newWordsBullet = bulletOf(raw, '- **New words');
-const keepGoing = flat(raw.split(/\n\s*\n/).find((p) => p.startsWith('**Keep going**')) ?? '');
 // The checklist's Test it first checks: a section headed for it, and any item naming it.
 const sectionOf = (markdown: string, heading: RegExp) => {
   const sections = markdown.split(/\n(?=#+ )/);
@@ -77,15 +76,9 @@ describe('README: Test it first (plan Step 4)', () => {
     expect(newWordsBullet).toMatch(/back.to.front/i);
   });
 
-  // D3 (:260) "Keep going's new words are tested too"
-  it("says Keep going's new words start with Test it first", () => {
-    expect(keepGoing).toContain('Test it first');
-  });
-
-  // Guard (passes at base on purpose): the README still has its New words bullet and Keep going.
-  it('still has the New words bullet and the Keep going paragraph', () => {
+  // LT2b: Keep going went, with its Test it first case; the New words bullet stays.
+  it('still has the New words bullet', () => {
     expect(readme).toMatch(/ - \*\*New words/);
-    expect(keepGoing).not.toBe('');
   });
 });
 
@@ -111,10 +104,5 @@ describe('iPhone checklist: Test it first (plan Step 4)', () => {
   // milestone plan :124-126 "so a reload after the intro doesn't test them again"
   it('checks a reload mid-test', () => {
     expect(testFirstChecks).toMatch(/reload/i);
-  });
-
-  // D3 (:260) "Keep going's new words are tested too"
-  it("checks Keep going's round", () => {
-    expect(testFirstChecks).toContain('Keep going');
   });
 });

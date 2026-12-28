@@ -44,7 +44,7 @@ describe('README Today section: resuming a round (plan step 2)', () => {
   // Continue)"
   it('no longer says a More new words row is picked up again with Start', () => {
     expect(today()).not.toMatch(/its Start picks it up again/);
-    expect(today()).toMatch(/More new words[^.]*Continue/);
+    // LT2b: the More new words row went with Keep going.
   });
 });
 

@@ -70,10 +70,7 @@ describe('README: the Add words paragraph (plan v1 Step 4, v2 F10, v3 N1-N2)', (
       "added words join tomorrow's new words (plan.md:141, :175)",
       [/\btomorrow\b/i, /\bnew words\b/i],
     ],
-    [
-      "… or Keep going's Learn more once a day with rounds is done (plan.md:141-142, :176)",
-      [/\bLearn (?:5 |N )?more\b/, /\bdone\b/i],
-    ],
+    // LT2b: "… or Keep going's Learn more once a day with rounds is done" went with Keep going.
     [
       "a word the chat repeats becomes a second card: check the import's count (plan.md:173-174)",
       [/\b(?:second card|twice|again|duplicates?|repeat\w*)\b/i, /\bcount\b/i],

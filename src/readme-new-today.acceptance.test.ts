@@ -22,10 +22,11 @@ describe('README Settings paragraph (plan step 4)', () => {
   });
 
   // request.md:30 raising adds to today at once; plan.md step 4 "or as a More new words row".
-  it('says raising adds new words to today, and a finished day gets a More new words row', () => {
+  // LT2b (U2): a finished day opens its New words row again (was a More new words row).
+  it('says raising adds new words to today, and a finished day opens its New words row again', () => {
     const settings = readme.slice(readme.indexOf('**Settings**'), readme.indexOf('## Backup'));
     expect(settings).toMatch(/longer goal[^.]*today/i);
-    expect(settings).toMatch(/More new words/);
+    expect(settings).toMatch(/New words row again/);
   });
 
   // request.md:30 "(lowering it never removes any)"

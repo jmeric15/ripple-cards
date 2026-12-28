@@ -19,7 +19,7 @@ describe('README Back to front paragraph', () => {
       'about doubles',
       'only once every word not yet met (in all your open decks) has come up',
       "inside the day's new words",
-      'Keep going and extra new words stay with words',
+      'kept, and extra new words stay with words', // LT2b: Keep going went
       "first come in the next day's list",
       'switching can change the streak shown',
       'in your backups',
