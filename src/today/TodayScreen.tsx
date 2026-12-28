@@ -706,7 +706,8 @@ function TodayBody(props: TodayBodyProps) {
  * stands ("5 new words met today · about 24 cards tomorrow"; "Nothing due tomorrow").
  */
 function completeLine(met: number, tomorrow: number): string {
-  const ahead = tomorrow === 0 ? 'nothing due tomorrow' : `about ${plural(tomorrow, 'card')} tomorrow`;
+  const ahead =
+    tomorrow === 0 ? 'nothing due tomorrow' : `about ${plural(tomorrow, 'card')} tomorrow`;
   if (met === 0) return ahead.charAt(0).toUpperCase() + ahead.slice(1);
   return `${plural(met, 'new word')} met today · ${ahead}`;
 }
