@@ -28,9 +28,10 @@ describe('README (plan step 4)', () => {
 
   // M6 PR 6.1: Keep going holds up to 10. M16 16.2 plan Step 3: "**Learn 5 more words** (up to 5,
   // or as many as are left) and **Practise N weak words** (up to 10)" (milestone plan :160 10 → 5)
-  it('says Learn 5 more words takes up to 5 and Practise N weak words up to 10', () => {
+  // LT2a: Practise weak words went; a level's Practise › plays up to 10.
+  it("says Learn 5 more words takes up to 5 and a level's Practise › up to 10", () => {
     expect(readme).toMatch(/Learn 5 more words\*\*[^.]*up to 5\b/);
-    expect(readme).toMatch(/Practise N weak words\*\*[^.]*up to 10/);
+    expect(readme).toMatch(/Practise ›\*\* plays up to 10/);
   });
 });
 

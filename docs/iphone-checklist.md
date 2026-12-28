@@ -179,35 +179,11 @@ mode (Settings → Display & Brightness).
       it fits at 320 pt and large text; VoiceOver reads it after the level counts.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
       VoiceOver reads its title, the line and the **Learn 5 more words** tile.
-- [ ] With reviewed words, the card also shows an outlined **Practise N weak words** tile under
-      Learn (or on its own once no new word is left), in light and dark.
 - [ ] Milestone 16: the Keep going tiles at 320 and 390 pt, in light and dark: each shows its icon,
       name, a line on what it does and its minutes ("2 min"); at 320 pt the name and line wrap and
       the minutes stay on one line. A tap dips the tile; with Reduce Motion it doesn't move.
 - [ ] Milestone 16: VoiceOver reads each Keep going tile as one phrase: name, line, minutes
       ("Learn 5 more words — Saved and scheduled like any new words, 2 min").
-- [ ] Milestone 16: with cards due tomorrow, **Review N cards ahead** is Keep going's first tile, at
-      320 and 390 pt, in light and dark (name, line, list icon and minutes fit).
-- [ ] Milestone 16: Review ahead's round plays each card at its level's game, except: Build plays
-      multiple choice back to front and for a word that makes no puzzle (one letter such as "я",
-      one letter repeated, or over 20 letters); Recall plays the hint back to front; Recognise
-      never plays Swipe. Answer two, close the app, reopen: after the reload those two stay
-      answered, and the tile offers the cards not yet answered, topped up to 10 if more are due by
-      tomorrow's end.
-- [ ] Milestone 16: Undo in Review ahead takes the answer back; finish the round and the day stays
-      done, with no second celebration and the same streak.
-- [ ] Milestone 16: after two wrong picks naming the same other word on different days,
-      **Words you mix up** is Keep going's last tile, at 320 and 390 pt, in light and dark: the
-      two-arrows icon matches the other tiles' weight, and the name, "1 pair you confuse; nothing
-      is saved" and the minutes fit.
-- [ ] Milestone 16: VoiceOver reads the tile as one phrase ("Words you mix up — 1 pair you
-      confuse; nothing is saved, 1 min").
-- [ ] Milestone 16: Words you mix up's round asks each word front to back as multiple choice, and
-      each word's options include its partner's meaning; with fewer than 4 different meanings
-      among your words it plays Flip cards instead. Pairs sharing a meaning are never offered, and
-      a word paired with more than 3 others shows its first 3 partners' meanings.
-- [ ] Milestone 16: finish Words you mix up: nothing is saved (the word list's schedules and
-      Today's counts are as before), Round done counts answers and nothing celebrates.
 - [ ] Milestone 16: with every word met, the notice "You have no new words left." and its **Add
       words** button sit after the rows (and after Nothing due today), and the Add words screen
       fits with Add with AI open, at 320 and 390 pt, in light and dark; a one-word deck name of 40
@@ -642,7 +618,7 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       answers"); VoiceOver reads each label, then the tiles.
 - [ ] Milestone 12: **Words that keep slipping** at 320 pt in light and dark: a long word or
       meaning wraps, and "3 slips" stays with its word (on the next line if need be);
-      VoiceOver reads a row's word, meaning and slips with pauses ("perro, dog, 3 slips"). After missing a word twice, it appears here and leads **Practise weak words**.
+      VoiceOver reads a row's word, meaning and slips with pauses ("perro, dog, 3 slips"). After missing a word twice, it appears here.
 - [ ] **Back** returns to Today.
 
 ## Import

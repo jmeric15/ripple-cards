@@ -46,9 +46,9 @@ describe('checklist (plan step 4, P1-2, P1-7/8)', () => {
     expect(someItem(/status.bar/i, /light/i, /page/i, /match|same/i)).toBe(true);
   });
 
-  // Plan step 3/4: Practise and the deck buttons, Today and Import (P1-2), outlined.
+  // Plan step 3/4: the deck buttons, Today and Import (P1-2), outlined. LT2a: Practise weak words'
+  // outlined tile went with it, and its checklist item.
   it.each([
-    ['Practise', [/Practise/]],
     ['the starter decks on Today', [/deck/i, /Today/]],
     ['the starter decks on Import', [/deck/i, /Import/]],
   ] as [string, RegExp[]][])('has an item for %s as outlined (ghost) buttons', (_, patterns) => {

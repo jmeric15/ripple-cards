@@ -69,14 +69,7 @@ describe('README: the six levels (IL2 plan Step 4)', () => {
     );
   });
 
-  // request.md:20-22 (only Light, Regular and Keen keep at most 10); plan v2 Docs README :349
-  // "Review ahead: "at most 10 a day" → "at most the goal's most a day""
-  it('Review ahead no longer says new words are at most 10 a day', () => {
-    const ahead = paragraph('Review N cards ahead');
-    expect(ahead).not.toBe('');
-    expect(ahead).toMatch(/new words/);
-    expect(ahead).not.toMatch(/at most (10|ten) a day/i);
-  });
+  // LT2a: the Review ahead paragraph went with Review ahead, and its case here.
 
   // request.md:27-28 "the running-low notice (today/moreWordsRules.ts)" counts by the goal's typical
   // day; the typical days mockup/Main.dc.html:58-63 (`perDay`: 2, 4, 6, 9, 12, 19); plan v2 Docs
