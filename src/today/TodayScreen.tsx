@@ -671,11 +671,9 @@ function TodayBody(props: TodayBodyProps) {
             {celebrate && <Confetti />}
             <div class="today-hero__text">
               <h2 class="today-complete">Day complete!</h2>
-              {metToday > 0 && (
-                <p class="today-complete__note">
-                  {`${metToday} new ${metToday === 1 ? 'word' : 'words'} met today`}
-                </p>
-              )}
+              <p class="today-complete__note">
+                {completeLine(metToday, tomorrowCount(open, now, goal, pace))}
+              </p>
             </div>
           </div>
         )}
@@ -722,7 +720,6 @@ function TodayBody(props: TodayBodyProps) {
       <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
       {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} run={run} />}
       {day && <ThisWeek days={days} todayKey={day.day} />}
-      {complete && <Tomorrow count={tomorrowCount(open, now, goal, pace)} />}
     </>
   );
 }
@@ -801,18 +798,14 @@ function WeekRecord({ days, todayKey }: { days: DayRecord[]; todayKey: string })
   );
 }
 
-/** Day complete's look ahead: how many cards tomorrow's queue would hold now. */
-function Tomorrow({ count }: { count: number }) {
-  const line =
-    count === 0 ? 'Nothing due tomorrow' : `About ${count} ${count === 1 ? 'card' : 'cards'}`;
-  return (
-    <section class="card today-tomorrow" aria-labelledby="today-tomorrow-title">
-      <h2 id="today-tomorrow-title" class="today-tomorrow__title">
-        Tomorrow
-      </h2>
-      <p>{line}</p>
-    </section>
-  );
+/**
+ * The line under "Day complete!": the new words met today, when any, then tomorrow's queue as it
+ * stands ("5 new words met today · about 24 cards tomorrow"; "Nothing due tomorrow").
+ */
+function completeLine(met: number, tomorrow: number): string {
+  const ahead = tomorrow === 0 ? 'nothing due tomorrow' : `about ${plural(tomorrow, 'card')} tomorrow`;
+  if (met === 0) return ahead.charAt(0).toUpperCase() + ahead.slice(1);
+  return `${plural(met, 'new word')} met today · ${ahead}`;
 }
 
 /** Each level's mark in its circle: its place on the learning path, Sort's ⇄. */

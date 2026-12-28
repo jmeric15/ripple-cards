@@ -33,11 +33,10 @@ describe('the Today so far card (plan Step 2)', () => {
   afterEach(() => vi.useRealTimers());
 
   // request.md:160 "after Today's job"; request.md:166 "then Tomorrow"
-  it("sits after Today's job and before Tomorrow", () => {
+  it("sits after Today's job", () => {
     const markup = render();
     const at = (html: string) => markup.indexOf(html);
     expect(at(section(markup))).toBeGreaterThan(at(elements(markup, 'today-job')[0]));
-    expect(at(section(markup))).toBeLessThan(at(elements(markup, 'today-tomorrow')[0]));
   });
 
   // request.md:160 h2 "Today so far"

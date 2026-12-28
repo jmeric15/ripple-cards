@@ -261,9 +261,11 @@ describe('VoiceOver in the Today section (Decision 6; plan r1 C2)', () => {
   it('a complete day, celebrating: … the forgiven line, "Day complete!" and its note, then the rows', () => {
     const body = section(html(COMPLETE, true));
     const rows = heard(one(body, 'today-job__card'));
+    // LT1: tomorrow's count follows the met count on the one line.
+    const note = heard(one(body, 'today-complete__note'));
+    expect(note).toMatch(/^3 new words met today · (about \d+ cards?|nothing due) tomorrow$/);
     expect(heard(body)).toBe(
-      "Today's job 14 cards done 7-day streak 1 missed day forgiven Day complete! " +
-        `3 new words met today ${rows}`,
+      `Today's job 14 cards done 7-day streak 1 missed day forgiven Day complete! ${note} ${rows}`,
     );
   });
 
@@ -279,7 +281,7 @@ describe('Day complete in the Today section (Decision 5; milestone "Day complete
     const markup = html(COMPLETE, true);
     const card = one(section(markup), 'today-hero');
     expect(shown(one(card, 'today-complete'))).toBe('Day complete!');
-    expect(shown(one(card, 'today-complete__note'))).toBe('3 new words met today');
+    expect(shown(one(card, 'today-complete__note'))).toMatch(/^3 new words met today · /);
     expect(elements(card, 'confetti')).toHaveLength(1);
     expect(elements(markup, 'confetti')).toHaveLength(1);
   });
@@ -311,10 +313,10 @@ const withSpanish = (s: Ready): Ready => ({
 
 describe('the order on Today (Decision 6)', () => {
   // Passes at base too (the band isn't in the list): the rest of the order stays.
-  it('[guard] a complete day: Words mastered, Today, paused line, Keep going, Since you started, Today so far, This week, Tomorrow', () => {
+  it('[guard] a complete day: Words mastered, Today, paused line, Keep going, Since you started, Today so far, This week', () => {
     const markup = html(withSpanish(COMPLETE));
     const order = ['mastered', 'today-job', 'today-paused', 'keep-going', 'since'];
-    const places = [...order, 'today-so-far', 'week', 'today-tomorrow'].map((c) => at(markup, c));
+    const places = [...order, 'today-so-far', 'week'].map((c) => at(markup, c));
     expect(places).toEqual([...places].sort((a, b) => a - b));
   });
 

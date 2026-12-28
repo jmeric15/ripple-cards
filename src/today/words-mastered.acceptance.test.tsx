@@ -250,7 +250,7 @@ const FULL_DAY: Ready = {
 const withDay = (day: Partial<DayRecord>): Ready => ({ ...FULL_DAY, day: { ...COMPLETE, ...day } });
 const JOB_ORDER = [
   ...['mastered', 'today-job', 'today-paused', 'keep-going'],
-  ...['since', 'today-so-far', 'week', 'today-tomorrow'],
+  ...['since', 'today-so-far', 'week'],
 ];
 
 describe('the order on Today (plan Step 1, Decision 7)', () => {

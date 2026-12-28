@@ -41,9 +41,9 @@ describe('the This week card (plan Step 3)', () => {
   afterEach(() => vi.useRealTimers());
 
   // request.md:160-166 Today's job, Today so far, This week, then Tomorrow
-  it('sits after Today so far and before Tomorrow', () => {
+  it('sits after Today so far', () => {
     const markup = render(MAIN);
-    const order = ['today-job', 'today-so-far', 'week', 'today-tomorrow'].map((cls) =>
+    const order = ['today-job', 'today-so-far', 'week'].map((cls) =>
       markup.indexOf(elements(markup, cls)[0] ?? '\u0000'),
     );
     expect(Math.min(...order)).toBeGreaterThanOrEqual(0);
