@@ -10,23 +10,9 @@ const { readFileSync } = (await import('node:fs' as string)) as {
 const flat = (s: string) => s.replace(/\s+/g, ' ');
 const section = (doc: string, heading: string) =>
   doc.split(/^## /m).find((s) => s.startsWith(heading)) ?? '';
-const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const checklist = readFileSync(new URL('../docs/iphone-checklist.md', import.meta.url), 'utf8');
 
-/** The README paragraph that starts with the Practise button. */
-const practice = () =>
-  flat(readme.split(/\n\s*\n/).find((p) => p.includes('Practise N weak words')) ?? '');
-
-describe('README practice paragraph (plan step 3)', () => {
-  it('names the "Next: Typing" card between the two passes', () => {
-    expect(practice()).toMatch(/Next: Typing/);
-  });
-
-  // plan step 3 "a missed multiple-choice word is asked again before the typed pass"
-  it('says a multiple-choice miss is asked again before the typed pass', () => {
-    expect(practice()).toMatch(/before the typ/i);
-  });
-});
+// LT2a: the README's Practise weak words paragraph went, and its cases here.
 
 describe('iPhone checklist "A round": the Next card (plan step 3)', () => {
   /** The unticked items of the A round section that mention the Next card, each on one line. */

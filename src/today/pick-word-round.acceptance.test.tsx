@@ -32,12 +32,10 @@ import { Round } from './Round';
 import {
   GAME_NAMES,
   GAME_SHORT_NAMES,
-  PRACTICE_SIZE, // M16 16.2 plan Step 1: KEEP_GOING_SIZE splits; practice reads PRACTICE_SIZE (10)
   STAGE_LINES,
   extraRoundAt,
   openCards,
   playedGame,
-  practiceAt,
   roundAt,
   levelRounds,
 } from './rounds';
@@ -564,28 +562,7 @@ describe('the progress fill (plan.md step 1, P1-2)', () => {
 });
 
 describe('Practice and new words keep Multiple choice (plan.md step 1)', () => {
-  // Guard (passes on base). milestone 13.6b "A forward Recognise word"; plan step 1 "RoundView
-  // passes the stage's game … `choice` for … new words, Keep going's extra rounds and Practice, so
-  // all of those keep Multiple choice"; README Keep going "Each is asked as multiple choice, then …
-  // Typing"
-  it("Keep going's practice asks suiting words as Multiple choice, with no blank", async () => {
-    const practice = practiceAt(stateOf(MIXED), PRACTICE_SIZE);
-    if (!practice) throw new Error('no practice round');
-    const render = mountRound({
-      ...{ day: practice.day, live: practice.cards, pool: practice.pool, fronts: practice.fronts },
-      ...{ game: 'choice', practice: true },
-    });
-    const keys = practice.cards.map((card) => card.key);
-    expect(keys).toEqual(expect.arrayContaining([SOBAKA.key, KNIGA.key, DOM.key]));
-    const asked = await playRight(
-      render,
-      [{ game: 'choice', cards: practice.cards }],
-      practice.fronts,
-    );
-    for (const key of keys) expect(asked[key].sentence, key).toBeUndefined();
-    expect(asked[SOBAKA.key].group).toBe('собака');
-  });
-
+  // LT2a: Keep going's practice (Practise weak words) went with its case here.
   // Guard (passes on base). design "1 Meet (new word) | … intro + Matching pairs, as now"; plan
   // step 1 "Keep going's extra rounds … keep Multiple choice" (a block under 4 words)
   it('a Keep going round of new words asks a suiting new word as Multiple choice', async () => {

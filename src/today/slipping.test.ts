@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StoredCard } from '../storage/db';
-import { practiceAt, slippingWords, weakCards } from './rounds';
-import type { TodayState } from './todayActions';
+import { slippingWords, weakCards } from './rounds';
 
 // M12 10.4: the words that keep slipping, and Practise weak words starting with them.
 const DAY = 86_400_000;
@@ -55,19 +54,5 @@ describe('weakCards starts with the slipping words', () => {
     const cards = [word('shaky', 0, 0.5), word('slips', 3, 5), word('ok', 0, 4)];
     expect(keys(weakCards(cards, 10))).toEqual(['slips', 'shaky', 'ok']);
     expect(keys(weakCards(cards, 1))).toEqual(['slips']);
-  });
-
-  it("Practise's round begins with exactly Stats' list, a paused deck's words left out", () => {
-    const cards = [
-      word('a', 2),
-      word('b', 4, 2, { deck: 'Paused' }),
-      word('c', 0, 1),
-      word('d', 3),
-    ];
-    const state = {
-      ...{ status: 'ready', cards, paused: ['Paused'], reverseDecks: [], streak: 0 },
-      day: { day: '2026-03-10', reviews: [], newCards: [], answered: {} },
-    } as unknown as TodayState;
-    expect(keys(practiceAt(state, 10)!.cards)).toEqual(['d', 'a', 'c']);
   });
 });

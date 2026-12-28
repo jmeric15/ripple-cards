@@ -37,7 +37,8 @@ describe('Stats: Words that keep slipping', () => {
     expect(html).toContain('back c');
     expect(html).toContain('5 slips');
     expect(html).toContain('2 slips');
-    expect(html).toContain('Practise weak words starts with these.');
+    // LT2a: Practise weak words went, so the line no longer points at it.
+    expect(html).toContain('A slip is a miss after a word’s first answer.');
     // VoiceOver pauses between word, meaning and count.
     const spoken = (row: string) => row.replace(/<[^>]*>/g, '');
     const firstRow = card(html).match(/<li class="slipping__row">.*?<\/li>/)![0];
@@ -61,7 +62,7 @@ describe('Stats: Words that keep slipping', () => {
     const cards = [word('a', 3, 'Spanish'), word('b', 2, 'French')];
     expect(rows(view(cards, { paused: ['Spanish'] }))).toEqual(['front b']);
     const html = card(view(cards, { paused: ['Spanish'], chosenDeck: 'Spanish' }));
-    expect(html).toContain('Words in paused decks are left out, as Practise leaves them out.');
+    expect(html).toContain('Words in paused decks are left out.');
   });
 
   it('follows the deck picker', () => {

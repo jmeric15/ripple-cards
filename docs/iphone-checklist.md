@@ -179,35 +179,11 @@ mode (Settings → Display & Brightness).
       it fits at 320 pt and large text; VoiceOver reads it after the level counts.
 - [ ] On a finished day, the Keep going card under the rows looks right in light and dark;
       VoiceOver reads its title, the line and the **Learn 5 more words** tile.
-- [ ] With reviewed words, the card also shows an outlined **Practise N weak words** tile under
-      Learn (or on its own once no new word is left), in light and dark.
 - [ ] Milestone 16: the Keep going tiles at 320 and 390 pt, in light and dark: each shows its icon,
       name, a line on what it does and its minutes ("2 min"); at 320 pt the name and line wrap and
       the minutes stay on one line. A tap dips the tile; with Reduce Motion it doesn't move.
 - [ ] Milestone 16: VoiceOver reads each Keep going tile as one phrase: name, line, minutes
       ("Learn 5 more words — Saved and scheduled like any new words, 2 min").
-- [ ] Milestone 16: with cards due tomorrow, **Review N cards ahead** is Keep going's first tile, at
-      320 and 390 pt, in light and dark (name, line, list icon and minutes fit).
-- [ ] Milestone 16: Review ahead's round plays each card at its level's game, except: Build plays
-      multiple choice back to front and for a word that makes no puzzle (one letter such as "я",
-      one letter repeated, or over 20 letters); Recall plays the hint back to front; Recognise
-      never plays Swipe. Answer two, close the app, reopen: after the reload those two stay
-      answered, and the tile offers the cards not yet answered, topped up to 10 if more are due by
-      tomorrow's end.
-- [ ] Milestone 16: Undo in Review ahead takes the answer back; finish the round and the day stays
-      done, with no second celebration and the same streak.
-- [ ] Milestone 16: after two wrong picks naming the same other word on different days,
-      **Words you mix up** is Keep going's last tile, at 320 and 390 pt, in light and dark: the
-      two-arrows icon matches the other tiles' weight, and the name, "1 pair you confuse; nothing
-      is saved" and the minutes fit.
-- [ ] Milestone 16: VoiceOver reads the tile as one phrase ("Words you mix up — 1 pair you
-      confuse; nothing is saved, 1 min").
-- [ ] Milestone 16: Words you mix up's round asks each word front to back as multiple choice, and
-      each word's options include its partner's meaning; with fewer than 4 different meanings
-      among your words it plays Flip cards instead. Pairs sharing a meaning are never offered, and
-      a word paired with more than 3 others shows its first 3 partners' meanings.
-- [ ] Milestone 16: finish Words you mix up: nothing is saved (the word list's schedules and
-      Today's counts are as before), Round done counts answers and nothing celebrates.
 - [ ] Milestone 16: with every word met, the notice "You have no new words left." and its **Add
       words** button sit after the rows (and after Nothing due today), and the Add words screen
       fits with Add with AI open, at 320 and 390 pt, in light and dark; a one-word deck name of 40
@@ -306,9 +282,10 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver reads "Round progress, 1 of 6 done" and "Stop, button".
 - [ ] The page doesn't scroll during a round, and nothing sits under the notch or Home indicator.
 - [ ] Each question slides in.
-- [ ] VoiceOver announces the screen heading, "Recognise · N left" (in Keep going and Practise, "N
-      left") and the card's front.
-- [ ] Milestone 4: in Practise, after the last multiple-choice word, a **Next: Typing** card shows
+- [ ] VoiceOver announces the screen heading, "Recognise · N left" (in Keep going, "N left"; in a
+      level's practice, "Practice — nothing is saved") and the card's front.
+- [ ] Milestone 4: in a day round that changes game (fewer than 4 Master words join a round of
+      multiple-choice words), just before the first typed word, a **Next: Typing** card shows
       ("Type the answer for each word." and how many words) with Start, in light and dark; a missed
       word comes back before it, not after the typed words.
 - [ ] Milestone 4: VoiceOver lands on "Next: Typing" (a heading), then reads the line and Start;
@@ -415,7 +392,7 @@ mode (Settings → Display & Brightness).
       Undo asks that card again with no answer shown; after a miss, the word isn't asked again at the
       end of the round. VoiceOver reads "Undo last answer", and after the tap lands on the question.
       Stats is unchanged after Undo and the same answer given again. No Undo on a matching board or
-      in Keep going's practice.
+      in a level's practice.
 - [ ] Milestone 8: on Round done, **Undo last answer** sits under Back to today. A quick double tap
       on the last Next doesn't undo; a tap after brings that card back, and answering it again shows
       Round done with the new counts.
@@ -431,8 +408,8 @@ mode (Settings → Display & Brightness).
 - [ ] Milestone 16: in multiple choice, a typed answer or Spell the word (not Swipe true or false,
       Matching or flip cards), a word's 4th miss (after its first answer) shows "This is your 4th
       miss of this word" in a coral-bordered card, with Fix this word and Next side by side from
-      375 pt, and Fix this word over Next at 320 pt. On a typed miss at 320 pt (Practise is the
-      quickest way to one for a stuck word) the status, I was right, the note and both buttons fit
+      375 pt, and Fix this word over Next at 320 pt. On a typed miss at 320 pt (a Master round,
+      or a Master row's Practise ›, is all Typing) the status, I was right, the note and both buttons fit
       without crowding, in light and dark. Fix this word opens the word's form.
 - [ ] Milestone 16: with VoiceOver, after a stuck word's miss focus lands on Next, which reads the
       result and then the note.
@@ -586,7 +563,7 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       Next. If saving the answer failed, Cancel asks the edited word again, on its question.
 - [ ] An answer that raises a word's level shows the chip "Meet → Recognise · +1 step" (or similar) in the
       answer panel, in light and dark; VoiceOver on Next reads "… to …, +1 step" after the result.
-- [ ] No level chip after a wrong answer, on a word asked again after a miss, or in a Keep going
+- [ ] No level chip after a wrong answer, on a word asked again after a miss, or in a level's
       practice round.
 - [ ] A right pick, a right typed answer and a typo each move on by themselves after about 1 s
       (about 2 s when a level chip shows, long enough to read it), in a day round and in practice.
@@ -626,9 +603,8 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       tomorrow", counting each Keep going word once it's answered; the next morning's Today holds
       about M cards (more if you add words in between). At 320 pt and large text the line wraps
       without cutting off, in light and dark, and VoiceOver reads it as one phrase.
-- [ ] Practise: each weak word is asked as multiple choice, then typed (the keyboard opens for
-      the typed pass); "Practice — nothing is saved" shows above the count, and Round done says
-      answers. Back on Today the streak and the deck counts haven't moved.
+- [ ] A level row's **Practise ›**: each word plays in the level's game; "Practice — nothing is
+      saved" shows above the count, and Round done says answers. Back on Today the streak and the deck counts haven't moved.
 
 ## Stats
 
@@ -642,7 +618,7 @@ Milestone 13 renamed Unscramble to Spell the word; the Milestone 9 and 11 items 
       answers"); VoiceOver reads each label, then the tiles.
 - [ ] Milestone 12: **Words that keep slipping** at 320 pt in light and dark: a long word or
       meaning wraps, and "3 slips" stays with its word (on the next line if need be);
-      VoiceOver reads a row's word, meaning and slips with pauses ("perro, dog, 3 slips"). After missing a word twice, it appears here and leads **Practise weak words**.
+      VoiceOver reads a row's word, meaning and slips with pauses ("perro, dog, 3 slips"). After missing a word twice, it appears here.
 - [ ] **Back** returns to Today.
 
 ## Import

@@ -79,7 +79,7 @@ interface Options {
   sound?: boolean;
   onExit?: (reasks: string[]) => void;
 }
-/** Mounts Round over `live` as TodayScreen does: practice passes game 'choice'. */
+/** Mounts Round over `live`: practice (game 'choice') plays multiple choice, then typing. */
 const mount = (live: StoredCard[], options: Options = {}) => {
   const { practice = true, game = 'choice', pool = POOL, sound = false } = options;
   const day: DayRecord = {
@@ -87,7 +87,15 @@ const mount = (live: StoredCard[], options: Options = {}) => {
     answered: {},
   };
   const onExit = options.onExit ?? (() => {});
-  const props = { day, live, pool, game, onExit, practice, sound };
+  // LT2a: Round no longer builds practice's two stages itself (Practise weak words went), so they're handed in.
+  const stages =
+    practice && game === 'choice'
+      ? [
+          { game: 'choice' as const, cards: live },
+          { game: 'typing' as const, cards: live },
+        ]
+      : [{ game, cards: live, intro: false }];
+  const props = { day, stages, pool, onExit, practice, sound };
   hooks.slots = [];
   return () => {
     hooks.i = 0;

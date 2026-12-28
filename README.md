@@ -129,9 +129,10 @@ offers **Practise ›** and says where they went ("2 due in Build · 4 words"; t
 cards are answered, to "Done in Build · 6 words"), and those cards stay in that round. A level with no words is a grey "No words here yet" row, not a button; one whose every
 word has a card (either direction) still waiting in today's rounds reads "Words in today's rounds",
 not a button, until they're answered. **Practise ›** plays up to 10 of the level's words, the
-hardest picked as Practise weak words picks them (slipping words first, then the least stable),
-leaving out any word with a card waiting in today's rounds; each plays in the level's own games as
-Review ahead deals them, in the games' order. Practice saves nothing: no schedule, answer log,
+hardest first (the words that keep slipping, then the least stable), leaving out any word with a
+card waiting in today's rounds; each plays its level's review game (back to front, or for a word
+that makes no puzzle, Build plays multiple choice; back to front, Recall plays the hint; Recognise
+never swipes), in the games' order. Practice saves nothing: no schedule, answer log,
 Stats, steps or Journey change, and it never counts towards cards left, minutes, Day complete or
 the streak. A practice row shows no minutes and never gets the coral up-next ring, and a note under
 the rows says practice saves nothing. VoiceOver reads each row as one phrase: "Practise Recall —
@@ -299,7 +300,7 @@ adds nothing, and a line beside the streak says so ("1 missed day forgiven", or 
 yesterday's miss is forgiven" while that still depends on today). Two missed days in a row end it.
 
 Every round ends with its result (the round summary): "RECOGNISE DONE" (a round of the day's name;
-extras and practice say "Round done"), the score in large coral type, **9 / 11** right first time
+extra new-word rounds say "Round done", a level's practice "Recall practice done"), the score in large coral type, **9 / 11** right first time
 (practice counts answers), and how long it took. Up to three tiles follow, each only when it
 happened: **6 right in a row** (the round's longest run of right first answers, coral), **2 new
 words met** (teal) and **4 words levelled up** (purple); the numbers pop in once (not with Reduce
@@ -319,48 +320,14 @@ how many cards tomorrow's queue would hold as things stand, reviews due by then 
 "nothing due tomorrow" when nothing would be). Met means answered, Test it first's known words
 included; Stats calls a word learnt once its gap reaches 21 days.
 
-**Keep going**: once the day is complete, a card under the rows offers tiles, each saying what it
-does and its minutes. **Learn 5 more words** (up to 5, or as many as are left) takes new words beyond
+**Keep going**: once the day is complete, a card under the rows offers a tile saying what it does
+and its minutes. **Learn 5 more words** (up to 5, or as many as are left) takes new words beyond
 the day's cap: it starts Test it first over them, then a round of the words not known, introduced and played like any New words round. It stays on Today as a **More new
 words** row; leave it with some words answered and its Continue picks it up again, and the card comes back once it's
 finished. The day stays done: the streak and "Day complete!" don't change, and leaving
 the round doesn't celebrate again. Each word you learn this way comes back for later reviews like
 any other, so it adds to the days ahead. A day with nothing due has no checklist to finish, so it
 offers no Keep going.
-
-Its **Review N cards ahead** tile comes first: up to 10 cards due by the end of tomorrow that
-today's lists don't hold, soonest due first, in both directions. Each plays its level's game
-(back to front, or for a word that makes no puzzle, Build plays multiple choice; back to front,
-Recall plays the hint), timed at your own pace. Each answer is saved like any other,
-so it counts in Stats, and a card answered ahead is not asked again
-today. The day stays done, with no second celebration, and the tile shows while catching up too.
-Tomorrow then has fewer reviews and usually fewer minutes: the daily goal may spend some of the
-time they free on new words (in fives, up to the goal's most a day, none while catching up). Leave the round
-with Stop or a reload and the tile picks again: the cards not yet answered, soonest first, topped up
-to 10, so a miss waiting to be asked again isn't kept. Answering ahead can leave tomorrow with
-nothing due, though new words, a card you missed or cards held back while catching up still fill
-it; a day with nothing due keeps the streak and offers no Keep going.
-
-Its **Practise N weak words** tile shows once you've reviewed some words, timed at your own pace
-for multiple choice and typing: up to 10 of the words you find hardest: the words that keep slipping first (see Stats), then the least stable
-(ties: the most missed), words from today included. Each is asked as multiple choice, then a **Next: Typing** card marks the change and
-each is typed. A miss is asked once more, in the same way, at the end of its pass: a
-multiple-choice miss comes back before the typed pass. Nothing is saved: no schedule, log entry
-or answer, so the streak, Stats and the counts stay as they were, and Round done counts
-answers rather than cards. The card hides only once there's no new word left and no word has been
-reviewed yet.
-
-Its last tile, **Words you mix up**, offers the pairs of words you confuse. A wrong answer that
-names another of your words links the two: a wrong pick in multiple choice, Pick the word or
-Matching pairs, or another word's meaning swiped as true. A pair shows once it's been picked twice
-or more in the last 30 days, the most picked first, up to 5 pairs, timed at your own pace for
-multiple choice. The round asks each of their words front to back as multiple choice with its
-partner's meaning among the options, and a miss once more at the end; a word paired with more than 3
-others gets its first 3 partners' meanings. Pairs sharing a meaning or a word aren't offered, nor
-are pairs with a word archived, deleted or in a paused deck, and with fewer than 4 different
-meanings among your words the round plays Flip cards, as all multiple choice does. Nothing is saved,
-as in practice: Round done counts answers and nothing celebrates. A reload or a round's end reads
-the pairs again, so today's picks count on return.
 
 When the open decks have no new words left, Today says so in a note after its rows (or after
 Nothing due today), with an **Add words** button: "You have no new words left." for My words,
@@ -422,8 +389,8 @@ heatmap always cover every deck.
 **Words that keep slipping** (on Stats, after Words learnt) lists the words you've missed twice
 or more since their first answer and haven't learnt since (a gap of 21 days or more takes a word
 off), most slips first, with each word's meaning and "3 slips". It shows 10, then "and N more".
-They're the words **Practise N weak words** starts with, so like Practise it leaves out paused
-decks' words (it says so when those are all there is), and it follows the Deck picker.
+A level's **Practise ›** puts them first among its words. The list leaves out paused decks' words
+(it says so when those are all there is), and it follows the Deck picker.
 
 **Import cards** (from Today) reads a .csv, .tsv or .txt file, or an Anki deck (.apkg), then shows
 how many cards it added,
@@ -506,7 +473,7 @@ read; so does one re-marked with **I was right**. A tap on the answer panel duri
 it there, so Edit word stays in reach, and so does opening Edit word. **Move on after a right answer** in Settings turns this off.
 
 **Edit word** sits under Next in the answer panel of a multiple-choice or typing question. It opens
-the same form for that card. Save keeps the answer you gave (it counts as given, right or wrong; in Keep going's practice nothing is recorded, as usual) and
+the same form for that card. Save keeps the answer you gave (it counts as given, right or wrong; in a level's practice nothing is recorded, as usual) and
 the next card follows; Cancel goes back to the answer panel. If you missed the word, it's asked again
 later as you edited it. Editing a word keeps its history. A word from a file whose front you change
 gets an id of its own, so re-importing the old file brings the old front back as a new card.
@@ -525,7 +492,7 @@ follow, both in today's order; Swipe true or false deals them first too. Words t
 has been saved. It takes back the last answer: the card's next review date and level go back to what
 they were, its log entry and the day's answer for it are removed, and the card is asked again from
 the start (a missed card's re-ask goes too). It's there until the next answer, and not on a matching
-board (each match saves at once), after a swipe, nor in Keep going's practice (nothing is saved
+board (each match saves at once), after a swipe, nor in a level's practice (nothing is saved
 there). Round done
 shows it too, as **Undo last answer** under Back to today: it brings the round back to that card.
 New words already shown before their round stay shown. If another tab has changed the card since,

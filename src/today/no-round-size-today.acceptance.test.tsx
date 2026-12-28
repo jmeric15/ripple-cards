@@ -1,11 +1,9 @@
 import type { VNode } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { StoredCard } from '../storage/db';
 import { deck, elements, keys, ready, shown } from './fixtures';
-import { buttons, byClass, text } from './testVnodes';
 import type { TodayState } from './todayActions';
-import { TodayScreen, TodayView } from './TodayScreen';
+import { TodayScreen } from './TodayScreen';
 
 // Acceptance, plan steps 1–2 (ROUND_SIZE / KEEP_GOING_SIZE = 8; TodayScreen drops roundSize).
 // request.md:25 "The 'Cards per round' setting goes." Plan Behaviour: "Today's rows: cut at a fixed
@@ -123,42 +121,5 @@ describe('Today rows follow the levels whatever is stored (plan steps 1–2, M6)
   it('30 new words make one New words row of 30 (not 12 + 12 + 6)', async () => {
     loaded = ready(deck(30), [], { newCards: keys(30) });
     expect(await lefts()).toEqual(['30 cards']);
-  });
-});
-
-describe('Practise offers up to 10 weak words whatever is stored (plan step 2, M6)', () => {
-  // A complete day (k0, k1 answered) over 12 reviewed words (k0 weakest), no new word left.
-  const DAY = Date.UTC(2026, 2, 10);
-  const reviewed = (c: StoredCard, i: number): StoredCard => ({
-    ...c,
-    schedule: {
-      due: DAY,
-      lastReview: DAY - 86_400_000,
-      difficulty: 5,
-      reps: 3,
-      lapses: 0,
-      stability: i + 1,
-    },
-  });
-  const day = {
-    ...{ day: '2026-03-10', reviews: ['k0', 'k1'], newCards: [] },
-    answered: { k0: 'right' as const, k1: 'right' as const },
-  };
-
-  it('12 reviewed words: the button says "Practise 10 weak words" and the round has 10', async () => {
-    loaded = { status: 'ready', day, cards: deck(12).map(reviewed), streak: 3 };
-    const view = (await settle()).screen;
-    // M16 16.2 plan "Size": the Practise tile found by its name (`.keep-going__tile-name`), not the
-    // whole button text (the tile also holds its line and minutes)
-    const name = (b: Parameters<typeof text>[0]) =>
-      text(byClass(b, 'keep-going__tile-name')).trim();
-    const practise = buttons(TodayView(view.props as never)).find((b) =>
-      /^Practise \d+ weak words?$/.test(name(b)),
-    );
-    expect(name(practise)).toBe('Practise 10 weak words');
-    practise!.props.onClick?.();
-    const round = render();
-    expect(round.key).toBe('practice');
-    expect((round.screen.props.live as StoredCard[]).map((c) => c.key)).toEqual(keys(10));
   });
 });

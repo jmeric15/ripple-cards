@@ -1,12 +1,10 @@
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import { decls, parse, splitReducedMotion, values, type Rule } from '../design/testReading';
-import type { OwnPace } from '../schedule/pace';
 import type { Schedule } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { elements, props, shown, stripVisuallyHidden, voiced } from './fixtures';
-import { estimateMinutes, stageSeconds } from './rounds';
-import { practiceStages } from './session';
+import { estimateMinutes } from './rounds';
 import { byClass, iconOf } from './testVnodes';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
@@ -86,9 +84,9 @@ const tileNames = (state: TodayState) =>
 const tileOf = (state: TodayState, name: RegExp) =>
   tilesOf(state).find((tile) => name.test(textOf(tile, 'keep-going__tile-name'))) ?? '';
 const LEARN = /^Learn \d+ more words?$/;
-const PRACTISE = /^Practise \d+ weak words?$/;
 
-describe('stageSeconds over practiceStages, and estimateMinutes (plan Step 1)', () => {
+// LT2a: Practise weak words went; its tile's cases and stageSeconds' went with it.
+describe('estimateMinutes (plan Step 1)', () => {
   // Plan :48 "estimateMinutes(seconds) = Math.ceil(seconds / 60)"; :137-139 "5 new words → 2 min
   // (100 s); 3 → 1 min (60 s, catches floor + 1) … 4 min (230 s) … 3 min (180 s) … 4 min (210 s; …
   // 140 s, 3 min)". 0 and 1 s are the edges of the same rule (0 → nothing to do; 1 s → a minute).
@@ -105,24 +103,6 @@ describe('stageSeconds over practiceStages, and estimateMinutes (plan Step 1)', 
   ])('estimateMinutes(%i) is %i', (seconds, minutes) => {
     expect(estimateMinutes(seconds)).toBe(minutes);
   });
-
-  // Plan :43-47 "practiceSeconds(cards, pace) totals practiceStages(cards) …, each card at its
-  // stage's played game's own pace when that game is a review game OwnPace measures (choice,
-  // typing), else the stage's guess … 10 words at the guesses: 10 × (8 + 15) = 230 s"; :138-140
-  // "pace { choice: 6, typing: 12 } → 3 min (180 s); only one game measured, { choice: 6 } → 4 min
-  // (210 s; swapped fallbacks give 140 s, 3 min); 1 word → 1 min" (one word: 8 + 15 = 23 s).
-  // M16 16.6 plan v2 F2: practiceSeconds(words, pace) became stageSeconds(practiceStages(words), pace).
-  it.each<[string, OwnPace, number, number]>([
-    ['10 words at the guesses', {}, 230, 10],
-    ['10 words at { choice: 6, typing: 12 }', { choice: 6, typing: 12 }, 180, 10],
-    ['10 words with only choice measured', { choice: 6 }, 210, 10],
-    // Practice plays choice then typing only, so another game's pace leaves the guesses.
-    ['10 words with only games practice never plays measured', { unscramble: 1, hint: 1 }, 230, 10],
-    ['1 word at the guesses', {}, 23, 1],
-    ['no words', {}, 0, 0],
-  ])('%s (pace %j): %i s', (_, pace, seconds, n) => {
-    expect(stageSeconds(practiceStages(weakWords(n)), pace)).toBe(seconds);
-  });
 });
 
 describe('the Keep going tiles (plan Step 2)', () => {
@@ -131,21 +111,21 @@ describe('the Keep going tiles (plan Step 2)', () => {
   // done.</p>"; :58-59 "a KeepGoingTile per offer (Learn when words > 0, then Practise when weak >
   // 0): <button type="button" class="keep-going__tile">"; :74-75 "no button in the card any more"
   // (no .btn). Names: plan :27-28 "Learn takes up to 5 new words … Practise stays up to 10".
-  it('shows a button per offer, Learn then Practise, under the title and the note', () => {
+  it('shows a button per offer (Learn), under the title and the note', () => {
     const state = done(12, 12);
     const card = keepGoing(state);
     expect(card).toMatch(/<h3\b[^>]*\bid="keep-going-title"[^>]*>\s*Keep going\s*<\/h3>/);
     expect(elements(card, 'keep-going__note').map(shown)).toEqual(['Today stays done.']);
     const tiles = tilesOf(state);
-    expect(tiles).toHaveLength(2);
+    expect(tiles).toHaveLength(1);
     for (const tile of tiles) expect(tile).toMatch(/^<button\b[^>]*\btype="button"/);
-    expect(tileNames(state)).toEqual(['Learn 5 more words', 'Practise 10 weak words']);
+    expect(tileNames(state)).toEqual(['Learn 5 more words']);
     expect(elements(card, 'btn')).toEqual([]);
   });
 
   // Plan :27-28 "'Learn 1 more word' for one"; "'Practise 1 weak word'".
   it('names one word in the singular', () => {
-    expect(tileNames(done(1, 1))).toEqual(['Learn 1 more word', 'Practise 1 weak word']);
+    expect(tileNames(done(1, 1))).toEqual(['Learn 1 more word']);
   });
 
   // Plan :59-61 "<Icon name="plus"/> (Practise: cards), a text column (keep-going__tile-name …,
@@ -153,7 +133,7 @@ describe('the Keep going tiles (plan Step 2)', () => {
   // how long".
   it('gives each tile its icon, one name, one line on what it does and its minutes', () => {
     const tiles = byClass(TodayView(viewProps(done(12, 12))), 'keep-going__tile');
-    expect(tiles.map((tile) => iconOf(tile))).toEqual(['plus', 'cards']);
+    expect(tiles.map((tile) => iconOf(tile))).toEqual(['plus']);
     for (const tile of tilesOf(done(12, 12))) {
       expect(elements(tile, 'keep-going__tile-name')).toHaveLength(1);
       expect(elements(tile, 'keep-going__tile-what')).toHaveLength(1);
@@ -162,16 +142,10 @@ describe('the Keep going tiles (plan Step 2)', () => {
     }
   });
 
-  // Design :75 "Learn 5 more words (counts), Practise weak words (saves nothing)"; plan :65 "the
-  // what-lines carry" the old note's "scheduled like any others" / "nothing is saved". The exact
-  // copy is A7 (unverified, index.md Unsettled), so only the difference the design names is checked.
-  it("says Learn's words are kept and Practise saves nothing", () => {
+  it("says Learn's words are kept", () => {
     const learn = textOf(tileOf(done(12, 12), LEARN), 'keep-going__tile-what');
-    const practise = textOf(tileOf(done(12, 12), PRACTISE), 'keep-going__tile-what');
     expect(learn).toMatch(/sav|schedul|count/i);
     expect(learn).not.toMatch(/nothing/i);
-    expect(practise).toMatch(/nothing/i);
-    expect(practise).toMatch(/sav/i);
   });
 
   // Learn: plan :39-40 "words × SECONDS.new (20 s a new word) … 5 words: 100 s, 2 min"; :137
@@ -182,47 +156,34 @@ describe('the Keep going tiles (plan Step 2)', () => {
     ['Learn, 5 left', '2 min', done(5, 0), LEARN],
     ['Learn, 3 left', '1 min', done(3, 0), LEARN],
     ['Learn, 1 left', '1 min', done(1, 0), LEARN],
-    ['Practise, 12 reviewed (10 taken)', '4 min', done(0, 12), PRACTISE],
-    ['Practise, 1 reviewed', '1 min', done(0, 1), PRACTISE],
   ])('%s: the tile says %s', (_, minutes, state, name) => {
     expect(textOf(tileOf(state, name), 'keep-going__tile-time')).toBe(minutes);
-  });
-
-  // Plan :54-55 "TodayBody passes them, reading `pace`"; :140-141 "One pace case runs through
-  // TodayView with state.pace set (as pace-rows.acceptance does), so TodayBody passing the wrong
-  // pace (or {}) fails (r2 F2)": { choice: 6, typing: 12 } → 3 min (180 s), not 4. Learn keeps the
-  // new-word guess whatever the pace (plan :39 "words × SECONDS.new"; milestone plan :150 "new
-  // words keep the default"): 2 min.
-  it('reads state.pace: Practise 10 words at { choice: 6, typing: 12 } says 3 min, Learn 2', () => {
-    const paced = done(12, 12, { pace: { choice: 6, typing: 12 } });
-    expect(textOf(tileOf(paced, PRACTISE), 'keep-going__tile-time')).toBe('3 min');
-    expect(textOf(tileOf(paced, LEARN), 'keep-going__tile-time')).toBe('2 min');
   });
 
   // Plan :61-64 "VoiceOver reads it as one button, one phrase: hidden separators as the round rows
   // have (visually-hidden ' — ' after the name and ',' after the line …), so 'Learn 5 more words —
   // Saved and scheduled like any new words, 2 min'". The line is read from the tile (A7).
-  it.each([
-    ['Learn 5 more words', '2 min'],
-    ['Practise 10 weak words', '4 min'],
-  ])('VoiceOver reads "%s" as one phrase: name — line, %s', (said, minutes) => {
-    const tile = tileOf(done(12, 12), new RegExp(`^${said}$`));
-    const line = textOf(tile, 'keep-going__tile-what');
-    expect(voiced(tile)).toBe(`${said} — ${line}, ${minutes}`);
-    // The dash and comma are for VoiceOver only: the eye reads the name, the line and the minutes.
-    expect(elements(tile, 'visually-hidden').map(shown)).toEqual(['—', ',']);
-    expect(shown(stripVisuallyHidden(tile))).toBe(`${said} ${line} ${minutes}`);
-  });
+  it.each([['Learn 5 more words', '2 min']])(
+    'VoiceOver reads "%s" as one phrase: name — line, %s',
+    (said, minutes) => {
+      const tile = tileOf(done(12, 12), new RegExp(`^${said}$`));
+      const line = textOf(tile, 'keep-going__tile-what');
+      expect(voiced(tile)).toBe(`${said} — ${line}, ${minutes}`);
+      // The dash and comma are for VoiceOver only: the eye reads the name, the line and the minutes.
+      expect(elements(tile, 'visually-hidden').map(shown)).toEqual(['—', ',']);
+      expect(shown(stripVisuallyHidden(tile))).toBe(`${said} ${line} ${minutes}`);
+    },
+  );
 
   // Plan :29-30 "While catching up, the note keeps today's 'New words wait until you've caught up.'
   // line and only Practise shows (as now)"; :57 "(catching up: 'Today stays done. New words wait
   // until you've caught up.')"; :143 "catching up: no Learn tile, the wait line".
-  it('while catching up: the wait line, and Practise only', () => {
+  it('while catching up: the wait line, and no tile', () => {
     const card = keepGoing(catchingUp);
     expect(elements(card, 'keep-going__note').map(shown)).toEqual([
       "Today stays done. New words wait until you've caught up.",
     ]);
-    expect(tileNames(catchingUp)).toEqual(['Practise 3 weak words']);
+    expect(tileNames(catchingUp)).toEqual([]);
   });
 
   // Plan :30 "An add error shows under the note (as now)"; :56-58 the order: title, note, the error
@@ -236,8 +197,8 @@ describe('the Keep going tiles (plan Step 2)', () => {
     );
     expect(card.indexOf('keep-going__note')).toBeLessThan(alert);
     expect(alert).toBeLessThan(card.indexOf('keep-going__tile'));
-    expect(tileNames(done(4, 2))).toEqual(['Learn 4 more words', 'Practise 2 weak words']);
-    expect(elements(card, 'keep-going__tile')).toHaveLength(2);
+    expect(tileNames(done(4, 2))).toEqual(['Learn 4 more words']);
+    expect(elements(card, 'keep-going__tile')).toHaveLength(1);
   });
 });
 

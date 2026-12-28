@@ -342,12 +342,6 @@ describe('practice counts towards no cards left, minutes or Day complete (plan S
     expect(seen(html(MORNING_DONE))).toContain('Day complete!');
     expect(line(MORNING_DONE)).toBe('23 cards done');
   });
-
-  // request.md:32 out of scope: "Keep going's tiles (Practise weak words stays)". Deliberate guard.
-  it('(guard) Keep going still offers Practise weak words on the done day', () => {
-    const tiles = elements(html(MORNING_DONE), 'keep-going__tile-name').map(seen);
-    expect(tiles).toContain('Practise 10 weak words');
-  });
 });
 
 describe('designed dark mode and Reduce Motion (plan Step 2)', () => {

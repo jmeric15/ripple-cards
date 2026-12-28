@@ -52,7 +52,6 @@ import { checkTyped, firstAnswer, hintable, type TypedAnswer } from './typing';
 import {
   answer,
   pendingReasks,
-  practiceStages,
   stagedSession,
   withEditedWord,
   type RunnerAnswer,
@@ -220,7 +219,7 @@ export function questionKey(
   if (!head) return undefined;
   if (swipeStage !== undefined) return `swipe|${swipeStage}`;
   if (match && match.step.board.length > 0) return `board|${match.step.board.join(' ')}`;
-  // A practice round asks each card twice, so its game is part of which question this is.
+  // A round of several stages can ask a card in more than one game, so its game is part of which question this is.
   return head.game
     ? `q|${head.card.key}|${head.game}|${head.reask}`
     : `q|${head.card.key}|${head.reask}`;
@@ -344,8 +343,8 @@ interface RoundViewProps {
   started: { at: number; cards: number; steps?: number; newWords?: number };
   /** When Round done appeared (Round's stageShownAt), for its elapsed time. */
   doneAt?: number;
-  /** The round's name ("Recognise", "Review ahead"), for its line and Round done; none for Keep
-   * going's new words and practice. */
+  /** The round's name ("Recognise", "Recall practice"), for its line and Round done; none for Keep
+   * going's new words. */
   title?: string;
   /** The words this round's saved answers levelled up. */
   rises?: Rise[];
@@ -361,8 +360,6 @@ interface RoundViewProps {
   game: Game;
   /** A practice round: says that nothing is saved, and Round done counts answers, not cards. */
   practice?: boolean;
-  /** Words you mix up: each word's partners' meanings, by card key, dealt among its options. */
-  partners?: Record<string, string[]>;
   step: Step;
   error?: string;
   onReveal: () => void;
@@ -484,7 +481,7 @@ export function RoundDone({
   rises?: Rise[];
   /** Steps when the round began: with the rises, they say which stop the round reached; none, no moment. */
   stepsAtStart?: number;
-  /** The round's name ("Recognise", "Review ahead"); none says "Round done". */
+  /** The round's name ("Recognise", "Recall practice"); none says "Round done". */
   title?: string;
   /** New words the round met. */
   newWords?: number;
@@ -608,7 +605,6 @@ export function RoundView({
   fronts = {},
   game: roundGame,
   practice = false,
-  partners,
   step,
   error,
   onReveal,
@@ -674,8 +670,7 @@ export function RoundView({
     if (pickWord) return { kind: 'choice', ...pickWord } as const;
     // Choice or flip by the words' backs, for both directions, as the round's game was picked.
     if (gameFor(pool) === 'flip') return { kind: 'flip' } as const;
-    const include = partners?.[head.card.key];
-    return questionFor(asked, optionPool(head.card, pool, fronts), seed, head.reask, include);
+    return questionFor(asked, optionPool(head.card, pool, fronts), seed, head.reask);
   })();
   const cardOf = (key: string) => matching?.cards.find((card) => card.key === key);
   const { pick, typed } = step;
@@ -874,7 +869,7 @@ interface Swiping {
   held?: HeldSwipe;
 }
 
-/** A round's games: its stages, or one game over `live` (practice's words, a one-game round). */
+/** A round's games: its stages, or one game over `live` (a one-game round, as the tests mount it). */
 type RoundGames = { stages: Stage[] } | { live: StoredCard[]; game: Game; intro?: boolean };
 
 /** Today's round over its cards not yet answered today; answers are saved as they go. */
@@ -896,18 +891,14 @@ export function Round(
     sound?: boolean;
     /** The setting: a right answer moves on by itself after a pause. */
     autoAdvance?: boolean;
-    /** Keep going's practice: each card as multiple choice then typed, and nothing is saved. */
+    /** A level's practice (its row's Practise): nothing is saved. */
     practice?: boolean;
-    /** Words you mix up: each word's partners' meanings, by card key, dealt among its options. */
-    partners?: Record<string, string[]>;
-    /** How the round's answers are saved: recordAnswer, or Review ahead's recordAheadAnswer. */
-    save?: typeof recordAnswer;
     /** Misses kept from an earlier visit today, asked again at the end (keys outside the round are ignored). */
     reasks?: string[];
     /** The deck's steps as the round opens; kept from the first render. */
     steps?: number;
-    /** The round's name ("Recognise", "Review ahead"), for its line and result; none for Keep
-     * going's new words and practice. */
+    /** The round's name ("Recognise", "Recall practice"), for its line and result; none for Keep
+     * going's new words. */
     title?: string;
     /** The decks there are, for Edit word's Deck field. */
     decks?: string[];
@@ -925,11 +916,10 @@ export function Round(
   const [fronts, setFronts] = useState(props.fronts ?? {});
   const [editing, setEditing] = useState<Editing>();
   const { practice = false, reasks = [] } = props;
-  // Practice asks every word as multiple choice, then typed; `intro`: new words, shown first.
-  let stages: Stage[];
-  if ('stages' in props) stages = props.stages;
-  else if (practice) stages = practiceStages(props.live);
-  else stages = [{ game: props.game, cards: props.live, intro: props.intro ?? false }];
+  const stages: Stage[] =
+    'stages' in props
+      ? props.stages
+      : [{ game: props.game, cards: props.live, intro: props.intro ?? false }];
   const game = stages[0].game;
   const cardCount = stages.reduce((sum, stage) => sum + stage.cards.length, 0);
   const stageOf = (item: Session['pending'][number]) => stages[item.stage ?? 0];
@@ -1020,9 +1010,7 @@ export function Round(
     [day.day],
   );
   // Practice leaves the day, the schedule and the log as they are.
-  const save: typeof recordAnswer = practice
-    ? async () => ({ ok: true, day })
-    : (props.save ?? recordAnswer);
+  const save: typeof recordAnswer = practice ? async () => ({ ok: true, day }) : recordAnswer;
   // Played inside the tap's own handler, before any save, so iOS lets the audio start.
   const play = (cue: Cue | undefined) => {
     if (sound && cue) playCue(cue, appAudio());
@@ -1216,7 +1204,6 @@ export function Round(
       fronts={fronts}
       game={game}
       practice={practice}
-      partners={props.partners}
       step={step}
       error={error}
       onReveal={() => setStep({ ...step, revealed: true, revealedAt: Date.now() })}

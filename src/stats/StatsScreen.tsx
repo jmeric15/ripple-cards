@@ -31,7 +31,7 @@ interface StatsViewProps {
   streak: number;
   /** The decks asked back to front too: their reverse reviews are forecast with the words. */
   reverseDecks?: string[];
-  /** The paused decks: their words stay out of Words that keep slipping, as out of Practise. */
+  /** The paused decks: their words stay out of Words that keep slipping. */
   paused?: string[];
   now: number;
   onBack: () => void;

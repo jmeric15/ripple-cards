@@ -128,19 +128,6 @@ export function stagedSession(
 }
 
 /**
- * A practice round: every card as multiple choice, then every card typed. Today's answers don't
- * matter, since practice saves nothing.
- */
-export const practiceSession = (live: StoredCard[]): Session =>
-  stagedSession(practiceStages(live), {});
-
-/** A practice round's stages: every word as multiple choice, then every word typed. */
-export const practiceStages = (live: StoredCard[]): Stage[] => [
-  { game: 'choice', cards: live },
-  { game: 'typing', cards: live },
-];
-
-/**
  * Answers a pending card: the current one unless `key` names another (matching answers cards in
  * the order they're tapped). `record` says whether the answer feeds the scheduler: a re-ask
  * doesn't, so a card is rated once a day. A first-pass miss is asked once more at the end of its

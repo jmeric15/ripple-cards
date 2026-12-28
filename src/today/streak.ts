@@ -23,8 +23,8 @@ export function dayComplete(day: DayRecord, cards: StoredCard[]): boolean {
  * is left), so an idle day is one with nothing due and no new word left, which takes reviews. Call
  * it only when building today's record: nothing has been answered since the last record, so the
  * cards' schedules are still what they were on those days. (An answer given on a gap day without a
- * fresh load, the app left open past midnight, can make that day look idle; so can Review ahead, by
- * design: a day whose cards were all answered ahead had nothing due.) Cards imported before today's
+ * fresh load, the app left open past midnight, can make that day look idle; so could the old Review
+ * ahead's, given the day before a card fell due.) Cards imported before today's
  * first load count as new there, and a long idle gap writes one small record per day.
  */
 export async function idleGapDays(

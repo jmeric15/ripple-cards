@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { StoredCard } from '../storage/db';
 import { props, ready } from './fixtures';
-import { buttons, byClass, text } from './testVnodes';
+import { byClass } from './testVnodes';
 import { TodayView } from './TodayScreen';
 
 // Acceptance, M13 13.7d plan.md step 1 "Keep going no longer offers **Speed round: true or false,
@@ -34,13 +34,9 @@ const readme = read('../../README.md');
 const checklist = read('../../docs/iphone-checklist.md');
 
 describe('Keep going without the Speed round (plan.md step 1)', () => {
-  it('offers only Practise on a done day with four known words of two meanings or more', () => {
-    const [keepGoing] = byClass(TodayView(props(doneDay)), 'keep-going');
-    expect(keepGoing, 'the Keep going card').toBeDefined();
-    // M16 16.2 plan "Size": each tile read by its name (`.keep-going__tile-name`), not its text
-    const name = (b: Parameters<typeof text>[0]) =>
-      text(byClass(b, 'keep-going__tile-name')).trim();
-    expect(buttons(keepGoing).map(name)).toEqual(['Practise 4 weak words']);
+  // LT2a: Practise weak words went too, so a done day with no new word left offers no Keep going.
+  it('offers no Keep going on a done day with four known words of two meanings or more', () => {
+    expect(byClass(TodayView(props(doneDay)), 'keep-going')).toEqual([]);
   });
 });
 
