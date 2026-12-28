@@ -12,10 +12,6 @@ import { loadToday, recordAnswer } from './todayActions';
 // LT2b: kept from keep-going-actions (deleted with Keep going) for the behaviour the request keeps:
 // "Day records' extraRounds stay readable in storage and backups … an extra round already in
 // today's record stops showing, its answers still counted". Old extra rounds are seeded directly.
-// Acceptance, plan.md step 1 (data + actions) with D1, D2, D4, D8, D9, D10, C1, C4, C5.
-// request.md:7 "Keep going" after Day complete, never unticking the day: learn new cards;
-// request.md:31–34 a round of new words beyond the daily cap, scheduled like any new words, and
-// the day stays complete (ring, streak, Day complete unchanged).
 // Tokyo (UTC+9, no DST): NOW is 23:58 on 2026-03-10 local, NEXT_DAY 00:02 on 2026-03-11.
 const NOW = Date.UTC(2026, 2, 10, 14, 58);
 const NEXT_DAY = NOW + 4 * 60_000;
@@ -94,7 +90,7 @@ describe('recordAnswer with extra rounds (D8)', () => {
   });
 });
 
-describe('the day after Keep going (request.md:7, 33–34; D10, C5)', () => {
+describe('a day holding an old extra round, and the day after', () => {
   it('keeps the day complete and the streak unchanged after extra answers', async () => {
     const yesterday = { day: '2026-03-09', reviews: [], newCards: [], answered: {} };
     await seed([scheduled('r'), card('q'), card('n1'), card('n2')], [yesterday, DONE]);
