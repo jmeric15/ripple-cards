@@ -225,7 +225,7 @@ describe('where the card shows (plan Step 1, Decisions 1, 7)', () => {
 // ... Each round the different levels"; plan "What the user gets": the bar is followed directly by
 // the day's rounds (the mock-up has nothing between them).
 const right = (ks: string[]) => Object.fromEntries(ks.map((k) => [k, 'right' as const]));
-// A complete day of 11 met words with 4 new words left over (Keep going), a paused deck with a
+// A complete day of 11 met words with 4 new words left over, a paused deck with a
 // word in it (the paused line), and day records from 1 March (Since you started, This week).
 const COMPLETE: DayRecord = {
   day: TODAY,
@@ -248,8 +248,8 @@ const FULL_DAY: Ready = {
   ],
 };
 const withDay = (day: Partial<DayRecord>): Ready => ({ ...FULL_DAY, day: { ...COMPLETE, ...day } });
-// LT1: Since you started, Today so far and This week went.
-const JOB_ORDER = ['mastered', 'today-job', 'today-paused', 'keep-going'];
+// LT1: Since you started, Today so far and This week went. LT2b: Keep going went.
+const JOB_ORDER = ['mastered', 'today-job', 'today-paused'];
 
 describe('the order on Today (plan Step 1, Decision 7)', () => {
   it('[guard] the complete day shows every section the order names', () => {
@@ -258,7 +258,7 @@ describe('the order on Today (plan Step 1, Decision 7)', () => {
   });
 
   // M14 14.4b: the band went; Words mastered leads.
-  it('a complete day: Words mastered, Today, paused line, Keep going', () => {
+  it('a complete day: Words mastered, Today, paused line', () => {
     const markup = html(FULL_DAY);
     const places = JOB_ORDER.map((cls) => at(markup, cls));
     expect(places).toEqual([...places].sort((a, b) => a - b));

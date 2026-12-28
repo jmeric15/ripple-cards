@@ -26,8 +26,7 @@ export const AI_REQUEST =
 const COPY_FAILED = "Couldn't copy. Select the text instead.";
 const AI_STEPS_ID = 'more-words-ai';
 /** When added words arrive: after Add with AI's import, and after Next 50 common words. */
-const ADDED_WORDS_JOIN =
-  "Added words join tomorrow's new words, or Keep going's Learn more once a day with rounds is done.";
+const ADDED_WORDS_JOIN = "Added words join tomorrow's new words.";
 /** Next 50 common words' status when every word it offered was stored meanwhile (another tab). */
 const HAD_ALL = 'You have these words already.';
 

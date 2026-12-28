@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { Pip } from '../design/Pip';
 import { Confetti } from '../design/Confetti';
-import { Icon, type IconName } from '../design/Icon';
+import { Icon } from '../design/Icon';
 import { celebrateHaptic } from '../design/haptics';
 import { ScreenTransition } from '../design/ScreenTransition';
 import { TopBar } from '../design/TopBar';
@@ -34,7 +34,7 @@ import {
 import { localDayKey, nextLocalMidnight } from '../schedule/day';
 import { trackWeekMastered } from '../stats/statsActions';
 import { DEFAULT_GOAL, queueFor, tomorrowCount, type Goal } from '../schedule/goal';
-import { SECONDS, type OwnPace } from '../schedule/pace';
+import type { OwnPace } from '../schedule/pace';
 import { CATCH_UP_PER_DAY } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readGoal, readSettings, saveSettings } from '../settings/settings';
@@ -53,17 +53,11 @@ import { keepReasks, liveCards, rekeyKept, type KeptReasks } from './session';
 import { streakFreeze, type StreakFreeze } from './streak';
 import {
   GAME_SHORT_NAMES,
-  KIND_NAMES,
-  extraRoundAt,
-  keepGoingRounds,
-  keepGoingOpen,
   badgeCount,
   cardsLeft,
   catchUpLeft,
-  keepGoingPick,
   newWordsAnswered,
   openCards,
-  openExtraRound,
   levelPracticeAt,
   roundAt,
   NEW_WORDS_WAIT,
@@ -71,13 +65,10 @@ import {
   ROUND_NAMES,
   type LevelRound,
   roundsComplete,
-  LEARN_MORE_SIZE,
-  estimateMinutes,
   levelRounds,
   nowRound,
   minutesLeft,
   roundMinutes,
-  type Game,
   todayRows,
   practiceWords,
   type ReviewLevel,
@@ -85,7 +76,7 @@ import {
   type TodayRound,
   type TodayRow,
 } from './rounds';
-import { addExtraRound, loadToday, type TodayState } from './todayActions';
+import { loadToday, type TodayState } from './todayActions';
 
 interface TodayViewProps {
   /** Undefined while loading. */
@@ -111,16 +102,10 @@ interface TodayViewProps {
   onSettings: () => void;
   /** The daily goal, for Tomorrow's count and the empty day's note; default DEFAULT_GOAL. */
   goal?: Goal;
-  /** Called with the index of the Keep going round to start. */
-  onStartExtra?: (index: number) => void;
-  /** Keep going's "Learn N more words": adds a round of new words and opens it. */
-  onLearnMore?: () => void;
   /** A level row's Practise: opens that level's practice round. */
   onPractiseLevel?: (level: ReviewLevel) => void;
   /** The running-low or out notice's Add words: opens the Add words screen with the notice's line. */
   onMoreWords?: (line: string) => void;
-  /** Why the last "Learn N more words" failed, shown in the Keep going card. */
-  learnError?: string;
   /** Opens the card form to add one word. */
   onAddWord?: () => void;
   /** Opens the Word list. */
@@ -241,10 +226,9 @@ function ReadyDay(props: ReadyDayProps) {
   const { state, onStart, onImport, onStats, backupDue, onBackup, onSettings, reloading } = props;
   const prompt = props.backupPrompt ?? [];
   const { goal = DEFAULT_GOAL } = props;
-  const { onStartExtra = () => {}, onLearnMore = () => {} } = props;
   const { onPractiseLevel = () => {} } = props;
   const { onMoreWords = () => {} } = props;
-  const { learnError, onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
+  const { onAddDeck = () => {}, deckBusy, deckError, onAddWord = () => {} } = props;
   const { onWords = () => {}, onJourney = () => {}, onDecks = () => {} } = props;
   const { chosenDeck, onChooseDeck = () => {} } = props;
   const active = state.cards.filter((card) => !card.archived).length;
@@ -272,15 +256,12 @@ function ReadyDay(props: ReadyDayProps) {
           pace={state.pace ?? {}}
           celebrate={props.celebrate === true}
           onStart={onStart}
-          onStartExtra={onStartExtra}
-          onLearnMore={onLearnMore}
           onPractiseLevel={onPractiseLevel}
           onMoreWords={onMoreWords}
           onImport={onImport}
           onAddDeck={onAddDeck}
           deckBusy={deckBusy}
           deckError={deckError}
-          learnError={learnError}
           onWords={onWords}
           onDecks={onDecks}
           onAddWord={onAddWord}
@@ -383,23 +364,10 @@ function DeckProgress(props: {
   );
 }
 
-const GAME_ICONS: Record<Game, IconName> = {
-  choice: 'list-checks',
-  pick: 'list-checks',
-  swipe: 'list-checks',
-  flip: 'cards',
-  unscramble: 'tiles',
-  sentence: 'tiles',
-  hint: 'keyboard',
-  gap: 'keyboard',
-  typing: 'keyboard',
-  matching: 'link-simple',
-};
-
 interface TodayBodyProps {
   day: DayRecord | undefined;
   cards: StoredCard[];
-  /** Decks left out of the open day: its rounds, counts and Keep going read the other cards. */
+  /** Decks left out of the open day: its rounds and counts read the other cards. */
   paused: string[] | undefined;
   /** Decks whose met words the open day and the streak also ask back to front. */
   reverseDecks: string[] | undefined;
@@ -415,15 +383,12 @@ interface TodayBodyProps {
   pace: OwnPace;
   celebrate: boolean;
   onStart: (index: number) => void;
-  onStartExtra: (index: number) => void;
-  onLearnMore: () => void;
   onPractiseLevel: (level: ReviewLevel) => void;
   onMoreWords: (line: string) => void;
   onImport: () => void;
   onAddDeck: (deck: StarterDeck) => void;
   deckBusy: boolean | undefined;
   deckError: string | undefined;
-  learnError: string | undefined;
   onWords: () => void;
   onAddWord: () => void;
   onStats: () => void;
@@ -439,7 +404,7 @@ function TodayBody(props: TodayBodyProps) {
   const reverseDecks = props.reverseDecks ?? [];
   const open = openCardsOf(cards, props.paused ?? [], reverseDecks);
   const streakCards = withReverses(cards, reverseDecks);
-  const { onStartExtra, onLearnMore, onImport, learnError } = props;
+  const { onImport } = props;
   const shortcuts = (page: boolean) => (
     <Shortcuts
       page={page}
@@ -527,10 +492,7 @@ function TodayBody(props: TodayBodyProps) {
   const done = rounds.reduce((sum, round) => sum + round.done, 0);
   const total = rounds.reduce((sum, round) => sum + round.total, 0);
   const complete = day !== undefined && roundsComplete(day, open);
-  const extras = day ? keepGoingRounds(day, open) : [];
   const metToday = day ? newWordsAnswered(day) : 0;
-  // Offered once the day is done and no extra round is open; the same pick the button adds.
-  const more = complete ? keepGoingPick(day, open, LEARN_MORE_SIZE) : [];
   const catchUp = day ? catchUpLeft(day, open) : 0;
   // The New words row's line: what's left while the decks run low, else why the words fit.
   const newWordsReason = low
@@ -538,18 +500,6 @@ function TodayBody(props: TodayBodyProps) {
     : why === 'fits'
       ? `Fits your ${goal.minutes}-min goal`
       : undefined;
-  const offers = keepGoingOffers([
-    more.length > 0 && {
-      key: 'learn',
-      icon: 'plus',
-      name: `Learn ${plural(more.length, 'more word')}`,
-      what: 'Saved and scheduled like any new words',
-      // A new word's guess, as the New words rows (own pace never times intros; Test it first
-      // isn't counted).
-      minutes: estimateMinutes(more.length * SECONDS.new),
-      onClick: onLearnMore,
-    },
-  ]);
   // A review level's done round (Sort's too) reads "Done · R of T right"; with words, it practises.
   const doneLook = (row: Extract<TodayRow, { kind: 'round' }>) => {
     const round = rounds[row.index];
@@ -558,9 +508,8 @@ function TodayBody(props: TodayBodyProps) {
     const practise = level && practiceWords(row).length > 0;
     return { onPractise: practise ? () => props.onPractiseLevel(level) : undefined };
   };
-  // The round to do now (its circle ringed coral); a Keep going one only once the day is done.
+  // The round to do now (its circle ringed coral).
   const nowAt = nowRound(rounds);
-  const extraNowAt = nowRound(extras);
   const minutes = minutesLeft(rounds);
   return (
     <>
@@ -607,15 +556,6 @@ function TodayBody(props: TodayBodyProps) {
                   })
                 : levelRow(row, props.onPractiseLevel),
             )}
-            {extras.map((round, index) =>
-              roundRow({
-                key: `extra-${index}`,
-                round,
-                row: extraRow(round),
-                onStart: () => onStartExtra(index),
-                now: nowAt === undefined && index === extraNowAt,
-              }),
-            )}
           </ul>
           {practiceNote}
           {shortcuts(false)}
@@ -623,9 +563,6 @@ function TodayBody(props: TodayBodyProps) {
       </TodaySection>
       {moreWordsNote}
       <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
-      {(offers.length > 0 || (complete && catchUp > 0 && keepGoingOpen(day, open))) && (
-        <KeepGoing offers={offers} catchingUp={catchUp > 0} error={learnError} />
-      )}
     </>
   );
 }
@@ -654,7 +591,7 @@ const LEVEL_MARKS: Record<RoundLevel, string> = {
 /** What a row shows: its name, its circle's level colour and mark, its games, and its status. */
 interface RowLook {
   name: string;
-  /** Whose colour fills its circle: a Keep going round is new words, so New words'. */
+  /** Whose colour fills its circle. */
   level: RoundLevel;
   mark: ComponentChildren;
   /** Its games' short names: "Choice · Pick the word · Swipe". */
@@ -816,18 +753,6 @@ function levelLookRow(props: {
   );
 }
 
-/** A Keep going round: "More new words", its game's icon and name, "5 left". */
-function extraRow(round: TodayRound): RowLook {
-  const { game } = round.stages[0];
-  return {
-    name: KIND_NAMES.extra,
-    level: 'new',
-    mark: <Icon name={GAME_ICONS[game]} />,
-    games: GAME_SHORT_NAMES[game],
-    left: roundLeft(round, `${round.total} left`),
-  };
-}
-
 /**
  * A round's row: one button that opens it, holding its circle, its name over its games, and what's
  * left ("Start ›" on the round to do now); once done, a green ✓ and "9 of 11 right", not a button,
@@ -909,68 +834,6 @@ function roundRow(props: {
         )}
       </button>
     </li>
-  );
-}
-
-/** One Keep going tile: its key stays with the offer, so a tile going never moves focus to another. */
-type KeepGoingOffer = Parameters<typeof KeepGoingTile>[0] & {
-  key: 'learn';
-};
-
-/** The offers there are, in the design's order (each slot false when it has nothing to offer). */
-const keepGoingOffers = (slots: (KeepGoingOffer | false)[]): KeepGoingOffer[] =>
-  slots.filter((slot): slot is KeepGoingOffer => slot !== false);
-
-/**
- * After Day complete: a tile per offer, each with what it does and its minutes: new words beyond
- * the daily cap (they count). The day stays done.
- */
-function KeepGoing(props: {
-  offers: KeepGoingOffer[];
-  error: string | undefined;
-  /** Overdue cards still wait for a catch-up share, so no new words are offered. */
-  catchingUp: boolean;
-}) {
-  const { offers, error, catchingUp } = props;
-  return (
-    <section class="card keep-going" aria-labelledby="keep-going-title">
-      <h3 id="keep-going-title" class="keep-going__title">
-        Keep going
-      </h3>
-      <p class="keep-going__note">
-        {catchingUp ? `Today stays done. ${NEW_WORDS_WAIT}.` : 'Today stays done.'}
-      </p>
-      {error && (
-        <p class="inline-alert" role="alert">
-          {error}
-        </p>
-      )}
-      {offers.map(({ key, ...tile }) => (
-        <KeepGoingTile key={key} {...tile} />
-      ))}
-    </section>
-  );
-}
-
-/** One Keep going offer as a button VoiceOver reads as one phrase: "name — what it does, N min". */
-function KeepGoingTile(props: {
-  icon: IconName;
-  name: string;
-  what: string;
-  minutes: number;
-  onClick: () => void;
-}) {
-  return (
-    <button type="button" class="keep-going__tile" onClick={props.onClick}>
-      <Icon name={props.icon} />
-      <span class="keep-going__tile-text">
-        <span class="keep-going__tile-name">{props.name}</span>
-        <span class="visually-hidden"> — </span>
-        <span class="keep-going__tile-what">{props.what}</span>
-        <span class="visually-hidden">,</span>
-      </span>
-      <span class="keep-going__tile-time">{`${props.minutes} min`}</span>
-    </button>
   );
 }
 
@@ -1258,21 +1121,14 @@ type Mode =
   | { screen: 'backup' }
   | { screen: 'settings' }
   | RoundMode
-  // Test it first, before the New words or Keep going round `then`.
+  // Test it first, before the New words round `then`.
   | { screen: 'test'; then: RoundMode }
   // A level's practice, from its row on Today (saves nothing).
   | { screen: 'levelPractice'; level: ReviewLevel }
   // Add words, from the notice when the open decks run low or out; `line` is the notice's.
   | { screen: 'moreWords'; line?: string };
 
-type RoundMode =
-  | { screen: 'round'; index: number }
-  // A Keep going round, by its place among the extra rounds (their own index space).
-  | { screen: 'extra'; index: number };
-
-/** The round a round mode opens, from the day as it is now. */
-const runningAt = (state: TodayState | undefined, mode: RoundMode) =>
-  mode.screen === 'round' ? roundAt(state, mode.index) : extraRoundAt(state, mode.index);
+type RoundMode = { screen: 'round'; index: number };
 
 /**
  * A round's start, through Test it first when the round has new words to ask. Storage that can't
@@ -1280,8 +1136,8 @@ const runningAt = (state: TodayState | undefined, mode: RoundMode) =>
  * a just-seen word. Any other mode is returned as it is.
  */
 export function throughTest(state: TodayState | undefined, mode: Mode): Mode {
-  if (mode.screen !== 'round' && mode.screen !== 'extra') return mode;
-  const running = runningAt(state, mode);
+  if (mode.screen !== 'round') return mode;
+  const running = roundAt(state, mode.index);
   const shown = running && readShown(running.day.day);
   const toTest = running && shown ? testWords(running.round, running.day, shown) : [];
   return toTest.length > 0 ? { screen: 'test', then: mode } : mode;
@@ -1312,11 +1168,11 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
     return { name: 'words', cards, day, ...(mode.decks && { decks: true as const }) } as const;
   }
   if (mode.screen === 'test') {
-    const test = runningAt(state, mode.then);
+    const test = roundAt(state, mode.then.index);
     if (test) return { name: 'test', test } as const;
   }
-  if (mode.screen === 'round' || mode.screen === 'extra') {
-    const running = runningAt(state, mode);
+  if (mode.screen === 'round') {
+    const running = roundAt(state, mode.index);
     if (running) return { name: `${mode.screen}-${mode.index}`, running } as const;
   }
   // Not `running`: practice keeps no re-asks for the day and comes back without celebrating.
@@ -1342,16 +1198,9 @@ export function celebrateFlagStale(mode: Mode, state: TodayState | undefined): b
   return !screenFor(mode, state).celebrate;
 }
 
-/** The loaded day replaced by `day` (Keep going's result); any other state stays as it is. */
+/** The loaded day replaced by `day` (Test it first's result); any other state stays as it is. */
 export const withDay = (state: TodayState | undefined, day: DayRecord): TodayState | undefined =>
   state?.status === 'ready' ? { ...state, day } : state;
-
-/**
- * Where Keep going's result leads from `mode`, the screen shown when it lands: from Today into the
- * open extra round at `index` (-1: none). Anywhere else the user went meanwhile, they stay.
- */
-export const learnMoreMode = (mode: Mode, index: number): Mode =>
-  mode.screen === 'today' && index >= 0 ? { screen: 'extra', index } : mode;
 
 /**
  * The kept re-asks after a word edited in a round moved key `from` → `to`, both directions (its
@@ -1382,12 +1231,11 @@ export function TodayScreen() {
   const [mode, setMode] = useState<Mode>({ screen: 'today' });
   const [state, setState] = useState<TodayState>();
   const [attempt, setAttempt] = useState(0);
-  const [learnError, setLearnError] = useState<string>();
   const [deckBusy, setDeckBusy] = useState(false);
   const [deckError, setDeckError] = useState<string>();
   // Misses whose re-ask was pending when a round was left; asked when it's continued (memory only).
   const [kept, setKept] = useState<KeptReasks>({ day: '', keys: [] });
-  // Bumped when Keep going's card goes away under the finger (no word left), so focus has a home.
+  // Bumped when what was under the finger goes away, so focus has a home.
   const [focusHeading, setFocusHeading] = useState(0);
   // The backup prompt's flags live in localStorage: a dismissal bumps this to show it at once.
   const [, setPromptDismissals] = useState(0);
@@ -1436,7 +1284,6 @@ export function TodayScreen() {
   // Cleared so a Start tapped before the reload lands can't reuse answers from before the round.
   const backToToday = () => {
     setState(undefined);
-    setLearnError(undefined);
     setMode({ screen: 'today' });
   };
   // A card edited in a round moved key: its kept re-ask follows it (see keptAfterEdit).
@@ -1444,8 +1291,7 @@ export function TodayScreen() {
     const roundKeys = running?.round.cards.map((card) => card.key) ?? [];
     setKept((current) => keptAfterEdit(current, roundKeys, from, to));
   };
-  // Not a backToToday parameter: Import, Settings and Backup pass it the click event. A Keep going
-  // round comes back without the flag: the day was already complete and celebrated.
+  // Not a backToToday parameter: Import, Settings and Backup pass it the click event.
   const exitRound = (reasks: string[] = []) => {
     if (running) {
       const roundKeys = running.round.cards.map((card) => card.key);
@@ -1453,7 +1299,7 @@ export function TodayScreen() {
     }
     leaveRound(mode.screen);
   };
-  // A day round comes back with the celebrate flag; Keep going's rounds and practice without.
+  // A day round comes back with the celebrate flag; a level's practice without.
   const leaveRound = (screen: Mode['screen']) => {
     if (screen !== 'round') return backToToday();
     setState(undefined);
@@ -1468,28 +1314,13 @@ export function TodayScreen() {
   // without asking storage (which may refuse writes); with none left, it leaves as the round would.
   const leaveTest = (then: RoundMode, finished: boolean) => {
     if (!finished) return backToToday();
-    const running = runningAt(latest.current, then);
+    const running = roundAt(latest.current, then.index);
     if (running && !running.round.complete) return setMode(then);
     leaveRound(then.screen);
   };
-  // An error is about the tap that caused it: leaving Today (Stats, a round) drops it.
-  useEffect(() => {
-    if (mode.screen !== 'today') setLearnError(undefined);
-  }, [mode.screen]);
   useEffect(() => {
     if (focusHeading > 0) document.querySelector<HTMLElement>('[data-focus="screen"]')?.focus();
   }, [focusHeading]);
-  // Adds Keep going's round, then opens it. Applied to the state and mode current when the write
-  // lands, not this render's, so a screen opened meanwhile (Stats) is kept.
-  const learnMore = async (day: DayRecord) => {
-    setLearnError(undefined);
-    const result = await addExtraRound(day.day, Date.now());
-    if (!result.ok) return setLearnError(result.message);
-    const index = openExtraRound(result.day, state?.status === 'ready' ? openCards(state) : []);
-    setState((current) => withDay(current, result.day));
-    setMode((current) => throughTest(withDay(state, result.day), learnMoreMode(current, index)));
-    if (index < 0) setFocusHeading((n) => n + 1);
-  };
   // A starter deck on an empty Today, then a reload as Retry does, so its first round shows. The
   // storage request's answer has nowhere to go here: the 14-day backup reminder covers a denial.
   const addDeck = async (deck: StarterDeck) => {
@@ -1632,7 +1463,6 @@ export function TodayScreen() {
       />
     );
   } else {
-    const day = state?.status === 'ready' ? state.day : undefined;
     // From what's on screen, as the reminder is, so neither flickers while the day reloads.
     const ready = onScreen?.status === 'ready' ? onScreen : undefined;
     const now = Date.now();
@@ -1652,11 +1482,8 @@ export function TodayScreen() {
         celebrate={celebrate}
         goal={readGoal()}
         onStart={(index) => setMode(throughTest(state, { screen: 'round', index }))}
-        onStartExtra={(index) => setMode(throughTest(state, { screen: 'extra', index }))}
-        onLearnMore={() => day && void learnMore(day)}
         onPractiseLevel={(level) => setMode({ screen: 'levelPractice', level })}
         onMoreWords={(line) => setMode({ screen: 'moreWords', line })}
-        learnError={learnError}
         onAddDeck={(deck) => void addDeck(deck)}
         onAddWord={() => setMode({ screen: 'add' })}
         onWords={() => setMode({ screen: 'words' })}

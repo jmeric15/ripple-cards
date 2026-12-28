@@ -20,7 +20,7 @@ export interface DailyQueue {
 export const byKey = (a: StoredCard, b: StoredCard) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 
 /** Active cards never answered, in the order they were imported (then by key): the order new
- * cards join, in the daily queue and in Keep going. New reverse cards come after every new word. */
+ * cards join, in the daily queue and when the goal grows. New reverse cards come after every new word. */
 export const newInImportOrder = (cards: StoredCard[]): StoredCard[] =>
   cards
     .filter((card) => !card.archived && !card.schedule)

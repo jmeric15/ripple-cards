@@ -57,14 +57,6 @@ const answering = (state: TodayState, answered: Record<string, Outcome>): Ready 
 };
 const FRESH_11 = ready(deck(11));
 const NINE_OF_11 = answering(ready(deck(11), keys(11)), { k0: 'wrong', k1: 'wrong' });
-// Keep going: the day's two words done, an open extra round of 4 new words (a matching board).
-const EXTRA_OPEN: Ready = {
-  ...{ status: 'ready', cards: deck(6), streak: 1 },
-  day: {
-    ...{ day: '2026-03-10', reviews: ['k0', 'k1'], newCards: [], extraRounds: [keys(6).slice(2)] },
-    answered: { k0: 'right', k1: 'right' },
-  },
-};
 const BOLD = expect.stringMatching(/^(800|bold)$/);
 // plan.md :49-50: a 3 px coral ring outside a 2 px gap of card colour (decision 3).
 const RING = '0 0 0 2px var(--color-surface), 0 0 0 5px var(--color-primary)';
@@ -158,18 +150,7 @@ describe('the round to do now, done rounds and Keep going (plan step 1)', () => 
     ]);
   });
 
-  // plan.md :22-23: Keep going had no ring (its `border: 0` beat it), a pre-existing slip.
-  it("a done day's open Keep going round is now: its game icon on circle--new, ring reaches it", () => {
-    const button = one(rowsOf(EXTRA_OPEN).at(-1)!, 'round-row__button');
-    const circle = one(button, 'round-row__circle');
-    expect([classOf(button), classOf(circle)]).toEqual([
-      ...['round-row__button round-row__button--now', 'round-row__circle round-row__circle--new'],
-    ]);
-    expect(circle).toMatch(/<svg\b/);
-    const levelRules = parse(outside).filter((r) => r.selectors.some((s) => /circle--/.test(s)));
-    expect(levelRules.length).toBeGreaterThan(0);
-    expect(levelRules.map((r) => r.body).join(';')).not.toMatch(/(^|[;\s])(box-shadow|border)/);
-  });
+  // LT2b: Keep going's rows went, with their ring case here.
 });
 
 describe('the whole row presses and takes focus (plan decision 6)', () => {

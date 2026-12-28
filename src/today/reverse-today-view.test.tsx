@@ -2,7 +2,7 @@ import { renderToString } from 'preact-render-to-string';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Schedule } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { elements, props, shown } from './fixtures';
+import { props, shown } from './fixtures';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -100,14 +100,10 @@ describe('what comes next with back-to-front cards', () => {
 
   it('holds new words back while an overdue reverse review waits', () => {
     const cards = [withReverse(NOW - 3 * DAY_MS), card('k1', false)];
-    // M16 16.2 plan Step 1: the Learn tile, by its name (`.keep-going__tile-name`), says "Learn 1
-    // more word"
-    const names = elements(
-      renderToString(<TodayView {...props(only(cards))} />),
-      'keep-going__tile-name',
-    );
-    expect(names.map(shown)).toContain('Learn 1 more word');
-    expect(page(only(cards, LISTED))).toContain("New words wait until you've caught up.");
+    // LT2b: Keep going's Learn tile went; without the reverse cards no wait line shows.
+    expect(page(only(cards))).not.toContain("New words wait until you've caught up.");
+    // LT2b: Keep going's wait line went; the catch-up line says the reverse review is held.
+    expect(page(only(cards, LISTED))).toContain('Catching up:');
   });
 
   // 15.5a Gate 1 item 8: every goal has room for new words on a day with nothing due.

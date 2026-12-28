@@ -5,7 +5,7 @@ import { buildDailyQueue } from '../schedule/queue';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { nextReview } from '../words/words';
 import { elements, props, shown } from './fixtures';
-import { catchUpLeft, keepGoingPick, nextExtraKeys, withNewCap } from './rounds';
+import { catchUpLeft, nextNewKeys, withNewCap } from './rounds';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -73,22 +73,22 @@ describe('no new words while catching up (plan Step 2)', () => {
     expect(withNewCap(open, [card('r0'), ...NEW, ...overdue(1)], 5)).toBe(open);
   });
 
-  // request.md:75 "(... Keep going)"
-  it('Keep going offers no new words while a card is held back', () => {
+  // request.md:75 "(... Keep going)". LT2b: Keep going's pick went; nextNewKeys, which a raised
+  // goal and Test it first's replacements read, keeps the rule.
+  it('no extra new words while a card is held back', () => {
     const cards = [...QUEUE, ...NEW, ...overdue(3)];
-    expect(nextExtraKeys(DONE, cards, 10)).toEqual([]);
-    expect(keepGoingPick(DONE, cards, 10)).toEqual([]);
+    expect(nextNewKeys(DONE, cards, 10)).toEqual([]);
   });
 
   // plan Step 2 (F1, accepted): a card unarchived mid-day while overdue waits like a held-back one.
   it('an overdue card archived when the day was built, unarchived since, counts as waiting', () => {
     const cards = [...QUEUE, ...NEW, due('u', OLD)];
     expect(catchUpLeft(DONE, cards)).toBe(1);
-    expect(keepGoingPick(DONE, cards, 10)).toEqual([]);
+    expect(nextNewKeys(DONE, cards, 10)).toEqual([]);
   });
 
-  it('with nothing held back, Keep going offers the new words as before', () => {
-    expect(keepGoingPick(DONE, [...QUEUE, ...NEW], 10)).toEqual(['n0', 'n1', 'n2', 'n3']);
+  it('with nothing held back, the new words come as before', () => {
+    expect(nextNewKeys(DONE, [...QUEUE, ...NEW], 10)).toEqual(['n0', 'n1', 'n2', 'n3']);
   });
 });
 
@@ -98,30 +98,7 @@ const html = (day: DayRecord, cards: StoredCard[]) => {
   return renderToString(<TodayView {...props(state)} />);
 };
 
-describe("Keep going while catching up (plan Step 2; request.md:75 Keep going 'says so')", () => {
-  const markup = () => html(DONE, [...QUEUE, ...NEW, ...overdue(3)]);
-  const keepGoing = () => elements(markup(), 'keep-going');
-
-  it('the card shows, and its note says new words wait', () => {
-    expect(keepGoing()).toHaveLength(1);
-    const note = decode(shown(elements(keepGoing()[0], 'keep-going__note')[0] ?? ''));
-    expect(note).toContain("New words wait until you've caught up.");
-  });
-
-  // Code review: an extra round still open shows on Today; Keep going stays hidden until it's
-  // finished, as before, rather than saying new words wait beside it
-  it('stays hidden while an extra round is open', () => {
-    const open = { ...DONE, extraRounds: [['n0']] };
-    expect(elements(html(open, [...QUEUE, ...NEW, ...overdue(1)]), 'keep-going')).toEqual([]);
-  });
-
-  it('it offers no Learn button', () => {
-    // LT2a: Practise weak words went, so the card holds the wait line and no tile at all.
-    expect(keepGoing()).toHaveLength(1);
-    expect(elements(keepGoing()[0], 'keep-going__tile-name')).toEqual([]);
-  });
-});
-
+// LT2b: the Keep going card went, with its catching-up cases.
 describe("Today's catch-up line (plan Step 2; request.md:53 'Explain it on Today')", () => {
   const line = (held: number) => {
     const job = elements(html(dayOf(['r0']), [card('r0'), ...overdue(held)]), 'today-job');

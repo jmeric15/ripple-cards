@@ -88,13 +88,6 @@ const ARCHIVED_AFTER = dayOf(
   ELEVEN.map((c) => (c.key === 'k0' ? { ...c, archived: true } : c)),
   { ...all(keys(11), 'right'), k0: 'wrong', k1: 'wrong' },
 );
-// A complete day of 11 over a deck of 15: 4 words left over, so Keep going offers them.
-const COMPLETE_WITH_MORE: TodayState = {
-  status: 'ready',
-  day: { day: DAY, reviews: keys(11), newCards: [], answered: all(keys(11), 'right') },
-  cards: deck(15),
-  streak: 1,
-};
 
 const NO_DAY: DayRecord = { day: DAY, reviews: [], newCards: [], answered: {} };
 const NOTHING_DUE: TodayState = { status: 'ready', day: NO_DAY, cards: deck(6), streak: 0 };
@@ -183,14 +176,7 @@ describe("the Today's job card (plan Step 2)", () => {
     expect(text(elements(jobCard(html(MIXED)), 'today-hero')[0] ?? '')).toContain('Day complete!');
   });
 
-  it('complete day: Keep going comes after the job card', () => {
-    const markup = html(COMPLETE_WITH_MORE);
-    const card = jobCard(markup);
-    const keepGoing = markup.indexOf('class="card keep-going"');
-    expect(keepGoing, 'Keep going shows').toBeGreaterThan(-1);
-    expect(keepGoing).toBeGreaterThan(markup.indexOf(card) + card.length - 1);
-  });
-
+  // LT2b: Keep going went, with its place after the job card.
   it('the round list sits inside the job card', () => {
     const card = jobCard(html(OPEN_THREE));
     expect(elements(card, 'round-list')).toHaveLength(1);

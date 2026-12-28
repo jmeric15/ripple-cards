@@ -1,7 +1,7 @@
 import { countsRight, type Outcome } from '../schedule/scheduler';
 import type { DayRecord } from '../storage/db';
 
-/** How many cards the day answered (first answers, Keep going's included). */
+/** How many cards the day answered (first answers, old extra rounds' included). */
 export const answeredCount = (day: DayRecord) => Object.keys(day.answered).length;
 
 /** A day key as words, en-GB ("13 Dec"), read from the key's own date so no time zone shifts it. */

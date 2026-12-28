@@ -50,9 +50,10 @@ afterEach(() => {
 });
 
 describe('Review ahead leaves Today (request.md:20-21)', () => {
-  it('a complete day with a card due tomorrow offers no Review ahead tile, and still Learn 1 more word', () => {
+  it('a complete day with a card due tomorrow offers no Review ahead tile', () => {
     const markup = renderToString(<TodayView {...props(state)} />);
-    expect(tileNames(markup)).toContain('Learn 1 more word'); // :159 Learn stays until LT2b
+    // LT2b: Learn went too, so no tile at all.
+    expect(tileNames(markup)).toEqual([]);
     expect(tileNames(markup).filter((name) => /ahead/i.test(name))).toEqual([]);
     expect(shown(markup)).not.toMatch(/Review \d+ cards? ahead/);
   });

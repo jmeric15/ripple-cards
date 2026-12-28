@@ -5,14 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Goal } from '../schedule/goal';
 import { getDb } from '../storage/connection';
 import { openRippleDb, type DayRecord, type StoredCard } from '../storage/db';
-import {
-  addExtraRound,
-  addNewToday,
-  loadToday,
-  pauseChanged,
-  recordAnswer,
-  undoAnswer,
-} from './todayActions';
+import { addNewToday, loadToday, pauseChanged, recordAnswer, undoAnswer } from './todayActions';
 
 // Acceptance, plan.md step 2 (8.2b-1): loadToday, recordAnswer, addExtraRound, addNewToday and
 // pauseChanged with paused decks. Tokyo (UTC+9, no DST): NOW is 12:00 on 2026-03-10 local; the
@@ -133,14 +126,9 @@ describe('recordAnswer stores complete when seen (plan step 2, F1/N1)', () => {
   });
 });
 
-describe("Keep going and addNewToday skip a paused deck's words (plan step 2)", () => {
+// LT2b: addExtraRound went with Keep going, and its case here.
+describe("addNewToday skips a paused deck's words (plan step 2)", () => {
   const CARDS = [due('s0', SP, LATER), fresh('m0', FR, 1), fresh('n0', SP, 2)];
-
-  it('addExtraRound adds only open new words', async () => {
-    await seed(CARDS, [dayOf(['s0'], ['s0'])]);
-    const result = await addExtraRound(TODAY, NOW, [FR]);
-    expect(result.ok && result.day.extraRounds).toEqual([['n0']]);
-  });
 
   it('addNewToday adds only open new words', async () => {
     await seed(CARDS, [dayOf(['s0'])]);

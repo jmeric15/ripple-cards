@@ -7,8 +7,11 @@ import fixture from '../backup/fixtures/v1-backup.json';
 import { parseBackup, type Backup } from '../backup/format';
 import { getDb } from '../storage/connection';
 import { openRippleDb, type DayRecord, type StoredCard } from '../storage/db';
-import { addExtraRound, loadToday, recordAnswer } from './todayActions';
+import { loadToday, recordAnswer } from './todayActions';
 
+// LT2b: kept from keep-going-actions (deleted with Keep going) for the behaviour the request keeps:
+// "Day records' extraRounds stay readable in storage and backups … an extra round already in
+// today's record stops showing, its answers still counted". Old extra rounds are seeded directly.
 // Acceptance, plan.md step 1 (data + actions) with D1, D2, D4, D8, D9, D10, C1, C4, C5.
 // request.md:7 "Keep going" after Day complete, never unticking the day: learn new cards;
 // request.md:31–34 a round of new words beyond the daily cap, scheduled like any new words, and
@@ -73,64 +76,6 @@ afterEach(async () => {
   vi.unstubAllEnvs();
 });
 
-describe('addExtraRound', () => {
-  // D2: q is queued and e already in an extra round (both answered without a schedule, so only
-  // that rule skips them), x archived, s answered on an earlier day. Import order is createdAt,
-  // then key: zeta (3), alpha (4), beta (4), gamma (5), then w00–w12 (6).
-  const W = Array.from({ length: 13 }, (_, i) => `w${String(i).padStart(2, '0')}`);
-  const DECK = [
-    ...[scheduled('r'), card('q'), card('e'), card('x', 1, { archived: true }), scheduled('s')],
-    ...[card('gamma', 5), card('beta', 4), card('zeta', 3), card('alpha', 4)],
-    ...W.map((key) => card(key, 6)),
-  ];
-  // M16 16.2 plan Step 1 / milestone plan :160 "new-word block 10 → 5": the next 5, not 10
-  it('appends the next 5 new cards in import order as one list', async () => {
-    const record = withExtra([['e']], ['e']);
-    await seed(DECK, [record]);
-    const day = {
-      ...record,
-      extraRounds: [['e'], ['zeta', 'alpha', 'beta', 'gamma', 'w00']],
-    };
-    expect(await addExtraRound(TODAY, NOW)).toEqual({ ok: true, day });
-    expect((await stored()).days).toEqual([day]);
-  });
-
-  // C5 "0 left (... action unchanged)"
-  it('leaves the day unchanged when no new card is left', async () => {
-    await seed([scheduled('r'), card('q')], [DONE]);
-    expect(await addExtraRound(TODAY, NOW)).toEqual({ ok: true, day: DONE });
-    expect((await stored()).days).toEqual([DONE]);
-  });
-
-  // C4 idempotency split: unchanged while an extra round is open; appends once it is finished
-  it('adds nothing while an extra round is unfinished, and a second list once it is done', async () => {
-    const open = withExtra([['n1', 'n2']], ['n1']);
-    await seed([scheduled('r'), card('q'), card('n1'), card('n2'), card('n3')], [open]);
-    expect(await addExtraRound(TODAY, NOW)).toEqual({ ok: true, day: open });
-    expect((await recordAnswer(TODAY, 'n2', 'right', NOW)).ok).toBe(true);
-    const result = await addExtraRound(TODAY, NOW);
-    expect(result.ok && result.day.extraRounds).toEqual([['n1', 'n2'], ['n3']]);
-  });
-
-  // plan step 1 "no day record → error"; D4 "throws inside → { ok: false, message }"
-  it('refuses a day with no record', async () => {
-    await seed([card('n1')]);
-    expect(await addExtraRound(TODAY, NOW)).toEqual({ ok: false, message: expect.any(String) });
-    expect((await stored()).days).toEqual([]);
-  });
-
-  // Gate 1 answer 6: a day that isn't now's local day (a tab left open past midnight) is refused
-  // with the day unchanged
-  it('refuses when now is the next day', async () => {
-    await seed([scheduled('r'), card('q'), card('n1')], [DONE]);
-    expect(await addExtraRound(TODAY, NEXT_DAY)).toEqual({
-      ok: false,
-      message: expect.any(String),
-    });
-    expect((await stored()).days).toEqual([DONE]);
-  });
-});
-
 describe('recordAnswer with extra rounds (D8)', () => {
   it('saves an extra key like any answer and still refuses a key in no list', async () => {
     await seed([scheduled('r'), card('q'), card('n1'), card('n9')], [withExtra([['n1']])]);
@@ -154,7 +99,7 @@ describe('the day after Keep going (request.md:7, 33–34; D10, C5)', () => {
     const yesterday = { day: '2026-03-09', reviews: [], newCards: [], answered: {} };
     await seed([scheduled('r'), card('q'), card('n1'), card('n2')], [yesterday, DONE]);
     expect(readyDay(await loadToday(NOW)).streak).toBe(2);
-    expect((await addExtraRound(TODAY, NOW)).ok).toBe(true);
+    await seed([], [withExtra([['n1', 'n2']])]);
     expect((await recordAnswer(TODAY, 'n1', 'wrong', NOW)).ok).toBe(true);
     const { day, streak } = readyDay(await loadToday(NOW));
     expect([day.complete, day.extraRounds, streak]).toEqual([true, [['n1', 'n2']], 2]);
@@ -169,8 +114,9 @@ describe('the day after Keep going (request.md:7, 33–34; D10, C5)', () => {
     const firstDay = readyDay(await loadToday(NOW, { minutes: 15 })).day.newCards;
     expect(firstDay).toEqual(['q', ...nine.map((c) => c.key)]);
     await recordAnswer(TODAY, 'q', 'right', NOW);
-    const added = await addExtraRound(TODAY, NOW);
-    expect(added.ok && added.day.extraRounds).toEqual([['n1', 'n2', 'n3']]);
+    const db = await getDb();
+    const today = (await db.get('days', TODAY))!;
+    await db.put('days', { ...today, extraRounds: [['n1', 'n2', 'n3']] });
     await recordAnswer(TODAY, 'n1', 'wrong', NOW);
     const { day } = readyDay(await loadToday(NEXT_DAY, { minutes: 15 }));
     expect(day.reviews).toContain('n1');

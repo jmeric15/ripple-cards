@@ -94,40 +94,26 @@ const ARCHIVED_AFTER = dayOf(
   ELEVEN.map((c) => (c.key === 'k0' ? { ...c, archived: true } : c)),
   { ...all(keys(11), 'right'), k0: 'wrong', k1: 'wrong' },
 );
-// Keep going: the queue (k0, k1) done, one extra round of 4 new words (a matching board).
-const extraDay = (answered: Record<string, Outcome>): Extract<TodayState, { status: 'ready' }> => ({
-  status: 'ready',
-  day: {
-    ...{ day: DAY, reviews: ['k0', 'k1'], newCards: [], extraRounds: [['k2', 'k3', 'k4', 'k5']] },
-    answered: { k0: 'right', k1: 'right', ...answered },
-  },
-  cards: deck(6),
-  streak: 1,
-});
-const EXTRA_OPEN = extraDay({});
-// The day's queue reopened (a row reopens when New cards per day goes up) beside an open extra.
-const EXTRA_AND_DAY_OPEN: TodayState = { ...EXTRA_OPEN, day: { ...EXTRA_OPEN.day!, answered: {} } };
-const EXTRA_DONE = extraDay({ k2: 'recognised', k3: 'wrong', k4: 'recognised', k5: 'recognised' });
+// LT2b: Keep going's extra rows went, with their fixtures and cases here.
 
 // --- Rows -----------------------------------------------------------------------------------
 describe('rows: mark, text, status (plan Step 2)', () => {
-  it.each([
-    ['today rows', OPEN_THREE],
-    ['an extra row, open', EXTRA_OPEN],
-    ['an extra row, done', EXTRA_DONE],
-  ])('%s: DOM order is the circle, then the text, then the status', (_, state) => {
-    for (const row of rowsOf(html(state))) {
-      // Level practice LP2 (G13): a review level's done row with no word to practise has no status.
-      const parts = ['round-row__circle', 'round-row__text', 'round-row__status'];
-      const done = row.includes('round-row--done');
-      const at = parts.map((c) => row.indexOf(c)).filter((i, n) => i > -1 || n < 2 || !done);
-      expect(
-        at.every((i) => i > -1),
-        row,
-      ).toBe(true);
-      expect(at, row).toEqual([...at].sort((a, b) => a - b));
-    }
-  });
+  it.each([['today rows', OPEN_THREE]])(
+    '%s: DOM order is the circle, then the text, then the status',
+    (_, state) => {
+      for (const row of rowsOf(html(state))) {
+        // Level practice LP2 (G13): a review level's done row with no word to practise has no status.
+        const parts = ['round-row__circle', 'round-row__text', 'round-row__status'];
+        const done = row.includes('round-row--done');
+        const at = parts.map((c) => row.indexOf(c)).filter((i, n) => i > -1 || n < 2 || !done);
+        expect(
+          at.every((i) => i > -1),
+          row,
+        ).toBe(true);
+        expect(at, row).toEqual([...at].sort((a, b) => a - b));
+      }
+    },
+  );
 
   it.each([
     ['2 of 11 wrong', MIXED, '9 of 11 right'],
@@ -172,11 +158,6 @@ describe('rows: mark, text, status (plan Step 2)', () => {
     expect(status).toContain('1<span class="visually-hidden"> card</span>');
   });
 
-  it('a done Keep going row: "3 of 4 right" (recognised ×3, wrong ×1)', () => {
-    const rows = rowsOf(html(EXTRA_DONE));
-    expect(seenStatus(rows.at(-1)!)).toBe('3 of 4 right');
-  });
-
   // Level practice LP2 changed (G13): VoiceOver hears the done row's meta as "done, 9 of 11 right".
   it('a done row\'s meta is heard as "done, N of M right"', () => {
     const [row] = rowsOf(html(MIXED));
@@ -203,16 +184,8 @@ describe('VoiceOver reads each row as one phrase (plan Step 2)', () => {
   });
 
   it.each([
-    ['open', EXTRA_OPEN, 'Start More new words — Matching, 4 left, up next'],
-    ['done', EXTRA_DONE, 'More new words — Matching, done, 3 of 4 right'],
-  ])('an extra row, %s: its full phrase', (_, state, expected) => {
-    expect(voice(rowsOf(html(state)).at(-1)!)).toBe(expected);
-  });
-
-  it.each([
     ['open three', OPEN_THREE],
     ['complete', MIXED],
-    ['extras done', EXTRA_DONE],
   ])('%s: no stray ", " (no ", ," and nothing straight after the dash)', (_, state) => {
     for (const phrase of rowsOf(html(state)).map(voice)) {
       expect(phrase).not.toMatch(/,\s*,/);
@@ -232,20 +205,6 @@ describe('row buttons lead with the action and the level (plan Step 2; M14 14.3a
   it('"Start Recognise" fresh, "Continue Recognise" part-done', () => {
     expect(labels(html(FRESH_11))).toEqual(['Start Recognise']);
     expect(labels(html(PART_8))).toEqual(['Continue Recognise']);
-  });
-
-  it('an open extra round: "Start More new words"', () => {
-    expect(labels(html(EXTRA_OPEN))).toEqual(['Start More new words']);
-  });
-
-  // M14 14.3b-2: one coral ring; an open round of the day wins over an open extra (round 0 here,
-  // so a falsy-index slip shows too).
-  it('an open day round beside an open extra: only the day round is now', () => {
-    const rows = rowsOf(html(EXTRA_AND_DAY_OPEN));
-    expect(rows.length).toBeGreaterThan(1);
-    expect(rows.map((row) => row.includes('round-row__button--now'))).toEqual(
-      rows.map((_, i) => i === 0),
-    );
   });
 
   it("a done row's mark is an aria-hidden ✓ span, before the text", () => {

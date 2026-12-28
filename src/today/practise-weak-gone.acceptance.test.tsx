@@ -48,9 +48,10 @@ afterEach(() => {
 });
 
 describe('Practise weak words leaves Today (request.md:20-21)', () => {
-  it('a complete day with reviewed and slipping words offers no Practise weak words tile, and still Learn 1 more word', () => {
+  it('a complete day with reviewed and slipping words offers no Practise weak words tile', () => {
     const markup = renderToString(<TodayView {...props(state)} />);
-    expect(tileNames(markup)).toContain('Learn 1 more word');
+    // LT2b: Learn went too, so no tile at all.
+    expect(tileNames(markup)).toEqual([]);
     expect(tileNames(markup).filter((name) => /weak words?/i.test(name))).toEqual([]);
     expect(shown(markup)).not.toMatch(/Practise \d+ weak words?/);
   });

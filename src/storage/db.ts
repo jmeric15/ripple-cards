@@ -52,8 +52,9 @@ export interface DayRecord {
   answered: Record<string, Outcome>;
   /** Set once the day is seen complete, so later archiving or editing can't reopen it. */
   complete?: true;
-  /** Keep going: one key list per extra round of new words, in the order they were added. Never
-   * part of the queue, so they can't untick the day. */
+  /** Keep going's extra rounds of new words, one key list each, from before Keep going went: still
+   * read (their answers count), never written now. Never part of the queue, so they can't untick
+   * the day. */
   extraRounds?: string[][];
   /** Journey steps (stepsOf) when the day was first opened, so the day's own steps are the
    * difference. Absent on days built before milestone 6, and on idle days filled in later. */

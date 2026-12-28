@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readKey, writeKey, type KeyValueStore } from '../storage/keyValue';
 import type { Schedule } from '../schedule/scheduler';
 import type { DayRecord, StoredCard } from '../storage/db';
-import { extraRoundAt, roundAt } from './rounds';
+import { roundAt } from './rounds';
 import { markShown, readShown, testWords } from './testFirst';
 import type { TodayState } from './todayActions';
 
@@ -202,12 +202,5 @@ describe('testWords: the words Test it first asks (plan Step 1)', () => {
     const state = stateOf(dayOf());
     expect(roundAt(state, 1)?.title).toBe('Recognise'); // precondition
     expect(wordsOf(state, 1, [])).toEqual([]);
-  });
-
-  // D3 (:260) "Keep going's new words are tested too"
-  it("gives a Keep going round's own words", () => {
-    const day = dayOf({ extraRounds: [['k8', 'k9']] });
-    const running = extraRoundAt(stateOf(day), 0)!;
-    expect(keysOf(testWords(running.round, running.day, []))).toEqual(['k8', 'k9']);
   });
 });

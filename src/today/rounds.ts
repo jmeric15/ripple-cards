@@ -14,7 +14,7 @@ import {
   storedGame,
   type ReviewGame,
 } from '../schedule/stage';
-import { dayKeys, queueKeys, type DayRecord, type StoredCard } from '../storage/db';
+import { dayKeys, type DayRecord, type StoredCard } from '../storage/db';
 import {
   backPool,
   frontGroups,
@@ -28,11 +28,8 @@ import { gapOf } from './gap';
 import { suitsSentence, suitsUnscramble } from './unscramble';
 import { hasFalseMeaning } from './swipe';
 import { liveCards, todayProgress, type Stage } from './session';
-import { dayComplete } from './streak';
 import type { TodayState } from './todayActions';
 
-/** New words Keep going's Learn more words adds a tap. */
-export const LEARN_MORE_SIZE = 5;
 /** Words a level's Practise asks at most. */
 export const PRACTICE_SIZE = 10;
 export type Game =
@@ -76,8 +73,8 @@ export const STAGE_LINES: Record<Game, string> = {
   matching: 'Match each word to its answer.',
 };
 
-/** The names of new words' stage and of Keep going's rows. */
-export const KIND_NAMES = { new: 'New words', extra: 'More new words' } as const;
+/** The name of new words' stage. */
+export const KIND_NAMES = { new: 'New words' } as const;
 
 /** Each game's short name, as round rows list them: "Choice · Pick the word · Swipe". */
 export const GAME_SHORT_NAMES: Record<Game, string> = {
@@ -491,20 +488,6 @@ export function todayRows(day: DayRecord, rounds: LevelRound[], open: StoredCard
 }
 
 /**
- * Keep going's extra rounds, one per stored list, played as New words rounds. Their own index
- * space: they aren't today's rounds, so the ring, the streak and "Day complete!" never see them.
- */
-export function keepGoingRounds(day: DayRecord, cards: StoredCard[]): TodayRound[] {
-  const choice = gameFor(backPool(cards));
-  return (day.extraRounds ?? [])
-    .map((keys) => liveCards(keys, cards))
-    .map((live) =>
-      liveRound(day, [{ game: newWordsGame(choice, live.length), cards: live, intro: true }]),
-    )
-    .filter((round) => round.cards.length > 0);
-}
-
-/**
  * The round over `keys` (a level's practice words, levelPracticeAt): their live cards, each
  * dealt the review game of its level now (reviewGames, the table a day's reviews are dealt by when
  * the day is built), staged as a day round stages its reviews, stuck words first. No Swipe: that is
@@ -531,12 +514,12 @@ export const catchUpLeft = (day: DayRecord, cards: StoredCard[]): number =>
   heldBack(cards, localKeyStart(day.day), new Set(dayKeys(day)));
 
 /**
- * Keep going's next words: the first `size` new cards in import order that today hasn't taken
+ * The next new words: the first `size` new cards in import order that today hasn't taken
  * (not in the queue or an extra round); none while overdue cards wait (catchUpLeft). Never a
  * reverse card: one joins only a day's queue, from the day after its word is met. The one rule
- * for the button's count, the round added, raising New per day and a known word's replacement.
+ * for raising the goal, reopening a deck and a known word's replacement.
  */
-export function nextExtraKeys(day: DayRecord, cards: StoredCard[], size: number): string[] {
+export function nextNewKeys(day: DayRecord, cards: StoredCard[], size: number): string[] {
   if (catchUpLeft(day, cards) > 0) return [];
   return waitingNew(day, cards)
     .filter((card) => !isReverseKey(card.key))
@@ -566,9 +549,8 @@ export const NEW_WORDS_WAIT = "New words wait until you've caught up";
 /**
  * Why today has the new words it has under `goal`: 'fits' while they fit what its reviews leave of
  * the goal; 'catchingUp' or 'reviewsFill' when words wait but the day has none. Undefined when there
- * is nothing true to say: words a shorter goal no longer fits, a live Keep going round (it shows
- * more new words below), no word waiting (running out is the decks' to say), or cards imported
- * after the day was built (they wait for tomorrow).
+ * is nothing true to say: words a shorter goal no longer fits, no word waiting (running out is the
+ * decks' to say), or cards imported after the day was built (they wait for tomorrow).
  */
 export function newWordsWhy(
   day: DayRecord,
@@ -580,13 +562,12 @@ export function newWordsWhy(
     const cap = goalCap(day, goal, pace);
     return cap > 0 && goalWords(day, cards) <= cap ? 'fits' : undefined;
   }
-  const keepGoing = (day.extraRounds ?? []).some((keys) => liveCards(keys, cards).length > 0);
-  if (keepGoing || waitingNew(day, cards).length === 0) return undefined;
+  if (waitingNew(day, cards).length === 0) return undefined;
   if (catchUpLeft(day, cards) > 0) return 'catchingUp';
   return goalCap(day, goal, pace) === 0 ? 'reviewsFill' : undefined;
 }
 
-/** Today's new words: its own and Keep going's, in that order. */
+/** Today's new words: its own and any old extra round's (stored before Keep going went), in that order. */
 const newWordKeys = (day: DayRecord): string[] => [
   ...day.newCards,
   ...(day.extraRounds ?? []).flat(),
@@ -621,39 +602,29 @@ const goalWords = (day: DayRecord, cards: StoredCard[]): number => {
 /**
  * Test it first: `day`, which holds the answer to `key`, after a known new word frees its place.
  * Among the day's first KNOWN_REPLACED_MAX known words, the next new word in import order
- * (nextExtraKeys) joins the list `key` is in: today's new words or its Keep going round. Any other
- * answer, a review or reverse card, a later known word or no word to take the place: `day` itself.
+ * (nextNewKeys) joins today's new words. Any other answer, a review or reverse card, a word from
+ * an old extra round (nothing is written there now), a later known word or no word to take the
+ * place: `day` itself.
  */
 export function withKnownReplaced(day: DayRecord, key: string, cards: StoredCard[]): DayRecord {
-  const inNewCards = day.newCards.includes(key);
-  const round = (day.extraRounds ?? []).findIndex((keys) => keys.includes(key));
-  const frees = isKnownWord(day, key) && (inNewCards || round >= 0);
+  const frees = isKnownWord(day, key) && day.newCards.includes(key);
   if (!frees || knownCount(day) > KNOWN_REPLACED_MAX) return day;
-  const [next] = nextExtraKeys(day, cards, 1);
-  if (next === undefined) return day;
-  if (inNewCards) return { ...day, newCards: [...day.newCards, next] };
-  const extraRounds = (day.extraRounds ?? []).map((keys, i) =>
-    i === round ? [...keys, next] : keys,
-  );
-  return { ...day, extraRounds };
+  const [next] = nextNewKeys(day, cards, 1);
+  return next === undefined ? day : { ...day, newCards: [...day.newCards, next] };
 }
 
 /**
  * Today with its new-word cap raised to `cap` (a longer goal, or a reopened deck): the next new
- * words in import order, up to the cap counting Keep going's (less the places known words freed),
- * join today's new words, or come as one more extra round on a finished day, so the day stays
- * ticked (a day with nothing in its queue isn't finished: it takes them as its New words). A lower
- * cap, overdue cards still waiting or no word left returns `day` itself.
+ * words in import order, up to the cap counting an old extra round's (less the places known words
+ * freed), join today's new words, on a finished day too: its New words row opens again, and a
+ * stored tick it earned stays. A lower cap, overdue cards still waiting or no word left returns
+ * `day` itself.
  */
 export function withNewCap(day: DayRecord, cards: StoredCard[], cap: number): DayRecord {
   const taken = newWordKeys(day).length - placesFreed(day);
   if (cap <= taken) return day;
-  const keys = nextExtraKeys(day, cards, cap - taken);
+  const keys = nextNewKeys(day, cards, cap - taken);
   if (keys.length === 0) return day;
-  // Today shows rows, and so extra rows, only when its queue has a live card.
-  if (dayComplete(day, cards) && liveCards(queueKeys(day), cards).length > 0) {
-    return { ...day, extraRounds: [...(day.extraRounds ?? []), keys] };
-  }
   const open = { ...day, newCards: [...day.newCards, ...keys] };
   // A day ticked with none of its own cards answered was ticked for having nothing to do: these
   // words are its to do (answers outside its lists don't count). One the user finished (its
@@ -662,28 +633,13 @@ export function withNewCap(day: DayRecord, cards: StoredCard[], cap: number): Da
   return open;
 }
 
-/** The index (in keepGoingRounds) of the first extra round still to finish, or -1. */
-export const openExtraRound = (day: DayRecord, cards: StoredCard[]): number =>
-  keepGoingRounds(day, cards).findIndex((round) => !round.complete);
-
 /**
- * New words answered today, from the day's own list and Keep going's, each counted once; a new
+ * New words answered today, from the day's own list and any old extra round's, each counted once; a new
  * reverse card is no new word. Day complete calls them "met today"; in code, learnt means a 21-day
  * gap.
  */
 export const newWordsAnswered = (day: DayRecord): number =>
   new Set(newWordKeys(day).filter((key) => key in day.answered && !isReverseKey(key))).size;
-
-/** Keep going offers something (new words or practice) only while no extra round is open. */
-export const keepGoingOpen = (day: DayRecord, cards: StoredCard[]): boolean =>
-  openExtraRound(day, cards) === -1;
-
-/**
- * The words Keep going adds now: none while an extra round is still open (finish it first), else
- * nextExtraKeys. The one rule for the card's offer and for what addExtraRound stores.
- */
-export const keepGoingPick = (day: DayRecord, cards: StoredCard[], size: number): string[] =>
-  keepGoingOpen(day, cards) ? nextExtraKeys(day, cards, size) : [];
 
 /**
  * Today has cards and every one is answered: the checklist's "Day complete!". Every round is then
@@ -802,16 +758,6 @@ export function levelPracticeAt(
     .map((card) => card.key);
   const ahead = aheadRoundAt(state, keys);
   return ahead && { ...ahead, title: `${ROUND_NAMES[level]} practice` };
-}
-
-/** An extra round to run, as roundAt gives a day's round, or undefined (see roundAt). */
-export function extraRoundAt(
-  state: TodayState | undefined,
-  index: number,
-): RunningRound | undefined {
-  if (state?.status !== 'ready' || !state.day) return undefined;
-  const round = keepGoingRounds(state.day, openCards(state))[index];
-  return round && { day: state.day, round, ...poolsOf(state) };
 }
 
 /**

@@ -62,8 +62,7 @@ h3 {
   transform: translateY(2px);
 }
 
-/* So do a Keep going tile and an Add words row: the tap highlight is off, so this shows a tap. */
-.keep-going__tile:active,
+/* So does an Add words row: the tap highlight is off, so this shows a tap. */
 .more-words__way:active {
   transform: translateY(2px);
 }
@@ -133,7 +132,6 @@ h3 {
 .stepper__button:focus-visible,
 .switch:focus-visible,
 .round-row__button:focus-visible,
-.keep-going__tile:focus-visible,
 .more-words__way:focus-visible,
 /* The file picker is a label wrapping a hidden input, which takes the focus. A goal card is a label
    wrapping its radio; app.css draws its ring inside the card. */
@@ -479,7 +477,6 @@ h3 {
 
   .btn,
   .btn:active,
-  .keep-going__tile:active,
   .more-words__way:active,
   .round-row__button:active {
     transition: none;

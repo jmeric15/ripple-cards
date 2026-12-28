@@ -33,7 +33,6 @@ import {
   GAME_NAMES,
   GAME_SHORT_NAMES,
   STAGE_LINES,
-  extraRoundAt,
   openCards,
   playedGame,
   roundAt,
@@ -561,17 +560,5 @@ describe('the progress fill (plan.md step 1, P1-2)', () => {
   });
 });
 
-describe('Practice and new words keep Multiple choice (plan.md step 1)', () => {
-  // LT2a: Keep going's practice (Practise weak words) went with its case here.
-  // Guard (passes on base). design "1 Meet (new word) | … intro + Matching pairs, as now"; plan
-  // step 1 "Keep going's extra rounds … keep Multiple choice" (a block under 4 words)
-  it('a Keep going round of new words asks a suiting new word as Multiple choice', async () => {
-    const state = stateOf(dayOf({}, [], { extraRounds: [[STOL.key]] }));
-    const running = extraRoundAt(state, 0);
-    if (!running) throw new Error('no extra round');
-    const { round, pool, fronts } = running;
-    const render = mountRound({ day: running.day, stages: round.stages, pool, fronts });
-    const asked = await playRight(render, round.stages, fronts);
-    expect(asked[STOL.key]).toMatchObject({ sentence: undefined, group: 'стол' });
-  });
-});
+// LT2a/LT2b: "Practice and new words keep Multiple choice" covered Keep going's practice and extra
+// rounds, both gone, so its describe went with them.

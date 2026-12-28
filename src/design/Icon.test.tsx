@@ -162,14 +162,12 @@ describe('which buttons carry which icon (plan step 4)', () => {
   });
 });
 
-// GAME_ICONS' icons, a Keep going row's mark (from game-colours.test and unscramble-colour.test).
-describe('game icons', () => {
-  it.each(['list-checks', 'keyboard', 'link-simple', 'cards', 'tiles'] as IconName[])(
-    '%s renders an svg path',
-    (name) => {
-      const html = renderToString(<Icon name={name} />);
-      expect(html).toMatch(/^<svg\b/);
-      expect(html).toMatch(/<path d="M[^"]+"/);
-    },
-  );
+// LT2b: GAME_ICONS and its list-checks, keyboard, link-simple and tiles icons went with Keep going's
+// extra rows (their only use); `cards` stays as the Words shortcut's icon.
+describe('the Words shortcut icon', () => {
+  it.each(['cards'] as IconName[])('%s renders an svg path', (name) => {
+    const html = renderToString(<Icon name={name} />);
+    expect(html).toMatch(/^<svg\b/);
+    expect(html).toMatch(/<path d="M[^"]+"/);
+  });
 });

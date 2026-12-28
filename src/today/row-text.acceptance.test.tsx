@@ -60,22 +60,21 @@ describe("the job card's minutes are the day's seconds rounded up once (17.0, pl
   });
 });
 
-describe('done and Keep going rows: no minutes (design:34; plan "Keep going … unchanged")', () => {
-  // The day's round of 2 done, then one open Keep going round of 4 new words.
+// LT2b: Keep going's extra rows went; a done row still has no minutes.
+describe('done rows: no minutes (design:34)', () => {
   const state: TodayState = {
     status: 'ready',
     day: {
       ...{ day: '2026-03-10', reviews: ['k0', 'k1'], newCards: [] },
-      ...{ extraRounds: [['k2', 'k3', 'k4', 'k5']], answered: { k0: 'right', k1: 'right' } },
+      answered: { k0: 'right', k1: 'right' },
     },
-    ...{ cards: deck(6), streak: 1 },
+    ...{ cards: deck(2), streak: 1 },
   };
 
-  // M14 14.3b-3: the open Keep going row is the round to do now, so its "4 left" is heard.
-  it('a done row "2 of 2 right", a Keep going row "4 left"', () => {
+  it('a done row "2 of 2 right"', () => {
     // Level practice LP2 changed (G13): the done Recognise row's "done, 2 of 2 right" is its meta.
     const said = (row: string) => voiced(elements(row, 'round-row__meta--done')[0] ?? status(row));
-    expect(rowsOf(html(state)).map(said)).toEqual(['done, 2 of 2 right', '4 left, up next']);
+    expect(rowsOf(html(state)).map(said)).toEqual(['done, 2 of 2 right']);
   });
 });
 
