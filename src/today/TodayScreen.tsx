@@ -1130,9 +1130,6 @@ type Mode =
 
 type RoundMode = { screen: 'round'; index: number };
 
-/** The round a round mode opens, from the day as it is now. */
-const runningAt = (state: TodayState | undefined, mode: RoundMode) => roundAt(state, mode.index);
-
 /**
  * A round's start, through Test it first when the round has new words to ask. Storage that can't
  * be read opens the round as before: a reload couldn't tell which words were shown, and would test
@@ -1140,7 +1137,7 @@ const runningAt = (state: TodayState | undefined, mode: RoundMode) => roundAt(st
  */
 export function throughTest(state: TodayState | undefined, mode: Mode): Mode {
   if (mode.screen !== 'round') return mode;
-  const running = runningAt(state, mode);
+  const running = roundAt(state, mode.index);
   const shown = running && readShown(running.day.day);
   const toTest = running && shown ? testWords(running.round, running.day, shown) : [];
   return toTest.length > 0 ? { screen: 'test', then: mode } : mode;
@@ -1171,11 +1168,11 @@ export function screenFor(mode: Mode, state: TodayState | undefined) {
     return { name: 'words', cards, day, ...(mode.decks && { decks: true as const }) } as const;
   }
   if (mode.screen === 'test') {
-    const test = runningAt(state, mode.then);
+    const test = roundAt(state, mode.then.index);
     if (test) return { name: 'test', test } as const;
   }
   if (mode.screen === 'round') {
-    const running = runningAt(state, mode);
+    const running = roundAt(state, mode.index);
     if (running) return { name: `${mode.screen}-${mode.index}`, running } as const;
   }
   // Not `running`: practice keeps no re-asks for the day and comes back without celebrating.
@@ -1317,7 +1314,7 @@ export function TodayScreen() {
   // without asking storage (which may refuse writes); with none left, it leaves as the round would.
   const leaveTest = (then: RoundMode, finished: boolean) => {
     if (!finished) return backToToday();
-    const running = runningAt(latest.current, then);
+    const running = roundAt(latest.current, then.index);
     if (running && !running.round.complete) return setMode(then);
     leaveRound(then.screen);
   };

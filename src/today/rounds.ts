@@ -519,7 +519,7 @@ export const catchUpLeft = (day: DayRecord, cards: StoredCard[]): number =>
  * reverse card: one joins only a day's queue, from the day after its word is met. The one rule
  * for raising the goal, reopening a deck and a known word's replacement.
  */
-export function nextExtraKeys(day: DayRecord, cards: StoredCard[], size: number): string[] {
+export function nextNewKeys(day: DayRecord, cards: StoredCard[], size: number): string[] {
   if (catchUpLeft(day, cards) > 0) return [];
   return waitingNew(day, cards)
     .filter((card) => !isReverseKey(card.key))
@@ -602,14 +602,14 @@ const goalWords = (day: DayRecord, cards: StoredCard[]): number => {
 /**
  * Test it first: `day`, which holds the answer to `key`, after a known new word frees its place.
  * Among the day's first KNOWN_REPLACED_MAX known words, the next new word in import order
- * (nextExtraKeys) joins today's new words. Any other answer, a review or reverse card, a word from
+ * (nextNewKeys) joins today's new words. Any other answer, a review or reverse card, a word from
  * an old extra round (nothing is written there now), a later known word or no word to take the
  * place: `day` itself.
  */
 export function withKnownReplaced(day: DayRecord, key: string, cards: StoredCard[]): DayRecord {
   const frees = isKnownWord(day, key) && day.newCards.includes(key);
   if (!frees || knownCount(day) > KNOWN_REPLACED_MAX) return day;
-  const [next] = nextExtraKeys(day, cards, 1);
+  const [next] = nextNewKeys(day, cards, 1);
   return next === undefined ? day : { ...day, newCards: [...day.newCards, next] };
 }
 
@@ -623,7 +623,7 @@ export function withKnownReplaced(day: DayRecord, key: string, cards: StoredCard
 export function withNewCap(day: DayRecord, cards: StoredCard[], cap: number): DayRecord {
   const taken = newWordKeys(day).length - placesFreed(day);
   if (cap <= taken) return day;
-  const keys = nextExtraKeys(day, cards, cap - taken);
+  const keys = nextNewKeys(day, cards, cap - taken);
   if (keys.length === 0) return day;
   const open = { ...day, newCards: [...day.newCards, ...keys] };
   // A day ticked with none of its own cards answered was ticked for having nothing to do: these

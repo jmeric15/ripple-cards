@@ -9,7 +9,7 @@ import { getDb } from '../storage/connection';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { addNewToday, loadToday, pauseChanged } from './todayActions';
 
-// M11 9.1c-1: the open day, Keep going, New per day, the pause and the streak with reverse cards.
+// M11 9.1c-1: the open day, New per day, the pause and the streak with reverse cards.
 const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 11, 24, 12);
 const TODAY = localDayKey(NOW);

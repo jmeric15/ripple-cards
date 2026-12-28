@@ -5,7 +5,7 @@ import { buildDailyQueue } from '../schedule/queue';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { nextReview } from '../words/words';
 import { elements, props, shown } from './fixtures';
-import { catchUpLeft, nextExtraKeys, withNewCap } from './rounds';
+import { catchUpLeft, nextNewKeys, withNewCap } from './rounds';
 import type { TodayState } from './todayActions';
 import { TodayView } from './TodayScreen';
 
@@ -73,22 +73,22 @@ describe('no new words while catching up (plan Step 2)', () => {
     expect(withNewCap(open, [card('r0'), ...NEW, ...overdue(1)], 5)).toBe(open);
   });
 
-  // request.md:75 "(... Keep going)". LT2b: Keep going's pick went; nextExtraKeys, which a raised
+  // request.md:75 "(... Keep going)". LT2b: Keep going's pick went; nextNewKeys, which a raised
   // goal and Test it first's replacements read, keeps the rule.
   it('no extra new words while a card is held back', () => {
     const cards = [...QUEUE, ...NEW, ...overdue(3)];
-    expect(nextExtraKeys(DONE, cards, 10)).toEqual([]);
+    expect(nextNewKeys(DONE, cards, 10)).toEqual([]);
   });
 
   // plan Step 2 (F1, accepted): a card unarchived mid-day while overdue waits like a held-back one.
   it('an overdue card archived when the day was built, unarchived since, counts as waiting', () => {
     const cards = [...QUEUE, ...NEW, due('u', OLD)];
     expect(catchUpLeft(DONE, cards)).toBe(1);
-    expect(nextExtraKeys(DONE, cards, 10)).toEqual([]);
+    expect(nextNewKeys(DONE, cards, 10)).toEqual([]);
   });
 
   it('with nothing held back, the new words come as before', () => {
-    expect(nextExtraKeys(DONE, [...QUEUE, ...NEW], 10)).toEqual(['n0', 'n1', 'n2', 'n3']);
+    expect(nextNewKeys(DONE, [...QUEUE, ...NEW], 10)).toEqual(['n0', 'n1', 'n2', 'n3']);
   });
 });
 

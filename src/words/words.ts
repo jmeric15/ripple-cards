@@ -2,7 +2,7 @@ import type { SaveResult } from '../backup/shareFile';
 import { deckOf, isListedDeck, type PauseAction } from '../decks/deck';
 import { addDays, localDayKey, localKeyStart, nextLocalMidnight } from '../schedule/day';
 import { buildDailyQueue } from '../schedule/queue';
-import { dayKeys, type DayRecord, type StoredCard } from '../storage/db';
+import { queueKeys, type DayRecord, type StoredCard } from '../storage/db';
 import { normaliseTyped } from '../today/typing';
 
 /** Days ahead that read as "In N days"; further out shows a date. */
@@ -31,7 +31,8 @@ export const listDay = (day: DayRecord | undefined, cards: StoredCard[], now: nu
   day ?? { day: localDayKey(now), ...buildDailyQueue(cards, now, 0), answered: {} };
 
 /**
- * When `card` is next asked: "Today" (in `day`'s queue or an old extra round, not yet answered),
+ * When `card` is next asked: "Today" (in `day`'s queue, not yet answered; an old extra round's
+ * words show nowhere on Today, so they read as any other word),
  * "New", else "Catching up" (overdue before the day began and not in it: it waits for a later
  * day's catch-up share), "Tomorrow", "In N days" or a date. A card due today but not in the day
  * (fixed at its first open) only joins tomorrow's.
@@ -43,7 +44,7 @@ export function nextReview(
   paused: string[] = [],
 ): string {
   if (isListedDeck(paused, deckOf(card))) return 'Paused';
-  if (dayKeys(day).includes(card.key) && !(card.key in day.answered)) return 'Today';
+  if (queueKeys(day).includes(card.key) && !(card.key in day.answered)) return 'Today';
   if (!card.schedule) return 'New';
   if (card.schedule.due < localKeyStart(day.day)) return 'Catching up';
   const at = Math.max(card.schedule.due, nextLocalMidnight(now));

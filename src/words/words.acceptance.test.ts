@@ -79,7 +79,8 @@ describe('nextReview (plan step 2)', () => {
     ['a queued review not yet answered', scheduled('queued', Date.UTC(2026, 11, 20)), 'Today'],
     // rule 1 "A new word queued today says Today, not New"
     ['a queued new word', card('fresh', 'b'), 'Today'],
-    ['a word in a Keep going extra round', card('extra', 'b'), 'Today'],
+    // LT2b: an old extra round shows nowhere on Today, so its word reads as any other.
+    ['a word in an old Keep going extra round', card('extra', 'b'), 'New'],
     // rule 2
     ['an unqueued word with no schedule', card('later', 'b'), 'New'],
     // rule 3: max(due, next local midnight)
