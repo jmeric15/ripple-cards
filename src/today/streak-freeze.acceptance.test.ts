@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { bestStreak } from '../progress/history';
 import type { DayRecord, StoredCard } from '../storage/db';
 import { completeRuns, currentStreak, streakFreeze } from './streak';
 
@@ -35,7 +34,8 @@ describe('a single missed day is forgiven and adds 0 (request.md:83)', () => {
   // request.md:83 "Best streak follows": 03-01..03-06 with 03-04 missed is a run of 5
   it('best streak counts a bridged run', () => {
     const days = [...doneDays(1, 2, 3, 5, 6), done(m(9)), open(T)]; // 03-07, 03-08 missed
-    expect(bestStreak(days, CARDS, T)).toBe(5);
+    // LT1: bestStreak went with Since you started; the longest completeRuns run is what it read.
+    expect(Math.max(...completeRuns(days, CARDS, T).map((r) => r.length))).toBe(5);
     expect(currentStreak(days, CARDS, T)).toBe(1);
   });
 });

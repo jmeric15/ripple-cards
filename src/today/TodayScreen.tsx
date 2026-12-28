@@ -33,29 +33,13 @@ import {
 } from '../backup/backupPrompt';
 import { localDayKey, nextLocalMidnight } from '../schedule/day';
 import { trackWeekMastered } from '../stats/statsActions';
-import {
-  bestStreak,
-  answeredCount,
-  bestRun,
-  GROWTH_VIEWBOX,
-  growthPath,
-  keyDate,
-  metByWeek,
-  bestWeek,
-  rightAnswers,
-  sinceMonday,
-  startDay,
-  weekBars,
-} from '../progress/history';
-import { stepsToday } from '../progress/journey';
-import { StatTile } from '../design/StatTile';
 import { DEFAULT_GOAL, queueFor, tomorrowCount, type Goal } from '../schedule/goal';
 import { SECONDS, type OwnPace } from '../schedule/pace';
 import { CATCH_UP_PER_DAY } from '../schedule/queue';
 import { LEVEL_NAMES, levelCss, stepsOf, type Level } from '../schedule/stage';
 import { readGoal, readSettings, saveSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
-import { levelCounts, wordsMastered, wordsMet } from '../stats/stats';
+import { levelCounts, wordsMastered } from '../stats/stats';
 import { DeckChips, deckShown } from '../decks/DeckChips';
 import { StatsScreen } from '../stats/StatsScreen';
 import type { DayRecord, StoredCard } from '../storage/db';
@@ -571,7 +555,6 @@ function TodayBody(props: TodayBodyProps) {
         </TodaySection>
         {moreWordsNote}
         <PausedLine cards={cards} paused={props.paused} onDecks={props.onDecks} />
-        <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
         {shortcuts(true)}
       </>
     );
@@ -650,8 +633,6 @@ function TodayBody(props: TodayBodyProps) {
   const nowAt = nowRound(rounds);
   const extraNowAt = nowRound(extras);
   const minutes = minutesLeft(rounds);
-  // Today's answers in the order given (keys are never integer-like, so the object keeps it).
-  const run = day ? bestRun(Object.values(day.answered)) : 0;
   return (
     <>
       <WordsMastered cards={cards} week={props.weekMastered} />
@@ -708,7 +689,6 @@ function TodayBody(props: TodayBodyProps) {
             )}
           </ul>
           {practiceNote}
-          {run > 0 && <p class="today-job__run">{`Best run so far: ${run}`}</p>}
           {shortcuts(false)}
         </div>
       </TodaySection>
@@ -717,84 +697,7 @@ function TodayBody(props: TodayBodyProps) {
       {(offers.length > 0 || (complete && catchUp > 0 && keepGoingOpen(day, open))) && (
         <KeepGoing offers={offers} catchingUp={catchUp > 0} error={learnError} />
       )}
-      <SinceStarted days={days} cards={cards} streakCards={streakCards} now={now} />
-      {day && answeredCount(day) > 0 && <TodaySoFar day={day} cards={cards} run={run} />}
-      {day && <ThisWeek days={days} todayKey={day.day} />}
     </>
-  );
-}
-
-/** Today's own numbers, once the day has an answer: cards, right answers, steps, best run. */
-function TodaySoFar({ day, cards, run }: { day: DayRecord; cards: StoredCard[]; run: number }) {
-  const count = answeredCount(day);
-  return (
-    <section class="card today-so-far" aria-labelledby="today-so-far-title">
-      <div class="card-head">
-        <h2 id="today-so-far-title" class="card-head__title">
-          Today so far
-        </h2>
-        <span class="card-head__count">{plural(count, 'card')}</span>
-      </div>
-      <ul class="stat-tiles">
-        <StatTile value={String(rightAnswers([day]))} label="right answers" />
-        {/* Journey's "+N today": levels gained, since words levelled up isn't stored per day. */}
-        <StatTile value={String(stepsToday(day, cards))} label="steps today" />
-        <StatTile value={String(run)} label="best run" tone="run" />
-      </ul>
-    </section>
-  );
-}
-
-/** Cards per day for the last 7 days, and the best-week record (calendar weeks) once there is one. */
-function ThisWeek({ days, todayKey }: { days: DayRecord[]; todayKey: string }) {
-  const bars = weekBars(days, todayKey);
-  const largest = Math.max(...bars.map((bar) => bar.count));
-  const total = bars.reduce((sum, bar) => sum + bar.count, 0);
-  const dayName = (key: string) =>
-    key === todayKey ? 'Today' : keyDate(key, { weekday: 'short' });
-  const label = bars.map((bar) => `${dayName(bar.key)} ${bar.count}`).join(', ');
-  return (
-    <section class="card week" aria-labelledby="week-title">
-      <div class="card-head">
-        <h2 id="week-title" class="card-head__title">
-          This week
-        </h2>
-        <span class="card-head__count">{`${plural(total, 'card')} in the last 7 days`}</span>
-      </div>
-      <div class="week__bars" role="img" aria-label={`Cards per day, last 7 days: ${label}`}>
-        {bars.map((bar) => (
-          <div key={bar.key} class="week__bar" aria-hidden="true">
-            <span class="week__track">
-              <span class="week__count">{bar.count}</span>
-              <span
-                class={bar.key === todayKey ? 'week__fill week__fill--today' : 'week__fill'}
-                style={{ '--h': largest === 0 ? 0 : bar.count / largest }}
-              />
-            </span>
-            <span class="week__day">{dayName(bar.key)}</span>
-          </div>
-        ))}
-      </div>
-      <WeekRecord days={days} todayKey={todayKey} />
-    </section>
-  );
-}
-
-/** The best-week line: cards since Monday against the best complete calendar week so far. */
-function WeekRecord({ days, todayKey }: { days: DayRecord[]; todayKey: string }) {
-  const record = bestWeek(days, todayKey);
-  if (record === undefined) return null;
-  const sofar = sinceMonday(days, todayKey);
-  const toGo = record - sofar + 1;
-  const line =
-    sofar > record
-      ? `Best week yet: ${count(sofar)} cards since Monday.`
-      : `${plural(sofar, 'card')} since Monday; ${count(toGo)} more for your best week yet (record: ${count(record)}).`;
-  return (
-    <p class="week__record">
-      <Icon name="trophy" />
-      <span>{line}</span>
-    </p>
   );
 }
 
@@ -1299,61 +1202,6 @@ function WordsMastered({ cards, week }: { cards: StoredCard[]; week: number | un
         <span class="mastered__fill" style={{ '--mastered': mastered / total }} />
       </div>
     </section>
-  );
-}
-
-/**
- * Since you started: words met, a growth line by week once two full weeks exist, then right
- * answers, mastered and best streak. Nothing before the first day record or the first word met.
- */
-function SinceStarted({
-  days,
-  cards,
-  streakCards,
-  now,
-}: {
-  days: DayRecord[];
-  cards: StoredCard[];
-  /** `cards` with the reverses the streak judges days by (TodayBody). */
-  streakCards: StoredCard[];
-  now: number;
-}) {
-  const start = startDay(days);
-  const met = wordsMet(cards);
-  if (!start || met === 0) return null;
-  const todayKey = localDayKey(now);
-  const weeks = metByWeek(days, todayKey);
-  return (
-    <section class="card since" aria-labelledby="since-title">
-      <h2 id="since-title" class="since__kicker">
-        {`Since you started · ${keyDate(start, { day: 'numeric', month: 'short' })}`}
-      </h2>
-      <div class="since__head">
-        <p class="since__met">
-          <span class="since__count motion-pop">{count(met)}</span> words met
-        </p>
-        {weeks.length > 0 && <GrowthLine weeks={weeks} start={start} />}
-      </div>
-      <ul class="stat-tiles since__tiles">
-        <StatTile value={count(rightAnswers(days))} label="right answers" />
-        <StatTile value={count(wordsMastered(cards))} label="mastered" />
-        <StatTile value={count(bestStreak(days, streakCards, todayKey))} label="best streak" />
-      </ul>
-    </section>
-  );
-}
-
-/** Words met at the end of each full week, as a line VoiceOver reads as one sentence. */
-function GrowthLine({ weeks, start }: { weeks: number[]; start: string }) {
-  const { line, area } = growthPath(weeks);
-  const label =
-    `Words met by week since ${keyDate(start, { day: 'numeric', month: 'long' })}: ` +
-    `${count(weeks[0])} in week 1, ${count(weeks.at(-1)!)} in week ${weeks.length}`;
-  return (
-    <svg class="since__line" role="img" aria-label={label} viewBox={GROWTH_VIEWBOX}>
-      <path class="since__area" d={area} />
-      <path class="since__stroke" d={line} />
-    </svg>
   );
 }
 

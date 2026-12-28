@@ -248,10 +248,8 @@ const FULL_DAY: Ready = {
   ],
 };
 const withDay = (day: Partial<DayRecord>): Ready => ({ ...FULL_DAY, day: { ...COMPLETE, ...day } });
-const JOB_ORDER = [
-  ...['mastered', 'today-job', 'today-paused', 'keep-going'],
-  ...['since', 'today-so-far', 'week'],
-];
+// LT1: Since you started, Today so far and This week went.
+const JOB_ORDER = ['mastered', 'today-job', 'today-paused', 'keep-going'];
 
 describe('the order on Today (plan Step 1, Decision 7)', () => {
   it('[guard] the complete day shows every section the order names', () => {
@@ -260,7 +258,7 @@ describe('the order on Today (plan Step 1, Decision 7)', () => {
   });
 
   // M14 14.4b: the band went; Words mastered leads.
-  it('a complete day: Words mastered, Today, paused line, Keep going, Since you started, …', () => {
+  it('a complete day: Words mastered, Today, paused line, Keep going', () => {
     const markup = html(FULL_DAY);
     const places = JOB_ORDER.map((cls) => at(markup, cls));
     expect(places).toEqual([...places].sort((a, b) => a - b));
@@ -268,17 +266,15 @@ describe('the order on Today (plan Step 1, Decision 7)', () => {
 
   it('an open day with history: the Today section directly follows the Words mastered card', () => {
     const markup = html(withDay({ answered: right(keys(3)) }));
-    expect(elements(markup, 'since')).toHaveLength(1); // guard: Since you started shows
     const after = markup.slice(markup.indexOf(card(markup)) + card(markup).length);
     expect(after).toMatch(/^<section\b[^>]*class="[^"]*\btoday-job\b/);
-    expect(at(markup, 'since')).toBeGreaterThan(at(markup, 'today-job'));
   });
 
   // Decision 7, nothing-due branch (M14 14.4b: no band; the Today line after Words mastered)
-  it('a nothing-due day: Words mastered, Today, paused line, Since you started, shortcuts', () => {
+  it('a nothing-due day: Words mastered, Today, paused line, shortcuts', () => {
     const markup = html(withDay({ reviews: [], answered: {} }));
     expect(shown(markup)).toContain('Nothing due today'); // guard: the nothing-due branch
-    const order = ['mastered', 'today-job', 'today-paused', 'since', 'today-shortcuts'];
+    const order = ['mastered', 'today-job', 'today-paused', 'today-shortcuts'];
     const places = order.map((cls) => at(markup, cls));
     expect(places).toEqual([...places].sort((a, b) => a - b));
   });

@@ -313,16 +313,16 @@ const withSpanish = (s: Ready): Ready => ({
 
 describe('the order on Today (Decision 6)', () => {
   // Passes at base too (the band isn't in the list): the rest of the order stays.
-  it('[guard] a complete day: Words mastered, Today, paused line, Keep going, Since you started, Today so far, This week', () => {
+  it('[guard] a complete day: Words mastered, Today, paused line, Keep going', () => {
     const markup = html(withSpanish(COMPLETE));
-    const order = ['mastered', 'today-job', 'today-paused', 'keep-going', 'since'];
-    const places = [...order, 'today-so-far', 'week'].map((c) => at(markup, c));
+    const order = ['mastered', 'today-job', 'today-paused', 'keep-going'];
+    const places = order.map((c) => at(markup, c));
     expect(places).toEqual([...places].sort((a, b) => a - b));
   });
 
-  it('a nothing-due day: Words mastered, the Today section, paused line, Since you started, shortcuts', () => {
+  it('a nothing-due day: Words mastered, the Today section, paused line, shortcuts', () => {
     const markup = html(withSpanish(NOTHING_DUE));
-    const order = ['mastered', 'today-job', 'today-paused', 'since', 'today-shortcuts'];
+    const order = ['mastered', 'today-job', 'today-paused', 'today-shortcuts'];
     const places = order.map((cls) => at(markup, cls));
     expect(places).toEqual([...places].sort((a, b) => a - b));
     const mastered = one(markup, 'mastered');
@@ -396,10 +396,5 @@ describe('the date helpers go (Decision 1, B1)', () => {
 
   it('progress/history no longer exports dayNumber', () => {
     expect(Object.keys(history)).not.toContain('dayNumber');
-  });
-
-  // B2: startDay still dates Since you started. Passes at base too.
-  it('[guard] progress/history still exports startDay', () => {
-    expect(Object.keys(history)).toContain('startDay');
   });
 });

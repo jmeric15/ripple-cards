@@ -164,10 +164,10 @@ describe('the Today line count (plan Step 2, Decision 6)', () => {
 });
 
 describe('the rows card (plan Step 2, Decision 6)', () => {
-  it('holds the rows and the best run', () => {
+  // LT1: the Best run line went; the card holds the rows.
+  it('holds the rows', () => {
     const card = inner(html(PART_8));
     expect(elements(card, 'round-list')).toHaveLength(1);
-    expect(elements(card, 'today-job__run').map(shown)).toEqual(['Best run so far: 5']);
   });
 
   it.each([
@@ -200,10 +200,6 @@ describe('the Today line CSS (plan Step 2, Decision 6)', () => {
   it('the title: --text-2xl, 800', () => {
     expect(values(rules, '.today-job__title', 'font-size').at(-1)).toBe('var(--text-2xl)');
     expect(values(rules, '.today-job__title', 'font-weight').at(-1)).toBe('800');
-  });
-
-  it("[guard] the cards' head titles keep --text-lg", () => {
-    expect(values(rules, '.card-head__title', 'font-size')).toEqual(['var(--text-lg)']);
   });
 
   it('[guard] .today-job: a stretched flex column with a gap, text from the start', () => {
