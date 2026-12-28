@@ -140,8 +140,8 @@ nothing due, 9 words", "Practise Recognise â€” done, 11 of 12 right", "Master â€
 
 Every card that falls due today stays in the day; after time away, at most 50 overdue cards join
 each day, most overdue first, and the rest wait for the days after by the same rule. While any
-wait, no new words come: not in the day's queue, not by a longer daily goal, and not as extra
-words once the day is done (that card says "New words wait until you've caught up."). The Today card
+wait, no new words come: not in the day's queue and not by a longer daily goal (the New words
+place shows "No new words today" over "New words wait until you've caught up."). The Today card
 says how it's going:
 "Catching up: 50 today, the rest over the next 3 days".
 
@@ -300,7 +300,7 @@ adds nothing, and a line beside the streak says so ("1 missed day forgiven", or 
 yesterday's miss is forgiven" while that still depends on today). Two missed days in a row end it.
 
 Every round ends with its result (the round summary): "RECOGNISE DONE" (a round of the day's name;
-extra new-word rounds say "Round done", a level's practice "Recall practice done"), the score in large coral type, **9 / 11** right first time
+a level's practice "Recall practice done"), the score in large coral type, **9 / 11** right first time
 (practice counts answers), and how long it took. Up to three tiles follow, each only when it
 happened: **6 right in a row** (the round's longest run of right first answers, coral), **2 new
 words met** (teal) and **4 words levelled up** (purple); the numbers pop in once (not with Reduce
