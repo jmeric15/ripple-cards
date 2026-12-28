@@ -175,8 +175,9 @@ mode (Settings → Display & Brightness).
       rather than clip it; a 4-digit count may touch the next tile.
 - [ ] Milestone 7: the Your words card ends with a **Your journey** button, in light and dark, and
       it fits at 320 pt and large text; VoiceOver reads it after the level counts.
-- [ ] On a finished day, no extra card or extra rounds' rows: after the level rows come only the
-      practice note (if any) and the shortcuts.
+- [ ] On a finished day, no extra card or extra rounds' rows: inside the Today card, after the rows
+      come only the practice note (if any) and the shortcuts; any new-words notice and the paused
+      line come after the card.
 - [ ] Milestone 16: with every word met, the notice "You have no new words left." and its **Add
       words** button sit after the rows (and after Nothing due today), and the Add words screen
       fits with Add with AI open, at 320 and 390 pt, in light and dark; a one-word deck name of 40
