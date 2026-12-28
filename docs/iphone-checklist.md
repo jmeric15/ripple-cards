@@ -285,7 +285,7 @@ mode (Settings → Display & Brightness).
 - [ ] VoiceOver announces the screen heading, "Recognise · N left" (in Keep going, "N left"; in a
       level's practice, "Practice — nothing is saved") and the card's front.
 - [ ] Milestone 4: in a day round that changes game (fewer than 4 Master words join a round of
-      multiple-choice words), after the last multiple-choice word, a **Next: Typing** card shows
+      multiple-choice words), just before the first typed word, a **Next: Typing** card shows
       ("Type the answer for each word." and how many words) with Start, in light and dark; a missed
       word comes back before it, not after the typed words.
 - [ ] Milestone 4: VoiceOver lands on "Next: Typing" (a heading), then reads the line and Start;
